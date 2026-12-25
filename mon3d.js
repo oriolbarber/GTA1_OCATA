@@ -318,16 +318,9 @@ function mallaDibuix(t,m){const k='d_'+t;return PL[k]||nova(k,M=>{const L=m.L,W=
 const texSpr=c=>{const s=K.sprCotxe(c);let t=SPT.get(s);if(!t){if(SPT.size>140){const k=SPT.keys().next().value;gl.deleteTexture(SPT.get(k));SPT.delete(k)}SPT.set(s,t=texCanvas(s))}return t};
 let solts=[];const posaCotxe=(c,x,y,z,a,s,fre)=>{const p=mallaCotxe(c);if(p)inst(p,x,y,z,a,s,s,s,rgb(c.col=='#taxi'?'#23262c':c.col[0]=='#'?c.col:'#f2f4f7'),fre);else solts.push([mallaDibuix(c.t,c.m),texSpr(c),x,y,z,a,s])};
 
-/* ========== 8. Persones ========== */
-const VORA=[46,52,66];
-function persona(o,roba,pell,cab,gorra,ex={}){const R=o.a,c=cos(R),s=sin(R),k=1.06,r=rgb(roba),pe=rgb(pell),h=rgb(gorra||cab),pan=o._pan||(o._pan=[[44,54,78],[58,52,48],[92,84,70],[36,38,44],[70,88,118]][floor(random()*5)]),bo=PL.bola;let z0=0;if(o.salt>0)z0=sin(PI*o.salt/o.salt0)*20;
- const B=(u,v,z,a,b,d,q,g=0)=>inst(bo,o.x+(u*c-v*s)*k,o.y+(u*s+v*c)*k,z0+z*k,R+g,a*k,b*k,d*k,q);
- if(o.e=='terra'||o.terra>0||o.llit){const z=o.llit?7:2.6;B(1,0,z,8,6.4,2.8,r);B(11,0,z,4.4,4.4,3.6,pe);B(12.4,0,z+.7,4.2,4.6,3.6,h);B(-11,-3,z-.6,7.5,2.5,2.2,pan,.1);B(-11,3.4,z-.6,7.5,2.5,2.2,pan,-.2);B(3,-9,z-.8,5,2,1.8,pe,-.8);B(2,9,z-.8,5,2,1.8,pe,.9);return}
- const q=sin(o.ph||0)*(o.v===0?0:1),t=q*5.2;
- for(const e of[-1,1]){B(t*e*.5,3*e,6,2.9+abs(q)*1.6,2.5,6,pan);B(t*e+1.2,3*e,1.5,3.9,2.1,1.6,[34,32,34])}
- B(0,0,16,4.4,7.2,6.2,r);B(0,0,20.3,3.9,6.7,2.8,fosc(r,1.08));
- for(const e of[-1,1]){if(o.rob){B(6.5,5*e,17.5,6.4,2,2,r,-.25*e);B(12.5,3.6*e,17.5,2,1.8,1.8,pe)}else{B(-t*e*.6,7.7*e,16.2,2.9+abs(q)*1.8,2.1,4.6,r);B(-t*e*1.05+1,8*e,12,2.1,1.7,2,pe)}}
- B(1,0,25.4,4.5,4.3,4.6,pe);B(-.5,0,26.8,4.9,4.8,4.5,h);if(gorra)B(4,0,26.9,3.6,3.8,.9,h);if(ex.creu)inst(PL.caixa,o.x,o.y,(z0+22.8)*k,R,6,6,.5,[250,250,250])}
+/* ========== 8. Persones ==========
+   El cos, l'esquelet i els moviments són a persones.js */
+const PER=Persones3D(gl,{prog,CAP,PROJ,LLUM,ZM,rgb});
 
 /* ========== 9. Partícules, llums i marques ========== */
 const lot=n=>({d:new Float32Array(11*n),k:0,m:n,b:gl.createBuffer(),va:gl.createVertexArray()}),B1=lot(900),B2=lot(500),B3=lot(500),B4=lot(700);
@@ -377,7 +370,10 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
   if(c.cop){const p=c.cac&&(temps*5%2<1),mk=!!mallaCotxe(c),z=al*26+(mk?c.m.H||20:19.5);for(const[e,q,on]of[[-1,[255,40,28],p],[1,[40,110,255],c.cac&&!p]]){const x=c.x-3*C0-S0*e*5.5,y=c.y-3*S0+C0*e*5.5;inst(PL.llumet,x,y,z,a,4.5,7.5,2.6,fosc(q,on?1:.5));if(on){const f=q.map(k=>k/255);pt(B3,x,y,z+3,38,f[0]*.55,f[1]*.55,f[2]*.55);pt(B2,x,y,0,210,f[0]*.42,f[1]*.42,f[2]*.42)}}}
   if(c.amb&&(c.fase||c.pacient)){const e=CALM?0:temps*4%2<1?1:-1,x=c.x+C0*14-S0*9*e,y=c.y+S0*14+C0*9*e;pt(B3,x,y,26,42,.85,.5,.08);pt(B2,x,y,0,190,.5,.29,.05)}}
  // Persones
- for(const g of gent)if(dins(g,30)){if(g.llit)inst(PL.llitera,g.x,g.y,0,g.a,1,1,1);persona(g,g.roba,g.pell,g.cab)}for(const s of sanis)persona(s,'#f07a1a',s.pell,s.cab,null,{creu:1});for(const a of agents)persona(a,K.COS[a.c.cos||'mun'].roba,'#e5b48c','#111111','#0c2350');if(G.on&&!P.car)persona(P,'#ff5a36','#e5b48c','#2a1c14');
+ PER.nou(temps);for(const g of gent)if(dins(g,30)){if(g.llit)inst(PL.llitera,g.x,g.y,0,g.a,.85,.72,1);PER.posa(g,{roba:g.roba,pell:g.pell,cab:g.cab})}
+ for(const s of sanis)if(dins(s,30)){const f=s.c.f;PER.posa(s,{roba:'#f07a1a',pell:s.pell,cab:s.cab,mena:'sanitari',cura:s.c.fase=='cura'&&!s.v&&f&&hypot(s.x-f.x,s.y-f.y)<26,porta:s.c.fase=='torna'&&f?.llit})}
+ for(const a of agents)if(dins(a,30))PER.posa(a,{roba:K.COS[a.c.cos||'mun'].roba,pell:'#e5b48c',cab:'#111111',gorra:'#0a1a3c',mena:'policia',agafa:!P.car&&hypot(a.x-P.x,a.y-P.y)<44});
+ if(G.on&&!P.car)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#2a1c14',mena:'prota'});PER.puja();
  if(n>.05){for(const z of LLOCS)if(dins(z,260)){const q=rgb(z.col).map(c=>c/255);pt(B2,z.x,z.y,0,180,(.3+q[0]*.4)*n*.6,(.27+q[1]*.4)*n*.6,(.2+q[2]*.4)*n*.6)}if(!P.car&&G.on)pt(B2,P.x,P.y,0,120,.07*n,.07*n,.085*n)}
  if(G.heli){const h=G.heli;inst(PL.heli,h.x+(cx-h.x)*0,h.y,150,h.a,1,1,1);inst(PL.pales,h.x,h.y,150,CALM?.6:temps*22,1,1,1);if(!h.fora){pt(B2,h.x,h.y,0,200,.55+.5*n,.52+.45*n,.40+.2*n);pt(B3,h.x-20,h.y-14,150,60,h.veu?.7:.1,.06,.05)}}
  // Fum i roderes
@@ -389,14 +385,14 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  const fixos=()=>{gl.vertexAttrib4f(5,...IDT);gl.vertexAttrib4f(6,...IDS);gl.vertexAttrib4f(7,...U4);for(const m of cel1)if(m.n){gl.bindVertexArray(m.va);gl.drawArrays(gl.TRIANGLES,0,m.n)}},mobils=f=>{for(const p of pl)if(p.fulla==f){gl.bindVertexArray(p.va);gl.drawArraysInstanced(gl.TRIANGLES,0,p.n,p.k)}},
   esSolts=(prg)=>{for(const[p,t,x,y,z,a,s]of solts){p.k=0;inst(p,x,y,z,a,s,s,s);if(prg){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,t)}gl.bindBuffer(gl.ARRAY_BUFFER,p.ib);gl.bufferData(gl.ARRAY_BUFFER,p.d.subarray(0,12),gl.DYNAMIC_DRAW);gl.bindVertexArray(p.va);gl.drawArraysInstanced(gl.TRIANGLES,0,p.n,1);p.k=0}};
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,texArr);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);
- gl.bindFramebuffer(gl.FRAMEBUFFER,OM.f);gl.viewport(0,0,OM.n,OM.n);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);U(pO);fixos();mobils(false);esSolts(0);U(pOF);mobils(true);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,OM.f);gl.viewport(0,0,OM.n,OM.n);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);U(pO);fixos();mobils(false);esSolts(0);U(PER.pO);PER.pinta(PER.pO);U(pOF);mobils(true);
  /* --- Bany de llum --- */
  if(B2.k){banyMida(max(2,round(cw/5)),max(2,round(ch/5)));gl.bindFramebuffer(gl.FRAMEBUFFER,LLB.f);gl.viewport(0,0,LLB.w,LLB.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B2)}
  /* --- Escena --- */
  const TB=[];for(let b=floor(v.y/TR);b<=floor((v.y+v.h)/TR);b++)for(let a=floor(v.x/TR);a<=floor((v.x+v.w)/TR);a++)TB.push([a,b,tros(a,b)]);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cw,ch);gl.clearColor(.03,.12,.17,1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,OM.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B2.k?LLB.t:negre);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,blanc);
- U(pS);gl.uniform1f(pS.uSpr,0);fixos();mobils(false);if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}
+ U(pS);gl.uniform1f(pS.uSpr,0);fixos();mobils(false);if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}U(PER.pG);PER.pinta(PER.pG);
  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);U(pF);mobils(true);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  U(pT);gl.bindVertexArray(REL.k||si?MT.va:quad.va);gl.activeTexture(gl.TEXTURE4);for(const[a,b,t]of TB){gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pT.uQ,a*TR,b*TR,TR,0);REL.k||si?gl.drawArrays(gl.TRIANGLES,0,MT.n):gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(B4.k){U(pB);pintaLot(B4)}{const r=K.ruta();if(r){U(pR);pintaRuta(r)}}
@@ -424,5 +420,5 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
   if(!fet)b:for(let b=floor(y0/QM);b<=floor(y1/QM);b++)for(let a=floor(x0/QM);a<=floor(x1/QM);a++){const c=CEL.get(a+b*100);if(c&&!c.m){fesCel(c);break b}}}
 }
 const CLARS=new Map(),mixB=h=>{let c=CLARS.get(h);if(!c){const q=mescla(rgb(h),[255,255,255],.22).map(round);CLARS.set(h,c='#'+q.map(x=>x.toString(16).padStart(2,'0')).join(''))}return c};
-return{REL,vista(k,inc){if(k!=REL.k)for(const c of CEL.values())if(c.m){if(c.m.n){gl.deleteBuffer(c.m.vb);gl.deleteVertexArray(c.m.va)}c.m=null}REL.k=k;REL.inc=inc},info:()=>{let t=0,m=0;for(const c of CEL.values())if(c.m)t+=c.m.n,m++;return{cel:m,vertexs:t,plantilles:Object.values(PL).filter(p=>p.k).map(p=>p.nom+':'+p.k+'x'+p.n).join(' ')}},dibuixa,tros,TROS,get nivell(){return nivell},baixa(){if(nivell>0){nivell=0;creaOmbra(1024);PXT=384;TROS.forEach(t=>gl.deleteTexture(t));TROS.clear();return true}return false}};
+return{PER,REL,vista(k,inc){if(k!=REL.k)for(const c of CEL.values())if(c.m){if(c.m.n){gl.deleteBuffer(c.m.vb);gl.deleteVertexArray(c.m.va)}c.m=null}REL.k=k;REL.inc=inc},info:()=>{let t=0,m=0;for(const c of CEL.values())if(c.m)t+=c.m.n,m++;return{cel:m,vertexs:t,plantilles:Object.values(PL).filter(p=>p.k).map(p=>p.nom+':'+p.k+'x'+p.n).join(' ')}},dibuixa,tros,TROS,get nivell(){return nivell},baixa(){if(nivell>0){nivell=0;creaOmbra(1024);PXT=384;TROS.forEach(t=>gl.deleteTexture(t));TROS.clear();return true}return false}};
 };

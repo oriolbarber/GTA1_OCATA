@@ -13,7 +13,7 @@ AQUI = Path(__file__).resolve().parent
 JOC = AQUI.parent
 OBRA = Path(tempfile.gettempdir()) / 'joc-cotxes-obra'
 CLAU_DIR = Path(os.environ.get('CLAU_DIR', '/mnt/project-files/clau-app'))
-FITXERS = ['index.html', 'mapa.js', 'relleu.js', 'cotxes.js', 'taller3d.js', 'mon3d.js']
+FITXERS = ['index.html', 'mapa.js', 'relleu.js', 'cotxes.js', 'taller3d.js', 'persones.js', 'mon3d.js']
 V = '14-robolectric-10818077'
 API = f'https://repo1.maven.org/maven2/org/robolectric/android-all/{V}/android-all-{V}.jar'
 

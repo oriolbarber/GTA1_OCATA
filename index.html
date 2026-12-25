@@ -223,6 +223,7 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
 <script src="relleu.js"></script>
 <script src="cotxes.js"></script>
 <script src="taller3d.js"></script>
+<script src="persones.js"></script>
 <script src="mon3d.js"></script>
 <script>
 {
@@ -605,8 +606,9 @@ const vorera=(e,t,s)=>{const p=punt(e,t);return[p.x-p.dy*(e.hw+4)*s,p.y+p.dx*(e.
 const ROBA=['#d8553f','#3f74b5','#e2b13c','#5b8f5a','#8d5a93','#eee7da','#30363f','#e98a5c'],PELL=['#f0c9a4','#c98f62','#8a5a3a','#e5b48c'],CABELL=['#2a1c14','#6a4526','#c79a4b','#8b8b8b','#111'];
 const creaGent=(x,y,ex)=>{const g={x,y,a:random()*6,v:34+random()*22,ph:random()*6,t:0,e:'va',roba:tria(ROBA),pell:tria(PELL),cab:tria(CABELL),vx:0,vy:0,dir:random()<.5?1:-1,s:0,...ex};if(!g.via)g.lliga=1;gent.push(g);return g};
 // Saltar una tanca: s'avança poc a poc fins a l'altra banda. Retorna true mentre dura
-const salta=(o,dt)=>{if(!(o.salt>0))return false;o.salt-=dt;o.x+=o.sx*dt;o.y+=o.sy*dt;return true};
-const potSaltar=(o,x0,y0,a,t)=>{if(enTanca(x0,y0)==enTanca(o.x,o.y))return false;const x=x0+cos(a)*30,y=y0+sin(a)*30;o.x=x0;o.y=y0;if(topa(x,y,8)||enTanca(x,y)==enTanca(x0,y0))return false;o.salt=o.salt0=t;o.sx=(x-x0)/t;o.sy=(y-y0)/t;return true};
+const salta=(o,dt)=>{if(!(o.salt>0))return false;o.salt-=dt;const u=1-max(0,o.salt)/o.salt0,A=max(0,o.sd-3),B=o.sd+4,k=(u<.24?A*u/.24:u<.6?lerp(A,B,(u-.24)/.36):lerp(B,30,(u-.6)/.4))/30;o.x=o.x0+o.sx*k;o.y=o.y0+o.sy*k;return true};
+// La tanca es comença a saltar una passa abans de tocar-la, i es cau a l'altra banda. Si no hi ha lloc per caure, atura
+const potSaltar=(o,x0,y0,a,t)=>{if(o.x==x0&&o.y==y0)return false;const d=enTanca(x0,y0),toca=d!=enTanca(o.x,o.y);if(!toca&&d==enTanca(x0+cos(a)*9,y0+sin(a)*9))return false;const x=x0+cos(a)*30,y=y0+sin(a)*30;if(topa(x,y,8)||enTanca(x,y)==d){if(toca){o.x=x0;o.y=y0}return false}let q=1;while(q<18&&enTanca(x0+cos(a)*q,y0+sin(a)*q)==d)q++;o.sd=q;o.salt=o.salt0=t;o.x=o.x0=x0;o.y=o.y0=y0;o.sx=x-x0;o.sy=y-y0;return true};
 const mouPeu=(o,dx,dy,r=8)=>{o.x+=dx;o.y+=dy;const h=topa(o.x,o.y,r);if(h){o.x+=h.nx*h.f;o.y+=h.ny*h.f}
  for(const c of cotxes)if(abs(c.x-o.x)<44&&abs(c.y-o.y)<44)for(const p of[-c.o,0,c.o]){const x=c.x+cos(c.a)*p,y=c.y+sin(c.a)*p,ex=o.x-x,ey=o.y-y,d=hypot(ex,ey)||1,f=c.r+r-2-d;if(f>0){o.x+=ex/d*f;o.y+=ey/d*f;const v=hypot(c.vx,c.vy);if(v>75&&(c.vx*ex+c.vy*ey)/d>45)return c}}return null};
 function pasGent(g,dt){
@@ -743,7 +745,7 @@ function pas(dt){temps+=dt;if(S.vc)pujaOferta(dt);
  xocs();for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);if(!G.pausa){llei(dt);helicopter(dt)}encarrec(dt)}
  for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);poblacio(dt);
  let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
- const v=hypot(o.vx||0,o.vy||0),b=clamp(Math.sqrt(W*H)/820,.6,1.6)*(G.on&&!P.car?1.2:1)/(1+.42*min(1,v/500)),k=1-exp(-4.5*dt);
+ const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),b=(G.on&&!P.car?max(1.3,b0*1.75):b0)/(1+.42*min(1,v/500)),k=1-exp(-4.5*dt);
  cam.x+=(o.x+(P.car||!G.on?(o.vx||0)*.36:0)-cam.x)*k;cam.y+=(o.y+(P.car||!G.on?(o.vy||0)*.36:0)-cam.y)*k;cam.z+=(b-cam.z)*(1-exp(-1.8*dt));cam.s*=exp(-9*dt)}
 
 /* ========== 16. Dibuix de cada fotograma ========== */
@@ -763,7 +765,7 @@ const llarga=q=>{const p=dec(q),ac=[0];for(let i=1;i<p.length;i++)ac.push(ac[i-1
 const VAGO=(()=>{const c=llenc(200*2,34*2),g=c.getContext('2d');g.scale(2,2);rr(g,1,1,198,32,5);g.fillStyle='#f1f2f3';g.fill();g.fillStyle='#d9402f';g.fillRect(1,3,198,4);g.fillRect(1,27,198,4);g.fillStyle='#cfd3d6';g.fillRect(14,11,172,12);g.fillStyle='#8d959b';for(const x of[26,86,146])g.fillRect(x,12,30,10);return c})();
 function decorat(dins){AUTM.forEach((l,j)=>{const n=floor(l.L/620);for(let i=0;i<n;i++){const v=330+(i*37+j*13)%5*0,p=punt(l,(i*620+(i*i*97)%300+temps*v)%l.L);if(!dins(p,60)||(i*7+j)%5==0)continue;const w=viaProp(p.x,p.y,91);if(w&&w.d<w.e.hw+34)continue;const t=['ber','fur','pop','gt','ber','fur','pick'][(i+j)%7],m=TIPUS[t],o=(i%2?17:-17);X.save();X.translate(p.x-p.dy*o,p.y+p.dx*o);X.rotate(atan2(p.dy,p.dx));X.drawImage(sprCotxe(t,COLORS[(i*3+j)%10][0]),-m.L/2-5,-m.W/2-5,m.L+10,m.W+10);X.restore()}})}
 function trens(dins){TRM.forEach((l,j)=>{const cap=(temps*430+j*17000)%(l.L+16000);for(let k=0;k<6;k++){let t=cap-k*204;if(t<0||t>l.L)continue;if(j)t=l.L-t;const p=punt(l,t);if(!dins(p,130))continue;X.save();X.translate(p.x,p.y);X.rotate(atan2(p.dy,p.dx));X.drawImage(VAGO,-100,-17,200,34);X.restore()}})}
-function dibPersona(o,roba,pell,cab,gorra){X.save();X.translate(o.x,o.y);if(o.salt>0){const k=sin(PI*o.salt/o.salt0);X.fillStyle='#10182a50';X.beginPath();X.ellipse(4+k*12,4+k*14,9,7,0,0,7);X.fill();X.scale(1+k*.4,1+k*.4)}const t=o.e=='terra'||o.terra>0;X.fillStyle='#10182a50';X.beginPath();X.ellipse(4,4,9,7,0,0,7);X.fill();X.rotate(o.a);const q=t?0:sin(o.ph)*5*(o.v===0?0:1);
+function dibPersona(o,roba,pell,cab,gorra){X.save();X.translate(o.x,o.y);X.scale(.75,.75);if(o.salt>0){const k=sin(PI*o.salt/o.salt0);X.fillStyle='#10182a50';X.beginPath();X.ellipse(4+k*12,4+k*14,9,7,0,0,7);X.fill();X.scale(1+k*.4,1+k*.4)}const t=o.e=='terra'||o.terra>0;X.fillStyle='#10182a50';X.beginPath();X.ellipse(4,4,9,7,0,0,7);X.fill();X.rotate(o.a);const q=t?0:sin(o.ph)*5*(o.v===0?0:1);
  X.lineCap='round';if(t){X.strokeStyle='#2b3340';X.lineWidth=4.5;X.beginPath();X.moveTo(-4,-3);X.lineTo(-16,-5);X.moveTo(-4,3);X.lineTo(-16,6);X.stroke();X.strokeStyle=pell;X.lineWidth=3.5;X.beginPath();X.moveTo(0,-6);X.lineTo(6,-13);X.moveTo(0,6);X.lineTo(5,13);X.stroke()}
  else{X.strokeStyle='#2b3340';X.lineWidth=5;X.beginPath();X.moveTo(-1,-3);X.lineTo(q,-3);X.moveTo(-1,3);X.lineTo(-q,3);X.stroke();X.strokeStyle=pell;X.lineWidth=3.6;X.beginPath();X.moveTo(0,-7.5);X.lineTo(3-q,-8);X.moveTo(0,7.5);X.lineTo(3+q,8);X.stroke();if(o.rob){X.beginPath();X.moveTo(2,-6);X.lineTo(12,-3);X.moveTo(2,6);X.lineTo(12,3);X.stroke()}}
  X.fillStyle=roba;X.strokeStyle='#0d1014a0';X.lineWidth=1;X.beginPath();X.ellipse(0,0,5,8.8,0,0,7);X.fill();X.stroke();X.fillStyle=pell;X.beginPath();X.arc(1.4,0,4.6,0,7);X.fill();X.fillStyle=gorra||cab;X.beginPath();X.arc(.2,0,4.7,gorra?0:.9,gorra?7:5.4);X.fill();X.restore()}
