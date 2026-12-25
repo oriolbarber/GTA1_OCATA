@@ -139,7 +139,16 @@ const pQ=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;uniform vec4 uQ;uniform
 // Partícules, focus i halos: disc suau, con de llum o fum
 const pB=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;layout(location=1)in vec4 aX;layout(location=2)in vec4 aC;layout(location=3)in vec3 aE;out vec2 U;out vec4 K0;flat out float M;void main(){vec2 q=aP*2.-1.;U=q;K0=aC;M=aE.z;vec2 d=q*vec2(aX.w,aE.y);if(M>.5&&M<1.5)d.x=(q.x*.5+.5)*aX.w;float c=cos(aE.x),s=sin(aE.x);gl_Position=pr(vec3(aX.xy+vec2(d.x*c-d.y*s,d.x*s+d.y*c),aX.z));}`,
 `${CAP}uniform sampler2D uSo;in vec2 U;in vec4 K0;flat in float M;out vec4 o;void main(){float a;if(M<.5){float r=length(U);a=max(0.,1.-r);a*=a;}else if(M<1.5){float x=U.x*.5+.5;float w=.10+.90*x;float y=abs(U.y)/w;a=smoothstep(1.,.25,y)*smoothstep(0.,.10,x)*pow(1.-x,1.25)*1.35;}else{float r=length(U);a=smoothstep(1.,.2,r+(texture(uSo,U*.09+K0.a).g-.5)*.9);}o=K0*a;}`);
-if(!pS||!pF||!pT||!pQ||!pB||!pO||!pOF)return null;
+// Ruta: una tira plana damunt del carrer. U = a través (unitats), al llarg, distància al cotxe
+const pR=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;layout(location=1)in vec3 aU;out vec3 U;void main(){U=aU;gl_Position=pr(vec3(aP,.7));}`,
+`${CAP}in vec3 U;out vec4 o;const vec3 R=vec3(1.,.33,.66);
+float vora(float w){float f=fwidth(U.x);return smoothstep(w+f*.7,w-f*.7,abs(U.x));}
+void main(){float on=.5+.5*sin((U.y+uPan.w*260.)*.0165);float k=smoothstep(26.,95.,U.z)*smoothstep(${2600}.,2100.,U.z);float l=vora(24.)-vora(21.2);on=pow(on,3.);vec3 c=mix(R,vec3(1.,.7,.86),l*.4);float a=max(vora(24.)*(.36+.20*on),l*.95);
+ a*=k;o=vec4(c*a,a);}`);
+if(!pS||!pF||!pT||!pQ||!pB||!pO||!pOF||!pR)return null;
+const RUT=(()=>{const va=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,b);for(const[i,n,o]of[[0,2,0],[1,3,8]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,20,o)}return{va,b,d:new Float32Array(10*512)}})(),RW=32;
+function pintaRuta(p){const N=p.length;if(N*10>RUT.d.length)RUT.d=new Float32Array(N*20);const d=RUT.d;for(let i=0,k=0;i<N;i++){const a=p[max(0,i-1)],q=p[i],b=p[min(N-1,i+1)];let ux=q[0]-a[0],uy=q[1]-a[1],vx=b[0]-q[0],vy=b[1]-q[1],l=hypot(ux,uy),m=hypot(vx,vy);if(!l){ux=vx;uy=vy;l=m}if(!m){vx=ux;vy=uy;m=l}ux/=l;uy/=l;vx/=m;vy/=m;let nx=-uy-vy,ny=ux+vx,L=hypot(nx,ny);if(L<.3){nx=-uy;ny=ux;L=1}nx/=L;ny/=L;const w=RW*min(1.5,1/max(.5,abs(-uy*nx+ux*ny)));for(const s of[-1,1]){d[k++]=q[0]+nx*w*s;d[k++]=q[1]+ny*w*s;d[k++]=RW*s;d[k++]=q[2];d[k++]=q[3]}}
+ gl.bindVertexArray(RUT.va);gl.bindBuffer(gl.ARRAY_BUFFER,RUT.b);gl.bufferData(gl.ARRAY_BUFFER,d.subarray(0,N*10),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_STRIP,0,2*N)}
 const quad=(()=>{const va=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return{va,b}})();
 // Mapa d'ombres i bany de llum
 let OM=null,LLB=null;const creaOmbra=n=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(OM){gl.deleteTexture(OM.t);gl.deleteFramebuffer(OM.f)}OM={t,f,n}};
@@ -376,7 +385,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  U(pS);gl.uniform1f(pS.uSpr,0);fixos();mobils(false);if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}
  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);U(pF);mobils(true);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  U(pT);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);for(const[a,b,t]of TB){gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pT.uQ,a*TR,b*TR,TR,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
- gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(B4.k){U(pB);pintaLot(B4)}
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(B4.k){U(pB);pintaLot(B4)}{const r=K.ruta();if(r){U(pR);pintaRuta(r)}}
  // Marques a terra i rètols
  const Q=(t,x,y,z,w,h,a=0,k=1,lit=0)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pQ.uQ,x,y,z,0);gl.uniform3f(pQ.uR,w,h,a);gl.uniform4f(pQ.uK,k,k,k,k);gl.uniform4f(pQ.uM,0,lit,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},A=(m,x,y,z,r,c,k=1,p=1,g=.1,rr=.9)=>{const q=rgb(c);gl.uniform4f(pQ.uQ,x,y,z,0);gl.uniform3f(pQ.uR,2*r,2*r,0);gl.uniform4f(pQ.uK,q[0]/255*k,q[1]/255*k,q[2]/255*k,k);gl.uniform4f(pQ.uM,m,p,g,rr);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
  U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);
@@ -393,7 +402,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
   if(!P.car&&S.enc?.t)for(const c of cotxes)if(c.t==S.enc.t&&!c.gid&&dins(c,40))tri(c.x,c.y,'#cc79a7');const cp=!P.car&&!P.rob&&K.cotxeProp();if(cp)tri(cp.x,cp.y,'#ff5a36');
   if(P.rob){A(1,P.x,P.y,0,24,'#10141a',.8,1,.24,.86);A(1,P.x,P.y,0,24,'#ff5a36',1,1-lim(P.rob.t/.95,0,1),.16,.86)}
   for(const g of gent)if(g.ferit&&!g.llit&&dins(g,40)){const c=G.amb,t=c?.f==g&&c.fase=='cura'?lim(c.tc/4,0,1):0,y=g.y-36*e;E(etiqueta('creu',30,30,q=>{q.fillStyle='#fff';q.strokeStyle='#10141a';q.lineWidth=2;q.beginPath();q.arc(15,15,13,0,7);q.fill();q.stroke();q.strokeStyle='#1f5fae';q.lineWidth=4;q.beginPath();for(let i=0;i<3;i++){const a=i*PI/3+PI/2;q.moveTo(15-cos(a)*8,15-sin(a)*8);q.lineTo(15+cos(a)*8,15+sin(a)*8)}q.stroke()}),g.x,y);if(t)A(1,g.x,y,0,19*e,'#12b886',1,t,.2,.85)}
-  const d=K.guia();if(d){const a=atan2(d.y-P.y,d.x-P.x);E(fletxa(d.col),P.x+cos(a)*88,P.y+sin(a)*88,.96,a)}}
+ }
  gl.depthMask(true);gl.bindVertexArray(null);
  // Feina avançada: un tros de terra o un quadre d'edificis per fotograma, cap on es va
  if(!fets){const ox=lim((o.vx||0)*1.6,-700,700),oy=lim((o.vy||0)*1.6,-700,700),x0=v.x+min(ox,0)-60,x1=v.x+v.w+max(ox,0)+60,y0=v.y+min(oy,0)-60,y1=v.y+v.h+max(oy,0)+60;let fet=false;
