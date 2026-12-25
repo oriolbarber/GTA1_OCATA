@@ -281,7 +281,7 @@ const novaPlaca=()=>String(floor(random()*1e4)).padStart(4,'0')+' '+Array.from({
 /* ========== 3. Desar la partida ========== */
 const CLAU='matriculafalsa.v1';
 const nova=()=>({ec:2,din:1500,venuda:0,vc:null,gar:[],casa:0,prop:[],viu:'casa',enc:null,pas:0,millors:{}});
-let S=nova(),CFG={so:true,volant:'joystick',botons:'normal',tema:'auto',mida:'petita',dalt:false,hora:'cicle'};
+let S=nova(),CFG={so:true,volant:'joystick',botons:'normal',tema:'auto',mida:'petita',dalt:false,hora:'cicle',vista:'inclinada'};
 try{const d=JSON.parse(localStorage.getItem(CLAU));if(d){if(d.S&&!(d.S.ec>=2)){localStorage.setItem(CLAU+'.abans',JSON.stringify(d));/* partida d'abans dels preus de l'any 2000 */d.S.din=round((d.S.din||0)*25);d.S.enc=null;d.S.ec=2}S={...S,...d.S};CFG={...CFG,...d.CFG}}}catch{}
 const desa=()=>{try{localStorage.setItem(CLAU,JSON.stringify({S,CFG}))}catch{}};
 
@@ -482,7 +482,7 @@ for(const e of ARES){const q=punt(e,e.L/2);if(e.cl!='s'||q.y<16892-(q.x-10542)*.
 // Els cotxes de luxe (luxe:1) són al port esportiu. Per la resta del poble se'n veu algun de tant en tant
 const modelLuxe=()=>S.enc?.t&&TIPUS[S.enc.t].luxe&&random()<.3?S.enc.t:CATALEG.atzar(LUXE);
 const modelAtzar=()=>{if(S.enc?.t&&!TIPUS[S.enc.t].luxe&&random()<.1)return S.enc.t;const r=random();return r<.05?'taxi':r<.065?modelLuxe():CATALEG.atzar(NORMALS)};
-const vistaR=()=>hypot(W,H)/2/cam.z+90;
+const vistaR=()=>hypot(W,H)/2/cam.z*(typeof MON!='undefined'&&MON?.REL.inc?1.4:1)+90;
 
 /* ========== 8. So ========== */
 let AC,mot,sir,soroll,mestre;
@@ -814,14 +814,14 @@ function dibuixa(){
 // mon3d.js dibuixa la ciutat amb WebGL2. Si el navegador no en té, es fa servir dibuixa(), de dalt.
 // Tot el que es vegi al món s'ha d'afegir a mon3d.js; aquí només hi ha l'accés a l'estat.
 let MON=null;const cv3=$('#joc3');
-function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,TERRA,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,
+function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,alcada,graella:RLL&&{nx:RLL.nx,ny:RLL.ny,pas:RLL.pas,z:ALTG},NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,TERRA,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,
  estat:()=>({P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fums,W,H,DPR}),sprCotxe:c=>sprCotxe(c.t,c.col,c.tun),
  icona:z=>{const w=ampleZ(z,12)+3;return{w:2*w,h:30,f:g=>pintaIco(g,z,w,15,12)}},
  ruta:()=>G.on?rutaTerra():null,
  autopista:f=>AUTM.forEach((l,j)=>{const n=floor(l.L/620);for(let i=0;i<n;i++){const p=punt(l,(i*620+(i*i*97)%300+temps*330)%l.L);if((i*7+j)%5==0)continue;if(abs(p.x-cam.x)>1600||abs(p.y-cam.y)>1600)continue;const w=viaProp(p.x,p.y,91);if(w&&w.d<w.e.hw+34)continue;const o=i%2?17:-17;f(p.x-p.dy*o,p.y+p.dx*o,atan2(p.dy,p.dx),['ber','fur','pop','gt','ber','fur','pick'][(i+j)%7],COLORS[(i*3+j)%10][0])}}),
  vagons:f=>TRM.forEach((l,j)=>{const cap=(temps*430+j*17000)%(l.L+16000);for(let k=0;k<6;k++){let t=cap-k*204;if(t<0||t>l.L)continue;if(j)t=l.L-t;const p=punt(l,t);f(p.x,p.y,atan2(p.dy,p.dx))}})});
  cv3.hidden=!MON;cv.hidden=!!MON}
-let perdut=false;cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();perdut=true});cv3.addEventListener('webglcontextrestored',()=>{perdut=false;engega3D()});
+let perdut=false;cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();perdut=true});cv3.addEventListener('webglcontextrestored',()=>{perdut=false;engega3D();aplica()});
 try{engega3D()}catch(e){console.error(e);MON=null;cv3.hidden=true;cv.hidden=false}
 const pintaMon=()=>{if(perdut)return;MON?MON.dibuixa():dibuixa()};
 
@@ -1038,7 +1038,7 @@ function passaPartida(m){const app=window.AppJoc,boto=(t,fn)=>{const b=document.
 function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa=true;neteja();M.hidden=false;M.innerHTML='';pagina('Menú',m=>{
  entrada(m,'Com es juga','Controls i policia',()=>pagina('Com es juga',`<h3>L'objectiu</h3><p>Fes diners i queda't els cotxes que t'agradin. Pots córrer curses al carrer, pagar la inscripció dels circuits de les afores o vendre cotxes a la ferralla, que alguns dies busca models concrets.</p><h3>Cotxes robats</h3><p>Primer denuncien el <b>color</b>. Si la policia et té a prop una estona, també llegeix la <b>matrícula</b>, xifra a xifra. Cada taller fa coses diferents: les icones del mapa diuen on pinten, on tunegen i on canvien matrícules. Per desar el cotxe calen totes dues coses noves.</p><h3>Informació i tuning</h3><p>Davant d'un cotxe, toca <b>Info</b> per veure'n la fitxa abans de robar-lo. Als tallers que tunegen pots provar totes les peces en 3D abans de pagar-les. Els pneumàtics, la suspensió, l'escapament, el turbo i el motor canvien com va el cotxe; la resta és estètica, però en puja el preu de venda.</p><h3>Entre les cases</h3><p>Els cotxes no hi passen, ni els de la policia. A peu sí: salta la tanca, que costa un moment. És una bona manera d'escapar-te.</p><h3>Gasolina</h3><p>El cotxe gasta quan acceleres, menys a les curses. Atura't en una benzinera i toca Omplir. Trigues uns segons, també si et persegueixen. Amb el dipòsit buit, gairebé no corre.</p><h3>Si et persegueixen</h3><p>Si ningú et veu robar o atropellar, no passa res. Hi ha fins a cinc estrelles: amb una o dues ve la policia municipal, amb tres o quatre els Mossos d'Esquadra i amb cinc la Guàrdia Civil amb helicòpter. Amaga't darrere els edificis: quan fan pampallugues, t'estan perdent. Si t'aturen, perds el cotxe robat i pagues una multa. Els del garatge no els perds mai.</p><h3>Ferits</h3><p>Un atropellament o un xoc fort deixa ferits a terra, i l'ambulància ve a salvar-los. Els lleus es refan allà mateix i els greus van a l'hospital. No la pots robar, i si li barres el pas trigarà més.</p><h3>Cases i garatges</h3><p>Pots comprar una casa a cada barri i sis garatges. A les cases també t'hi amagues, i la partida comença a l'última on has entrat. La casa de Josep Irla la pots vendre: de pressa, per un 20 % menys; si esperes, l'oferta va pujant.</p><h3>Diners</h3><p>Els preus són com els de l'any 2000. Pels cotxes robats et donen la meitat del que valen, i encara menys si estan denunciats. Ningú no paga més de 60.000 € per un, tret dels encàrrecs.</p><h3>Teclat</h3><p>Fletxes o WASD per moure't. Espai: fre de mà. E, F i G: accions. M: mapa.</p>`));
  entrada(m,'Conducció','Joystick, fletxes i mida dels botons',()=>pagina('Conducció',m=>{tria2(m,'Al mòbil, condueixes amb','volant',[['joystick','Direcció'],['volant','Volant'],['fletxes','Fletxes'],['palanca','Automàtic']]);tria2(m,'Mida dels botons','botons',[['normal','Normal'],['gran','Gran']]);m.insertAdjacentHTML('beforeend','<p>El joystick surt on poses el dit, a la meitat esquerra. </p><p><b>Direcció:</b> el cotxe gira cap al costat de la pantalla on apuntes.</p><p><b>Volant:</b> el joystick gira a l’esquerra o a la dreta del cotxe.</p><p><b>Fletxes:</b> dos botons per girar.</p><p><b>Automàtic:</b> com Direcció, però accelera sol i sense pedals.</p><p>Amb pedals, pots lliscar del gas al fre sense aixecar el dit, i si llisques del gas al fre de mà, derrapes.</p>')}));
- entrada(m,'Aspecte','Tema, lletra, hora i daltonisme',()=>pagina('Aspecte',m=>{tria2(m,'Tema dels menús','tema',[['auto','Automàtic'],['clar','Clar'],['fosc','Fosc']]);tria2(m,'Mida de lletra','mida',[['petita','Petita'],['gran','Gran']]);tria2(m,'Hora de la ciutat','hora',[['cicle','Va canviant'],['dia','Dia'],['nit','Nit']]);tria2(m,'Marques extra (daltonisme)','dalt',[[false,'No'],[true,'Sí']])}));
+ entrada(m,'Aspecte','Vista, tema, lletra, hora i daltonisme',()=>pagina('Aspecte',m=>{if(MON&&RLL)tria2(m,'Vista de la ciutat','vista',[['inclinada','Inclinada, amb relleu'],['dalt','Des de dalt']]);tria2(m,'Tema dels menús','tema',[['auto','Automàtic'],['clar','Clar'],['fosc','Fosc']]);tria2(m,'Mida de lletra','mida',[['petita','Petita'],['gran','Gran']]);tria2(m,'Hora de la ciutat','hora',[['cicle','Va canviant'],['dia','Dia'],['nit','Nit']]);tria2(m,'Marques extra (daltonisme)','dalt',[[false,'No'],[true,'Sí']])}));
  tria2(m,'So','so',[[true,'Sí'],[false,'No']]);
  if(document.fullscreenEnabled)entrada(m,'Pantalla completa','Entra o surt',()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>avis('Aquí no es pot'))});
  entrada(m,'Passa la partida','A un altre mòbil, ordinador o a l\'app',()=>pagina('Passa la partida',passaPartida));
@@ -1046,7 +1046,9 @@ function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa
  entrada(m,'Sobre el mapa','El Masnou i les fonts',()=>pagina('Sobre el mapa',`<p>Els carrers, els edificis, el port, la platja i les vies són els del Masnou, a escala reduïda. Els tallers, les benzineres, la casa, la ferralla, la comissaria, els circuits, les cases i els garatges en venda són inventats. Els preus de les cases i dels cotxes són orientatius, com els de l'any 2000.</p><h3>Cotxes</h3><p>Les xifres de les fitxes són orientatives. Els models en 3D són una interpretació pròpia. El joc no té cap relació amb les marques.</p><h3>Fonts</h3><p>© Col·laboradors d'OpenStreetMap, amb llicència ODbL (openstreetmap.org/copyright). Overture Maps Foundation. Edificis: Instituto Geográfico Nacional i Microsoft. Pendents dels carrers: a partir del MDT de 5 m © Instituto Geográfico Nacional, CC BY 4.0 scne.es, adaptat.</p>`));
  m.insertAdjacentHTML('beforeend','<p>La partida es desa sola en aquest dispositiu.</p>')},true)}
 $('#bmenu').onclick=obreMenu;
-function aplica(){const d=document.documentElement;d.dataset.tema=CFG.tema;d.dataset.mida=CFG.mida;d.dataset.botons=CFG.botons;if(mestre)mestre.gain.value=CFG.so?.5:0}
+function aplica(){const d=document.documentElement;d.dataset.tema=CFG.tema;d.dataset.mida=CFG.mida;d.dataset.botons=CFG.botons;if(mestre)mestre.gain.value=CFG.so?.5:0;
+ // Relleu real i càmera inclinada (radians), o la vista plana des de dalt
+ const v=RLL&&CFG.vista!='dalt';MON?.vista(v?1:0,v?.5:0)}
 
 /* ========== 20. Controls ========== */
 const tactil=v=>document.body.classList.toggle('tactil',v);tactil(matchMedia('(pointer:coarse)').matches);

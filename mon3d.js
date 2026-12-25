@@ -92,7 +92,12 @@ const texCanvas=(c,t)=>{t=t||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
 const CAP=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
 uniform vec4 uC;uniform vec2 uZ;uniform vec4 uPan;uniform vec3 uSol,uSolC,uCel,uTer;uniform vec4 uOmR;uniform vec4 uJ;`;
-const PROJ=`vec4 pr(vec3 w){float W=1.-w.z/${ALT}.;return vec4((w.xy-uC.xy)*uC.zw,W*uZ.x+uZ.y,W);}`;
+// uRel: alçada del terra sota la càmera, força del relleu, pas de la graella. uInc: sinus i cosinus de la inclinació de la càmera
+const PROJ=`uniform highp sampler2D uAl;uniform vec3 uRel;uniform vec2 uInc;
+float alt(vec2 p){if(uRel.y==0.)return 0.;vec2 q=clamp(p/uRel.z,vec2(0.),vec2(textureSize(uAl,0))-1.001);ivec2 i=ivec2(q);vec2 f=q-vec2(i);
+ return mix(mix(texelFetch(uAl,i,0).r,texelFetch(uAl,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uAl,i+ivec2(0,1),0).r,texelFetch(uAl,i+ivec2(1,1),0).r,f.x),f.y)*uRel.y;}
+vec4 pj(vec3 w,float al,float d){float z=w.z+al-uRel.x,y=w.y-uC.y;float W=max(.12,1.-(y*uInc.x+z*uInc.y)/${ALT}.);return vec4((w.x-uC.x)*uC.z,(y*uInc.y-z*uInc.x)*uC.w,W*(uZ.x+uZ.y/(W-d/${ALT}.)),W);}
+vec4 pr(vec3 w){return pj(w,alt(w.xy),0.);}`;
 const INST=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aL;layout(location=3)in vec2 aU;layout(location=4)in vec4 aK;layout(location=5)in vec4 aT;layout(location=6)in vec4 aS;layout(location=7)in vec4 aC;
 vec3 mon(){vec3 p=aP*aS.xyz;if(aL>12.5&&aL<15.5){float f=p.z*.018;p.xy+=vec2(sin(uPan.w*1.7+aT.x*.03+aP.x*2.),cos(uPan.w*1.3+aT.y*.03+aP.y*2.))*f;}float c=cos(aT.w),s=sin(aT.w);return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z)+aT.xyz;}`;
 const LLUM=`uniform sampler2DShadow uOm;uniform sampler2D uLl,uSo;
@@ -102,8 +107,8 @@ float ombra(vec3 p){vec2 q=(p.xy-uSol.xy/uSol.z*p.z-uOmR.xy)*uOmR.zw+.5;float d=
 float nuvol(vec2 p){return mix(.72,1.,smoothstep(.40,.56,texture(uSo,p*.00021+uPan.w*vec2(.0011,.0006)).b));}
 vec3 fi(vec3 c){c*=1.12;c=(c*(2.2*c+.10))/(c*(2.0*c+.62)+.12);c=pow(clamp(c,0.,1.),vec3(.4545));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.06);vec2 v=gl_FragCoord.xy/uPan.xy-.5;return c*(1.-dot(v,v)*.34);}
 vec3 bany(){return texture(uLl,gl_FragCoord.xy/uPan.xy).rgb*2.6;}`;
-const FORAT=`void forat(vec3 w){if(w.z>uJ.z+24.){vec2 q=(w.xy-uC.xy)/(1.-w.z/${ALT}.)+uC.xy;float d=length(q-uJ.xy);if(d<34.){int i=(int(gl_FragCoord.x)&1)*2+(int(gl_FragCoord.y)&1);float b=i==0?.1:i==3?.35:i==1?.6:.85;if(smoothstep(20.,34.,d)<b)discard;}}}`;
-const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){if(!gl.isContextLost())console.error(gl.getProgramInfoLog(p));return null}const U={p},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;U[a]=gl.getUniformLocation(p,a)}gl.useProgram(p);['uOm','uLl','uSo','uA','uT'].forEach((k,i)=>U[k]&&gl.uniform1i(U[k],i));return U};
+const FORAT=`uniform vec3 uJp;uniform vec2 uInc;void forat(vec3 w){if(w.z>uJ.z+24.&&1./gl_FragCoord.w<uJp.z){vec2 q=(gl_FragCoord.xy/uPan.xy*2.-1.)/uC.zw;float R=uInc.x>0.?78.:34.,d=length(q-uJp.xy);if(d<R){int i=(int(gl_FragCoord.x)&1)*2+(int(gl_FragCoord.y)&1);float b=i==0?.1:i==3?.35:i==1?.6:.85;if(smoothstep(R*.55,R,d)<b)discard;}}}`;
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){if(!gl.isContextLost())console.error(gl.getProgramInfoLog(p));return null}const U={p},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;U[a]=gl.getUniformLocation(p,a)}gl.useProgram(p);['uOm','uLl','uSo','uA','uT','uAl'].forEach((k,i)=>U[k]&&gl.uniform1i(U[k],i));return U};
 // Sòlids. fulla=1: retall amb transparència
 const solid=fulla=>prog(`${CAP}${INST}${PROJ}out vec3 W,N;out vec2 U;out vec4 K0;flat out float L;flat out vec4 S;void main(){vec3 w=mon();W=w;float c=cos(aT.w),s=sin(aT.w);vec3 n=aN/max(aS.xyz,vec3(.001));N=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);U=aU;L=aL;K0=vec4(mix(aK.rgb,aK.rgb*aC.rgb,aK.a),aC.a);S=vec4(aT.xy,aS.w,aT.w);gl_Position=pr(w);}`,
 `${CAP}${LLUM}${FORAT}uniform sampler2DArray uA;uniform sampler2D uT;uniform float uSpr;in vec3 W,N;in vec2 U;in vec4 K0;flat in float L;flat in vec4 S;out vec4 o;
@@ -122,34 +127,41 @@ const pS=solid(0),pF=solid(1);
 const ombraP=f=>prog(`${CAP}${INST}out vec2 U;flat out float L;void main(){vec3 w=mon();vec2 q=(w.xy-uSol.xy/uSol.z*w.z-uOmR.xy)*uOmR.zw;U=aU;L=aL;gl_Position=vec4(q*2.,1.-2.*w.z/${ZM}.,1.);}`,`${CAP}uniform sampler2DArray uA;in vec2 U;flat in float L;void main(){${f?'if(texture(uA,vec3(U,L)).a<.4)discard;':''}}`);
 const pO=ombraP(0),pOF=ombraP(1);
 // Terra i aigua. On el tros és transparent hi ha mar
-const pT=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;uniform vec4 uQ;uniform sampler2D uT;out vec2 U,W;void main(){vec2 w=uQ.xy+aP*uQ.z;W=w;U=(aP*float(textureSize(uT,0).x-4)+2.)/float(textureSize(uT,0).x);gl_Position=pr(vec3(w,0.));}`,
-`${CAP}${LLUM}uniform sampler2D uT;in vec2 U,W;out vec4 o;void main(){vec4 t=texture(uT,U);vec3 V=normalize(vec3(uC.xy-W,${ALT}.));float T=uPan.w;vec4 n1=texture(uSo,W*.0078),n2=texture(uSo,W*.0013+.37);float sh=ombra(vec3(W,1.6))*nuvol(W);vec3 b=bany();vec3 c=vec3(0.);
+const pT=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;uniform vec4 uQ;uniform sampler2D uT;out vec2 U,W;out vec2 G;void main(){vec2 w=uQ.xy+aP*uQ.z;W=w;G=uRel.y==0.?vec2(0.):vec2(alt(w+vec2(60.,0.))-alt(w-vec2(60.,0.)),alt(w+vec2(0.,60.))-alt(w-vec2(0.,60.)))/120.;U=(aP*float(textureSize(uT,0).x-4)+2.)/float(textureSize(uT,0).x);gl_Position=pr(vec3(w,0.));}`,
+`${CAP}${LLUM}uniform sampler2D uT;in vec2 U,W;in vec2 G;out vec4 o;void main(){vec4 t=texture(uT,U);vec3 V=normalize(vec3(uC.xy-W,${ALT}.));float T=uPan.w;vec4 n1=texture(uSo,W*.0078),n2=texture(uSo,W*.0013+.37);float sh=ombra(vec3(W,1.6))*nuvol(W);vec3 b=bany();vec3 c=vec3(0.);
  if(t.a>.004){vec3 a=t.rgb/max(t.a,.004);float ve=smoothstep(.02,.10,a.g-max(a.r,a.b)*.98);a*=a;float d=texture(uSo,W*.031).r;a*=1.+(n1.g-.5)*.30+(n2.b-.5)*mix(.22,.6,ve)+(d-.5)*.22;a=mix(a,a*mix(vec3(1.06,1.,.84),vec3(.80,.98,.92),smoothstep(.38,.62,n2.g)),ve);
-  c=a*(uCel+uSolC*uSol.z*sh+b);}
+  vec3 N=normalize(vec3(-G*2.4,1.));c=a*(uCel*(.75+.25*N.z)+uSolC*max(0.,dot(N,uSol))*sh+b);}
  if(t.a<.996){vec2 q=W*.0052;vec4 w1=texture(uSo,q+T*vec2(.012,.006)),w2=texture(uSo,q*2.3+T*vec2(-.014,.011)),w3=texture(uSo,q*.4-T*.003);vec2 g=(vec2(w1.g,w2.b)+vec2(w2.g,w1.b)-1.)*.95+(vec2(w3.g,w3.b)-.5)*.6;vec3 n=normalize(vec3(g,2.1));float pr=1.-clamp(t.a/.72,0.,1.);
   vec3 a=mix(vec3(.040,.215,.215),vec3(.006,.075,.135),smoothstep(0.,.9,pr));a*=1.+(w3.g-.5)*.8;vec3 R=reflect(-V,n);float br=max(dot(n,normalize(uSol+V)),0.);vec3 k=a*(uCel*1.5+uSolC*.8*sh+b*.5)+uCel*(.10+.9*pow(1.-n.z,1.1))*.8+uSolC*sh*(pow(br,60.)*.05+pow(br,420.)*.4*smoothstep(.45,.7,n1.a));
   float on=pr*4.2-T*.22+w3.b*2.4,es=smoothstep(.86,.97,fract(on))*smoothstep(1.,.985,fract(on))*smoothstep(.45,.0,pr);es*=smoothstep(.45,.62,w2.r*.5+w1.g*.5);es=max(es,smoothstep(.07,.0,pr-.035*sin(T*.9+w3.g*20.))*(.25+.7*w2.g));if(t.a<.02)es=0.;
   k=mix(k,(uCel+uSolC*sh+b)*.78,clamp(es,0.,.9));c=c*t.a+k*(1.-t.a);}
  o=vec4(fi(c),1.);}`);
 // Quadres amb textura o anell (marques a terra, rètols, fletxes)
-const pQ=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;uniform vec4 uQ;uniform vec3 uR;out vec2 U;void main(){U=aP;vec2 d=(aP-.5)*uR.xy;float c=cos(uR.z),s=sin(uR.z);gl_Position=pr(vec3(uQ.xy+vec2(d.x*c-d.y*s,d.x*s+d.y*c),uQ.z));}`,
+const pQ=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;uniform vec4 uQ;uniform vec3 uR;out vec2 U;void main(){U=aP;vec2 d=(aP-.5)*uR.xy;float c=cos(uR.z),s=sin(uR.z);vec3 w=vec3(uQ.xy+vec2(d.x*c-d.y*s,d.x*s+d.y*c),uQ.z);gl_Position=pj(w,alt(uQ.w>.5?uQ.xy:w.xy),uQ.w>.5?0.:4.);}`,
 `${CAP}${LLUM}uniform sampler2D uT;uniform vec4 uK;uniform vec4 uM;in vec2 U;out vec4 o;void main(){if(uM.x<.5){vec4 t=texture(uT,U)*uK;if(uM.y>.5){vec3 c=t.rgb*t.rgb;t.rgb=fi(c*(uCel+uSolC*uSol.z+bany())/max(t.a,.01))*t.a;}o=t;return;}
  vec2 q=U*2.-1.;float r=length(q),w=fwidth(r);if(uM.x<1.5){float a=smoothstep(.5+uM.z/2.+w,.5+uM.z/2.,abs(r-uM.w)+.5)*step(fract(atan(q.x,-q.y)/6.2832+.5),uM.y);o=uK*a;return;}
  float a=smoothstep(1.,.96,r)*(.10+.35*pow(r,6.))+smoothstep(.05,.02,abs(r-.93));float g=fract(atan(q.y,q.x)/6.2832*10.+uPan.w*.12);a+=smoothstep(.045,.02,abs(r-.80))*step(g,.55)*.8;o=uK*min(a,1.);}`);
 // Partícules, focus i halos: disc suau, con de llum o fum
-const pB=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;layout(location=1)in vec4 aX;layout(location=2)in vec4 aC;layout(location=3)in vec3 aE;out vec2 U;out vec4 K0;flat out float M;void main(){vec2 q=aP*2.-1.;U=q;K0=aC;M=aE.z;vec2 d=q*vec2(aX.w,aE.y);if(M>.5&&M<1.5)d.x=(q.x*.5+.5)*aX.w;float c=cos(aE.x),s=sin(aE.x);gl_Position=pr(vec3(aX.xy+vec2(d.x*c-d.y*s,d.x*s+d.y*c),aX.z));}`,
+const pB=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;layout(location=1)in vec4 aX;layout(location=2)in vec4 aC;layout(location=3)in vec3 aE;out vec2 U;out vec4 K0;flat out float M;void main(){vec2 q=aP*2.-1.;U=q;K0=aC;M=aE.z;vec2 d=q*vec2(aX.w,aE.y);if(M>.5&&M<1.5)d.x=(q.x*.5+.5)*aX.w;float c=cos(aE.x),s=sin(aE.x);vec3 w=vec3(aX.xy+vec2(d.x*c-d.y*s,d.x*s+d.y*c),aX.z);gl_Position=pj(w,alt(w.xy),w.z<1.?3.:0.);}`,
 `${CAP}uniform sampler2D uSo;in vec2 U;in vec4 K0;flat in float M;out vec4 o;void main(){float a;if(M<.5){float r=length(U);a=max(0.,1.-r);a*=a;}else if(M<1.5){float x=U.x*.5+.5;float w=.10+.90*x;float y=abs(U.y)/w;a=smoothstep(1.,.25,y)*smoothstep(0.,.10,x)*pow(1.-x,1.25)*1.35;}else{float r=length(U);a=smoothstep(1.,.2,r+(texture(uSo,U*.09+K0.a).g-.5)*.9);}o=K0*a;}`);
 // Ruta: una tira plana damunt del carrer. U = a través (unitats), al llarg, distància al cotxe
-const pR=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;layout(location=1)in vec3 aU;out vec3 U;void main(){U=aU;gl_Position=pr(vec3(aP,.7));}`,
+const pR=prog(`${CAP}${PROJ}layout(location=0)in vec2 aP;layout(location=1)in vec3 aU;out vec3 U;void main(){U=aU;gl_Position=pj(vec3(aP,.7),alt(aP),4.);}`,
 `${CAP}in vec3 U;out vec4 o;const vec3 R=vec3(1.,.33,.66);
 float vora(float w){float f=fwidth(U.x);return smoothstep(w+f*.7,w-f*.7,abs(U.x));}
 void main(){float on=.5+.5*sin((U.y+uPan.w*260.)*.0165);float k=smoothstep(26.,95.,U.z)*smoothstep(${2600}.,2100.,U.z);float l=vora(24.)-vora(21.2);on=pow(on,3.);vec3 c=mix(R,vec3(1.,.7,.86),l*.4);float a=max(vora(24.)*(.36+.20*on),l*.95);
  a*=k;o=vec4(c*a,a);}`);
 if(!pS||!pF||!pT||!pQ||!pB||!pO||!pOF||!pR)return null;
 const RUT=(()=>{const va=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,b);for(const[i,n,o]of[[0,2,0],[1,3,8]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,20,o)}return{va,b,d:new Float32Array(10*512)}})(),RW=32;
-function pintaRuta(p){const N=p.length;if(N*10>RUT.d.length)RUT.d=new Float32Array(N*20);const d=RUT.d;for(let i=0,k=0;i<N;i++){const a=p[max(0,i-1)],q=p[i],b=p[min(N-1,i+1)];let ux=q[0]-a[0],uy=q[1]-a[1],vx=b[0]-q[0],vy=b[1]-q[1],l=hypot(ux,uy),m=hypot(vx,vy);if(!l){ux=vx;uy=vy;l=m}if(!m){vx=ux;vy=uy;m=l}ux/=l;uy/=l;vx/=m;vy/=m;let nx=-uy-vy,ny=ux+vx,L=hypot(nx,ny);if(L<.3){nx=-uy;ny=ux;L=1}nx/=L;ny/=L;const w=RW*min(1.5,1/max(.5,abs(-uy*nx+ux*ny)));for(const s of[-1,1]){d[k++]=q[0]+nx*w*s;d[k++]=q[1]+ny*w*s;d[k++]=RW*s;d[k++]=q[2];d[k++]=q[3]}}
+function pintaRuta(p0){const p=[];p0.forEach((q,i)=>{if(i&&REL.k){const a=p0[i-1],n=min(40,floor(hypot(q[0]-a[0],q[1]-a[1])/40));for(let j=1;j<n;j++)p.push(a.map((v,h)=>lerp(v,q[h],j/n)))}p.push(q)});const N=p.length;if(N*10>RUT.d.length)RUT.d=new Float32Array(N*20);const d=RUT.d;for(let i=0,k=0;i<N;i++){const a=p[max(0,i-1)],q=p[i],b=p[min(N-1,i+1)];let ux=q[0]-a[0],uy=q[1]-a[1],vx=b[0]-q[0],vy=b[1]-q[1],l=hypot(ux,uy),m=hypot(vx,vy);if(!l){ux=vx;uy=vy;l=m}if(!m){vx=ux;vy=uy;m=l}ux/=l;uy/=l;vx/=m;vy/=m;let nx=-uy-vy,ny=ux+vx,L=hypot(nx,ny);if(L<.3){nx=-uy;ny=ux;L=1}nx/=L;ny/=L;const w=RW*min(1.5,1/max(.5,abs(-uy*nx+ux*ny)));for(const s of[-1,1]){d[k++]=q[0]+nx*w*s;d[k++]=q[1]+ny*w*s;d[k++]=RW*s;d[k++]=q[2];d[k++]=q[3]}}
  gl.bindVertexArray(RUT.va);gl.bindBuffer(gl.ARRAY_BUFFER,RUT.b);gl.bufferData(gl.ARRAY_BUFFER,d.subarray(0,N*10),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_STRIP,0,2*N)}
 const quad=(()=>{const va=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return{va,b}})();
+// Relleu: alçades en unitats del joc i vistes (plana, relleu, relleu amb la càmera inclinada)
+const REL={k:0,inc:0},alt=(x,y)=>REL.k?K.alcada(x,y)*8*REL.k:0;
+if(K.graella){const g=K.graella,t=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,g.nx,g.ny,0,gl.RED,gl.FLOAT,Float32Array.from(g.z,v=>v*8));for(const q of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,q,gl.NEAREST);for(const q of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0)}
+const MT=(()=>{const N=8,d=[],p=(i,j)=>d.push(i/N,j/N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){p(i,j);p(i+1,j);p(i,j+1);p(i,j+1);p(i+1,j);p(i+1,j+1)}const va=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return{va,n:d.length/2}})();
+// Cada edifici queda pla, a l'alçada del punt més alt de la seva planta; les parets baixen fins a terra
+const nivEd=e=>max(...e.pts.map(p=>alt(p[0],p[1])));
+const anivella=(M,n0,e)=>{if(!REL.k)return;const h=nivEd(e);for(let i=n0;i<M.n;i++){const f=i*7;if(M.f[f+2]>.5)M.f[f+2]+=h-alt(M.f[f],M.f[f+1])}};
 // Mapa d'ombres i bany de llum
 let OM=null,LLB=null;const creaOmbra=n=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(OM){gl.deleteTexture(OM.t);gl.deleteFramebuffer(OM.f)}OM={t,f,n}};
 let nivell=1;creaOmbra(2048);
@@ -206,7 +218,7 @@ function pista(g,p,v,L,F,P){const cs=CIRC.filter(c=>PISTES[c.p]==p),t=p.k=='cros
  for(const c of cs)if(!t){L(c.path,'#efece2',c.hw*2+18);L(c.path,'#c9301f',c.hw*2+18,[24,24]);L(c.path,'#0003',c.hw*2+3)}for(const c of cs){L(c.path,P(t?'terra':'asfalt'),c.hw*2);if(!t){L(c.path,'#f1eee4c0',c.hw*2-6);L(c.path,P('asfalt'),c.hw*2-11);L(c.path,'#0b0c0f2e',44);L(c.path,'#0b0c0f26',20)}}
  if(t){for(const c of cs){L(c.path,'#5a391a38',52);L(c.path,'#c79a6260',30);for(const o of[-9,9]){g.save();g.translate(o,o*.6);L(c.path,'#4a2e1440',4,[26,9]);g.restore()}}}
  for(const c of cs)quadres(g,c,40,8)}
-function tros(a,b){const k=a+b*200;let c=TROS.get(k);if(c){TROS.delete(k);TROS.set(k,c);return c}let t;if(TROS.size>=70){const q=TROS.keys().next().value;t=TROS.get(q);TROS.delete(q)}
+function tros(a,b){const k=a+b*200;let c=TROS.get(k);if(c){TROS.delete(k);TROS.set(k,c);return c}let t;if(TROS.size>=100){const q=TROS.keys().next().value;t=TROS.get(q);TROS.delete(q)}
  if(pint.width!=PXT)pint.width=pint.height=PXT;const s=(PXT-4)/TR;gp.setTransform(s,0,0,s,2-a*TR*s,2-b*TR*s);pintaTerra(gp,{x:a*TR,y:b*TR,w:TR,h:TR});t=texCanvas(pint,t);TROS.set(k,t);return t}
 
 /* ========== 5. Edificis i tanques ========== */
@@ -258,10 +270,10 @@ function mur(M,a,b,w,h,c,l,s,al=255,z0=0){const L=hypot(b[0]-a[0],b[1]-a[1]);if(
 // Quadrícula d'edificis i murs: la malla de cada quadre es fa el primer cop que s'hi passa a prop
 const QM=512,CEL=new Map(),celAt=(x,y)=>{const k=floor(x/QM)+floor(y/QM)*100;let c=CEL.get(k);if(!c)CEL.set(k,c={e:[],s:[],b:[1e9,1e9,-1e9,-1e9],m:null});return c},eix=(c,x,y)=>{c.b[0]=min(c.b[0],x);c.b[1]=min(c.b[1],y);c.b[2]=max(c.b[2],x);c.b[3]=max(c.b[3],y)},ESP=[];
 for(const e of K.EDIF){if(e.rotul){ESP.push({e,k:''});continue}const c=celAt(e.cx,e.cy);c.e.push(e);eix(c,e.x,e.y);eix(c,e.x+e.w,e.y+e.h)}
-const segC=(a,b,t)=>{const n=max(1,ceil(hypot(b[0]-a[0],b[1]-a[1])/420));for(let i=0;i<n;i++){const p=[lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)],q=[lerp(a[0],b[0],(i+1)/n),lerp(a[1],b[1],(i+1)/n)],c=celAt((p[0]+q[0])/2,(p[1]+q[1])/2);c.s.push([p,q,t]);eix(c,...p);eix(c,...q)}};
+const segC=(a,b,t)=>{const n=max(1,ceil(hypot(b[0]-a[0],b[1]-a[1])/(K.graella?120:420)));for(let i=0;i<n;i++){const p=[lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)],q=[lerp(a[0],b[0],(i+1)/n),lerp(a[1],b[1],(i+1)/n)],c=celAt((p[0]+q[0])/2,(p[1]+q[1])/2);c.s.push([p,q,t]);eix(c,...p);eix(c,...q)}};
 TANCA.forEach((z,i)=>{const t=azar(i,3);for(const r of z.p)r.forEach((a,j)=>segC(a,r[(j+1)%r.length],t))});for(const[l,t]of[[K.AUTO,2],[K.TREN,3]])for(const r of l)r.forEach((a,j)=>segC(a,r[(j+1)%r.length],t));
 const MURS=['#d9cdb4','#c9b797','#e8dfcd','#b9a88c'].map(rgb);
-function fesCel(c){const M=new Malla(4096);for(const e of c.e)edifMalla(M,e);for(const[a,b,t]of c.s){if(t==2){mur(M,a,b,4,9,[196,200,202],LLUENT,40,0,4)}else if(t==3){mur(M,a,b,3.4,11,[150,146,138],C.arrebossat,60)}
+function fesCel(c){const M=new Malla(4096);for(const e of c.e){const n0=M.n;edifMalla(M,e);anivella(M,n0,e)}for(const[a,b,t]of c.s){if(t==2){mur(M,a,b,4,9,[196,200,202],LLUENT,40,0,4)}else if(t==3){mur(M,a,b,3.4,11,[150,146,138],C.arrebossat,60)}
   else if(t<.42)mur(M,a,b,9,15,mescla([88,122,54],[118,140,70],t*2.3),C.tanca,34);else if(t<.72){mur(M,a,b,5,9,MURS[floor(t*97)%4],C.arrebossat,60);mur(M,a,b,6,10.4,fosc(MURS[floor(t*97)%4],1.1),MAT,60,0,9)}else{mur(M,a,b,5,6.5,MURS[floor(t*97)%4],C.arrebossat,60);mur(M,a,b,6.5,14,[82,116,52],C.tanca,34,255,6.5)}}
  c.m=M.n?M.puja():{n:0}}
 
@@ -331,10 +343,11 @@ const fletxa=col=>etiqueta('f'+col,56,48,g=>{g.translate(24,24);g.lineJoin='roun
 const punta=col=>etiqueta('p'+col,34,30,g=>{g.translate(17,4);g.lineJoin='round';g.beginPath();g.moveTo(-11,0);g.lineTo(11,0);g.lineTo(0,16);g.closePath();g.shadowColor='#000a';g.shadowBlur=9;g.shadowOffsetY=6;g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.shadowColor='#0000';g.fillStyle=col;g.fill()});
 
 /* ========== 10. Fotograma ========== */
-const ZA=(()=>{const wn=1-ZM/ALT,wf=1+30/ALT,b=2/(1/wf-1/wn);return[1-b/wf,b]})(),IDT=[0,0,0,0],IDS=[1,1,1,0],U4=[1,1,1,1];
+const ZA=(()=>{const wn=.12,wf=2.6,b=2/(1/wf-1/wn);return[1-b/wf,b]})(),IDT=[0,0,0,0],IDS=[1,1,1,0],U4=[1,1,1,1];
 let ex=null,qom=[],pend=0;
 function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fums,W,H,DPR}=K.estat();
- const sx=cam.s?(random()-.5)*cam.s:0,cx=cam.x+sx,cy=cam.y+(cam.s?(random()-.5)*cam.s:0),hw=W/2/cam.z,hh=H/2/cam.z,v={x:cx-hw,y:cy-hh,w:2*hw,h:2*hh};
+ const sx=cam.s?(random()-.5)*cam.s:0,cx=cam.x+sx,cy=cam.y+(cam.s?(random()-.5)*cam.s:0),hw=W/2/cam.z,hh=H/2/cam.z,v={x:cx-hw,y:cy-hh,w:2*hw,h:2*hh},si=sin(REL.inc),co=cos(REL.inc),hc=alt(cx,cy);
+ if(REL.k||si){const R=70*REL.k,Y=s=>[-R,R].map(z=>(s*hh*(1-z*co/ALT)+z*si)/max(.35,co+s*hh*si/ALT)),y0=min(...Y(-1)),y1=max(...Y(1)),x1=hw*max(1-(y0*si-R*co)/ALT,1+R/ALT);v.x=cx-x1;v.w=2*x1;v.y=cy+y0;v.h=y1-y0+si*200}
  if(cv.width!=round(W*DPR)||cv.height!=round(H*DPR)){cv.width=round(W*DPR);cv.height=round(H*DPR)}const cw=cv.width,ch=cv.height;
  const dins=(o,m)=>o.x>v.x-m&&o.x<v.x+v.w+m&&o.y>v.y-m&&o.y<v.y+v.h+m;
  // Hora: sol alt de dia, llum daurada cap al tard, lluna de nit
@@ -342,13 +355,14 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  const kz=lerp(lerp(.60,1.05,dau),.75,fn),sl=nrmL([-.55*kz/.6,-.42*kz/.6,1]),sol=mm([1.62,1.43,1.12],[1.75,1.0,.46],[.06,.10,.20]),cel=mm([.25,.33,.47],[.27,.27,.42],[.034,.055,.125]),ter=mm([.22,.19,.16],[.24,.16,.13],[.02,.024,.05]);
  const o=P.car||P,uJ=G.on?[o.x,o.y,o==P?0:4,nivell>0?1:0]:[1e7,1e7,0,nivell>0?1:0];
  // Ombres: finestra que es mou a salts d'un píxel perquè no tremolin
- const mg=90,ew=ceil((v.w+2*mg)/64)*64,eh=ceil((v.h+2*mg)/64)*64,qx=ew/OM.n,qy=eh/OM.n,omr=[round((cx-20)/qx)*qx,round((cy-15)/qy)*qy,1/ew,1/eh];
- const U=p=>{gl.useProgram(p.p);const u=(k,f,...a)=>p[k]&&gl[f](p[k],...a);u('uC','uniform4f',cx,cy,2*cam.z/W,-2*cam.z/H);u('uZ','uniform2f',...ZA);u('uPan','uniform4f',cw,ch,n,CALM?20:temps);u('uSol','uniform3f',...sl);u('uSolC','uniform3f',...sol);u('uCel','uniform3f',...cel);u('uTer','uniform3f',...ter);u('uOmR','uniform4f',...omr);u('uJ','uniform4f',...uJ)};
+ const mg=90,ew=ceil((v.w+2*mg)/64)*64,eh=ceil((v.h+2*mg)/64)*64,qx=ew/OM.n,qy=eh/OM.n,omr=[round((v.x+v.w/2-20)/qx)*qx,round((v.y+v.h/2-15)/qy)*qy,1/ew,1/eh];
+ const U=p=>{gl.useProgram(p.p);const u=(k,f,...a)=>p[k]&&gl[f](p[k],...a);u('uC','uniform4f',cx,cy,2*cam.z/W,-2*cam.z/H);u('uZ','uniform2f',...ZA);u('uPan','uniform4f',cw,ch,n,CALM?20:temps);u('uSol','uniform3f',...sl);u('uSolC','uniform3f',...sol);u('uCel','uniform3f',...cel);u('uTer','uniform3f',...ter);u('uOmR','uniform4f',...omr);u('uJ','uniform4f',...uJ);u('uRel','uniform3f',hc,REL.k,K.graella?K.graella.pas:1);u('uInc','uniform2f',si,co);
+  {const y=uJ[1]-cy,z=uJ[2]+(G.on?alt(uJ[0],uJ[1]):0)-hc,w=1-(y*si+z*co)/ALT;u('uJp','uniform3f',(uJ[0]-cx)/w,(y*co-z*si)/w,w)}};
 
  /* --- Què es veu --- */
  for(const k in PL)PL[k].k=0;B1.k=B2.k=B3.k=B4.k=0;solts=[];
  const cel1=[];let fets=0;for(let b=floor((v.y-250)/QM);b<=floor((v.y+v.h+250)/QM);b++)for(let a=floor((v.x-250)/QM);a<=floor((v.x+v.w+250)/QM);a++){const c=CEL.get(a+b*100);if(c&&c.b[2]>v.x-110&&c.b[0]<v.x+v.w+50&&c.b[3]>v.y-110&&c.b[1]<v.y+v.h+50){if(!c.m){fesCel(c);fets++}cel1.push(c.m)}for(const o of GFIX.get(a+b*100)||[])if(dins(o,90)){const q=o.b?sin(temps*.9+o.x)*.03:0;inst(PL[o.p],o.x,o.y,o.b?sin(temps*1.1+o.y)*1.1-1:0,o.r+q,o.s,o.s,o.s,o.c)}}
- for(const s of ESP)if(xoc(s.e,v,110)){const k=[s.e.z,s.e.n,s.e.sos].join();if(s.k!=k){if(s.m){gl.deleteBuffer(s.m.vb);gl.deleteVertexArray(s.m.va)}const M=new Malla(2048);edifMalla(M,s.e);const w=s.e.rt||(s.e.rotul.length>7?290:150);M.capsa(s.e.cx,s.e.cy,altE(s.e)+3,w*.66,min(48,(s.e.rt||300)*2.3/s.e.rotul.length)*.92,3,s.e.ra,fosc(rgb(s.e.sos),.62));s.m=M.puja();s.k=k}cel1.push(s.m)}
+ for(const s of ESP)if(xoc(s.e,v,110)){const k=[s.e.z,s.e.n,s.e.sos,REL.k].join();if(s.k!=k){if(s.m){gl.deleteBuffer(s.m.vb);gl.deleteVertexArray(s.m.va)}const M=new Malla(2048);edifMalla(M,s.e);const w=s.e.rt||(s.e.rotul.length>7?290:150);M.capsa(s.e.cx,s.e.cy,altE(s.e)+3,w*.66,min(48,(s.e.rt||300)*2.3/s.e.rotul.length)*.92,3,s.e.ra,fosc(rgb(s.e.sos),.62));anivella(M,0,s.e);s.m=M.puja();s.k=k}cel1.push(s.m)}
  cerca(IA,{x:v.x-60,y:v.y-60,w:v.w+120,h:v.h+120},a=>{if(!dins(a,60))return;if(a.pneu)return inst(PL.pneu,a.x,a.y,0,0,1,1,1);let q=a._e;if(q===undefined){const h=azar(a.x,a.y);q=a._e=a.p?3:[0,1,2][a.v]==1&&h<.25?4:a.v;a._r=h*6.283;a._c=mescla([232,240,222],[255,246,214],azar(a.y,a.x)).map(c=>c*(.86+.28*h))}
   const r=a.r*(q==4?.62:q==3?1.75:1.3),z=a.z*(q==4?1.6:q==3?1.25:1.18);inst(PL['f_arbre'+q],a.x,a.y,0,a._r,r,r,z,a._c);inst(PL['arbre'+q],a.x,a.y,0,a._r,r,r,z)});
  for(const o of PNEUS)if(dins(o,30))inst(PL.pneu,o.x,o.y,0,0,1,1,1);for(const o of SALTS)if(dins(o,120))inst(PL.salt,o.x,o.y,0,o.a,1,1,1);
@@ -384,12 +398,12 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,OM.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B2.k?LLB.t:negre);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,blanc);
  U(pS);gl.uniform1f(pS.uSpr,0);fixos();mobils(false);if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}
  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);U(pF);mobils(true);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
- U(pT);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);for(const[a,b,t]of TB){gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pT.uQ,a*TR,b*TR,TR,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ U(pT);gl.bindVertexArray(REL.k||si?MT.va:quad.va);gl.activeTexture(gl.TEXTURE4);for(const[a,b,t]of TB){gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pT.uQ,a*TR,b*TR,TR,0);REL.k||si?gl.drawArrays(gl.TRIANGLES,0,MT.n):gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(B4.k){U(pB);pintaLot(B4)}{const r=K.ruta();if(r){U(pR);pintaRuta(r)}}
  // Marques a terra i rètols
- const Q=(t,x,y,z,w,h,a=0,k=1,lit=0)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pQ.uQ,x,y,z,0);gl.uniform3f(pQ.uR,w,h,a);gl.uniform4f(pQ.uK,k,k,k,k);gl.uniform4f(pQ.uM,0,lit,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},A=(m,x,y,z,r,c,k=1,p=1,g=.1,rr=.9)=>{const q=rgb(c);gl.uniform4f(pQ.uQ,x,y,z,0);gl.uniform3f(pQ.uR,2*r,2*r,0);gl.uniform4f(pQ.uK,q[0]/255*k,q[1]/255*k,q[2]/255*k,k);gl.uniform4f(pQ.uM,m,p,g,rr);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+ const Q=(t,x,y,z,w,h,a=0,k=1,lit=0)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pQ.uQ,x,y,z,1);gl.uniform3f(pQ.uR,w,h,a);gl.uniform4f(pQ.uK,k,k,k,k);gl.uniform4f(pQ.uM,0,lit,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},A=(m,x,y,z,r,c,k=1,p=1,g=.1,rr=.9)=>{const q=rgb(c);gl.uniform4f(pQ.uQ,x,y,z,0);gl.uniform3f(pQ.uR,2*r,2*r,0);gl.uniform4f(pQ.uK,q[0]/255*k,q[1]/255*k,q[2]/255*k,k);gl.uniform4f(pQ.uM,m,p,g,rr);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
  U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);
- for(const s of ESP)if(s.m&&xoc(s.e,v,60)){const e=s.e,w=e.rt||(e.rotul.length>7?290:150),h=min(48,(e.rt||300)*2.3/e.rotul.length);let a=e.ra%(2*PI);if(a>PI)a-=2*PI;if(a<-PI)a+=2*PI;if(abs(a)>PI/2)a+=PI;const t=etiqueta('r'+e.rotul+w,w,h*1.2,(g,W,H)=>{g.fillStyle='#fff';g.font=`800 ${h}px ${FNT}`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#0008';g.shadowBlur=4;g.shadowOffsetY=3;g.fillText(e.rotul,W/2,H/2+h*.05,W*.86)},2);Q(t.t,e.cx,e.cy,altE(e)+6.8,t.w*.7,t.h*.7,a,1,n>.3?0:1)}
+ for(const s of ESP)if(s.m&&xoc(s.e,v,60)){const e=s.e,w=e.rt||(e.rotul.length>7?290:150),h=min(48,(e.rt||300)*2.3/e.rotul.length);let a=e.ra%(2*PI);if(a>PI)a-=2*PI;if(a<-PI)a+=2*PI;if(abs(a)>PI/2)a+=PI;const t=etiqueta('r'+e.rotul+w,w,h*1.2,(g,W,H)=>{g.fillStyle='#fff';g.font=`800 ${h}px ${FNT}`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#0008';g.shadowBlur=4;g.shadowOffsetY=3;g.fillText(e.rotul,W/2,H/2+h*.05,W*.86)},2);Q(t.t,e.cx,e.cy,altE(e)+6.8+(REL.k?nivEd(e)-alt(e.cx,e.cy):0),t.w*.7,t.h*.7,a,1,n>.3?0:1)}
  const ZN=G.on&&!G.cursa?K.ZONES.filter(o=>dins(o,120)&&o.k!='comi'):[];for(const o of ZN){A(2,o.x,o.y,.8,o.r+(CALM?0:sin(temps*3)*2),mixB(o.col),.95)}
  if(G.cursa){const q=G.cursa.pts[P.car.cp],fi=P.car.cp==G.cursa.pts.length-1;if(q){const r=(G.cursa.d.hw||96)+6;A(2,q.x,q.y,.9,r,fi?'#ffffff':'#ff8a2a',1);A(1,q.x,q.y,.9,r,fi?'#ffffff':'#ff7a1a',.9,1,.08,.93)}}
  if(G.on&&!P.car&&!(P.terra>0))A(1,P.x,P.y,.9,17,'#ffffff',.75,1,.10,.9);if(G.heli&&!G.heli.fora)A(1,G.heli.x,G.heli.y,1,170,G.heli.veu?'#ff4a38':'#fff3bf',.55,1,.025,.96);
@@ -406,9 +420,9 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  gl.depthMask(true);gl.bindVertexArray(null);
  // Feina avançada: un tros de terra o un quadre d'edificis per fotograma, cap on es va
  if(!fets){const ox=lim((o.vx||0)*1.6,-700,700),oy=lim((o.vy||0)*1.6,-700,700),x0=v.x+min(ox,0)-60,x1=v.x+v.w+max(ox,0)+60,y0=v.y+min(oy,0)-60,y1=v.y+v.h+max(oy,0)+60;let fet=false;
-  if(pend^=1)a:for(let b=floor(y0/TR);b<=floor(y1/TR);b++)for(let a=floor(x0/TR);a<=floor(x1/TR);a++)if(!TROS.has(a+b*200)&&TROS.size<70+1){tros(a,b);fet=true;break a}
+  if(pend^=1)a:for(let b=floor(y0/TR);b<=floor(y1/TR);b++)for(let a=floor(x0/TR);a<=floor(x1/TR);a++)if(!TROS.has(a+b*200)&&TROS.size<100+1){tros(a,b);fet=true;break a}
   if(!fet)b:for(let b=floor(y0/QM);b<=floor(y1/QM);b++)for(let a=floor(x0/QM);a<=floor(x1/QM);a++){const c=CEL.get(a+b*100);if(c&&!c.m){fesCel(c);break b}}}
 }
 const CLARS=new Map(),mixB=h=>{let c=CLARS.get(h);if(!c){const q=mescla(rgb(h),[255,255,255],.22).map(round);CLARS.set(h,c='#'+q.map(x=>x.toString(16).padStart(2,'0')).join(''))}return c};
-return{info:()=>{let t=0,m=0;for(const c of CEL.values())if(c.m)t+=c.m.n,m++;return{cel:m,vertexs:t,plantilles:Object.values(PL).filter(p=>p.k).map(p=>p.nom+':'+p.k+'x'+p.n).join(' ')}},dibuixa,tros,TROS,get nivell(){return nivell},baixa(){if(nivell>0){nivell=0;creaOmbra(1024);PXT=384;TROS.forEach(t=>gl.deleteTexture(t));TROS.clear();return true}return false}};
+return{REL,vista(k,inc){if(k!=REL.k)for(const c of CEL.values())if(c.m){if(c.m.n){gl.deleteBuffer(c.m.vb);gl.deleteVertexArray(c.m.va)}c.m=null}REL.k=k;REL.inc=inc},info:()=>{let t=0,m=0;for(const c of CEL.values())if(c.m)t+=c.m.n,m++;return{cel:m,vertexs:t,plantilles:Object.values(PL).filter(p=>p.k).map(p=>p.nom+':'+p.k+'x'+p.n).join(' ')}},dibuixa,tros,TROS,get nivell(){return nivell},baixa(){if(nivell>0){nivell=0;creaOmbra(1024);PXT=384;TROS.forEach(t=>gl.deleteTexture(t));TROS.clear();return true}return false}};
 };

@@ -1,5 +1,5 @@
 # Genera relleu.js: alçades reals del Masnou, en una graella de 20 m i al llarg de cada carrer.
-# Ús: python3 relleu.py CARPETA_DEL_JOC   (cal numpy, scipy i node). Es torna a fer si canvien els carrers de mapa.js.
+# Ús: python3 relleu.py CARPETA_DEL_JOC   (cal numpy, scipy, shapely i node). Es torna a fer si canvien els carrers de mapa.js.
 # Font: MDT 5 m de l'Instituto Geográfico Nacional (Espanya), CC BY 4.0 scne.es
 import json,math,sys,os,subprocess,urllib.request,numpy as np
 from scipy.ndimage import map_coordinates,gaussian_filter
@@ -14,6 +14,14 @@ URL='https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST
 b=urllib.request.urlopen(URL,timeout=90).read();b=b[b.index(b'ncols'):].split(b'\n--wcs')[0].split(b'\n')
 c={l.split()[0].decode():float(l.split()[1]) for l in b[:5]};n0=6 if b[5].lower().startswith(b'nodata') else 5
 A0=np.array(b' '.join(b[n0:]).split(),float).reshape(int(c['nrows']),int(c['ncols']));A0[(A0<-5)|(A0>2000)]=0
+# L'autopista va enfonsada o elevada i els carrers la creuen per ponts i passos: allà el terreny s'interpola amb el dels costats
+from shapely import contains_xy
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+from scipy.interpolate import griddata
+F=unary_union([Polygon(np.cumsum(np.array(r).reshape(-1,2),0)).buffer(0) for g in M['auto'] for r in g[:1]]).buffer(130).simplify(10);V=F.buffer(90)
+r,q=np.mgrid[:A0.shape[0],:A0.shape[1]];X=(c['xllcorner']+(q+.5)*c['cellsize']-LON)*K*E;Y=(LAT-c['yllcorner']-(A0.shape[0]-r-.5)*c['cellsize'])*111320*E
+i=contains_xy(F,X,Y);o=contains_xy(V,X,Y)&~i;A0[i]=griddata((X[o],Y[o]),A0[o],(X[i],Y[i]),method='linear',fill_value=np.nan);A0=np.where(np.isnan(A0),np.nanmean(A0[o]),A0)
 def Z(x,y):
     lo=LON+np.asarray(x,float).ravel()/(K*E);la=LAT-np.asarray(y,float).ravel()/(111320*E)
     return np.clip(map_coordinates(A0,[A0.shape[0]-(la-c['yllcorner'])/c['cellsize']-.5,(lo-c['xllcorner'])/c['cellsize']-.5],order=1,mode='nearest'),0,None)
