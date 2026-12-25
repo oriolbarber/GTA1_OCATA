@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Matrícula falsa</title>
+<meta name="description" content="Joc de cotxes vist des de dalt, ambientat al Masnou.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icona-192.png">
+<link rel="apple-touch-icon" href="icones/icona-apple.png">
+<meta name="theme-color" content="#1b7f95">
+<style>@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2)}
+@media(display-mode:fullscreen){#jugap,#jugap+br{display:none!important}}</style>
+<style>
+:root{color-scheme:light dark;font-size:17px;
+ --paper:light-dark(#ffffff,#10203a);--ink:light-dark(#111418,#f3f6fb);--soft:light-dark(#e8eef7,#1c3154);
+ --blau:#0b4ea2;--viu:#ff5a36;--ok:light-dark(#00664a,#5fe0b4);--mal:light-dark(#b3261e,#ff9d8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tema=clar]{color-scheme:light}:root[data-tema=fosc]{color-scheme:dark}
+:root[data-mida=gran]{font-size:21px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b7f95;overscroll-behavior:none}
+body{font:600 1rem/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--viu);outline-offset:2px}
+[hidden]{display:none!important}
+#joc,#joc3{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* --- Marcadors --- */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button,#hud canvas{pointer-events:auto}
+#esq{position:absolute;left:10px;top:10px;right:176px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.placa{display:inline-flex;align-items:stretch;background:#fff;color:#111418;border-radius:7px;border:2px solid #111418;overflow:hidden;font-weight:700;font-size:1.65rem;line-height:1;white-space:nowrap}
+.placa i{background:#0b4ea2;width:.55em;flex:none}
+.placa b{padding:.16em .35em;font-weight:700}
+.xip{background:#111418e0;color:#fff;border-radius:7px;padding:5px 9px;font-size:1.05rem;line-height:1.2}
+#poli{display:flex;gap:2px;align-items:center;font-weight:700;padding:5px 8px}
+#poli svg{width:27px;height:27px;display:block}#poli span{margin-left:7px}#poli{flex-wrap:wrap;width:max-content;max-width:100%}#poli small{order:9;flex-basis:100%;font-size:.95rem;line-height:1.1}
+#poli.perd svg{animation:pampa .7s steps(2,jump-none) infinite}@keyframes pampa{from{opacity:1}to{opacity:.25}}
+#cot{display:flex;gap:12px;align-items:center;padding:6px 10px}
+.id{position:relative;display:flex;align-items:center;height:34px;opacity:.75}.id.bus{opacity:1}
+.id svg.co{width:52px;height:30px;display:block}.id .mt{display:flex;background:#fff;color:#111418;border-radius:4px;overflow:hidden;font-weight:700;font-size:1.05rem;line-height:1.35;border:2px solid #fff}.id .mt i{background:#0b4ea2;width:7px}.id .mt b{padding:0 5px;min-width:78px;text-align:center}
+.id.bus .mt{border-color:#ff5a36}.id em{position:absolute;right:-8px;top:-5px;width:19px;height:19px;border-radius:50%;background:#ff5a36;color:#111418;font:800 15px/19px Arial;text-align:center}.id em.be{background:#7be0b4}
+.ull{width:30px;height:30px}
+#acc button.ven{background:#fff}
+#car{color:#fff;font-size:1.05rem;padding-left:2px;text-shadow:0 0 3px #000,0 1px 4px #000,0 0 8px #000}
+#font{position:absolute;left:8px;bottom:6px;color:#fff;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+#mapa canvas{touch-action:none}
+#dre{position:absolute;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;flex-direction:row-reverse}
+.rod{width:48px;height:48px;border-radius:12px;background:#111418e0;color:#fff;display:grid;place-items:center}
+.rod svg{width:26px;height:26px}
+#mini{width:104px;height:104px;border-radius:12px;border:3px solid #111418;background:#1b7f95;display:block;cursor:pointer}
+#vel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);text-align:center;color:#fff;background:#111418c8;border-radius:10px;padding:5px 12px 8px}
+#vel b{font-size:1.9rem;line-height:1;font-weight:700}#vel small{font-size:.9rem}
+.barra{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;min-width:84px}.barra i{display:block;height:100%;background:#fff;width:100%}
+#avis{position:absolute;left:50%;top:27%;transform:translate(-50%,0);background:#111418ee;color:#fff;padding:9px 16px;border-radius:10px;font-size:1.3rem;text-align:center;opacity:0;transition:opacity .2s;max-width:86vw;width:max-content}
+#avis.on{opacity:1}
+#gros{position:absolute;left:0;right:0;top:32%;text-align:center;color:#fff;font-weight:800;font-size:6.5rem;line-height:1;-webkit-text-stroke:3px #111418;paint-order:stroke fill}
+#atr{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:#b3261e;color:#fff;border-radius:10px;padding:7px 14px 10px;font-size:1.3rem;text-align:center;width:200px}
+/* --- Controls tàctils --- */
+:root{--t:1}:root[data-botons=gran]{--t:1.18}
+.tac{position:absolute;bottom:20px}
+#zona{position:absolute;left:0;bottom:0;width:50%;height:62%;pointer-events:auto;touch-action:none}body:not(.tactil) #zona{display:none}
+.bt{display:grid;place-items:center;border-radius:18px;background:#111418c4;border:2px solid #ffffffc8;color:#fff;font-size:1.2rem;font-weight:700;touch-action:none;pointer-events:auto}
+.bt.on{background:#ffffffd8;color:#111418}
+.bt svg{width:38px;height:38px}
+#volant{left:14px;display:flex;gap:8px;pointer-events:auto;touch-action:none;padding:8px 0}
+#volant .bt{width:calc(var(--t)*78px);height:calc(var(--t)*92px);pointer-events:none}
+#pedals{right:14px;width:calc(var(--t)*166px + 8px);height:calc(var(--t)*150px + 8px);pointer-events:auto;touch-action:none}
+#pedals .bt{position:absolute;pointer-events:none}
+#gas{width:calc(var(--t)*88px);height:100%;right:0;bottom:0}#fre{width:calc(var(--t)*78px);height:calc(var(--t)*92px);left:0;bottom:0}#ma{width:calc(var(--t)*78px);height:calc(var(--t)*58px);left:0;top:0}
+#ma svg{width:30px;height:30px}
+#joy{left:26px;width:calc(var(--t)*138px);height:calc(var(--t)*138px);border-radius:50%;background:#11141880;border:2px solid #ffffffb0;pointer-events:none;opacity:.7}#joy.on{opacity:1}
+#joy i{position:absolute;left:calc(50% - 28px);top:calc(50% - 28px);width:56px;height:56px;border-radius:50%;background:#ffffffd8}
+#acc{position:absolute;right:14px;bottom:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#acc button{background:#ff5a36;color:#111418;font-weight:700;font-size:1.4rem;min-height:60px;padding:0 20px;border-radius:16px;border:2px solid #111418}
+#acc button+button{background:#fff;min-height:50px;font-size:1.2rem}
+#acc kbd{font:inherit;font-size:.9rem;border:2px solid;border-radius:5px;padding:0 5px;margin-left:8px}
+body.cotxe.tactil #acc{bottom:calc(var(--t)*150px + 42px);right:14px}
+body.cotxe.tactil.joy #acc{bottom:96px;right:14px}
+body:not(.tactil) .tac{display:none!important}body.tactil #acc kbd{display:none}
+body.tactil #vel{bottom:auto;top:126px;left:auto;right:10px;transform:none;width:104px;padding:4px 6px 7px}
+body.tactil #vel .barra{min-width:0}
+#dip{display:flex;align-items:center;gap:5px;margin-top:5px}#dip svg{width:18px;height:18px;flex:none}#dip .barra{flex:1}#ben{background:#ffc53d}#dip.poc{color:#ff8a70}#dip.poc #ben{background:#ff5a36}#dip.poc svg{animation:poc 1s steps(2) infinite}@keyframes poc{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){#dip.poc svg{animation:none}}
+body.tactil .xip{font-size:1rem;padding:4px 8px}body.tactil #avis{top:206px;font-size:1.15rem;padding:7px 13px}
+@media(orientation:landscape){body.tactil #vel{right:178px;top:10px}#esq{right:300px}
+ body.tactil #zona{height:72%}body.tactil #avis{top:auto;bottom:16px;max-width:calc(100vw - var(--t)*304px - 80px);left:calc(50% - 10px)}
+ body.cotxe.tactil:not(.joy) #acc{bottom:10px;right:calc(var(--t)*166px + 34px)}body.cotxe.tactil:has(#acc button) #avis{bottom:84px}body.tactil #atr{top:42%}}
+body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:4px}
+@media(orientation:portrait) and (max-width:430px){#esq .placa{font-size:28px}:root[data-botons=gran]{--t:1.1}:root[data-botons=gran] #joy{width:136px;height:136px;left:12px}}
+#port .pri.alt{background:#fff;font-size:1.25rem;min-height:52px;margin-top:10px}
+/* --- Portada --- */
+#port{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6vh 18px 5vh;background:linear-gradient(#0b4ea2d0,#0b4ea200 45%,#11141800 60%,#111418d0);color:#fff;text-align:center}
+#port h1{margin:0;background:#fff;color:#111418;border:5px solid #111418;border-radius:16px;display:flex;overflow:hidden;font-weight:800;font-size:clamp(2.5rem,11.5vw,5.4rem);line-height:.95;transform:rotate(-2.5deg);box-shadow:0 10px 0 #11141855}
+#port h1 i{background:#0b4ea2;width:.62em;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-style:normal;font-size:.55em;padding-bottom:.25em;flex:none;width:1.3em}
+#port h1 span{padding:.12em .3em .16em}
+#port p{font-size:1.3rem;margin:0 0 14px;text-shadow:0 2px 4px #000a}
+.pri{background:var(--viu);color:#111418;border-radius:14px;min-height:58px;padding:8px 26px;font-size:1.5rem;font-weight:700;border:2px solid #111418}
+/* --- Plafons --- */
+#vel0{position:fixed;inset:0;background:#0b1526a0;display:grid;place-items:center;padding:12px}
+.plafo{background:var(--paper);color:var(--ink);border-radius:18px;width:min(440px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;padding:18px;font-size:1.15rem}
+.plafo h2{margin:0 0 8px;font-size:1.9rem;line-height:1.05;padding-right:44px}
+.plafo p{margin:0 0 12px;font-weight:500}
+.cap{position:relative}.tanca{position:absolute;right:-8px;top:-8px;width:48px;height:48px;font-size:1.8rem}
+.op{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;background:var(--soft);border-radius:12px;padding:8px 14px;margin-top:8px;font-size:1.25rem}
+.op small{display:block;font-weight:500;font-size:1rem}.op b{white-space:nowrap;font-size:1.35rem}
+.op:disabled{opacity:.5;cursor:default}
+.cols{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.cols button{width:46px;height:46px;border-radius:12px;border:3px solid #8a94a3}.cols button[aria-pressed=true]{outline:4px solid var(--viu);outline-offset:1px}
+.fila{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0 10px}
+.si{color:var(--ok)}.no{color:var(--mal)}
+.plafo .pri{width:100%;margin-top:12px}
+.llisca{position:relative;height:58px;border-radius:29px;background:var(--soft);margin-top:10px;display:grid;place-items:center;overflow:hidden;touch-action:none;font-size:1.15rem;padding-left:52px}
+.llisca i{position:absolute;left:4px;top:4px;width:50px;height:50px;border-radius:25px;background:var(--mal);color:var(--paper);display:grid;place-items:center;font-style:normal;font-size:1.5rem;cursor:grab}
+/* --- Fitxa del cotxe i taller en 3D --- */
+#vel0:has(.tl){padding:0;background:#13161b}
+.tl{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#13161b;color:#fff;font-size:1.15rem}
+.tl .esc{position:relative;flex:1;min-height:120px}.tl canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.tl .esc>img{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:min(80%,360px)}
+.tl .dalt{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 10px 0 14px;pointer-events:none}
+.tl h2{margin:0;font-size:1.85rem;line-height:1.05}.tl .dalt p{margin:2px 0 0;font-weight:500;color:#d5dbe3}
+.tl .din{display:flex;gap:8px;align-items:center;font-size:1.4rem;font-weight:700;white-space:nowrap}
+.tl .tanca{position:static;pointer-events:auto;background:#ffffff1c;border-radius:12px;flex:none}
+.tl .baix{background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0;padding:10px 0 12px;max-height:58%;display:flex;flex-direction:column}
+.tl .pes{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;flex:none;touch-action:pan-x;scrollbar-width:none}.tl .pes::-webkit-scrollbar{display:none}
+.tl .pes button{flex:none;min-height:46px;padding:0 15px;border-radius:12px;background:var(--soft);font-size:1.15rem}.tl .pes button[aria-selected=true]{background:var(--blau);color:#fff}
+.tl .cos{overflow-y:auto;touch-action:pan-y;padding:0 14px;min-height:0}.tl .cos p{margin:6px 0;font-weight:500}
+.tl .gr{font-weight:700;margin:4px 0 5px}
+.tl .xs{display:flex;gap:7px;overflow-x:auto;margin:0 -14px 8px;padding:3px 14px;touch-action:pan-x pan-y;scrollbar-width:none}.tl .xs::-webkit-scrollbar{display:none}
+.tl .xs button{flex:none;min-height:50px;padding:4px 13px;border-radius:12px;background:var(--soft);text-align:left;line-height:1.1;border:3px solid transparent}.tl .xs small{display:block;font-weight:500;font-size:.95rem}
+.tl .xs button[aria-pressed=true]{border-color:var(--viu)}.tl .xs button.te small{color:var(--ok);font-weight:700}
+.tl .xs .co{width:50px;border-radius:12px;padding:0;border:3px solid #8a94a3}.tl .xs .co[aria-pressed=true]{border-color:var(--viu);outline:3px solid var(--viu)}
+.dades{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px;margin:2px 0 8px}.dades div{line-height:1.1}.dades b{display:block;font-size:1.65rem;font-weight:700;white-space:nowrap}.dades small{font-size:.95rem;font-weight:500}
+.mesu{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;margin:2px 0 8px}.mesu span{font-weight:500}
+.mesu i{position:relative;display:block;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.mesu u,.mesu s{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.mesu u{background:var(--blau)}.mesu s{background:repeating-linear-gradient(120deg,var(--viu) 0 5px,#ffb199 5px 8px)}
+:root[data-tema=fosc] .mesu u{background:#5b9bff}@media(prefers-color-scheme:dark){:root:not([data-tema=clar]) .mesu u{background:#5b9bff}}
+.tl .peu{padding:6px 14px 0;flex:none;display:flex;gap:8px}.tl .peu:empty{display:none}.tl .peu .pri{flex:1;font-size:1.3rem;min-height:54px;padding:4px 12px}.tl .peu .pri:disabled{opacity:.55}.tl .peu .alt{background:var(--soft);color:var(--ink);border-color:transparent}
+@media(orientation:landscape) and (max-height:620px),(min-width:900px){.tl{flex-direction:row}.tl .esc{min-height:0}.tl .baix{width:min(400px,48%);max-height:none;border-radius:0;padding-top:12px}.tl .cos{flex:1}}
+/* --- Menú lliscant --- */
+#menu{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);overflow:hidden;font-size:1.2rem}
+.pag{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column;animation:entra .22s ease-out}
+@keyframes entra{from{transform:translateX(100%)}}
+.pag header{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;min-height:58px;background:var(--blau);color:#fff;text-align:center;font-size:1.4rem}
+.pag header button{height:58px;font-size:1.7rem}
+.pag main{padding:6px 14px 20px;overflow-y:auto;touch-action:pan-y;flex:1}
+.pag textarea{width:100%;height:9em;padding:10px;font:500 16px/1.3 monospace;color:var(--ink);background:var(--soft);border:2px solid var(--blau);border-radius:7px;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}
+.pag main p{font-weight:500}.pag main h3{margin:18px 0 4px;font-size:1.15rem}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:50px;background:var(--soft);border-radius:10px;font-size:1.1rem}.seg button[aria-pressed=true]{background:var(--blau);color:#fff}
+/* --- Mapa gran --- */
+#mapa{position:fixed;inset:0;background:#1f6f8f}
+#mapa canvas{width:100%;height:100%;display:block}
+#mapa .rod{position:absolute;right:10px;top:10px;font-size:1.6rem}
+#bll{position:absolute;right:10px;bottom:26px;min-height:54px;padding:0 20px;border-radius:14px;background:#fff;color:#111418;border:2px solid #111418;font-size:1.3rem;font-weight:700}
+#lleg{position:absolute;right:10px;bottom:90px;max-height:calc(100% - 160px);overflow-y:auto;touch-action:pan-y;background:#fff;color:#111418;border:2px solid #111418;border-radius:14px;padding:6px;width:min(340px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr;gap:2px}#lleg[hidden]{display:none}
+#lleg button{display:flex;align-items:center;gap:8px;min-height:48px;padding:2px 6px;text-align:left;font-size:1.1rem;font-weight:600;line-height:1.1;color:inherit;background:none;border-radius:9px}#lleg button:disabled{opacity:.45}#lleg svg{width:36px;height:36px;flex:none}#lleg p{position:static;grid-column:1/-1;max-width:none;width:auto;padding:4px 6px;font-size:1rem}
+#mapa>p{position:absolute;left:10px;top:10px;right:70px;margin:0;width:max-content;max-width:calc(100% - 80px)}
+@media(max-height:430px){.tac,#acc{bottom:10px}#port{padding:3vh 18px}#port h1{font-size:3.4rem}#gros{top:24%}}
+@media(prefers-reduced-motion:reduce){.pag{animation:none}}
+
+/* --- Aspecte: vidre fosc, relleu i ombra suau --- */
+:root{--vidre:linear-gradient(#1a2433e6,#0c121ce6);--vora:#ffffff2e;--ombra:0 2px 0 #ffffff24 inset,0 6px 18px #00000059;--paper:light-dark(#fbfaf6,#111b2b);--soft:light-dark(#e9eef5,#1d2c44)}
+#esq .placa{border:0;border-radius:8px;background:linear-gradient(#fff,#e4e8ed);box-shadow:0 0 0 2px #10151d,0 0 0 3.5px #ffffffb0,0 6px 16px #00000066;margin:3px 0 3px 3px}
+#esq .placa i{background:linear-gradient(#2b74d4,#0b4391)}
+.xip{background:var(--vidre);border:1px solid var(--vora);border-radius:10px;box-shadow:0 4px 14px #0005;text-shadow:0 1px 2px #0008}
+#obj{border-left:4px solid var(--viu)}
+.rod{background:var(--vidre);border:1px solid var(--vora);box-shadow:var(--ombra);border-radius:14px}
+#mini{border:0;border-radius:16px;box-shadow:0 0 0 3px #10151d,0 0 0 4.5px #ffffff8c,0 8px 20px #0007}
+#vel{background:var(--vidre);border:1px solid var(--vora);box-shadow:var(--ombra);border-radius:14px}
+#vel b{text-shadow:0 0 14px #7fc4ff80}
+.barra{height:7px;background:#00000066;box-shadow:0 1px 0 #ffffff26}.barra i{border-radius:3px;background:linear-gradient(90deg,#8fe0c0,#eafff6)}#ben{background:linear-gradient(90deg,#ff9d2e,#ffd766)}
+#avis{background:var(--vidre);border:1px solid var(--vora);border-radius:14px;box-shadow:0 10px 30px #0008;transform:translate(-50%,8px);transition:opacity .2s,transform .25s}#avis.on{transform:translate(-50%,0)}
+#atr{background:linear-gradient(#d23a30,#8f1712);border:1px solid #ffffff40;box-shadow:0 0 34px #ff3b2f90}
+.bt{background:linear-gradient(#263244b8,#0d131dc4);border:2px solid #ffffff9c;box-shadow:0 1px 0 #ffffff40 inset,0 6px 14px #0006;text-shadow:0 1px 3px #000a;transition:transform .08s}.bt.on{background:linear-gradient(#fff,#d5dde6);transform:scale(.95);text-shadow:none}
+#joy{background:radial-gradient(circle,#0d131d40 40%,#0d131dbb);border-color:#ffffff90;box-shadow:0 6px 18px #0006}#joy i{background:radial-gradient(circle at 38% 30%,#fff,#b9c4d0);box-shadow:0 5px 12px #0008}
+#acc button{background:linear-gradient(#ff8055,#f4481f);border:0;color:#14100c;box-shadow:0 1px 0 #ffffff80 inset,0 -3px 0 #0003 inset,0 7px 18px #0007}#acc button+button,#acc button.ven{background:linear-gradient(#fff,#dfe5ec)}#acc button:active,.pri:active{transform:translateY(2px)}
+.pri{background:linear-gradient(#ff8055,#f4481f);border:0;box-shadow:0 1px 0 #ffffff80 inset,0 -3px 0 #0003 inset,0 8px 20px #0005}#port .pri.alt{background:linear-gradient(#fff,#dfe5ec)}
+#port{background:radial-gradient(120% 80% at 50% 45%,#0b152600 35%,#0b1526cc),linear-gradient(#0b1526b0,#0b152600 40%,#0b152600 58%,#0b1526d8)}
+#port h1{border-width:4px;background:linear-gradient(#fff,#dce2e9);box-shadow:0 0 0 3px #ffffffa0,0 18px 40px #000a}#port h1 i{background:linear-gradient(#2b74d4,#0b4391)}
+#vel0{background:#070c16b8}.plafo{border-radius:22px;border:1px solid light-dark(#ffffff,#ffffff1f);box-shadow:0 24px 70px #000a}
+.op{border:1px solid light-dark(#0b4ea21c,#ffffff17);box-shadow:0 1px 0 light-dark(#ffffff,#ffffff12) inset}.op:not(:disabled):active{filter:brightness(.94)}
+#menu{box-shadow:-20px 0 60px #0008}.pag header{background:linear-gradient(#1f66c4,#0b4391)}.seg button[aria-pressed=true]{background:linear-gradient(#1f66c4,#0b4391)}
+#bll,#lleg{border:0;box-shadow:0 0 0 2px #10151d,0 8px 24px #0006}
+@media(prefers-reduced-motion:reduce){#avis,.bt{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="joc" aria-label="Ciutat vista des de dalt"></canvas>
+<canvas id="joc3" hidden aria-label="Ciutat vista des de dalt"></canvas>
+<div id="hud" hidden>
+ <div id="zona"></div>
+ <div id="esq">
+  <div class="placa"><i></i><b id="din">0 €</b></div>
+  <div class="xip" id="poli" hidden></div>
+  <div class="xip" id="obj"></div>
+  <div class="xip" id="cot" hidden></div>
+  <div id="car" hidden></div>
+ </div>
+ <div id="dre">
+  <button class="rod" id="bmenu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
+  <canvas id="mini" width="208" height="208" role="button" aria-label="Obre el mapa"></canvas>
+ </div>
+ <div id="vel" hidden><b id="kmh">0</b> <small>km/h</small><div class="barra"><i id="vida"></i></div><div id="dip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" role="img" aria-label="Gasolina"><path d="M4 21V5q0-2 2-2h6q2 0 2 2v16M2 21h14M4 11h10M14 13h2q2 0 2 2v2q0 1.500 1.500 1.500T21 17V9l-4-4"/></svg><div class="barra"><i id="ben"></i></div></div></div>
+ <div id="gros" hidden></div>
+ <div id="avis" role="status"></div>
+ <div id="atr" hidden>T'atrapen! Mou-te<div class="barra"><i id="atrb"></i></div></div>
+ <div class="tac" id="joy" hidden><i></i></div>
+ <div class="tac" id="volant" hidden><div class="bt" id="vl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 4 6 12l11 8z"/></svg></div><div class="bt" id="vr"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m7 4 11 8-11 8z"/></svg></div></div>
+ <div class="tac" id="pedals" hidden>
+  <div class="bt" id="ma" role="button" aria-label="Fre de mà"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></div>
+  <div class="bt" id="fre" role="button" aria-label="Frena">Frena</div>
+  <div class="bt" id="gas" role="button" aria-label="Gas">Gas</div>
+ </div>
+ <div id="acc"></div>
+</div>
+<div id="port">
+ <h1><i>C</i><span>Matrícula<br>falsa</span></h1>
+ <div><p>Roba'l, pinta'l i que no t'enxampin.</p><button class="pri" id="juga">Juga</button><br><button class="pri alt" id="jugap" hidden>Juga a pantalla completa</button></div>
+</div>
+<div id="mapa" hidden><canvas></canvas><p class="xip">Toca un lloc i t'hi porta la fletxa</p><small id="font">Mapa © col·laboradors d'OpenStreetMap · Overture Maps</small><button class="rod" aria-label="Tanca el mapa">×</button><button id="bll" aria-expanded="false" aria-controls="lleg">Icones</button><div id="lleg" hidden></div></div>
+<div id="vel0" hidden></div>
+<div id="menu" hidden></div>
+<script src="mapa.js"></script>
+<script src="cotxes.js"></script>
+<script src="taller3d.js"></script>
+<script src="mon3d.js"></script>
+<script>
+{
+'use strict';
+/* ========== 1. Utilitats ========== */
+const $=s=>document.querySelector(s),PI=Math.PI,{min,max,abs,sin,cos,hypot,atan2,random,round,floor,exp}=Math;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,norm=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
+const llavor=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const tria=(a,r=random)=>a[floor(r()*a.length)];
+const to=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=k=>clamp(round((n>>k&255)*f),0,255);return`rgb(${c(16)},${c(8)},${c(0)})`};
+const llenc=(w,h)=>{const c=document.createElement('canvas');c.width=max(1,round(w));c.height=max(1,round(h));return c};
+const euros=n=>round(n).toLocaleString('ca-ES')+'\u00a0€';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ========== 2. Dades del joc ========== */
+const TIPUS={
+ pop:{n:'Pipa',L:46,W:25,max:335,acc:235,grip:7.2,val:2000},
+ ber:{n:'Cònsol',L:56,W:27,max:390,acc:250,grip:6.6,val:4000},
+ taxi:{n:'Taxi',L:56,W:27,max:385,acc:255,grip:6.6,val:3500},
+ fur:{n:'Traginer',L:64,W:30,max:315,acc:190,grip:6,val:4500},
+ pick:{n:'Masover',L:60,W:29,max:360,acc:235,grip:6,val:5000},
+ gt:{n:'Llamp GT',L:56,W:28,max:470,acc:335,grip:6.3,val:14000,luxe:1},
+ sup:{n:'Fura',L:54,W:29,max:535,acc:400,grip:7.2,val:35000,luxe:1},
+ poli:{n:'Patrulla',L:57,W:28,max:455,acc:350,grip:7.4,val:0}};
+// Models de 1990 a 2000 (cotxes.js). Els de la primera versió es queden perquè surten a partides desades
+Object.assign(TIPUS,CATALEG.tipus);CATALEG.vells(TIPUS);TIPUS.gt.luxe=TIPUS.sup.luxe=0;TIPUS.amb={n:'Ambulància',L:68,W:31,max:400,acc:300,grip:7.4,val:0};const{rend:REND,TUNING,LUXE,NORMALS}=CATALEG;
+const COLORS=[['#d8342b','Vermell'],['#f2f2ee','Blanc'],['#20242b','Negre'],['#1f62c9','Blau'],['#f0b51f','Groc'],['#2f8f5b','Verd'],['#ef7a24','Taronja'],['#8f9aa6','Gris'],['#5fc4d6','Turquesa'],['#7c3f8f','Lila']];
+const PREUS={grua:120};
+const CASES=[['Garatge doble','Hi caben dos cotxes',12000],['Amagatall','Si hi entres sense policia a prop, et deixen de buscar',20000],['Taller propi','Pinta, matrícula i reparacions a meitat de preu',35000],['Garatge gran','Hi caben quatre cotxes',50000]],LLOC=[1,2,2,2,4];
+// La casa inicial, a preu de l'any 2000. Es ven de pressa un 20 % per sota; en venda, l'oferta puja amb el temps de joc fins a un 20 % per sobre
+const PREUCASA=400000,VENDA={ara:.8,fi:1.2,temps:1200},TOPALL=60000;
+// Set barris segons el Pla local d'habitatge. Preus de l'any 2000: cases des de 200.000 €; garatges, 50.000 € o 20.000 € segons la zona
+// Tallers, amb noms inventats. Quart camp, què hi fan al joc: p pinta, m matrícula, t tuning, r repara, v compra cotxes
+const TALLERS=[["t1","Rodes Maresme","RODES MARESME",'tr'],["t2","Planxa i Pintura Llevant","PLANXA I PINTURA LLEVANT",'pr'],["t3","Motors del Turó","MOTORS DEL TURÓ",'mtr'],["t4","Elèctrica Garbí","ELÈCTRICA GARBÍ",'tr'],["t5","Reparacions Xaloc","REPARACIONS XALOC",'pr'],["t6","Taller Tres Pistons","TALLER TRES PISTONS",'pmr'],["t7","Taller petit","TALLER PETIT",'rmv']].filter(t=>MASNOU.llocs[t[0]]);
+// Benzineres, amb noms inventats, al costat de la carretera. Omplir-lo tot costa 40 € si no es diu una altra cosa a AJUSTOS
+const BENZINERES=[["b1","Benzina Blava","BENZINA BLAVA",'#1f4e9c'],["b2","Petrolis Ponent","PETROLIS PONENT",'#d9641e'],["b3","Benzina Verda","BENZINA VERDA",'#2d7a3a'],["b4","Oli i Gas","OLI I GAS",'#8c2f39']],RESERVA=15,CONSUM=.42;
+// Preus propis d'un lloc, amb el mateix format que l'editor de llocs. Només hi va el que canvia del general.
+// taller: serv i preus {p,m: euros per vegada; t: primera millora de motor; r: arreglar del 0 al 100 % un cotxe corrent; v: % del valor del cotxe que en paguen}. ferralla: preus {v}. benz: preu del dipòsit ple. casa i garatge: preu, llocs, obrador, desc
+/* var: extreu.js de l'editor ho llegeix des de fora */var GENERAL={p:600,m:400,t:1800,r:1800,v:50},AJUSTOS={t7:{preus:{r:800}}};
+const PROPIETATS=[
+ ['c1','casa','Bellresguard – Can Teixidó','Torre amb jardí de 180 m²',450000,3,1],
+ ['c2','casa','11 de Setembre – Estació','Pis de 80 m² a tocar del tren',230000,1,0],
+ ['c3','casa','Masnou Centre','Casa de poble de 120 m²',300000,2,0],
+ ['c4','casa','Ocata','Pis de 90 m² prop de la platja',290000,2,0],
+ ['c6','casa','Mercat – Vallmora','Pis de 85 m² vora el parc',215000,1,0],
+ ['c7','casa','Vila Jardí – Santa Madrona','Casa amb jardí de 220 m²',520000,4,1],
+ ['g1','garatge','Garatge d’Ocata','Doble i cèntric, a prop de la platja',50000,2,0],
+ ['g2','garatge','Garatge del Centre','Doble, al nucli antic',50000,2,0],
+ ['g3','garatge','Garatge de l’Estació','Doble, a prop del port',50000,2,0],
+ ['g4','garatge','Nau de la Bòbila','Al polígon industrial',20000,3,0],
+ ['g5','garatge','Nau del Camí del Mig','Lluny de tot, a les afores',20000,4,0],
+ ['g6','garatge','Nau de Llevant','A la zona industrial de la Nacional',20000,3,0]];
+const novaPlaca=()=>String(floor(random()*1e4)).padStart(4,'0')+' '+Array.from({length:3},()=>tria('BCDFGHJKLMNPRSTVWXYZ')).join('');
+
+/* ========== 3. Desar la partida ========== */
+const CLAU='matriculafalsa.v1';
+const nova=()=>({ec:2,din:1500,venuda:0,vc:null,gar:[],casa:0,prop:[],viu:'casa',enc:null,pas:0,millors:{}});
+let S=nova(),CFG={so:true,volant:'joystick',botons:'normal',tema:'auto',mida:'petita',dalt:false,hora:'cicle'};
+try{const d=JSON.parse(localStorage.getItem(CLAU));if(d){if(d.S&&!(d.S.ec>=2)){localStorage.setItem(CLAU+'.abans',JSON.stringify(d));/* partida d'abans dels preus de l'any 2000 */d.S.din=round((d.S.din||0)*25);d.S.enc=null;d.S.ec=2}S={...S,...d.S};CFG={...CFG,...d.CFG}}}catch{}
+const desa=()=>{try{localStorage.setItem(CLAU,JSON.stringify({S,CFG}))}catch{}};
+
+/* ========== 4. La ciutat: el Masnou (dades a mapa.js) ========== */
+const M0=MASNOU,WW=M0.W,WH=M0.H;
+const dec=a=>{let x=a[0],y=a[1];const o=[[x,y]];for(let i=2;i<a.length;i+=2)o.push([x+=a[i],y+=a[i+1]]);return o};
+const caixa=(p,m=0)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=min(a,x);b=min(b,y);c=max(c,x);d=max(d,y)}return{x:a-m,y:b-m,w:c-a+2*m,h:d-b+2*m}};
+const traca=(ps,tanca,p=new Path2D())=>{for(const q of ps){q.forEach((v,i)=>i?p.lineTo(v[0],v[1]):p.moveTo(v[0],v[1]));if(tanca)p.closePath()}return p};
+const dinsPol=(p,x,y)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>y!=b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+const xoc=(a,b,m=0)=>a.x<b.x+b.w+m&&a.x+a.w+m>b.x&&a.y<b.y+b.h+m&&a.y+a.h+m>b.y;
+const R0=llavor(77);
+// Índex espacial: Q per a xocs, també serveix per dibuixar
+const Q=256,graella=()=>new Map(),posa1=(g,x,y,v)=>{const k=x+y*1000;const l=g.get(k);l?l.push(v):g.set(k,[v])},posaC=(g,b,v)=>{for(let y=floor(b.y/Q);y<=floor((b.y+b.h)/Q);y++)for(let x=floor(b.x/Q);x<=floor((b.x+b.w)/Q);x++)posa1(g,x,y,v)},BUIT=[],cel=(g,x,y)=>g.get(floor(x/Q)+floor(y/Q)*1000)||BUIT;
+let segell=0;const cerca=(g,b,f)=>{const s=++segell;for(let y=floor(b.y/Q);y<=floor((b.y+b.h)/Q);y++)for(let x=floor(b.x/Q);x<=floor((b.x+b.w)/Q);x++)for(const v of g.get(x+y*1000)||BUIT)if(v._s!=s){v._s=s;f(v)}};
+const IE=graella(),IS=graella(),IA=graella(),IV=graella(),IZ=graella(),IP=graella(),IF=graella();
+// Carrers
+const NODES=M0.nus.map(([x,y])=>({x,y,ad:[],m:0})),ARES=M0.are.map(([a,b,cl,o,hw,n,p],i)=>{const pts=dec(p),e={i,a,b,cl,o,hw,n:M0.noms[n],pts,ac:[0],bb:caixa(pts,hw+20)};for(let k=1;k<pts.length;k++)e.ac.push(e.ac[k-1]+hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));e.L=e.ac.at(-1);e.cami=traca([pts]);
+ NODES[a].ad.push({e,d:1,n:b});NODES[b].ad.push({e,d:-1,n:a});for(const q of[a,b])if(cl!='s')NODES[q].m=max(NODES[q].m,hw);for(let k=1;k<pts.length;k++){const s={e,k,a:pts[k-1],b:pts[k]};posaC(IV,caixa([s.a,s.b],hw+30),s)}return e});
+const punt=(e,t)=>{let k=1;while(k<e.ac.length-1&&t>e.ac[k])k++;const a=e.pts[k-1],b=e.pts[k],l=e.ac[k]-e.ac[k-1]||1,f=(t-e.ac[k-1])/l;return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dx:(b[0]-a[0])/l,dy:(b[1]-a[1])/l}};
+const alSeg=(a,b,x,y)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,f=clamp(((x-a[0])*dx+(y-a[1])*dy)/l,0,1);return[hypot(a[0]+dx*f-x,a[1]+dy*f-y),f]};
+const proj=(e,x,y)=>{let m={d:1e9,t:0};for(let k=1;k<e.pts.length;k++){const[d,f]=alSeg(e.pts[k-1],e.pts[k],x,y);if(d<m.d)m={d,t:e.ac[k-1]+f*(e.ac[k]-e.ac[k-1])}}return m};
+const viaProp=(x,y,R=700,ok)=>{let m=null;for(const r of[90,R]){cerca(IV,{x:x-r,y:y-r,w:2*r,h:2*r},s=>{if(ok&&!ok(s.e))return;const[d,f]=alSeg(s.a,s.b,x,y);if(!m||d<m.d)m={d,e:s.e,t:s.e.ac[s.k-1]+f*(s.e.ac[s.k]-s.e.ac[s.k-1])}});if(m)return m}return m};
+const circulable=e=>e.cl!='s'&&!e.fora;
+{const v=new Set(),mou=n=>{const o=new Set([n]),l=[n];while(l.length)for(const s of NODES[l.pop()].ad)if(s.e.cl!='s'&&!o.has(s.n)){o.add(s.n);l.push(s.n)}return o};let m=new Set();NODES.forEach((_,i)=>{if(v.has(i))return;const o=mou(i);o.forEach(n=>v.add(n));if(o.size>m.size)m=o});for(const e of ARES)if(!m.has(e.a))e.fora=1}
+// Camí més curt: distàncies de tots els nusos fins a un punt
+function distancies(x,y){const v=viaProp(x,y,2500,circulable),D=new Float64Array(NODES.length).fill(1e9);if(!v)return{D,v};const h=[],puja=(d,n)=>{let i=h.push([d,n])-1;while(i){const p=i-1>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},treu=()=>{const r=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[i][0]<=h[c][0])break;[h[i],h[c]]=[h[c],h[i]];i=c}}return r};
+ D[v.e.a]=v.t;puja(v.t,v.e.a);const u=v.e.L-v.t;D[v.e.b]=min(D[v.e.b],u);puja(u,v.e.b);while(h.length){const[d,n]=treu();if(d>D[n])continue;for(const s of NODES[n].ad){if(s.e.cl=='s')continue;const q=d+s.e.L*(s.e.cl=='p'?.8:1);if(q<D[s.n]){D[s.n]=q;puja(q,s.n)}}}return{D,v}}
+const nusProp=(lo,la)=>{const x=(lo-2.295)*WW/.0418,y=(41.496-la)*WH/.026;let m,b=1e9;NODES.forEach((n,i)=>{const d=hypot(n.x-x,n.y-y);if(d<b&&n.ad.some(s=>circulable(s.e))){b=d;m=i}});return m};
+function rutaNusos(a,b){const{D}=distancies(NODES[b].x,NODES[b].y),o=[];let n=a;for(let k=0;k<300&&n!=b;k++){let m=null,c=1e9;for(const s of NODES[n].ad)if(circulable(s.e)){const q=s.e.L*(s.e.cl=='p'?.8:1)+D[s.n];if(q<c){c=q;m=s}}if(!m)break;const p=m.d>0?m.e.pts:[...m.e.pts].reverse();o.push(...(o.length?p.slice(1):p));n=m.n}return o}
+// Pista o ruta mostrejada cada 22 unitats, amb velocitat màxima per revolt
+function mostreja(p,tancat,ac){for(let k=0;k<2;k++){const q=tancat?[]:[p[0]],n=p.length;for(let i=0;i<n-(tancat?0:1);i++){const a=p[i],b=p[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),f=min(.25,60/l);q.push([lerp(a[0],b[0],f),lerp(a[1],b[1],f)],[lerp(b[0],a[0],f),lerp(b[1],a[1],f)])}if(!tancat)q.push(p.at(-1));p=q}
+ if(tancat)p=[...p,p[0]];const s=[];let r=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=hypot(b[0]-a[0],b[1]-a[1]);while(r<l){s.push({x:lerp(a[0],b[0],r/l),y:lerp(a[1],b[1],r/l)});r+=22}r-=l}
+ const N=s.length,at=i=>s[tancat?(i+N)%N:clamp(i,0,N-1)];s.forEach((o,i)=>{const e=!tancat&&i==N-1,a=e?s[i-1]:o,b=e?o:at(i+1),l=o.l=hypot(b.x-a.x,b.y-a.y)||1;o.dx=(b.x-a.x)/l;o.dy=(b.y-a.y)/l});
+ s.forEach((o,i)=>{const a=at(i-3),b=at(i+3);o.g=norm(atan2(b.dy,b.dx)-atan2(a.dy,a.dx))/132;o.vm=Math.sqrt(ac/max(abs(o.g),.0008))});return s}
+// Edificis
+const EDIF=[],ARBRES=[],FANALS=[];
+const PARETS=['#f1e3c8','#e9cfa6','#f4ece0','#d9c3a0','#e2b48a','#d8dcd9','#c98f6b','#f0d9b8'],TEULES=['#c4562f','#b34a2a','#cf6a3c','#bb5a36'],TERRATS=['#b9694c','#cbbfae','#ad7a5e','#b5aea4','#c7a88c','#a5644a'];
+function edifici(pts,n,ex={}){const b=caixa(pts);let area=0;for(let i=0,j=pts.length-1;i<pts.length;j=i++)area+=(pts[j][0]*pts[i][1]-pts[i][0]*pts[j][1])/2;const gran=area>42000&&n<3,e={pts,...b,n,z:ex.z||(gran?46:22+n*17),area,gran,ll:floor(R0()*1e6),par:tria(PARETS,R0),sos:gran?tria(['#8d979b','#a39a8c','#7f8c93'],R0):n<4&&R0()<.62?tria(TEULES,R0):tria(TERRATS,R0),cx:b.x+b.w/2,cy:b.y+b.h/2,...ex};
+ e.teula=!e.rotul&&!gran&&pts.length==4&&n<4&&area<30000&&TEULES.includes(e.sos);e.mur=pts.map((p,i)=>{const q=pts[(i+1)%pts.length],l=hypot(q[0]-p[0],q[1]-p[1])||1,nx=(q[1]-p[1])/l,ny=-(q[0]-p[0])/l,f=nx*-.78+ny*-.62;return{a:p,b:q,l,nx,ny,f:round((.74+.2*f)*20)/20,g:round((.92+.24*f)*20)/20}});
+ if(e.teula){const m=e.mur,k=m[0].l+m[2].l>m[1].l+m[3].l?0:1,p=i=>pts[(i+k)%4],mig=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],A=mig(p(1),p(2)),B=mig(p(3),p(0)),L=hypot(A[0]-B[0],A[1]-B[1])||1,s=min(.45,(m[1-k].l+m[3-k].l)*.24*(e.ll%3?1:.02)/L),N1=[lerp(A[0],B[0],s),lerp(A[1],B[1],s)],N3=[lerp(B[0],A[0],s),lerp(B[1],A[1],s)],g=i=>m[(i+k)%4].g;e.cares=[[g(0),p(0),p(1),N1,N3],[g(2),p(2),p(3),N3,N1],[g(1),p(1),p(2),N1],[g(3),p(3),p(0),N3]];e.car=[N1,N3]}
+ else if(!e.rotul){e.coses=[];const r=llavor(e.ll);for(let i=0;i<min(gran?14:4,area/7000+1);i++){const x=b.x+r()*b.w,y=b.y+r()*b.h;if([[-14,-14],[16,-14],[16,14],[-14,14]].every(q=>dinsPol(pts,x+q[0],y+q[1])))e.coses.push([x,y,r()<.6])}}
+ EDIF.push(e);posaC(IE,b,e);return e}
+for(const q of M0.edif)edifici(dec(q.slice(1)),q[0]);
+// Murs: autopista, via del tren, riba del mar i límit del mapa
+const segs=(ps,k)=>{for(const p of ps)for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];posaC(IS,caixa([a,b],8),{a,b,k})}};
+const anells=l=>l.flatMap(r=>r.map(dec)),TERRA=anells(M0.terra),AUTO=anells(M0.auto),TREN=anells(M0.tren);segs(TERRA);segs(AUTO,1);segs(TREN,1);segs([[[24,24],[WW-24,24],[WW-24,WH-24],[24,WH-24]]]);
+const arbre=(x,y,p=0)=>{const a={x,y,r:18+R0()*13,z:p?62:36+R0()*20,p,v:floor(R0()*3)};ARBRES.push(a);posaC(IA,{x:x-6,y:y-6,w:12,h:12},a)};
+for(let i=0;i<M0.arb.length;i+=3)arbre(M0.arb[i],M0.arb[i+1],M0.arb[i+2]);
+const ZT=M0.zones.map(([t,...r])=>{const p=r.map(dec),z={t,p,bb:caixa(p[0]),cami:traca(p,1)};posaC(IZ,z.bb,z);return z}),PATI=M0.pati.map(r=>{const p=r.map(dec);return{bb:caixa(p[0]),cami:traca(p,1)}}),PISC=M0.pisc.map(q=>{const p=dec(q);return{bb:caixa(p,6),cami:traca([p],1)}});
+const linies=l=>l.map(q=>{const p=dec(q);return{pts:p,bb:caixa(p,30),cami:traca([p])}}),PEU=linies(M0.peu),CAMI=linies(M0.cami),VIAN=linies(M0.vian),AUTL=linies(M0.autol),TRL=linies(M0.trenl),AUTB=M0.autob.map(r=>{const p=r.map(dec);return{bb:caixa(p[0]),cami:traca(p,1)}}),TRB=M0.trenb.map(r=>{const p=r.map(dec);return{bb:caixa(p[0]),cami:traca(p,1)}});
+// Tanques entre cases: cap cotxe hi entra, a peu se salten. Es calculen a gen.py (MASNOU.tanca)
+const IT=graella(),ITZ=graella(),TANCA=(M0.tanca||[]).map(q=>{const p=q.map(dec),z={p,bb:caixa(p[0]),cami:traca(p,1)};posaC(ITZ,z.bb,z);for(const a of p)a.forEach((u,i)=>{const v=a[(i+1)%a.length],g={a:u,b:v,z,x:min(u[0],v[0]),y:min(u[1],v[1]),w:abs(u[0]-v[0]),h:abs(u[1]-v[1])};posaC(IT,g,g)});return z});
+const dinsAn=(p,x,y)=>{let d=false;for(const a of p)if(dinsPol(a,x,y))d=!d;return d},enTanca=(x,y)=>{for(const z of cel(ITZ,x,y))if(x>=z.bb.x&&x<=z.bb.x+z.bb.w&&y>=z.bb.y&&y<=z.bb.y+z.bb.h&&dinsAn(z.p,x,y))return true;return false};
+const topaTanca=(x,y,r)=>{let d0=r+34,q=null;cerca(IT,{x:x-d0,y:y-d0,w:2*d0,h:2*d0},s=>{const[d,f]=alSeg(s.a,s.b,x,y);if(d<d0){d0=d;q=[s,f]}});if(!q)return null;const[s,f]=q,d=max(d0,.01),dins=dinsAn(s.z.p,x,y);if(!dins&&d0>=r)return null;const k=dins?-1:1;return{nx:k*(x-lerp(s.a[0],s.b[0],f))/d,ny:k*(y-lerp(s.a[1],s.b[1],f))/d,f:dins?r+d0:r-d0}};
+const creuaTanca=(a,b)=>{const n=Math.ceil(hypot(b.x-a.x,b.y-a.y)/28);let k=0;for(let i=1;i<=n;i++)if(enTanca(lerp(a.x,b.x,i/n),lerp(a.y,b.y,i/n))&&(++k>2||i==n))return true;return false};
+const PLACES=[];for(let i=0;i<M0.park.length;i+=3){const p={x:M0.park[i],y:M0.park[i+1],a:norm(M0.park[i+2]/100),cool:0};PLACES.push(p);posa1(IP,floor(p.x/Q),floor(p.y/Q),p)}
+for(const e of ARES)if(e.cl!='s'){let k=0;for(let t=90;t<e.L-60;t+=240){const p=punt(e,t),s=k++%2?1:-1,o={x:p.x-p.dy*(e.hw+9)*s,y:p.y+p.dx*(e.hw+9)*s,bx:p.dy*24*s,by:-p.dx*24*s};FANALS.push(o);posa1(IF,floor(o.x/Q),floor(o.y/Q),o)}}
+// Llocs especials
+const LLOCS=[['casa','casa','Casa','C','#009e73','CASA','#c4562f'],...TALLERS.map(([id,n,ro])=>[id,'taller',n,'T','#a85a00',ro,'#b8651b']),...BENZINERES.map(([id,n,ro,c])=>[id,'benz',n,'B','#0b7285',ro,c]),['ferralla','ferralla','Ferralla','F','#cc79a7','FERRALLA','#8a5a78'],['comi','comi','Comissaria','P','#0072b2','POLICIA','#2d5f9e'],...PROPIETATS.map(([id,k,n])=>[id,k,n,k=='casa'?'C':'G',k=='casa'?'#009e73':'#56707a','EN VENDA','#4f6d5f'])].map(([id,k,n,ll,col,ro,sos])=>{const d=M0.llocs[id],lot=dec(d.lot),m=[(lot[0][0]+lot[1][0])/2,(lot[0][1]+lot[1][1])/2],l={id,k,n,ll,col,x:d.z[0],y:d.z[1],r:50,lot,bb:caixa(lot),a:atan2(m[1]-d.z[1],m[0]-d.z[0])};
+ const pr=PROPIETATS.find(q=>q[0]==id);if(pr)Object.assign(l,{desc:pr[3],preu:pr[4],llocs:pr[5],obrador:pr[6]});if(k=='garatge')l.r=44;
+ Object.assign(l,AJUSTOS[id]);l.preus={...GENERAL,...l.preus};if(k=='benz')l.preu=l.preu||40;
+ if(k=='taller'||k=='ferralla'){l.serv=l.serv||(k=='ferralla'?'v':TALLERS.find(q=>q[0]==id)[3]);['pin','tun','mat','rep','compra'].forEach((n,i)=>l[n]=l.serv.includes('ptmrv'[i]))}
+ l.ed=edifici(dec(d.ed),2,{rotul:ro,rt:hypot(lot[1][0]-lot[0][0],lot[1][1]-lot[0][1])-12,sos,z:58,par:'#e9e0cf',ra:atan2(lot[1][1]-lot[0][1],lot[1][0]-lot[0][0])});return l});
+const CASA=LLOCS[0],COMI=LLOCS.find(l=>l.k=='comi'),meva=z=>z.id=='casa'?!S.venuda:S.prop.includes(z.id),PREUV=z=>(z.id=='casa'||(z.k=='casa'||z.k=='garatge')&&z.preu)&&!meva(z);
+// Circuits: el cros a les vinyes d'Alella i l'autòdrom per sobre d'Ocata
+const gira=c=>{const a=c.ang*PI/180,C=cos(a),S=sin(a);return([x,y])=>[c.x+(x-c.cx)*C-(y-c.cy)*S,c.y+(x-c.cx)*S+(y-c.cy)*C]};
+const PISTES=[
+ {k:'cros',n:'Cros de les vinyes',ll:'X',col:'#8a4b16',l:[1000,4695],d:M0.circ.cros},{k:'autodrom',n:'Autòdrom d’Ocata',ll:'A',col:'#7a3fa0',l:[3500,4695],d:M0.circ.auto}];
+for(const p of PISTES){p.f=gira(p.d);[p.x,p.y]=p.f(p.l);p.r=54;p.q=dec(p.d.q);p.bb=caixa(p.q);p.cami=traca([p.q],1);p.acc=dec(p.d.acc);p.ac=traca([p.acc]);p.pad=traca([[[p.l[0]-75,4590],[p.l[0]+75,4590],[p.l[0]+75,4880],[p.l[0]-75,4880]].map(p.f)],1)}
+const CIRC=[
+ {id:'crosc',p:0,n:'Cros curt',terra:1,hw:62,voltes:3,preu:150,premi:[1800,900,400],v:300,c:[[700,4980],[1200,4900],[1480,5060],[1330,5310],[960,5410],[700,5330],[520,5170]]},
+ {id:'crosl',p:0,n:'Cros llarg',terra:1,hw:62,voltes:2,preu:300,premi:[4200,2100,900],v:320,c:[[700,4980],[1200,4900],[1700,4960],[2020,5200],[1850,5480],[1450,5440],[1170,5600],[1400,5820],[1830,5800],[2040,6040],[1800,6250],[1300,6150],[900,6260],[540,6120],[480,5790],[720,5580],[700,5330],[520,5170]]},
+ {id:'autoc',p:1,n:'Autòdrom curt',hw:75,voltes:3,preu:200,premi:[2400,1200,500],v:350,c:[[3300,4950],[3850,4905],[4240,5060],[4180,5420],[3750,5520],[3300,5480],[3000,5610],[2810,5420],[2870,5110]]},
+ {id:'autol',p:1,n:'Autòdrom llarg',hw:75,voltes:2,preu:400,premi:[6500,3200,1200],v:400,c:[[3300,4950],[3850,4905],[4300,4895],[4900,4930],[5230,5160],[5130,5480],[4750,5570],[4560,5800],[4800,6030],[4690,6240],[4220,6230],[3970,5960],[3640,5750],[3320,5880],[3230,6150],[2950,6190],[2810,5900],[2790,5400],[2900,5100]]}];
+for(const c of CIRC){const n=c.c.length,P0=PISTES[c.p],pp=[],q=(a,b,d,e,t)=>.5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t);
+ for(let i=0;i<n;i++){const[a,b,d,e]=[-1,0,1,2].map(k=>c.c[(i+k+n)%n]);for(let k=0;k<12;k++)pp.push(P0.f([q(a[0],b[0],d[0],e[0],k/12),q(a[1],b[1],d[1],e[1],k/12)]))}
+ c.tancat=true;c.s=mostreja(pp,true,c.terra?260:430);const N=c.s.length;c.path=traca([c.s.map(o=>[o.x,o.y])],1);
+ const[ix,iy]=P0.f(c.terra?[900,4950]:[3470,4935]);let g=0,b=1e9;c.s.forEach((o,i)=>{const d=hypot(o.x-ix,o.y-iy);if(d<b){b=d;g=i}});c.ini=g;c.punts=Array.from({length:8},(_,i)=>c.s[(g+round(i*N/8))%N])}
+const CURSES=[
+ {k:'cursa',id:'ocata',n:'Volta a Ocata',ll:'1',col:'#d55e00',voltes:1,premi:[3000,1500,600],v:285,tancat:true,w:[[2.3206,41.4797],[2.3272,41.4814],[2.3262,41.4836],[2.3211,41.4822]]},
+ {k:'cursa',id:'dalt',n:'La pujada i la baixada',ll:'2',col:'#d55e00',voltes:1,premi:[4500,2200,800],v:325,tancat:true,w:[[2.3080,41.4767],[2.3055,41.4790],[2.3020,41.4850],[2.3095,41.4860],[2.3130,41.4838],[2.3100,41.4785]]},
+ {k:'cursa',id:'nacional',n:'La Nacional',ll:'3',col:'#d55e00',voltes:1,premi:[7000,3500,1200],v:380,tancat:false,w:[[2.2980,41.4733],[2.3160,41.4783],[2.3345,41.4832]]}];
+for(const c of CURSES){const w=c.w.map(q=>nusProp(...q)),pp=[];for(let i=0;i<w.length-(c.tancat?0:1);i++){const r=rutaNusos(w[i],w[(i+1)%w.length]);pp.push(...(pp.length?r.slice(1):r))}if(c.tancat)pp.pop();for(let i=0,n=0;n<pp.length&&pp.length>4;){const N=pp.length,a=pp[(i-1+N)%N],b=pp[(i+1)%N];if((c.tancat||i>0&&i<N-1)&&hypot(a[0]-b[0],a[1]-b[1])<2){const k=(i+1)%N;pp.splice(max(i,k),1);pp.splice(min(i,k),1);i=max(0,i-2);n=0}else{i=(i+1)%N;n++}}c.s=mostreja(pp,c.tancat,430);c.ini=c.tancat?0:8;const N=c.s.length,m=max(4,round(N/34));c.punts=Array.from({length:m+(c.tancat?0:1)},(_,i)=>c.s[c.tancat?round(i*N/m)%N:round(c.ini+i*(N-1-c.ini)/m)])}
+for(const c of[...CIRC,...CURSES]){const o=c.s[c.ini];c.dx=o.dx;c.dy=o.dy;c.x=o.x;c.y=o.y;c.r=60}
+const aPista=(x,y)=>{let m=1e9,k=null;for(const c of CIRC)for(const o of c.s){const d=hypot(o.x-x,o.y-y)-c.hw;if(d<m){m=d;k=c}}return[m,k]};
+const SALTS=[],PNEUS=[];{const c=CIRC[1];for(const f of[.11,.4,.66])for(let i=round(f*c.s.length);;i++){const o=c.s[i%c.s.length];if(abs(o.g)<.0012){SALTS.push({x:o.x,y:o.y,a:atan2(o.dy,o.dx)});break}}}
+for(const c of CIRC)c.s.forEach((o,i)=>{if(i%2||abs(o.g)<.0028)return;const s=o.g>0?1:-1,x=o.x+o.dy*(c.hw+34)*s,y=o.y-o.dx*(c.hw+34)*s;if(aPista(x,y)[0]>22&&!PNEUS.some(q=>hypot(q.x-x,q.y-y)<20)){const q={x,y,pneu:1};PNEUS.push(q);posaC(IA,{x:x-10,y:y-10,w:20,h:20},q)}});
+for(const[p,x,w,t,sos]of[[0,1110,250,'CROS','#8a4b16'],[1,3630,330,'AUTÒDROM','#7a3fa0']]){const f=PISTES[p].f;edifici([[x,4600],[x+w,4600],[x+w,4715],[x,4715]].map(f),2,{rotul:t,sos,z:60,ra:PISTES[p].d.ang*PI/180})}
+for(const p of PISTES){const[a,b,w]=p.k=='cros'?[340,4600,1860]:[2700,4600,2660];for(let i=0;i<70;i++){const l=[a+R0()*w,b+R0()*1770],[x,y]=p.f(l);if(aPista(x,y)[0]>85&&hypot(l[0]-p.l[0],l[1]-4720)>190&&!EDIF.slice(-2).some(e=>dinsPol(e.pts,x,y)||hypot(e.cx-x,e.cy-y)<190))arbre(x,y)}}
+const ZONES=[...LLOCS,...CURSES,...PISTES];
+const superf=(x,y)=>{ // [adherència, fre del terreny]
+ for(const p of PISTES){if(alSeg(p.acc[0],p.acc[1],x,y)[0]<62)return[1,0];if(dinsPol(p.q,x,y)){const[d,c]=aPista(x,y);return d<0?(c.terra?[.48,.1]:[1,0]):[.55,d<14?.2:.85]}}
+ const v=viaProp(x,y,91);if(v&&v.d<v.e.hw+16)return[1,0];for(const l of LLOCS)if(dinsPol(l.lot,x,y))return[1,0];let r=[.75,.7];for(const z of cel(IZ,x,y))if(dinsPol(z.p[0],x,y))r=z.t=='i'||z.t=='j'?[1,.05]:z.t=='s'?[.6,.9]:[.7,.75];return r};
+const topa=(x,y,r)=>{ // cercle contra la ciutat: retorna l'empenta més fonda
+ let m=null;const prova=(nx,ny,f)=>{if(f>0&&(!m||f>m.f))m={nx,ny,f}},b={x:x-r,y:y-r,w:2*r,h:2*r};
+ cerca(IE,b,e=>{if(x<e.x-r||x>e.x+e.w+r||y<e.y-r||y>e.y+e.h+r)return;let d0=1e9,q=null;for(const s of e.mur){const[d,f]=alSeg(s.a,s.b,x,y);if(d<d0){d0=d;q=[s,f]}}const[s,f]=q;if(dinsPol(e.pts,x,y))prova(s.nx,s.ny,r+d0);else if(d0<r){const px=lerp(s.a[0],s.b[0],f),py=lerp(s.a[1],s.b[1],f);d0>.01?prova((x-px)/d0,(y-py)/d0,r-d0):prova(s.nx,s.ny,r)}});
+ cerca(IS,b,s=>{const[d,f]=alSeg(s.a,s.b,x,y);if(d<r+3&&d>.01)prova((x-lerp(s.a[0],s.b[0],f))/d,(y-lerp(s.a[1],s.b[1],f))/d,r+3-d)});
+ cerca(IA,b,a=>{const d=hypot(x-a.x,y-a.y)||.01,R=a.pneu?10:5;prova((x-a.x)/d,(y-a.y)/d,r+R-d)});return m};
+const visio=(ax,ay,bx,by)=>{const n=Math.ceil(hypot(bx-ax,by-ay)/30);for(let i=1;i<n;i++){const x=lerp(ax,bx,i/n),y=lerp(ay,by,i/n);for(const e of cel(IE,x,y))if(x>e.x&&x<e.x+e.w&&y>e.y&&y<e.y+e.h&&dinsPol(e.pts,x,y))return false}return true};
+
+/* ========== 5. Dibuix del terra (per trossos) ========== */
+const GRA=(()=>{const c=llenc(160,160),g=c.getContext('2d'),r=llavor(5);for(let i=0;i<1700;i++){g.fillStyle=r()<.5?'#0000000f':'#ffffff12';g.fillRect(r()*160,r()*160,1+r()*2.5,1+r()*2.5)}return c})();
+const patro=(w,h,f)=>{const c=llenc(w,h);f(c.getContext('2d'));return c},VINYA=patro(40,34,g=>{g.fillStyle='#b79f66';g.fillRect(0,0,40,34);g.fillStyle='#8d7a48';g.fillRect(0,20,40,14);g.fillStyle='#4f8038';for(const x of[2,15,28]){g.beginPath();g.ellipse(x+5,13,7,6,0,0,7);g.fill()}}),CONREU=patro(40,18,g=>{g.fillStyle='#b99d63';g.fillRect(0,0,40,18);g.fillStyle='#a3874f';g.fillRect(0,0,40,7)}),LLOSA=patro(20,20,g=>{g.fillStyle='#00000012';g.fillRect(0,0,20,1);g.fillRect(0,0,1,20)}),MAR=patro(280,224,g=>{g.fillStyle='#1b7f95';g.fillRect(0,0,280,224);g.strokeStyle='#58b4c4';g.lineWidth=2;for(let y=8;y<224;y+=28)for(let x=0;x<280;x+=70){const h=(x*13+y*7)%46;g.beginPath();g.moveTo(x+h,y+h%9);g.quadraticCurveTo(x+h+9,y+h%9-4,x+h+18,y+h%9);g.stroke()}});
+const TR=512,ESC=1.25,TROS=new Map(),OMBRA=llenc(TR*ESC,TR*ESC),TCAMI=traca(TERRA,1),ACAMI=traca(AUTO,1),RCAMI=traca(TREN,1);
+const tram=(e,a,b)=>{const p=new Path2D(),i=punt(e,a),f=punt(e,b);p.moveTo(i.x,i.y);e.ac.forEach((t,k)=>{if(t>a&&t<b)p.lineTo(...e.pts[k])});p.lineTo(f.x,f.y);return p};
+const COLZ={i:'#a9a59c',j:'#c9bca6',s:'#ecd9a3',b:'#5f8a48',m:'#96a765',p:'#7aa850',e:'#4f9a6a'};
+function pintaTerra(g,v){
+ const vis=(b,m=0)=>xoc(b,v,m),pat=c=>g.createPattern(c,'repeat'),L=(p,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.stroke(p);g.setLineDash([])};g.lineJoin='round';g.lineCap='round';
+ g.fillStyle=pat(MAR);g.fillRect(v.x,v.y,TR,TR);L(TCAMI,'#9fd6d8',26);L(TCAMI,'#8d8576',10);g.fillStyle='#a7b574';g.fill(TCAMI);
+ for(const p of PATI)if(vis(p.bb)){g.fillStyle='#c6b9a4';g.fill(p.cami)}
+ for(const z of ZT)if(vis(z.bb)){g.fillStyle=z.t=='v'?pat(VINYA):z.t=='c'?pat(CONREU):COLZ[z.t];g.fill(z.cami);if(z.t=='e'){g.save();g.clip(z.cami);L(z.cami,'#e9efe6',7);g.restore()}if(z.t=='j'){g.fillStyle=pat(LLOSA);g.fill(z.cami)}}
+ g.lineCap='butt';for(const p of AUTB)if(vis(p.bb)){g.fillStyle='#565960';g.fill(p.cami)}for(const p of AUTL)if(vis(p.bb))L(p.cami,'#e6e2d6',3.5,[34,30]);
+ for(const p of TRB)if(vis(p.bb)){g.fillStyle='#8f8473';g.fill(p.cami)}for(const p of TRL)if(vis(p.bb)){L(p.cami,'#5d4a36',24,[6,10]);g.save();g.translate(-1.8,-6);L(p.cami,'#c9ced2',2.6);g.translate(3.6,12);L(p.cami,'#c9ced2',2.6);g.restore()}
+ g.lineCap='round';for(const p of CAMI)if(vis(p.bb,20)){L(p.cami,'#a98350',40);L(p.cami,'#bd975f',24)}for(const p of PEU)if(vis(p.bb))L(p.cami,'#d5c9b3',22);for(const p of VIAN)if(vis(p.bb,20))L(p.cami,'#cdbfa9',48);
+ for(const p of PISC)if(vis(p.bb)){L(p.cami,'#f0ebdf',9);g.fillStyle='#35b0cf';g.fill(p.cami)}
+ for(const p of PISTES)if(vis(p.bb,300))pintaPista(g,p,v,L);
+ const me=ARES.filter(e=>vis(e.bb));
+ for(const e of me)L(e.cami,'#8f887b',e.hw*2+30);for(const e of me)L(e.cami,'#c4bcad',e.hw*2+24);for(const l of LLOCS)if(vis(l.bb,20)){g.fillStyle='#7c7a76';g.fill(traca([l.lot],1))}
+ for(const e of me)L(e.cami,'#8b8478',e.hw*2+4);for(const e of me)if(e.cl=='s')L(e.cami,'#6a6b6e',e.hw*2);for(const e of me)if(e.cl=='l')L(e.cami,'#8d8177',e.hw*2);for(const e of me)if(e.cl!='s'&&e.cl!='l')L(e.cami,'#4b4e55',e.hw*2);
+ for(const p of PISTES)if(vis(caixa(p.acc,80)))L(p.ac,p.k=='cros'?'#8a6539':'#5a5d64',116);
+ // Marques viàries
+ g.lineCap='butt';for(const e of me){if(e.cl=='s'||e.cl=='l')continue;const a=NODES[e.a],b=NODES[e.b],ma=a.ad.length>2?a.m+8:0,mb=b.ad.length>2?b.m+8:0,pa=ma&&e.L>210&&(e.i*7)%10<5,pb=mb&&e.L>210&&(e.i*3)%10<5,t0=ma+(pa?34:4),t1=e.L-mb-(pb?34:4);
+  if(t1>t0+20&&(!e.o||e.cl=='p'))L(tram(e,t0,t1),'#ece7da',3,[22,20]);
+  if(e.o&&e.cl!='p'&&e.L>170){const q=punt(e,e.L*.5);g.save();g.translate(q.x+q.dy*14,q.y-q.dx*14);g.rotate(atan2(q.dy,q.dx));g.fillStyle='#ece7da';g.beginPath();g.moveTo(24,0);g.lineTo(4,-8);g.lineTo(4,-2.5);g.lineTo(-24,-2.5);g.lineTo(-24,2.5);g.lineTo(4,2.5);g.lineTo(4,8);g.fill();g.restore()}
+  for(const[s,t]of[[pa,ma+15],[pb,e.L-mb-15]])if(s){const q=punt(e,t);g.save();g.translate(q.x,q.y);g.rotate(atan2(q.dy,q.dx));g.fillStyle='#ece7da';for(let y=-e.hw+6;y<e.hw-8;y+=17)g.fillRect(-11,y,22,9);g.restore()}}
+ cerca(IP,{x:v.x-60,y:v.y-60,w:TR+120,h:TR+120},p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle='#55585f';g.fillRect(-33,-15,66,29);g.strokeStyle='#d8d3c6';g.lineWidth=2;g.beginPath();g.moveTo(-33,14);g.lineTo(-33,-15);g.moveTo(33,-15);g.lineTo(33,14);g.stroke();g.restore()});
+ for(const c of CURSES)if(vis({x:c.x-90,y:c.y-90,w:180,h:180}))quadres(g,c,38,5);
+ for(const l of LLOCS)if(vis(l.bb,20))L(traca([l.lot],1),'#e9e4d8',3,[12,10]);
+ for(const t of TANCA)if(vis(t.bb,12)){g.save();g.translate(3,4);L(t.cami,'#10182a40',7);g.restore();L(t.cami,'#7d6f58',6.5);L(t.cami,'#e6dcc6',3.5)}
+ g.lineJoin='round';for(const c of[ACAMI,RCAMI]){L(c,'#4a4d52',9);L(c,c==ACAMI?'#d5d8da':'#a39a88',5)}
+ // Ombres: es pinten juntes perquè no se sumin
+ const o=OMBRA.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,TR*ESC,TR*ESC);o.scale(ESC,ESC);o.translate(-v.x,-v.y);o.fillStyle='#10182a';
+ cerca(IE,{x:v.x-90,y:v.y-90,w:TR+90,h:TR+90},e=>{const x=e.z*.42,y=e.z*.34;for(const m of e.mur){o.beginPath();o.moveTo(...m.a);o.lineTo(...m.b);o.lineTo(m.b[0]+x,m.b[1]+y);o.lineTo(m.a[0]+x,m.a[1]+y);o.fill()}o.save();o.translate(x,y);o.fill(traca([e.pts],1));o.restore()});
+ cerca(IA,{x:v.x-70,y:v.y-70,w:TR+100,h:TR+100},a=>{if(a.pneu)return;o.beginPath();o.ellipse(a.x+a.z*.4,a.y+a.z*.32,a.r,a.r*.85,.6,0,7);o.fill()});
+ g.globalAlpha=.32;g.drawImage(OMBRA,v.x,v.y,TR,TR);g.globalAlpha=1;g.fillStyle=pat(GRA);g.fillRect(v.x,v.y,TR,TR)}
+const quadres=(g,c,av,n)=>{const o=c.s[c.ini];g.save();g.translate(o.x,o.y);g.rotate(atan2(o.dy,o.dx));for(let a=0;a<3;a++)for(let b=-n;b<n;b++){g.fillStyle=(a+b)%2?'#f4f1ea':'#1c1e22';g.fillRect(av+a*11,b*8,11,8)}g.restore()};
+function pintaPista(g,p,v,L){const cs=CIRC.filter(c=>PISTES[c.p]==p),t=p.k=='cros';g.fillStyle=t?'#a88a5a':'#79a552';g.fill(p.cami);L(p.cami,t?'#8d7146':'#5f8a40',12);g.fillStyle=t?'#8a6539':'#5a5d64';g.fill(p.pad);g.lineCap='butt';
+ for(const c of cs)t?L(c.path,'#86602f',c.hw*2+18):(L(c.path,'#f2efe6',c.hw*2+18),L(c.path,'#d1382b',c.hw*2+18,[24,24]));for(const c of cs)L(c.path,t?'#b98a52':'#474a51',c.hw*2);
+ if(t){for(const c of cs){L(c.path,'#a3753f',46);L(c.path,'#b98a52',26);L(c.path,'#c99d66',5,[60,34])}for(const o of SALTS){g.save();g.translate(o.x,o.y);g.rotate(o.a);for(const[c,x,w]of[['#6f4a1f',-26,52],['#d9b07a',-24,20],['#e8c999',-6,7]]){g.fillStyle=c;g.fillRect(x,-54,w,108)}g.restore()}}
+ for(const c of cs)quadres(g,c,40,8);for(const o of PNEUS)if(abs(o.x-v.x-TR/2)<300&&abs(o.y-v.y-TR/2)<300)for(const[c,r]of[['#1b1d21',11],['#e9e4d8',5],['#3a3d43',3.4]]){g.fillStyle=c;g.beginPath();g.arc(o.x,o.y,r,0,7);g.fill()}}
+function tros(a,b){const k=a+b*100;let c=TROS.get(k);if(c){TROS.delete(k);TROS.set(k,c);return c}
+ if(TROS.size>=40){const v=TROS.keys().next().value;c=TROS.get(v);TROS.delete(v)}else c=llenc(TR*ESC,TR*ESC);const g=c.getContext('2d');g.setTransform(ESC,0,0,ESC,-a*TR*ESC,-b*TR*ESC);pintaTerra(g,{x:a*TR,y:b*TR,w:TR,h:TR});TROS.set(k,c);return c}
+
+/* ========== 6. Dibuixos: cotxes, arbres, teulats ========== */
+const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+const SPR=new Map();
+function sprCotxe(t,col,tun){if(t=='amb')return sprAmb();if(t!='taxi'&&t!='poli')return CATALEG.sprite(t,TIPUS[t],col,tun);const k=t+col;if(SPR.has(k))return SPR.get(k);
+ const{L,W}=TIPUS[t],s=3,c=llenc((L+10)*s,(W+10)*s),g=c.getContext('2d');g.scale(s,s);g.translate(L/2+5,W/2+5);
+ const LV=COS[col]||COS.mun;if(t=='poli')col='#f2f4f7';if(t=='taxi'&&col=='#taxi')col='#23262c';
+ const l=L/2,w=W/2,vid='#1d2a38',vi2='#5e7f98';
+ g.fillStyle='#15171b';for(const x of[-l+11,l-12])for(const y of[-w-.6,w-3.4])rr(g,x-5,y,10,4,1.5),g.fill(); // rodes
+ const gr=g.createLinearGradient(0,-w,0,w);gr.addColorStop(0,to(col,.72));gr.addColorStop(.2,to(col,1.08));gr.addColorStop(.5,col);gr.addColorStop(.8,to(col,.95));gr.addColorStop(1,to(col,.58));
+ g.fillStyle=gr;g.strokeStyle='#0d1014';g.lineWidth=1;
+ const morro=t=='sup'?6:t=='gt'?4:t=='fur'?1.5:2.5;
+ g.beginPath();g.moveTo(-l+3,-w+.5);g.lineTo(l-10,-w+.5);g.quadraticCurveTo(l-2,-w+1,l-.5,-w+morro+3);g.quadraticCurveTo(l+1.5,0,l-.5,w-morro-3);g.quadraticCurveTo(l-2,w-1,l-10,w-.5);g.lineTo(-l+3,w-.5);g.quadraticCurveTo(-l,w-1,-l,w-5);g.lineTo(-l,-w+5);g.quadraticCurveTo(-l,-w+1,-l+3,-w+.5);g.fill();g.stroke();
+ const cab={pop:[-19,10],ber:[-19,9],taxi:[-19,9],poli:[-19,9],fur:[8,24],pick:[-5,14],gt:[-20,5],sup:[-16,8]}[t],[a,b]=cab;
+ // Vidres i sostre
+ g.fillStyle=vid;g.beginPath();g.moveTo(a,-w+4.5);g.lineTo(a+4,-w+2.6);g.lineTo(b-5,-w+2.6);g.lineTo(b+3,-w+4.5);g.quadraticCurveTo(b+5.5,0,b+3,w-4.5);g.lineTo(b-5,w-2.6);g.lineTo(a+4,w-2.6);g.lineTo(a,w-4.5);g.closePath();g.fill();
+ g.fillStyle=vi2;g.beginPath();g.moveTo(b-3,-w+5);g.lineTo(b+1.5,-w+5.5);g.quadraticCurveTo(b+3.5,-3,b+3,1);g.lineTo(b-3.5,-2);g.fill();
+ if(t=='fur'){g.fillStyle=to(col,1.05);rr(g,-l+2,-w+2,L*.6,W-4,2);g.fill();g.strokeStyle='#0003';g.lineWidth=.8;for(let x=-l+9;x<4;x+=7){g.beginPath();g.moveTo(x,-w+3);g.lineTo(x,w-3);g.stroke()}}
+ if(t=='pick'){g.fillStyle='#2a2c30';rr(g,-l+3,-w+3.5,23,W-7,1.5);g.fill();g.strokeStyle='#44474d';for(let y=-w+6;y<w-4;y+=4){g.beginPath();g.moveTo(-l+4,y);g.lineTo(-l+25,y);g.stroke()}}
+ g.fillStyle=to(col,1.12);rr(g,a+5,-w+4.4,b-a-9.5,W-8.8,2.5);g.fill();
+ g.strokeStyle='#0004';g.lineWidth=.8;if(t!='fur'){g.beginPath();g.moveTo(b+6,-w+4);g.lineTo(l-4,-w+6);g.moveTo(b+6,w-4);g.lineTo(l-4,w-6);g.stroke()}
+ if(t=='gt'||t=='sup'){g.fillStyle=t=='gt'?'#f7f4ea':'#15171b';g.fillRect(b+5,-4,l-b-6,2.6);g.fillRect(b+5,1.4,l-b-6,2.6);g.fillRect(a+5.5,-4,b-a-11,2.6);g.fillRect(a+5.5,1.4,b-a-11,2.6)}
+ if(t=='sup'){g.fillStyle='#15171b';rr(g,-l-1,-w+1,4.5,W-2,1);g.fill()}
+ if(t=='taxi'){g.fillStyle='#f4bf1c';for(const y of[-w+.8,w-3])g.fillRect(-10,y,18,2.2);g.fillRect(l-15,-w+3,10,W-6);g.fillRect(-l+2,-w+3,6,W-6);g.fillStyle='#7be08a';rr(g,-6,-5,5,10,1);g.fill()}
+ if(t=='poli'){g.fillStyle=LV.r;g.fillRect(b+5,-w+3,9,W-6);g.fillRect(-l+2,-w+3,6,W-6);g.fillStyle=LV.q;g.fillRect(b+8,-w+3,3,W-6);for(const y of[-w+.8,w-3])g.fillRect(-14,y,24,2.2);g.fillStyle='#15171b';rr(g,-7,-w+4,6,W-8,1.5);g.fill()}
+ g.fillStyle='#fff3c4';for(const y of[-w+3,w-7])rr(g,l-4.5,y,3.6,4.2,1),g.fill();g.fillStyle='#d3261c';for(const y of[-w+2.5,w-7])rr(g,-l+.2,y,2.4,4.6,.8),g.fill();
+ g.fillStyle=to(col,.8);for(const y of[-w-1.6,w-.9])g.fillRect(b-3,y,3.4,2.5);
+ SPR.set(k,c);return c}
+const ARB=[0,1,2,3].map(v=>{const c=llenc(140,140),g=c.getContext('2d'),r=llavor(40+v);g.translate(70,70);
+ if(v==3){g.lineCap='round';for(let i=0;i<9;i++){const a=i*.7+r()*.3;g.strokeStyle='#2f6b35';g.lineWidth=11;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(cos(a)*34,sin(a)*34,cos(a+.22)*60,sin(a+.22)*60);g.stroke();g.strokeStyle='#6aa647';g.lineWidth=4;g.stroke()}g.fillStyle='#7a5a30';g.beginPath();g.arc(0,0,7,0,7);g.fill();return c}
+ const p=[['#2f6136','#41803f','#6aa552'],['#3b6b2d','#548a37','#86b34c'],['#28584a','#367560','#5fa07a']][v];[[p[0],62,18],[p[1],50,15],[p[2],34,9]].forEach(([f,R,n],q)=>{g.fillStyle=f;for(let i=0;i<n;i++){const a=i/n*6.3+r(),d=(R-16)*(.6+r()*.4);g.beginPath();g.arc(cos(a)*d-q*5,sin(a)*d-q*5,16-q*2,0,7);g.fill()}g.beginPath();g.arc(-q*5,-q*5,R-20,0,7);g.fill()});return c});
+
+/* ========== 7. Estat ========== */
+const cv=$('#joc'),X=cv.getContext('2d',{alpha:false});
+let W=0,H=0,DPR=1,cotxes=[],gent=[],agents=[],marques=[],fums=[],temps=0;
+const inici=()=>{const z=LLOCS.find(z=>z.id==S.viu&&meva(z))||CASA;return{x:z.x+cos(z.a)*64,y:z.y+sin(z.a)*64}};
+const P={...inici(),a:PI/2,v:0,car:null,terra:0,vx:0,vy:0,rob:null,ph:0};
+const G={on:false,pausa:false,est:0,cacera:0,perd:0,atr:0,cursa:null,dest:null,refred:0,den:null};
+const cam={x:P.x,y:P.y,z:1,s:0};
+const IN={l:0,r:0,g:0,b:0,h:0,jx:0,jy:0,j:0};
+const creaCotxe=(t,x,y,a,ex={})=>{const m=TIPUS[t],c={t,m,x,y,a,vx:0,vy:0,av:0,thr:0,st:0,ma:0,hp:100,motor:0,col:t=='taxi'?'#taxi':tria(COLORS)[0],placa:novaPlaca(),tun:!ex.propi&&!ex.rival&&!ex.cop&&CATALEG.tipus[t]&&random()<.07?{ll:1+floor(random()*4),al:floor(random()*4),su:1,ba:floor(random()*3)}:null,ben:40+random()*55,r:m.W/2,o:m.L/2-m.W/2,stk:0,rev:0,esp:0,atur:0,...ex};cotxes.push(c);return c};
+const velF=c=>c.vx*cos(c.a)+c.vy*sin(c.a),dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
+// Aparcament del port esportiu: places a banda i banda dels seus carrers, on hi hagi terra ferma
+for(const e of ARES){const q=punt(e,e.L/2);if(e.cl!='s'||q.y<16892-(q.x-10542)*.27||q.x<8900||q.x>14600)continue;for(let l=110,n=0;l<e.L-90;l+=230,n++){const d=n%2?1:-1,o=punt(e,l),x=o.x-o.dy*d*(e.hw+2),y=o.y+o.dx*d*(e.hw+2),a=atan2(o.dy,o.dx);if([-34,0,34].some(k=>topa(x+o.dx*k,y+o.dy*k,17))||PLACES.some(p=>hypot(p.x-x,p.y-y)<80)||ARES.some(v=>v!=e&&xoc(v.bb,{x:x-60,y:y-60,w:120,h:120})&&proj(v,x,y).d<v.hw+30))continue;const p={x,y,a:norm(a),cool:0,luxe:1};PLACES.push(p);posa1(IP,floor(x/Q),floor(y/Q),p)}}
+// Els cotxes de luxe (luxe:1) són al port esportiu. Per la resta del poble se'n veu algun de tant en tant
+const modelLuxe=()=>S.enc?.t&&TIPUS[S.enc.t].luxe&&random()<.3?S.enc.t:CATALEG.atzar(LUXE);
+const modelAtzar=()=>{if(S.enc?.t&&!TIPUS[S.enc.t].luxe&&random()<.1)return S.enc.t;const r=random();return r<.05?'taxi':r<.065?modelLuxe():CATALEG.atzar(NORMALS)};
+const vistaR=()=>hypot(W,H)/2/cam.z+90;
+
+/* ========== 8. So ========== */
+let AC,mot,sir,soroll,mestre;
+function iniciaSo(){if(AC){AC.resume?.();return}try{AC=new(window.AudioContext||webkitAudioContext)();mestre=AC.createGain();mestre.gain.value=CFG.so?.5:0;mestre.connect(AC.destination);
+ const osc=(t,f,q)=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=t;o.frequency.value=f;l.type='lowpass';l.frequency.value=q;g.gain.value=0;o.connect(l);l.connect(g);g.connect(mestre);o.start();return{o,g,l}};
+ mot=osc('sawtooth',50,420);sir=osc('triangle',700,2200);const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;soroll=b;
+ const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=3;g.gain.value=0;n.connect(f);f.connect(g);g.connect(mestre);n.start();mot.pat=g}catch{AC=null}}
+const cop=(v,f=500)=>{if(!AC||!CFG.so)return;const s=AC.createBufferSource(),g=AC.createGain(),l=AC.createBiquadFilter();s.buffer=soroll;l.type='lowpass';l.frequency.value=f;g.gain.setValueAtTime(min(.9,v),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.28);s.connect(l);l.connect(g);g.connect(mestre);s.start(0,random()*.5,.3)};
+const nota=(...fs)=>{if(!AC||!CFG.so)return;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(mestre);o.start(t);o.stop(t+.17)})};
+function actualitzaSo(viu){if(!AC)return;const t=AC.currentTime,c=viu&&P.car,s=(p,v)=>p.setTargetAtTime(v,t,.06);
+ s(mot.g.gain,c&&c.hp>0?.16+.08*abs(c.thr):0);if(c){const v=abs(velF(c)),m=v/150%1*.6+v/c.m.max;s(mot.o.frequency,46+m*85);s(mot.l.frequency,300+m*700)}
+ s(mot.pat.gain,c?clamp((abs(c.lat||0)-70)/500,0,.22):0);
+ const d=viu&&G.est?min(9e9,...cotxes.filter(c=>c.cop&&c.cac).map(c=>dist(c,P))):9e9;const e=viu?min(9e9,...AMBS.map(c=>dist(c,P))):9e9,m=min(d,e);s(sir.g.gain,m<1100?.16*(1-m/1100):0);sir.o.frequency.value=e<d?(temps%1.5<.75?440:585):temps%1.1<.55?640:860}
+
+/* ========== 9. Física dels cotxes ========== */
+function pasCotxe(c,dt){
+ const f=[cos(c.a),sin(c.a)];let vf=c.vx*f[0]+c.vy*f[1],vl=-c.vx*f[1]+c.vy*f[0];
+ const viu=c.hp>0,R=c.motor||c.tun?REND(c):c.m,mx=R.max*(c.lim||1)*(c.ben<=0&&c==P.car&&!G.cursa?.2:1),ac=R.acc;let th=viu&&!(c.air>0)?c.thr:0;
+ if(th>0)vf+=(vf<0?650:ac*max(0,1-vf/mx))*th*dt;else if(th<0)vf+=vf>8?-620*-th*dt:vf>-130?-230*-th*dt:0;
+ vf*=exp(-(th?.12:.75)*dt);if(c.ma)vf*=exp(-1.3*dt);if(c.quiet)vf*=exp(-5*dt);
+ if(c.fr&&!(c.air>0))vf*=exp(-c.fr*dt);
+ const vola=c.air>0;if(vola)c.air-=dt;else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
+ const d=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1);if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);
+ c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
+ for(const o of[-c.o,0,c.o]){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topa(c.x+rx,c.y+ry,c.r),h1=topaTanca(c.x+rx,c.y+ry,c.r),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
+  c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0011;impacte(c,-vn)}}
+ if((abs(vl)>95||c.ma&&abs(vf)>120)&&(c==P.car||c.cac)&&!vola&&c.ad>.5){for(const s of[-1,1]){const x=c.x-f[0]*c.o-f[1]*s*c.r*.8,y=c.y-f[1]*c.o+f[0]*s*c.r*.8;if(c['k'+s])marques.push([...c['k'+s],x,y]);c['k'+s]=[x,y]}if(marques.length>360)marques.splice(0,60)}else c['k1']=c['k-1']=null;
+ if(c.hp<38&&random()<dt*(c.hp<=0?9:5))fums.push({x:c.x+f[0]*c.o,y:c.y+f[1]*c.o,t:0,n:c.hp<=0});
+}
+function impacte(c,v){if(v<85)return;c.hp=max(0,c.hp-(v-70)*(c.cop||c.rival||c.amb?.02:.055));if(dist(c,P)<700){cop(v/420,300+v*2);if(c==P.car&&!calm)cam.s=min(12,v/28)}if(c==P.car&&c.hp<=0&&!c.avis){c.avis=1;avis('Motor trencat. Baixa i busca un altre cotxe.')}}
+function xocs(){for(let i=0;i<cotxes.length;i++)for(let j=i+1;j<cotxes.length;j++){const a=cotxes[i],b=cotxes[j],q=(a.m.L+b.m.L)/2;if(abs(a.x-b.x)>q||abs(a.y-b.y)>q||(a.passa>temps||b.passa>temps)&&a!=P.car&&b!=P.car)continue;let m=null;
+  for(const p of[-a.o,0,a.o])for(const r of[-b.o,0,b.o]){const ax=cos(a.a)*p,ay=sin(a.a)*p,bx=cos(b.a)*r,by=sin(b.a)*r,dx=b.x+bx-a.x-ax,dy=b.y+by-a.y-ay,d=hypot(dx,dy)||.01,f=a.r+b.r-d;if(f>0&&(!m||f>m.f))m={f,nx:dx/d,ny:dy/d,ax,ay,bx,by}}
+  if(!m)continue;const{nx,ny,f}=m;a.x-=nx*f/2;a.y-=ny*f/2;b.x+=nx*f/2;b.y+=ny*f/2;const v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(v<=0)continue;const J=v*.62;
+  const xoca=a==P.car||b==P.car?(a==P.car?b:a):null,qx=a==P.car?1:-1,meu=xoca?qx*(P.car.vx*nx+P.car.vy*ny):0,seu=xoca?-qx*(xoca.vx*nx+xoca.vy*ny):0;
+  a.vx-=nx*J;a.vy-=ny*J;b.vx+=nx*J;b.vy+=ny*J;a.av-=(m.ax*ny-m.ay*nx)*J*.0016;b.av+=(m.bx*ny-m.by*nx)*J*.0016;impacte(a,v*.7);impacte(b,v*.7);
+  if(v>ACCID&&!a.amb&&!b.amb)for(const c of[a,b])accidentat(c,v);if(v>110){for(const c of[a,b])if(!c.cac&&!c.rival&&c!=P.car)c.esp=1.3;const o=a==P.car?b:b==P.car?a:null;if(o?.cop&&!G.cursa&&meu>110&&meu>seu)delicte(G.est+1,'Has envestit la policia')}}}
+
+/* ========== 10. Conductors automàtics ========== */
+function guia(c,tx,ty,v,dt){const vf=velF(c),a=norm(atan2(ty-c.y,tx-c.x)-c.a);
+ if(c.rev>0){c.rev-=dt;c.thr=-1;c.st=clamp(-a*3,-1,1);return}
+ c.st=clamp(a*2.8,-1,1);if(abs(a)>.7)v=min(v,130);c.thr=clamp((v-vf)/50,-1,1);if(v<5&&vf<12){c.thr=0;c.vx*=.8;c.vy*=.8}
+ if(c.thr>.3&&abs(vf)<14){if((c.stk+=dt)>1){c.stk=0;c.rev=.9}}else c.stk=0}
+function segueixPista(c,d,v,dt){const N=d.s.length,at=i=>d.s[d.tancat?(i+N)%N:clamp(i,0,N-1)];let b=1e9,i=c.si;for(let k=-3;k<14;k++){const o=at(c.si+k),q=hypot(o.x-c.x,o.y-c.y);if(q<b){b=q;i=d.tancat?(c.si+k+N)%N:clamp(c.si+k,0,N-1)}}c.si=i;
+ const vf=max(0,velF(c)),m=2+round(vf*.3/22),o=at(i+m);for(let k=0,l=0;k<16;k++){const q=at(i+k);v=min(v,Math.sqrt(q.vm*q.vm+2*330*l));l+=q.l}
+ guia(c,o.x-o.dy*c.des,o.y+o.dx*c.des,max(v,110),dt)}
+// Ruta d'un conductor: cua de trams {e,d}; d=1 en el sentit del tram, -1 al revés
+const sortides=(t,lliure)=>{const n=t.d>0?t.e.b:t.e.a,l=NODES[n].ad.filter(s=>s.e!=t.e&&circulable(s.e)&&(lliure||s.d>0||!s.e.o));return l.length?l:[{e:t.e,d:-t.d,n:t.d>0?t.e.a:t.e.b}]};
+const girAtzar=t=>tria(sortides(t));
+let DP={D:[],t:-9};const capA=t=>capD(t,DP),capD=(t,DP)=>{let m,b=1e9;for(const s of[...sortides(t,true),{e:t.e,d:-t.d,n:t.d>0?t.e.a:t.e.b,p:260}]){const d=(s.e==DP.v?.e?s.d>0?DP.v.t:s.e.L-DP.v.t:s.e.L+DP.D[s.n])+(s.p||0);if(d<b){b=d;m=s}}return m};
+function enganxa(c,lliure){let m=null;cerca(IV,{x:c.x-500,y:c.y-500,w:1000,h:1000},s=>{if(!circulable(s.e))return;const[d]=alSeg(s.a,s.b,c.x,c.y),l=hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])||1,q=((s.b[0]-s.a[0])*cos(c.a)+(s.b[1]-s.a[1])*sin(c.a))/l;for(const k of s.e.o&&!lliure?[1]:[1,-1]){const v=d-60*q*k;if(!m||v<m.v)m={v,e:s.e,d:k}}});c.q=m?[{e:m.e,d:m.d}]:null}
+const carril=(c,s)=>c.fase=='ruta'?(s.e.o?0:s.e.hw*.2):c.cedeix>temps?min(s.e.hw-15,s.e.hw/2+7):s.e.o?(s.e.cl=='p'?c.car||0:s.e.cl=='t'?0:-14*s.d):s.e.hw/2-1;
+function segueix(c,seg,v,vc,lliure,dt){
+ if(!c.q?.length)enganxa(c,lliure);if(!c.q){c.thr=0;return}
+ let s,t,p;for(let k=0;k<4;k++){s=c.q[0];p=proj(s.e,c.x,c.y);t=s.d>0?p.t:s.e.L-p.t;if(!c.q[1])c.q.push(seg(s));if(t>s.e.L-12||t>s.e.L-70&&proj(c.q[1].e,c.x,c.y).d<p.d&&c.q[1].e!=s.e)c.q.shift();else break}
+ if(p.d>230){c.q=null;return}const vf=max(0,velF(c));
+ const punta=l=>{let k=0,u=t+l;while(u>c.q[k].e.L&&k<7){u-=c.q[k].e.L;if(!c.q[k+1])c.q.push(seg(c.q[k]));k++}const z=c.q[k],q=punt(z.e,z.d>0?min(u,z.e.L):max(0,z.e.L-u)),dx=q.dx*z.d,dy=q.dy*z.d,o=carril(c,z);return{x:q.x-dy*o,y:q.y+dx*o,a:atan2(dy,dx)}};
+ const a=punta(42+vf*.3),b=punta(95+vf*.55),g=abs(norm(b.a-c.a));if(g>.4)v=min(v,lerp(vc*1.5,vc,min(1,(g-.4)/.7)));guia(c,a.x,a.y,v,dt)}
+function transit(c,dt){ // trànsit normal i patrulles
+ if(c.esp>0){c.esp-=dt;c.thr=0;c.st=0;c.vx*=.96;c.vy*=.96;return}
+ let v=c.cop?165:c.pacient?230:140,f=[cos(c.a),sin(c.a)];const vf=max(0,velF(c)),davant=(o,r)=>{const dx=o.x-c.x,dy=o.y-c.y,l=dx*f[0]+dy*f[1],w=abs(-dx*f[1]+dy*f[0]);return l>0&&l<c.m.L/2+r+16+vf*.55&&w<c.r+r*.55+3};
+ let bloc=cotxes.some(o=>o!=c&&abs(o.x-c.x)<190&&abs(o.y-c.y)<190&&davant(o,o.m.L/2)&&!(o.quiet&&o.pl));
+ if(!P.car&&davant(P,10)||gent.some(o=>davant(o,8)))bloc=true;
+ if(!c.amb&&AMBS.some(o=>dist(o,c)<330)){c.cedeix=temps+.6;v=min(v,55)}
+ if(gent.some(o=>o.ferit&&davant(o,12))||sanis.some(o=>davant(o,12))||cotxes.some(o=>o.amb&&o!=c&&(o.fase=='cura'||o.fase=='torna')&&davant(o,34)))v=0;
+ else if(bloc&&c.pacient&&c.atur>1.2){c.atur-=dt*.5;c.passa=temps+1.5}
+ else if(bloc){c.atur+=dt;if(c.atur<4)v=0;else if(c.atur>5.5)c.atur=0}else c.atur=max(0,c.atur-dt*2);
+ segueix(c,girAtzar,v,74,false,dt)}
+function policia(c,dt){ // patrulla que persegueix
+ const o=P.car||P,d=dist(c,o);c.vt=(c.vt||0)-dt;if(c.vt<=0){c.vt=.25;c.veu=d<COS[c.cos||'mun'].veu&&visio(c.x,c.y,o.x,o.y);c.tan=c.veu&&creuaTanca(c,o)}
+ c.lim=COS[c.cos||'mun'].lim;const mx=c.m.max*c.lim;
+ if(c.ag){c.thr=0;c.st=0;c.vx*=.9;c.vy*=.9;return}
+ if(c.veu&&d<420&&(!c.tan||!P.car&&d<230)){c.q=null;const vj=P.car?hypot(o.vx,o.vy):0;if(vj<45&&d<92||!P.car&&d<(c.tan?230:130)){guia(c,o.x,o.y,0,dt);if(!P.car&&abs(velF(c))<40){c.ag=1;agents.push({x:c.x-sin(c.a)*26,y:c.y+cos(c.a)*26,a:0,c,ph:0})}return}
+  guia(c,o.x+(o.vx||0)*.35,o.y+(o.vy||0)*.35,P.car?max(140,min(mx,vj+d*.9)):min(mx,120+d*.5),dt)}
+ else{if(temps>DP.t+.7)DP={...distancies(o.x,o.y),t:temps};if(temps>(c.qt||0)){c.qt=temps+.8;if(c.q)c.q.length=1}segueix(c,capA,mx,140,true,dt)}}
+
+/* ========== 11. Policia i delictes ========== */
+// Cossos: municipal (1-2 estrelles, lents), Mossos (3-4) i Guàrdia Civil amb helicòpter (5). lim = part de la velocitat màxima del cotxe patrulla
+const COS={mun:{n:'Policia municipal',lim:.7,veu:380,q:'#f4bf1c',r:'#1c4fa0',roba:'#2a63b8'},mos:{n:"Mossos d'Esquadra",lim:.88,veu:460,q:'#c4262e',r:'#14305f',roba:'#14305f'},gc:{n:'Guàrdia Civil',lim:1,veu:520,q:'#2f7d3b',r:'#1f5a2b',roba:'#3f6b3a'}},cosDe=e=>e>4?'gc':e>2?'mos':'mun',MAXCOP=[1,1,2,3,4,5];
+const perdre=()=>[6,6,7,9,11,13][G.est]; // segons sense veure't perquè et perdin
+// Què en saben del cotxe: hc = color denunciat, hm = matrícula denunciada, lle = quanta matrícula han llegit (0-1)
+const denuncia=(c,q)=>{if(!c||c.propi||c[q])return false;c[q]=true;c.net=0;if(q=='hc')c.pnet=0;else{c.mnet=0;c.lle=1}return true};
+const dades=(c,q)=>{c[q]=false;if(q=='hc')c.pnet=1;else{c.mnet=1;c.lle=0}c.net=c.pnet&&c.mnet&&!calent(c)?1:0};
+// Qui ho ha vist? Només compta qui és a prop i no té cap edifici al mig
+const testimoni=(o,no)=>cotxes.some(c=>c.cop&&dist(c,o)<COS[c.cos||'mun'].veu&&visio(c.x,c.y,o.x,o.y))?'poli':gent.some(g=>g!=no&&g.e!='terra'&&dist(g,o)<230&&visio(g.x,g.y,o.x,o.y))?'gent':null;
+function delicte(n,txt){n=clamp(n,1,5);if(n<=G.est||temps<G.refred)return;const nou=G.est&&cosDe(n)!=cosDe(G.est);if(nou)txt+={mos:". Vénen els Mossos d'Esquadra",gc:'. Ve la Guàrdia Civil amb helicòpter'}[cosDe(n)];G.perd=G.est?0:-7;G.est=n;G.refred=temps+5;G.sosp=0;if(G.cacera==0)G.cacera=.01;denuncia(P.car,'hc');avis(txt+'. Fuig!');nota(520,390)}
+const calent=c=>c&&!c.propi?(c.hc?1:0)+(c.hm?1:0):0;
+function fiCacera(txt){G.est=0;if(G.heli)G.heli.fora=1;G.cacera=0;G.perd=0;G.atr=0;G.sosp=0;for(const c of cotxes)if(c.cac){c.cac=false;c.q=null;c.lim=1;c.ag=0}agents=[];if(txt)avis(txt)}
+function llei(dt){
+ const o=P.car||P;
+ if(G.den&&temps>G.den.t){const c=G.den.c;G.den=null;if(c.robat&&!c.net){if(!c.pnet&&denuncia(c,'hc')&&P.car==c)avis('Han denunciat el robatori: busquen un cotxe d’aquest color')}}
+ const pol=cotxes.filter(c=>c.cop);
+ if(!G.est){const k=P.car,h=calent(k),abast=h==2?260:150;let mira=false;if(h&&!G.cursa)mira=pol.some(c=>dist(c,o)<abast&&visio(c.x,c.y,o.x,o.y));
+  G.sosp=clamp((G.sosp||0)+(mira?dt/(h==2?1.2:3):-dt*.5),0,1);if(G.sosp>=1)delicte(1,"T'han reconegut el cotxe");return}
+  // Com més estona et tenen a prop, més matrícula llegeixen
+ if(P.car&&!P.car.propi&&!P.car.hm&&pol.some(c=>c.veu&&dist(c,o)<240)){P.car.lle=(P.car.lle||0)+dt/7;if(P.car.lle>=1&&denuncia(P.car,'hm')){avis("T'han llegit la matrícula");nota(390,330)}}
+ let veu=false,prop=1e9;for(const c of pol){c.cac=true;prop=min(prop,dist(c,o));if(c.veu)veu=true}for(const a of agents)if(dist(a,o)<320)veu=true;
+ // Les estrelles només pugen amb el temps mentre et tenen a la vista
+ if(veu||G.heli?.veu){G.cacera+=dt;for(const[n,t,x]of[[2,45,'Arriba una altra patrulla'],[3,105,'No et deixen escapar'],[4,180,'Hi envien més patrulles'],[5,270,'Tot el Maresme et busca']])if(G.cacera>t&&G.est<n)delicte(n,x)}
+ if(veu)G.perd=0;else if(G.heli?.veu)G.perd=0;else if((G.perd+=dt)>perdre()){fiCacera(calent(P.car)?'Els has despistat! Ara, cap al taller.':'Els has despistat!');return}
+ let mal=false;if(P.car)mal=hypot(o.vx,o.vy)<32&&(prop<92||agents.some(a=>dist(a,o)<48));else mal=agents.some(a=>dist(a,P)<20)||P.terra>0&&prop<60;
+ G.atr=clamp(G.atr+(mal?dt/(P.car?2.4:1):-dt*1.2),0,1);if(G.atr>=1)atrapat()}
+// Helicòpter: només amb cinc estrelles. El focus et veu encara que hi hagi edificis, però no et pot aturar i es queda sense combustible
+function helicopter(dt){let h=G.heli;if(!h){G.hesp=max(0,(G.hesp||0)-dt);if(G.est<5||G.hesp>0)return;const a=random()*6.3;h=G.heli={x:P.x+cos(a)*1300,y:P.y+sin(a)*1300,a:0,t:70,vx:0,vy:0}}
+ h.t-=dt;if(h.t<0)h.fora=1;const o=P.car||P,d=hypot(o.x-h.x,o.y-h.y),a=h.fora?atan2(h.y-o.y,h.x-o.x):atan2(o.y-h.y,o.x-h.x),v=h.fora?380:min(290,d*1.4),k=1-exp(-1.6*dt);h.vx+=(cos(a)*v-h.vx)*k;h.vy+=(sin(a)*v-h.vy)*k;h.x+=h.vx*dt;h.y+=h.vy*dt;if(hypot(h.vx,h.vy)>30)h.a+=norm(atan2(h.vy,h.vx)-h.a)*k;
+ h.veu=!h.fora&&G.est>0&&d<170;if((h.so=(h.so||0)-dt)<0){h.so=.11;if(d<900)cop(.13*(1-d/900),110)}if(h.fora&&d>1500){G.heli=null;G.hesp=40}}
+function encarrec(dt){ // alguns dies la ferralla demana un model concret
+ if(!S.enc)S.enc={t:null,queda:45};if((S.enc.queda-=dt)>0||G.cursa)return;
+ if(S.enc.t||random()<.25){S.enc={t:null,queda:90+random()*120};return}
+ const t=random()<.2?CATALEG.atzar(LUXE):CATALEG.atzar(NORMALS);S.enc={t,paga:round(min(90000,TIPUS[t].val*(TIPUS[t].luxe?.7:.9)+500)/50)*50,queda:420};if(!G.est)avis(`La ferralla busca un ${TIPUS[t].n}: ${euros(S.enc.paga)}${TIPUS[t].luxe?'. Mira al port':''}`);desa()}
+function atrapat(){const multa=min(S.din,1000*G.est+500),c=P.car;let txt='';S.din-=multa;
+ if(c){if(c.propi){txt='El teu cotxe torna al garatge.'}else txt=`T'han confiscat el ${c.m.n}.`;cotxes.splice(cotxes.indexOf(c),1)}
+ if(G.cursa)acabaCursa();P.car=null;P.terra=0;P.rob=null;fiCacera();P.x=COMI.x+cos(COMI.a)*50;P.y=COMI.y+sin(COMI.a)*50;cam.x=P.x;cam.y=P.y;cotxes=cotxes.filter(c=>c.propi||dist(c,P)>110);desa();nota(330,262,196);
+ plafo(`<h2>T'han atrapat</h2><p>${txt} Pagues ${euros(multa)} de multa.</p><p>Et queden <b>${euros(S.din)}</b>.</p>`,[['Surt al carrer',tanca]],false)}
+
+/* ========== 12. Vianants i personatge ========== */
+const vorera=(e,t,s)=>{const p=punt(e,t);return[p.x-p.dy*(e.hw+4)*s,p.y+p.dx*(e.hw+4)*s]};
+const ROBA=['#d8553f','#3f74b5','#e2b13c','#5b8f5a','#8d5a93','#eee7da','#30363f','#e98a5c'],PELL=['#f0c9a4','#c98f62','#8a5a3a','#e5b48c'],CABELL=['#2a1c14','#6a4526','#c79a4b','#8b8b8b','#111'];
+const creaGent=(x,y,ex)=>{const g={x,y,a:random()*6,v:34+random()*22,ph:random()*6,t:0,e:'va',roba:tria(ROBA),pell:tria(PELL),cab:tria(CABELL),vx:0,vy:0,dir:random()<.5?1:-1,s:0,...ex};if(!g.via)g.lliga=1;gent.push(g);return g};
+// Saltar una tanca: s'avança poc a poc fins a l'altra banda. Retorna true mentre dura
+const salta=(o,dt)=>{if(!(o.salt>0))return false;o.salt-=dt;o.x+=o.sx*dt;o.y+=o.sy*dt;return true};
+const potSaltar=(o,x0,y0,a,t)=>{if(enTanca(x0,y0)==enTanca(o.x,o.y))return false;const x=x0+cos(a)*30,y=y0+sin(a)*30;o.x=x0;o.y=y0;if(topa(x,y,8)||enTanca(x,y)==enTanca(x0,y0))return false;o.salt=o.salt0=t;o.sx=(x-x0)/t;o.sy=(y-y0)/t;return true};
+const mouPeu=(o,dx,dy,r=8)=>{o.x+=dx;o.y+=dy;const h=topa(o.x,o.y,r);if(h){o.x+=h.nx*h.f;o.y+=h.ny*h.f}
+ for(const c of cotxes)if(abs(c.x-o.x)<44&&abs(c.y-o.y)<44)for(const p of[-c.o,0,c.o]){const x=c.x+cos(c.a)*p,y=c.y+sin(c.a)*p,ex=o.x-x,ey=o.y-y,d=hypot(ex,ey)||1,f=c.r+r-2-d;if(f>0){o.x+=ex/d*f;o.y+=ey/d*f;const v=hypot(c.vx,c.vy);if(v>75&&(c.vx*ex+c.vy*ey)/d>45)return c}}return null};
+function pasGent(g,dt){
+ if(g.llit)return;if(g.e=='terra'){if(!g.ferit)g.t-=dt;g.vx*=exp(-4*dt);g.vy*=exp(-4*dt);mouPeu(g,g.vx*dt,g.vy*dt);if(!g.ferit&&g.t<=0){g.e='fuig';g.t=3;g.a=random()*6}return}
+ let v=g.v,a;
+ if(g.e=='fuig'){g.t-=dt;v=105;a=g.a;if(g.t<=0){g.e='va';g.lliga=1}}
+ else{if(g.lliga||!g.via){g.lliga=0;const m=viaProp(g.x,g.y,600);if(m){g.via=m.e;g.s=m.t;const q=punt(m.e,m.t);g.cos=(g.x-q.x)*-q.dy+(g.y-q.y)*q.dx>0?1:-1}}
+  let p=vorera(g.via,g.s,g.cos);if(hypot(p[0]-g.x,p[1]-g.y)<14){g.s+=g.dir*20;const e=g.via;if(g.s<0||g.s>e.L){const l=NODES[g.s<0?e.a:e.b].ad.filter(s=>s.e!=e);if(!l.length)g.dir*=-1;else{const s=tria(l);g.via=s.e;g.dir=s.d;g.s=s.d>0?16:s.e.L-16;const A=vorera(s.e,g.s,1),B=vorera(s.e,g.s,-1);g.cos=hypot(A[0]-g.x,A[1]-g.y)<hypot(B[0]-g.x,B[1]-g.y)?1:-1}g.s=clamp(g.s,0,g.via.L)}p=vorera(g.via,g.s,g.cos)}a=atan2(p[1]-g.y,p[0]-g.x);
+  const c=P.car;if(c&&hypot(c.vx,c.vy)>130&&dist(c,g)<150&&(c.vx*(g.x-c.x)+c.vy*(g.y-c.y))>0){g.e='fuig';g.t=1.1;const s=(c.vx*(g.y-c.y)-c.vy*(g.x-c.x))>0?1:-1;g.a=atan2(c.vy,c.vx)+s*PI/2}}
+ g.a=a;g.ph+=v*dt*.16;const ox=g.x,oy=g.y,c=mouPeu(g,cos(a)*v*dt,sin(a)*v*dt);
+ if(!c&&g.e=='va'&&hypot(g.x-ox,g.y-oy)<v*dt*.3&&(g.enc=(g.enc||0)+dt)>1){g.enc=0;g.dir*=-1;g.s=clamp(g.s+g.dir*44,0,g.via.L)}
+ if(c&&!c.amb){g.e='terra';g.t=2.6;fereix(g,hypot(c.vx,c.vy));g.vx=c.vx*.75;g.vy=c.vy*.75;cop(.5,240);if(c==P.car&&!G.cursa){const q=testimoni(g,g);if(q)delicte(q=='poli'?G.est+1:max(1,G.est),q=='poli'?"La policia t'ha vist atropellar algú":"T'han vist atropellar algú")}}}
+function pasAgents(dt){for(const a of agents){if(salta(a,dt))continue;const x0=a.x,y0=a.y;const torna=P.car&&hypot(P.car.vx,P.car.vy)>60||dist(a,P)>430,o=torna?a.c:(P.car||P),d=dist(a,o);a.a=atan2(o.y-a.y,o.x-a.x);if(torna&&(d<36||(a.tt=(a.tt||0)+dt)>2.5)){a.fi=1;a.c.ag=0;continue}if(d>(P.car?36:12)){a.ph+=dt*17;mouPeu(a,cos(a.a)*112*dt,sin(a.a)*112*dt);potSaltar(a,x0,y0,a.a,1.4)}}agents=agents.filter(a=>!a.fi)}
+/* ========== 12b. Ferits i ambulància ========== */
+// Un cop fort deixa un ferit a terra (g.ferit: 1 lleu, 2 greu) fins que l'atén l'ambulància. Els lleus es refan allà mateix; els greus se'ls emporta.
+// L'ambulància és un cotxe amb amb:1 i fase: 'ruta' (hi va), 'cura' (atén), 'torna' (els sanitaris hi pugen). Sense fase circula com un més; pacient:1 si porta algú.
+const FERIDA=150,ACCID=230;let sanis=[],AMBS=[]; // AMBS: ambulàncies amb la sirena posada
+function fereix(g,v){if(!G.on||G.cursa||v<FERIDA)return;g.ferit=v>290?2:1;g.tf=0}
+function accidentat(c,v){if(!G.on||G.cursa||c==P.car||c.quiet||c.cop||c.rival||c.amb||c.meu||c.propi)return; // el conductor surt malferit i el cotxe es queda al mig
+ let x,y;for(const s of[1,-1]){x=c.x-sin(c.a)*(c.r+15)*s;y=c.y+cos(c.a)*(c.r+15)*s;if(!topa(x,y,8))break}
+ c.quiet=true;c.q=null;c.thr=c.st=0;const g=creaGent(x,y,{e:'terra',a:c.a+random()*2-1,cot:c});fereix(g,v>400||c.hp<=0?300:FERIDA)}
+function refet(g){g.ferit=0;g.t=0;const c=g.cot;g.cot=null;if(c&&cotxes.includes(c)&&c.quiet&&!c.meu&&c.hp>0&&dist(c,g)<130){c.quiet=false;c.q=null;c.esp=.8;gent.splice(gent.indexOf(g),1)}else{g.e='va';g.lliga=1}}
+function enviaAmb(g){const D=distancies(g.x,g.y),f=P.car||P,R=vistaR()+70;if(!D.v)return null;const z={x:g.x-1700,y:g.y-1700,w:3400,h:3400},vies=ARES.filter(e=>circulable(e)&&e.L>100&&xoc(e.bb,z));let m=null;
+ for(let k=0;k<50&&vies.length;k++){const e=tria(vies),t=50+random()*(e.L-100),q=punt(e,t),da=D.D[e.a]+t,db=D.D[e.b]+e.L-t,r=min(da,db);if(r<700||r>4500||m&&r>m.r||hypot(q.x-f.x,q.y-f.y)<R||cotxes.some(c=>hypot(c.x-q.x,c.y-q.y)<110))continue;m={e,d:db<da?1:-1,q,r}}
+ return m&&creaCotxe('amb',m.q.x,m.q.y,atan2(m.q.dy*m.d,m.q.dx*m.d),{amb:1,col:'#f4f5f2',q:[{e:m.e,d:m.d}]})}
+function emergencies(dt){
+ sanis=sanis.filter(s=>cotxes.includes(s.c)&&s.c.fase);if(G.amb&&!cotxes.includes(G.amb))G.amb=null;AMBS=cotxes.filter(c=>c.amb&&(c.fase=='ruta'||c.pacient));
+ let g=null;for(const o of gent)if(o.ferit){const c=G.amb;if(o.llit){if(!c||c.f!=o){o.llit=0}continue}
+  if(c?.f!=o||c.fase=='ruta')o.tf+=dt;if(o.tf>90){refet(o);continue} // si no hi pot arribar ningú, es refà sol
+  if(!g||dist(o,c||P)<dist(g,c||P))g=o}
+ if(!g||G.cursa||g.tf<2.5||G.amb?.fase||(G.ta=(G.ta||0)-dt)>0)return;
+ G.ta=.6;const c=G.amb||enviaAmb(g);if(!c)return;if(c!=G.amb&&!G.est&&dist(g,P)<900)avis('Hi ha un ferit. Ve una ambulància.');G.amb=c;c.fase='ruta';c.f=g;c.D=null;c.tr=c.lent=0;c.esp=0}
+function ambulancia(c,dt){const g=c.f,meus=sanis.filter(s=>s.c==c);c.hp=100;
+ if(!gent.includes(g)||!g.ferit){if(c.fase!='torna'){c.fase=meus.length?'torna':null;c.ts=0;if(!c.fase){c.f=null;c.q=null;return}}}
+ if(c.fase=='ruta'){
+  if(!c.D||hypot(c.D.x-g.x,c.D.y-g.y)>80){c.D={...distancies(g.x,g.y),x:g.x,y:g.y};if(c.q)c.q.length=1}
+  const V=c.D.v,q=V&&punt(V.e,V.t),d=min(dist(c,g),q?hypot(c.x-q.x,c.y-q.y):1e9),f=[cos(c.a),sin(c.a)],vf=max(0,velF(c)),davant=(o,r,k=.5)=>{const x=o.x-c.x,y=o.y-c.y,l=x*f[0]+y*f[1];return l>0&&l<50+r+vf*k&&abs(y*f[0]-x*f[1])<c.r+r*.5+3};
+  let v=min(300,70+max(0,d-100)*.8);
+  for(const o of gent)if(!o.ferit&&davant(o,10,.9)){v=min(v,80);if(o.e!='fuig'&&o.e!='terra'){o.e='fuig';o.t=.8;o.a=c.a+((o.y-c.y)*f[0]-(o.x-c.x)*f[1]>0?PI/2:-PI/2)}}
+  if(P.car?davant(P.car,30):davant(P,14))v=0;else if(cotxes.some(o=>o!=c&&!(o.quiet&&o.pl)&&davant(o,28)))v=min(v,90);
+  segueix(c,s=>capD(s,c.D),v,120,true,dt);
+  c.lent=vf<25?c.lent+dt:0;if(c.lent>1.2)c.passa=temps+1.5; // encallada entre el trànsit: hi passa pel mig
+  if(d<112||c.lent>2.5&&dist(c,g)<480){c.fase='cura';c.tc=c.ts=0;const s=(g.y-c.y)*f[0]-(g.x-c.x)*f[1]>0?1:-1;for(const k of[0,1])sanis.push({x:c.x-f[1]*s*(c.r+12)-f[0]*k*22,y:c.y+f[0]*s*(c.r+12)-f[1]*k*22,a:c.a,ph:k*2,v:0,c,k,pell:tria(PELL),cab:tria(CABELL)})}
+  return}
+ c.thr=c.st=0;c.vx*=.88;c.vy*=.88;c.ts+=dt;
+ const camina=(s,x,y,r)=>{const d=hypot(x-s.x,y-s.y);if(d<r){s.v=0;return true}const v=min(c.fase=='torna'&&g.llit?70:115,d/dt);s.a=atan2(y-s.y,x-s.x);s.v=v;s.ph+=v*dt*.15;const vx=cos(s.a)*v*dt,vy=sin(s.a)*v*dt;if(c.ts>7){s.x+=vx;s.y+=vy}else mouPeu(s,vx,vy,6);return false};
+ if(c.fase=='cura'){let n=0;for(const s of meus){const k=s.k?-1:1;if(camina(s,g.x-sin(g.a)*17*k,g.y+cos(g.a)*17*k,14)){n++;s.a=atan2(g.y-s.y,g.x-s.x)}}
+  if(n==meus.length&&(c.tc+=dt)>4){const a=dist(g,P)<700&&!G.est;c.fase='torna';c.ts=0;if(g.ferit>1){g.llit=1;if(a)avis("El ferit és greu: se l'emporten a l'hospital.")}else{refet(g);if(a)avis("L'ambulància ha salvat el ferit.")}if(a)nota(660,880)}return}
+ const rx=c.x-cos(c.a)*(c.m.L/2+9),ry=c.y-sin(c.a)*(c.m.L/2+9);let n=0;for(const s of meus)if(camina(s,rx,ry,g.llit&&s.k?52:20))n++;
+ if(g.llit&&meus.length>1){const[a,b]=meus;g.x=(a.x+b.x)/2;g.y=(a.y+b.y)/2;if(dist(a,b)>4)g.a=atan2(a.y-b.y,a.x-b.x)}
+ if(n==meus.length||c.ts>16){sanis=sanis.filter(s=>s.c!=c);if(g.llit){c.pacient=1;G.amb=null;const i=gent.indexOf(g);if(i>=0)gent.splice(i,1)}c.fase=null;c.f=null;c.q=null;c.D=null}}
+const creuS=(x,y,r)=>{X.beginPath();for(let i=0;i<3;i++){const a=i*PI/3+PI/2;X.moveTo(x-cos(a)*r,y-sin(a)*r);X.lineTo(x+cos(a)*r,y+sin(a)*r)}X.stroke()};
+let SAMB;function sprAmb(){if(SAMB)return SAMB;const{L,W}=TIPUS.amb,s=3,c=SAMB=llenc((L+10)*s,(W+10)*s),g=c.getContext('2d'),l=L/2,w=W/2;g.scale(s,s);g.translate(l+5,w+5);
+ g.fillStyle='#15171b';for(const x of[-l+13,l-14])for(const y of[-w-.6,w-3.4])rr(g,x-6,y,12,4,1.5),g.fill();
+ g.strokeStyle='#0d1014';g.lineWidth=1;g.fillStyle='#e3e6e4';rr(g,l-24,-w+1.5,23.5,W-3,6);g.fill();g.stroke();
+ g.fillStyle='#1d2a38';g.beginPath();g.moveTo(l-19,-w+4);g.lineTo(l-10,-w+5.5);g.quadraticCurveTo(l-7,0,l-10,w-5.5);g.lineTo(l-19,w-4);g.closePath();g.fill();g.fillStyle='#5e7f98';g.fillRect(l-12,-w+7,2.4,8);
+ g.fillStyle='#f7f8f5';rr(g,-l,-w+.5,L-17,W-1,2.5);g.fill();g.stroke();g.fillStyle='#ee7a1c';g.fillRect(-l+1,-w+2.2,L-19,3.4);g.fillRect(-l+1,w-5.6,L-19,3.4);
+ g.strokeStyle='#1f5fae';g.lineWidth=3.2;g.beginPath();for(let i=0;i<3;i++){const a=i*PI/3;g.moveTo(-9-cos(a)*6.5,-sin(a)*6.5);g.lineTo(-9+cos(a)*6.5,sin(a)*6.5)}g.stroke();
+ g.fillStyle='#ffb21a';g.strokeStyle='#0d1014';g.lineWidth=.7;for(const y of[-w+6.5,w-12.5]){rr(g,l-22.5,y,4,6,1);g.fill();g.stroke()}
+ g.fillStyle='#fff3c4';for(const y of[-w+3.5,w-7.5])rr(g,l-4,y,3.2,4,1),g.fill();g.fillStyle='#d3261c';for(const y of[-w+1.5,w-5.5])rr(g,-l-.4,y,2.2,4,.8),g.fill();return c}
+function dibFerit(g){if(g.llit){X.save();X.translate(g.x,g.y);X.rotate(g.a);X.fillStyle='#f4f5f2';X.strokeStyle='#ee7a1c';X.lineWidth=2.5;rr(X,-21,-10,38,20,3);X.fill();X.stroke();X.restore()}}
+function llumsAmb(dins){for(const c of cotxes)if(c.amb&&(c.fase||c.pacient)&&dins(c,80)){const q=calm?0:temps*4%2<1?1:-1,x=c.x+cos(c.a)*14-sin(c.a)*9*q,y=c.y+sin(c.a)*14+cos(c.a)*9*q;X.globalCompositeOperation='lighter';X.globalAlpha=.55;X.drawImage(LLUMA(),x-40,y-40,80,80);X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+ if(!G.on)return;for(const g of gent)if(g.ferit&&!g.llit&&dins(g,40)){const x=g.x,y=g.y-32,c=G.amb,t=c?.f==g&&c.fase=='cura'?clamp(c.tc/4,0,1):0;X.fillStyle='#fff';X.strokeStyle='#111418';X.lineWidth=2.5;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.stroke();X.strokeStyle='#1f5fae';X.lineWidth=3.6;creuS(x,y,7);if(t){X.strokeStyle='#009e73';X.lineWidth=4.5;X.beginPath();X.arc(x,y,15,-PI/2,-PI/2+2*PI*t);X.stroke()}}}
+let LLA;const LLUMA=()=>{if(LLA)return LLA;LLA=llenc(80,80);const g=LLA.getContext('2d'),r=g.createRadialGradient(40,40,2,40,40,40);r.addColorStop(0,'#ffc23a');r.addColorStop(.4,'#ff9a0080');r.addColorStop(1,'#ff9a0000');g.fillStyle=r;g.fillRect(0,0,80,80);return LLA};
+const cotxeProp=()=>{let m=null,d0=46;for(const c of cotxes){if(c.cop||c.rival||c.amb)continue;let d=1e9;for(const p of[-c.o,0,c.o])d=min(d,hypot(c.x+cos(c.a)*p-P.x,c.y+sin(c.a)*p-P.y)-c.r+8);if(d<d0){d0=d;m=c}}return m};
+function comencaRobar(c){P.rob={c,t:c.propi||c.meu?.25:c.quiet?.95:.5};c.esp=max(c.esp,1.6)}
+function puja(c){
+ const nouRob=!c.propi&&!c.meu;P.car=c;P.rob=null;P.salt=0;const cond=!c.quiet&&nouRob;c.quiet=false;c.esp=0;c.q=null;c.lim=1;if(c.pl){c.pl.car=null;c.pl.cool=temps+90;c.pl=null}
+ if(nouRob){c.robat=c.meu=true;const q=testimoni(c),vist=q=='poli';
+  if(cond){const g=creaGent(c.x+sin(c.a)*30,c.y-cos(c.a)*30,{e:'fuig',t:3,a:c.a-PI/2});g.a+=.3}
+  if(vist)delicte(1,"La policia t'ha vist");else if(cond||q){G.den={c,t:temps+(cond?12:8)};avis(`${c.m.n} robat. ${cond?'Qui conduïa':"Algú t'ha vist i"} avisarà la policia`)}else{G.den=null;avis(`${c.m.n} robat. No t'ha vist ningú`)}
+  nota(440,660);if(S.pas==0){S.pas=1;desa()}}}
+function baixa(){const c=P.car;if(!c)return;for(const s of[-1,1,0]){const x=c.x-sin(c.a)*(c.r+13)*s-(s?0:cos(c.a)*(c.m.L/2+14)),y=c.y+cos(c.a)*(c.r+13)*s-(s?0:sin(c.a)*(c.m.L/2+14));if(!topa(x,y,7)||!s){P.x=x;P.y=y;break}}
+ P.car=null;G.omple=null;P.a=c.a;c.quiet=true;c.thr=0;c.st=0;c.ma=0;if(G.cursa)acabaCursa('Has deixat la cursa')}
+function pasPersona(dt){
+ if(P.terra>0){P.terra-=dt;P.vx*=exp(-4*dt);P.vy*=exp(-4*dt);mouPeu(P,P.vx*dt,P.vy*dt);return}
+ if(P.rob){const c=P.rob.c;P.a=atan2(c.y-P.y,c.x-P.x);P.rob.t-=dt;if(dist(c,P)>75||!cotxes.includes(c))P.rob=null;else if(P.rob.t<=0)puja(c);return}
+ if(salta(P,dt))return;
+ let x=IN.r-IN.l,y=IN.b-IN.g;if(IN.j){x=IN.jx;y=IN.jy}const m=hypot(x,y);P.v=0;if(m>.15){const k=min(1,m);P.a=atan2(y,x);P.v=130*k;P.ph+=P.v*dt*.14}
+ const x0=P.x,y0=P.y,c=mouPeu(P,cos(P.a)*P.v*dt,sin(P.a)*P.v*dt);if(potSaltar(P,x0,y0,P.a,.9)){cop(.25,420);return}if(c&&!c.cop&&c.esp<=0||c&&hypot(c.vx,c.vy)>140){P.terra=1.2;P.vx=c.vx*.8;P.vy=c.vy*.8;cop(.6,240)}}
+function condueix(c){c.ma=IN.h;if(IN.j&&CFG.volant=='palanca'){const m=hypot(IN.jx,IN.jy),a=norm(atan2(IN.jy,IN.jx)-c.a),vf=velF(c);if(m<.2){c.thr=0;c.st=0}else if(abs(a)>2.3&&vf<70){c.thr=-1;c.st=clamp((a>0?a-PI:a+PI)*-2.5,-1,1)}else{c.st=clamp(a*2.4,-1,1);c.thr=abs(a)>1.7&&vf>120?-.6:m}}
+ else{c.thr=IN.g?1:IN.b?-1:0;const t=IN.j?clamp(IN.jx*abs(IN.jx)*.5+IN.jx*.65,-1,1):IN.r-IN.l;c.st+=clamp(t-c.st,-.16,.16)}}
+
+// Dipòsit: només gasta el cotxe que portes, i mai durant una cursa. Buit, el cotxe encara va, però molt a poc a poc
+function diposit(c,dt){if(G.cursa)return;const z=G.omple;
+ if(z){if(hypot(c.vx,c.vy)>60||dist(z,c)>z.r+22){G.omple=null;return}G.raig=(G.raig||0)+dt;const q=100/z.preu;while(G.raig>.045*q&&G.omple){G.raig-=.045*q;if(c.ben>=100||S.din<1){G.omple=null;avis(c.ben>=100?'Dipòsit ple':'No et queden diners');nota(660,880);desa()}else{S.din--;c.ben=min(100,c.ben+q);c.buit=0}}return}
+ const b=c.ben;c.ben=max(0,b-dt*(.03+CONSUM*abs(c.thr)));if(b>RESERVA&&c.ben<=RESERVA){avis('Queda poca gasolina. Busca una benzinera.');nota(520,390)}
+ if(c.ben<=0&&!c.buit){c.buit=1;avis('Dipòsit buit! El cotxe gairebé no corre.');nota(330,250)}}
+
+/* ========== 13. Curses ========== */
+function comencaCursa(d){const c=P.car,pts=[],es=d.hw?28:18;for(let v=0;v<d.voltes;v++)pts.push(...d.punts);if(d.tancat)pts.push(d.punts[0]);neteja();
+ const prop=q=>d.s.some(o=>abs(o.x-q.x)<64&&abs(o.y-q.y)<64);for(const p of PLACES)p.lliure=!d.hw&&prop(p);cotxes=cotxes.filter(o=>!(o.pl?.lliure));G.dest=null;
+ cotxes=cotxes.filter(o=>o==c||o.propi||(o.x-d.x)*d.dx+(o.y-d.y)*d.dy<-260||dist(o,d)>520);for(const p of PLACES)if(p.car&&!cotxes.includes(p.car))p.car=null;
+ const o=d,pos=(f,s)=>[o.x-d.dx*f-d.dy*es*s,o.y-d.dy*f+d.dx*es*s],an=atan2(d.dy,d.dx),riv=[];
+ [[0,-1],[0,1],[78,-1]].forEach(([f,s],i)=>{const[x,y]=pos(f,s),r=creaCotxe(tria(d.v>350?d.v==400?['f355','supr','nsx','vipr']:['bmm3','audt','impr','p911']:d.terra?['delt','impr','hilu','vita']:d.v>300?['golf','astr','civi','cali']:['clio','ibiz','p106','saxo']),x,y,an,{col:['#5fc4d6','#ef7a24','#7c3f8f'][i],rival:1,cp:1,si:d.ini,des:(d.hw?[-24,26,4]:[-18,18,2])[i],vb:d.v*(1.02-.045*i)});r.lim=1.25;riv.push(r)});
+ const[x,y]=pos(78,1);Object.assign(c,{x,y,a:an,vx:0,vy:0,av:0,thr:0,st:0});cam.x=x;cam.y=y;
+ G.cursa={d,pts,riv,cp:1,t:-3.2,fi:0};c.cp=1;tanca()}
+function pasPunt(c,rt){const n=rt[c.cp];if(n&&hypot(n.x-c.x,n.y-c.y)<132){c.cp++;return true}}
+const avanc=(c,rt)=>{const n=rt[c.cp];return c.cp*1e5-(n?hypot(n.x-c.x,n.y-c.y):0)};
+function pasCursa(dt){const k=G.cursa,a=k.t;k.t+=dt;if(k.t<0){const n=Math.ceil(-k.t);if(n!=Math.ceil(-a)&&n<=3)nota(440);gros(n<=3?n:'');P.car.thr=0;P.car.vx=P.car.vy=0;return}
+ if(a<0){nota(880);gros('Ja!');setTimeout(()=>gros(''),700)}
+ for(const r of k.riv)if(!r.fi&&pasPunt(r,k.pts)&&r.cp>=k.pts.length){r.fi=++k.fi}
+ if(pasPunt(P.car,k.pts)){nota(660);if(P.car.cp>=k.pts.length){const p=++k.fi,pr=k.d.premi[p-1]||0,t=k.t,mi=S.millors[k.d.id],rec=!mi||t<mi;if(rec)S.millors[k.d.id]=t;S.din+=pr;if(p==1&&S.pas==3)S.pas=4;const d=k.d;acabaCursa();desa();nota(523,659,784);
+   plafo(`<h2>${p==1?'Has guanyat!':`Has quedat en ${['','','segona','tercera','quarta'][p]} posició`}</h2><p>${d.n}: ${segons(t)}${rec?', el teu millor temps':`. El millor: ${segons(mi)}`}.</p><p>${pr?`Guanyes <b>${euros(pr)}</b>.`:'Aquest cop no hi ha premi.'}</p>`,[['Continua',tanca]],false)}}}
+const segons=t=>`${floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0').replace('.',',')}`;
+function acabaCursa(t){for(const r of G.cursa.riv){r.rival=0;if(G.cursa.d.hw)r.quiet=true;r.lim=1;r.q=null}for(const p of PLACES)p.lliure=false;G.cursa=null;gros('');if(t)avis(t)}
+
+/* ========== 14. Omplir la ciutat ========== */
+let tp=0;
+function poblacio(dt,ini){if((tp-=dt)>0&&!ini)return;tp=.25;const f=P.car||cam,R=vistaR(),lluny=R+620,prop=ini?230:R;
+ cotxes=cotxes.filter(c=>{if(c==P.car||c.propi||c.fase&&dist(c,f)<3200||c.rival&&G.cursa||c.meu&&dist(c,f)<2400)return true;const d=dist(c,f);if(d>lluny+(c.cac?700:0)){if(c.pl)c.pl.car=null;if(c.ag)agents=agents.filter(a=>a.c!=c);return false}return true});
+ gent=gent.filter(g=>dist(g,f)<(g.ferit?2600:R+300));
+ const zona={x:f.x-lluny,y:f.y-lluny,w:2*lluny,h:2*lluny},prop1=ARES.filter(e=>xoc(e.bb,zona)),vies=prop1.filter(e=>circulable(e)&&e.L>130);cerca(IP,zona,p=>{if(p.car||p.lliure||temps<p.cool)return;const d=dist(p,f);if(d>prop&&d<lluny&&!cotxes.some(c=>dist(c,p)<50)){const t=p.luxe&&random()<.8?modelLuxe():modelAtzar();p.car=creaCotxe(t=='taxi'?'pop':t,p.x,p.y,p.a,{quiet:true,pl:p})}});
+ const lloc=()=>{for(let n=0;n<16&&vies.length;n++){const e=tria(vies),d0=e.o||random()<.5?1:-1,q=punt(e,50+random()*(e.L-100)),dx=q.dx*d0,dy=q.dy*d0,ca=tria([-17,17]),o=carril({car:ca},{e,d:d0}),x=q.x-dy*o,y=q.y+dx*o,d=hypot(x-f.x,y-f.y);if(d>prop&&d<lluny&&!cotxes.some(c=>hypot(c.x-x,c.y-y)<120))return{x,y,a:atan2(dy,dx),q:[{e,d:d0}],car:ca}}};
+ const tr=cotxes.filter(c=>!c.quiet&&!c.cop&&!c.rival&&!c.amb&&c!=P.car).length,vol=G.cursa?4:13;for(let i=tr;i<vol;i++){const l=lloc();if(l){const c=creaCotxe(modelAtzar(),l.x,l.y,l.a,{q:l.q,car:l.car});c.vx=cos(l.a)*100;c.vy=sin(l.a)*100}if(!ini)break}
+ // Quan puja el cos que et busca, les patrulles del cos anterior que no et veuen es retiren
+ const cs=cosDe(G.est),po=cotxes.filter(c=>c.cop);if(G.est>2)for(const c of po)if((c.cos||'mun')!=cs&&!c.veu&&!c.ag&&dist(c,f)>R+60)cotxes.splice(cotxes.indexOf(c),1);
+ const nc=cotxes.filter(c=>c.cop).length;if(nc<(G.cursa?0:MAXCOP[G.est])&&random()<(G.est?.35:.04)){const l=lloc();if(l)creaCotxe('poli',l.x,l.y,l.a,{cop:1,cos:cs,col:cs,q:l.q,car:l.car,cac:G.est>0})}
+ for(let i=gent.filter(g=>!g.ferit).length;i<14&&prop1.length;i++){const e=tria(prop1),t=random()*e.L,q=random()<.5?1:-1,p=vorera(e,t,q),d=hypot(p[0]-f.x,p[1]-f.y);if(d>prop*.8&&d<R+260&&!topa(p[0],p[1],8))creaGent(p[0],p[1],{via:e,s:t,cos:q})}}
+
+/* ========== 15. Un pas de joc ========== */
+let atraccio=null;
+function pas(dt){temps+=dt;if(S.vc)pujaOferta(dt);
+ if(G.on){if(P.car){condueix(P.car);diposit(P.car,dt);P.x=P.car.x;P.y=P.car.y;P.a=P.car.a}else pasPersona(dt);if(G.cursa)pasCursa(dt)}
+ for(const c of cotxes){c.ad=1;c.fr=0;if(c==P.car||c.rival||c.cac){if((c.sf=(c.sf||0)+1)%4==1)c.su=superf(c.x,c.y);[c.ad,c.fr]=c.su;const v=hypot(c.vx,c.vy);if(v>185&&!(c.air>0))for(const o of SALTS)if(hypot(o.x-c.x,o.y-c.y)<46&&abs(cos(o.a-atan2(c.vy,c.vx)))>.6&&temps>(c.sal||0)){c.air=c.air0=.25+v/850;c.sal=temps+1;if(c==P.car)cop(.4,200)}
+   if(c.fr>.06&&v>120&&random()<.25)fums.push({x:c.x-cos(c.a)*c.o,y:c.y-sin(c.a)*c.o,t:.5,p:1})}
+  if(c==P.car);else if(c.quiet)c.thr=c.st=0;else if(c.rival&&G.cursa){if(G.cursa.t<0)c.thr=0;else{const{pts,d}=G.cursa,dif=avanc(c,pts)-avanc(P.car,pts),vb=c.vb*(dif>400?.9:dif<-400?1.12:1);segueixPista(c,d,vb,dt)}}
+  else if(c.cop&&G.est&&c.cac)policia(c,dt);else if(c.fase)ambulancia(c,dt);else transit(c,dt);
+  pasCotxe(c,dt)}
+ xocs();for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);if(!G.pausa){llei(dt);helicopter(dt)}encarrec(dt)}
+ for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);poblacio(dt);
+ let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
+ const v=hypot(o.vx||0,o.vy||0),b=clamp(Math.sqrt(W*H)/820,.6,1.6)*(G.on&&!P.car?1.2:1)/(1+.42*min(1,v/500)),k=1-exp(-4.5*dt);
+ cam.x+=(o.x+(P.car||!G.on?(o.vx||0)*.36:0)-cam.x)*k;cam.y+=(o.y+(P.car||!G.on?(o.vy||0)*.36:0)-cam.y)*k;cam.z+=(b-cam.z)*(1-exp(-1.8*dt));cam.s*=exp(-9*dt)}
+
+/* ========== 16. Dibuix de cada fotograma ========== */
+const ALT=900,HALO=(()=>{const c=llenc(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.45,'#ffffff90');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,128,128);return c})(),FAR=(()=>{const c=llenc(200,140),g=c.getContext('2d'),r=g.createRadialGradient(0,70,6,0,70,195);r.addColorStop(0,'#fff');r.addColorStop(.6,'#ffffff70');r.addColorStop(1,'#fff0');g.fillStyle=r;g.beginPath();g.moveTo(0,58);g.lineTo(200,4);g.lineTo(200,136);g.lineTo(0,82);g.fill();return c})(),NIT=llenc(1,1);
+const nit=()=>CFG.hora=='dia'?0:CFG.hora=='nit'?1:clamp(sin((temps/420+.06)*2*PI)*-2.4-.5,0,1);
+function dibEdif(e,C){
+ const cx=C.x,cy=C.y,s=ALT/(ALT-e.z),P2=(p,k)=>[cx+(p[0]-cx)*k,cy+(p[1]-cy)*k],pol=(c,k,l)=>{X.fillStyle=c;X.beginPath();for(let i=0;i<l.length;i++){const q=P2(l[i],k);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])}X.closePath();X.fill()},T1=(b,f)=>e[b+f]||(e[b+f]=to(e[b],f));
+ const fin=new Path2D();let hi=0;for(const m of e.mur){if((cx-m.a[0])*m.nx+(cy-m.a[1])*m.ny<=0)continue;const A=P2(m.a,s),B=P2(m.b,s);X.fillStyle=T1('par',m.f);X.beginPath();X.moveTo(m.a[0],m.a[1]);X.lineTo(m.b[0],m.b[1]);X.lineTo(B[0],B[1]);X.lineTo(A[0],A[1]);X.fill();if(m.l<20)continue;
+  const nu=max(1,round(m.l/(e.gran?60:30))),nv=e.rotul?2:e.gran?1:e.n;hi=1;for(let v=0;v<nv;v++){const a=ALT/(ALT-e.z*(v+.25)/nv),b=ALT/(ALT-e.z*(v+.78)/nv);for(let u=0;u<nu;u++){const p=(u+.27)/nu,q=(u+.73)/nu,x=lerp(m.a[0],m.b[0],p)-cx,y=lerp(m.a[1],m.b[1],p)-cy,x2=lerp(m.a[0],m.b[0],q)-cx,y2=lerp(m.a[1],m.b[1],q)-cy;fin.moveTo(cx+x*a,cy+y*a);fin.lineTo(cx+x2*a,cy+y2*a);fin.lineTo(cx+x2*b,cy+y2*b);fin.lineTo(cx+x*b,cy+y*b)}}}
+ if(hi){X.fillStyle='#3e4d58';X.fill(fin)}
+ if(e.teula){const t=ALT/(ALT-e.z-16);for(const c of e.cares){X.fillStyle=T1('sos',c[0]);X.beginPath();for(let i=1;i<c.length;i++){const q=P2(c[i],i>2?t:s);i>1?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])}X.closePath();X.fill()}const a=P2(e.car[0],t),b=P2(e.car[1],t);X.strokeStyle=T1('sos',1.3);X.lineWidth=2;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.stroke();return}
+ pol(e.sos,s,e.pts);X.strokeStyle=T1('par',.95);X.lineWidth=5;X.lineJoin='miter';X.stroke();
+ if(e.coses)for(const[x,y,a]of e.coses){const[u,v]=P2([x,y],s);X.fillStyle='#0003';X.fillRect(u-8,v-6,22,18);X.fillStyle=a?'#d5d8da':'#e4d8c4';X.fillRect(u-11,v-9,22,18);if(a){X.fillStyle='#5b646c';X.beginPath();X.arc(u,v,5.5,0,7);X.fill()}}
+ if(e.rotul){const q=P2([e.cx,e.cy],s);let a=norm(e.ra);if(abs(a)>PI/2)a=norm(a+PI);X.save();X.translate(q[0],q[1]);X.rotate(a);X.fillStyle='#fff';X.font=`800 ${min(48,(e.rt||300)*2.3/e.rotul.length)*s}px "Barlow Condensed","Arial Narrow",Arial`;X.textAlign='center';X.textBaseline='middle';X.fillText(e.rotul,0,3,(e.rt||(e.rotul.length>7?290:150))*s);X.restore()}}
+// Trens i trànsit de l'autopista: només decorat
+const llarga=q=>{const p=dec(q),ac=[0];for(let i=1;i<p.length;i++)ac.push(ac[i-1]+hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{pts:p,ac,L:ac.at(-1)}},AUTM=M0.autom.map(llarga),TRM=M0.trenl.map(llarga).filter(l=>l.L>9000);
+const VAGO=(()=>{const c=llenc(200*2,34*2),g=c.getContext('2d');g.scale(2,2);rr(g,1,1,198,32,5);g.fillStyle='#f1f2f3';g.fill();g.fillStyle='#d9402f';g.fillRect(1,3,198,4);g.fillRect(1,27,198,4);g.fillStyle='#cfd3d6';g.fillRect(14,11,172,12);g.fillStyle='#8d959b';for(const x of[26,86,146])g.fillRect(x,12,30,10);return c})();
+function decorat(dins){AUTM.forEach((l,j)=>{const n=floor(l.L/620);for(let i=0;i<n;i++){const v=330+(i*37+j*13)%5*0,p=punt(l,(i*620+(i*i*97)%300+temps*v)%l.L);if(!dins(p,60)||(i*7+j)%5==0)continue;const w=viaProp(p.x,p.y,91);if(w&&w.d<w.e.hw+34)continue;const t=['ber','fur','pop','gt','ber','fur','pick'][(i+j)%7],m=TIPUS[t],o=(i%2?17:-17);X.save();X.translate(p.x-p.dy*o,p.y+p.dx*o);X.rotate(atan2(p.dy,p.dx));X.drawImage(sprCotxe(t,COLORS[(i*3+j)%10][0]),-m.L/2-5,-m.W/2-5,m.L+10,m.W+10);X.restore()}})}
+function trens(dins){TRM.forEach((l,j)=>{const cap=(temps*430+j*17000)%(l.L+16000);for(let k=0;k<6;k++){let t=cap-k*204;if(t<0||t>l.L)continue;if(j)t=l.L-t;const p=punt(l,t);if(!dins(p,130))continue;X.save();X.translate(p.x,p.y);X.rotate(atan2(p.dy,p.dx));X.drawImage(VAGO,-100,-17,200,34);X.restore()}})}
+function dibPersona(o,roba,pell,cab,gorra){X.save();X.translate(o.x,o.y);if(o.salt>0){const k=sin(PI*o.salt/o.salt0);X.fillStyle='#10182a50';X.beginPath();X.ellipse(4+k*12,4+k*14,9,7,0,0,7);X.fill();X.scale(1+k*.4,1+k*.4)}const t=o.e=='terra'||o.terra>0;X.fillStyle='#10182a50';X.beginPath();X.ellipse(4,4,9,7,0,0,7);X.fill();X.rotate(o.a);const q=t?0:sin(o.ph)*5*(o.v===0?0:1);
+ X.lineCap='round';if(t){X.strokeStyle='#2b3340';X.lineWidth=4.5;X.beginPath();X.moveTo(-4,-3);X.lineTo(-16,-5);X.moveTo(-4,3);X.lineTo(-16,6);X.stroke();X.strokeStyle=pell;X.lineWidth=3.5;X.beginPath();X.moveTo(0,-6);X.lineTo(6,-13);X.moveTo(0,6);X.lineTo(5,13);X.stroke()}
+ else{X.strokeStyle='#2b3340';X.lineWidth=5;X.beginPath();X.moveTo(-1,-3);X.lineTo(q,-3);X.moveTo(-1,3);X.lineTo(-q,3);X.stroke();X.strokeStyle=pell;X.lineWidth=3.6;X.beginPath();X.moveTo(0,-7.5);X.lineTo(3-q,-8);X.moveTo(0,7.5);X.lineTo(3+q,8);X.stroke();if(o.rob){X.beginPath();X.moveTo(2,-6);X.lineTo(12,-3);X.moveTo(2,6);X.lineTo(12,3);X.stroke()}}
+ X.fillStyle=roba;X.strokeStyle='#0d1014a0';X.lineWidth=1;X.beginPath();X.ellipse(0,0,5,8.8,0,0,7);X.fill();X.stroke();X.fillStyle=pell;X.beginPath();X.arc(1.4,0,4.6,0,7);X.fill();X.fillStyle=gorra||cab;X.beginPath();X.arc(.2,0,4.7,gorra?0:.9,gorra?7:5.4);X.fill();X.restore()}
+function dibuixa(){
+ const sx=cam.s?(random()-.5)*cam.s:0,z=cam.z*DPR,C={x:cam.x+sx,y:cam.y+(cam.s?(random()-.5)*cam.s:0)},hw=W/2/cam.z,hh=H/2/cam.z,v={x:C.x-hw,y:C.y-hh,w:2*hw,h:2*hh};
+ X.setTransform(z,0,0,z,cv.width/2-C.x*z,cv.height/2-C.y*z);X.imageSmoothingEnabled=true;
+ for(let b=floor(v.y/TR);b<=floor((v.y+v.h)/TR);b++)for(let a=floor(v.x/TR);a<=floor((v.x+v.w)/TR);a++)X.drawImage(tros(a,b),a*TR,b*TR,TR+.8,TR+.8);
+ {const ox=clamp((P.car?.vx||0)*1.6,-700,700),oy=clamp((P.car?.vy||0)*1.6,-700,700),x0=floor((v.x+min(ox,0)-60)/TR),x1=floor((v.x+v.w+max(ox,0)+60)/TR),y0=floor((v.y+min(oy,0)-60)/TR),y1=floor((v.y+v.h+max(oy,0)+60)/TR);prep:for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++)if(!TROS.has(a+b*100)){tros(a,b);break prep}}
+ const dins=(o,m)=>o.x>v.x-m&&o.x<v.x+v.w+m&&o.y>v.y-m&&o.y<v.y+v.h+m;
+ if(marques.length){X.strokeStyle='#15171b48';X.lineWidth=5;X.beginPath();for(const m of marques){X.moveTo(m[0],m[1]);X.lineTo(m[2],m[3])}X.stroke()}
+ // Zones
+ if(G.on&&!G.cursa)for(const o of ZONES)if(dins(o,90)&&o.k!='comi'){const r=o.r-6+(calm?0:sin(temps*3)*3);X.fillStyle=o.col+'55';X.beginPath();X.arc(o.x,o.y,r,0,7);X.fill();X.strokeStyle='#fff';X.lineWidth=7;X.stroke();X.strokeStyle=o.col;X.lineWidth=4;X.stroke();X.font=(PREUV(o)||o.k=='benz'?'800 22px':'800 34px')+'  "Barlow Condensed",Arial';X.textAlign='center';X.textBaseline='middle';X.lineWidth=6;X.strokeStyle='#111418';X.fillStyle='#fff';const t=o.k=='cursa'?'CURSA '+o.ll:PREUV(o)?'EN VENDA':o.k=='casa'?'CASA':o.k=='taller'?'TALLER':o.k=='benz'?'BENZINA':o.n.split(' ')[0].toUpperCase();const h=o.k=='taller'?-14:0;X.strokeText(t,o.x,o.y+h);X.fillText(t,o.x,o.y+h);if(h)icoZ(X,o,o.x,o.y+18,14)}
+ if(G.cursa){const n=G.cursa.pts[P.car.cp],fi=P.car.cp==G.cursa.pts.length-1;if(n){X.strokeStyle='#fff';X.lineWidth=16;X.beginPath();X.arc(n.x,n.y,G.cursa.d.hw||96,0,7);X.stroke();X.strokeStyle='#d55e00';X.lineWidth=9;X.setLineDash(fi?[18,18]:[]);X.stroke();X.setLineDash([])}}
+ decorat(dins);for(const g of gent)if(g.e=='terra'&&dins(g,20))g.ferit&&dibFerit(g),dibPersona(g,g.roba,g.pell,g.cab);if(!P.car&&P.terra>0&&G.on)dibPersona(P,'#ff5a36','#e5b48c','#2a1c14');
+ // Cotxes
+ for(const c of cotxes)if(dins(c,60)){const alt=c.air>0?sin(c.air/c.air0*PI):0;X.save();X.translate(c.x+5+alt*24,c.y+5+alt*20);X.rotate(c.a);if(c.tun?.ne){X.fillStyle=CATALEG.NEO[c.tun.ne];for(const[q,a]of[[13,.18],[8,.28],[4,.4]]){X.globalAlpha=a;rr(X,-c.m.L/2-q-5,-c.m.W/2-q-5,c.m.L+2*q,c.m.W+2*q,q+7);X.fill()}X.globalAlpha=1}X.fillStyle='#10182a58';rr(X,-c.m.L/2,-c.m.W/2,c.m.L,c.m.W,6);X.fill();X.restore();X.save();X.translate(c.x,c.y);X.rotate(c.a);if(alt)X.scale(1+alt*.3,1+alt*.3);X.drawImage(sprCotxe(c.t,c.col,c.tun),-c.m.L/2-5,-c.m.W/2-5,c.m.L+10,c.m.W+10);
+  if(!c.quiet&&c.thr<0&&velF(c)>8){X.fillStyle='#ff4a3c';for(const y of[-c.r+2,c.r-7])X.fillRect(-c.m.L/2-1,y,4,5)}
+  if(c.cop){const p=c.cac&&temps*5%2<1;X.fillStyle=c.cac?(p?'#ff3b2f':'#5b1a17'):'#a32a22';X.fillRect(-6,-9,4,7);X.fillStyle=c.cac?(p?'#16316b':'#3e8dff'):'#2a5fb8';X.fillRect(-6,2,4,7)}X.restore()}
+ for(const g of gent)if(g.e!='terra'&&dins(g,20))dibPersona(g,g.roba,g.pell,g.cab);for(const s of sanis)dibPersona(s,'#f07a1a',s.pell,s.cab);for(const a of agents)dibPersona(a,COS[a.c.cos||'mun'].roba,'#e5b48c','#111','#0c2350');
+ if(G.on&&!P.car&&P.terra<=0){X.strokeStyle='#ffffffc0';X.lineWidth=2;X.beginPath();X.arc(P.x,P.y,15,0,7);X.stroke();dibPersona(P,'#ff5a36','#e5b48c','#2a1c14')}
+ trens(dins);for(const f of fums){X.fillStyle=f.p?`rgba(170,125,75,${.5*(1-f.t/1.4)})`:f.n?`rgba(25,25,28,${.5*(1-f.t/1.4)})`:`rgba(225,225,225,${.45*(1-f.t/1.4)})`;X.beginPath();X.arc(f.x+f.t*16,f.y-f.t*20,6+f.t*18,0,7);X.fill()}
+ // Tot el que té alçada, del més llunyà al més proper
+ const alts=[],zv={x:v.x-60,y:v.y-60,w:v.w+120,h:v.h+120};cerca(IE,v,e=>{if(!xoc(e,v))return;let d=1e9;if(C.x>e.x&&C.x<e.x+e.w&&C.y>e.y&&C.y<e.y+e.h)d=0;else for(const m of e.mur)d=min(d,alSeg(m.a,m.b,C.x,C.y)[0]);alts.push([d,e,0])});
+ cerca(IA,zv,a=>{if(!a.pneu&&dins(a,40))alts.push([dist(a,C),a,1])});const fan=[];cerca(IF,{x:v.x-150,y:v.y-150,w:v.w+300,h:v.h+300},f=>{fan.push(f);if(dins(f,30))alts.push([dist(f,C),f,2])});
+ alts.sort((a,b)=>b[0]-a[0]);const J=P;
+ for(const[,o,q]of alts){if(q==0){dibEdif(o,C);continue}
+  if(q==1){const s=ALT/(ALT-o.z),x=C.x+(o.x-C.x)*s,y=C.y+(o.y-C.y)*s,r=o.r*1.12*s;X.strokeStyle='#5f4526';X.lineWidth=o.p?6:8;X.lineCap='round';X.beginPath();X.moveTo(o.x,o.y);X.lineTo(x,y);X.stroke();const tapa=G.on&&hypot(x-J.x,y-J.y)<r+8;if(tapa)X.globalAlpha=.45;X.drawImage(ARB[o.p?3:o.v],x-r,y-r,2*r,2*r);X.globalAlpha=1;continue}
+  const s=ALT/(ALT-70),x=C.x+(o.x-C.x)*s,y=C.y+(o.y-C.y)*s;X.strokeStyle='#3a4048';X.lineWidth=3;X.beginPath();X.moveTo(o.x,o.y);X.lineTo(x,y);X.lineTo(x+o.bx*.7,y+o.by*.7);X.stroke();X.fillStyle='#f4eccb';X.beginPath();X.arc(x+o.bx*.7,y+o.by*.7,4,0,7);X.fill()}
+ // Nit
+ const n=nit();if(n>.02){const e=.25,w=round(W*e),h=round(H*e);if(NIT.width!=w||NIT.height!=h){NIT.width=w;NIT.height=h}const g=NIT.getContext('2d'),k=cam.z*e;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.globalAlpha=1;g.fillStyle=`rgba(12,18,62,${.68*n})`;g.fillRect(0,0,w,h);g.setTransform(k,0,0,k,w/2-C.x*k,h/2-C.y*k);g.globalCompositeOperation='destination-out';
+  g.globalAlpha=.8;for(const f of fan)g.drawImage(HALO,f.x+f.bx-125,f.y+f.by-125,250,250);g.globalAlpha=.9;for(const o of LLOCS)if(dins(o,200))g.drawImage(HALO,o.x-150,o.y-150,300,300);
+  for(const c of cotxes)if(!c.quiet&&dins(c,220)){g.save();g.translate(c.x,c.y);g.rotate(c.a);g.drawImage(FAR,c.m.L/2-6,-75,230,150);g.restore()}if(!P.car)g.drawImage(HALO,P.x-70,P.y-70,140,140);
+  X.drawImage(NIT,v.x,v.y,v.w,v.h)}
+ for(const c of cotxes)if(c.cac&&dins(c,80)){X.globalCompositeOperation='lighter';X.globalAlpha=.4;X.fillStyle=temps*5%2<1?'#ff2a1f':'#1f6bff';X.beginPath();X.arc(c.x,c.y,46,0,7);X.fill();X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+ llumsAmb(dins);
+ if(G.heli){const h=G.heli;X.save();X.translate(h.x,h.y);if(!h.fora){X.globalAlpha=.2;X.fillStyle='#fff7c9';X.beginPath();X.arc(0,0,170,0,7);X.fill();X.globalAlpha=.75;X.strokeStyle=h.veu?'#ff3b2f':'#fff7c9';X.lineWidth=3;X.setLineDash([14,10]);X.stroke();X.setLineDash([]);X.globalAlpha=1}
+  X.save();X.translate(60,70);X.rotate(h.a);X.fillStyle='#10182a45';X.beginPath();X.ellipse(0,0,44,17,0,0,7);X.fill();X.fillRect(-100,-5,70,10);X.restore();
+  X.rotate(h.a);X.fillStyle='#1f5a2b';X.strokeStyle='#0d1014';X.lineWidth=2;X.fillRect(-104,-5,72,10);X.strokeRect(-104,-5,72,10);X.fillStyle='#fff';X.fillRect(-84,-5,10,10);X.fillStyle='#2f7d3b';X.fillRect(-108,-17,11,34);X.beginPath();X.ellipse(0,0,44,19,0,0,7);X.fillStyle='#2f7d3b';X.fill();X.stroke();X.fillStyle='#fff';X.fillRect(-20,-18,9,36);X.fillStyle='#1d2a38';X.beginPath();X.ellipse(24,0,17,13,0,0,7);X.fill();
+  X.rotate(calm?.6:temps*22);X.fillStyle='#22262ccc';X.fillRect(-84,-3.5,168,7);X.fillRect(-3.5,-84,7,168);X.restore()}
+ if(!G.on)return;
+ const tri=(x,y,col)=>{const y0=y-34;X.fillStyle=col;X.strokeStyle='#111418';X.lineWidth=2.5;X.beginPath();X.moveTo(x-10,y0-14);X.lineTo(x+10,y0-14);X.lineTo(x,y0);X.closePath();X.fill();X.stroke()};
+ if(CFG.dalt)for(const c of cotxes)if(c.cop&&dins(c,40)){tri(c.x,c.y,'#fff');X.font='800 20px Arial';X.textAlign='center';X.fillStyle='#fff';X.strokeStyle='#111418';X.lineWidth=4;X.strokeText('P',c.x,c.y-60);X.fillText('P',c.x,c.y-60)}
+ if(!P.car&&S.enc?.t)for(const c of cotxes)if(c.t==S.enc.t&&!c.gid&&dins(c,40))tri(c.x,c.y,'#cc79a7');const cp=!P.car&&!P.rob&&cotxeProp();if(cp)tri(cp.x,cp.y,'#ff5a36');if(P.rob){X.strokeStyle='#111418';X.lineWidth=8;X.beginPath();X.arc(P.x,P.y,22,0,7);X.stroke();X.strokeStyle='#ff5a36';X.lineWidth=5;X.beginPath();X.arc(P.x,P.y,22,-PI/2,-PI/2+2*PI*(1-clamp(P.rob.t/.95,0,1)));X.stroke()}
+ const de=G.cursa?null:desti(),d=G.cursa?G.cursa.pts[P.car.cp]:de&&guiaA(de);if(d&&hypot(d.x-P.x,d.y-P.y)>150){const a=atan2(d.y-P.y,d.x-P.x),r=84;X.save();X.translate(P.x+cos(a)*r,P.y+sin(a)*r);X.save();X.rotate(a);X.fillStyle=de?.col||'#d55e00';X.strokeStyle='#fff';X.lineWidth=3;X.lineJoin='round';X.beginPath();X.moveTo(20,0);X.lineTo(-10,-14);X.lineTo(-4,0);X.lineTo(-10,14);X.closePath();X.stroke();X.fill();X.restore();X.restore()}}
+
+/* ========== 16b. ENLLAÇ 3D ========== */
+// mon3d.js dibuixa la ciutat amb WebGL2. Si el navegador no en té, es fa servir dibuixa(), de dalt.
+// Tot el que es vegi al món s'ha d'afegir a mon3d.js; aquí només hi ha l'accés a l'estat.
+let MON=null;const cv3=$('#joc3');
+function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,TERRA,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,
+ estat:()=>({P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fums,W,H,DPR}),sprCotxe:c=>sprCotxe(c.t,c.col,c.tun),
+ icona:z=>{const w=ampleZ(z,12)+3;return{w:2*w,h:30,f:g=>pintaIco(g,z,w,15,12)}},
+ guia:()=>{const de=G.cursa?null:desti(),d=G.cursa?G.cursa.pts[P.car.cp]:de&&guiaA(de);return d&&hypot(d.x-P.x,d.y-P.y)>150?{x:d.x,y:d.y,col:de?.col||'#e8590c'}:null},
+ autopista:f=>AUTM.forEach((l,j)=>{const n=floor(l.L/620);for(let i=0;i<n;i++){const p=punt(l,(i*620+(i*i*97)%300+temps*330)%l.L);if((i*7+j)%5==0)continue;if(abs(p.x-cam.x)>1600||abs(p.y-cam.y)>1600)continue;const w=viaProp(p.x,p.y,91);if(w&&w.d<w.e.hw+34)continue;const o=i%2?17:-17;f(p.x-p.dy*o,p.y+p.dx*o,atan2(p.dy,p.dx),['ber','fur','pop','gt','ber','fur','pick'][(i+j)%7],COLORS[(i*3+j)%10][0])}}),
+ vagons:f=>TRM.forEach((l,j)=>{const cap=(temps*430+j*17000)%(l.L+16000);for(let k=0;k<6;k++){let t=cap-k*204;if(t<0||t>l.L)continue;if(j)t=l.L-t;const p=punt(l,t);f(p.x,p.y,atan2(p.dy,p.dx))}})});
+ cv3.hidden=!MON;cv.hidden=!!MON}
+let perdut=false;cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();perdut=true});cv3.addEventListener('webglcontextrestored',()=>{perdut=false;engega3D()});
+try{engega3D()}catch(e){console.error(e);MON=null;cv3.hidden=true;cv.hidden=false}
+const pintaMon=()=>{if(perdut)return;MON?MON.dibuixa():dibuixa()};
+
+/* ========== 17. Marcadors, minimapa i mapa ========== */
+const EM=.1,MAPA=(()=>{const c=llenc(WW*EM,WH*EM),g=c.getContext('2d');g.scale(EM,EM);g.lineJoin=g.lineCap='round';g.fillStyle='#1f6f8f';g.fillRect(0,0,WW,WH);for(const[w,k]of[[900,'#24799a'],[520,'#2f8aa6'],[240,'#46a3b4']]){g.strokeStyle=k;g.lineWidth=w;g.stroke(TCAMI)}g.fillStyle='#bcc88c';g.fill(TCAMI);const O=(l,c)=>{g.fillStyle=c;for(const p of l)g.fill(p.cami)};O(PATI,'#d9d0bf');for(const z of ZT)O([z],{i:'#c4c0b7',j:'#d5cab7',s:'#ecd9a3',b:'#7fa566',m:'#b0bb86',p:'#86b860',e:'#6fae84',c:'#d0bd86',v:'#c0ae70'}[z.t]);O(AUTB,'#6b7fa8');O(TRB,'#7d7364');for(const p of PISTES)O([p],p.k=='cros'?'#b99a68':'#8fb566');
+ for(const[k,q]of[['#8f8878',34],['#54585f',6]]){g.strokeStyle=k;for(const e of ARES){g.lineWidth=e.hw*2+q;g.stroke(e.cami)}}g.save();g.translate(16,13);g.fillStyle='#2a303a70';for(const e of EDIF)g.fill(traca([e.pts],1));g.restore();for(const e of EDIF){g.fillStyle=e.gran?'#c9ccca':to(e.sos,1.08);g.fill(traca([e.pts],1))}for(const p of PISTES){g.lineWidth=110;g.stroke(p.ac)}for(const c of CIRC){g.strokeStyle=c.terra?'#7a4f20':'#3b3f47';g.lineWidth=120;g.stroke(c.path)}return c})();
+// Ruta fins al destí pels carrers
+let RU={k:null,t:-9,p:[]};function ruta(d){if(RU.k!=d){RU={k:d,t:-9,p:[],...distancies(d.x,d.y)}}if(temps>RU.t+.4||temps<RU.t){RU.t=temps;const v=viaProp(P.x,P.y,2500,circulable),p=[[P.x,P.y]];if(v&&RU.v&&v.e!=RU.v.e){let n=RU.D[v.e.a]+v.t<RU.D[v.e.b]+v.e.L-v.t?v.e.a:v.e.b;p.push([NODES[n].x,NODES[n].y]);for(let k=0;k<200&&n!=RU.v.e.a&&n!=RU.v.e.b;k++){let m=null,b=1e9;for(const s of NODES[n].ad)if(circulable(s.e)){const q=s.e.L*(s.e.cl=='p'?.8:1)+RU.D[s.n];if(q<b){b=q;m=s}}if(!m)break;p.push(...(m.d>0?m.e.pts:[...m.e.pts].reverse()).slice(1));n=m.n}}p.push([d.x,d.y]);RU.p=p}else RU.p[0]=[P.x,P.y];return RU.p}
+function guiaA(d){const p=ruta(d);let r=260;for(let i=1;i<p.length;i++){const l=hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(l>r)return{x:lerp(p[i-1][0],p[i][0],r/l),y:lerp(p[i-1][1],p[i][1],r/l)};r-=l}return d}
+const pintaRuta=(g,p,px,py,w)=>{g.lineJoin=g.lineCap='round';for(const[c,q]of[['#fff',w+4],['#d55e00',w]]){g.strokeStyle=c;g.lineWidth=q;g.beginPath();p.forEach((v,i)=>i?g.lineTo(px(v[0]),py(v[1])):g.moveTo(px(v[0]),py(v[1])));g.stroke()}};
+const icona=(g,x,y,r,col,t)=>{g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=r*.22;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font=`800 ${r*1.4}px Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+r*.08)};
+// Icones del mapa (quadre de 24). Un lloc en pot dur més d'una: un taller ensenya tot el que hi fan
+const PIC={casa:'M12 3.500 2.500 12H5v8.500h5.500V15h3v5.500H19V12h2.500z',garatge:'M12 3 2.500 8.500V21h3V11h13v10h3V8.500zM7.500 13h9v2.500h-9zM7.500 17.500h9V20h-9z',p:'M3 4h14v6H3zM18 5.500h3.500V13h-8v2H15v7h-5v-7h1.500v-4h8V7.500H18z',m:'M1 6.500h22v11H1zM5 9.500v5h2.500v-5zM10.700 9.500v5h2.500v-5zM16.500 9.500v5H19v-5z',t:'M13.500 2 4.500 13.500h6L9.500 22l10-12.500H13z',r:'M22.700 19l-9.100-9.100c.9-2.300.4-5-1.500-6.900-2-2-5-2.400-7.400-1.300L9 6 6 9 1.600 4.700C.4 7.100.9 10.100 2.900 12.100c1.900 1.900 4.600 2.400 6.900 1.500l9.100 9.100c.4.4 1 .4 1.400 0l2.300-2.300c.5-.4.5-1.100.1-1.400z',v:'M18.500 6.800 16.800 9c-1-1.100-2.200-1.700-3.500-1.700-1.700 0-3 .9-3.700 2.500H15v2H9.200v1H15v2H9.700c.7 1.500 2 2.400 3.600 2.400 1.300 0 2.500-.6 3.500-1.700l1.700 2.200c-1.500 1.600-3.200 2.300-5.200 2.300-3.300 0-5.900-2-6.900-5.200H4v-2h2.100v-1H4v-2h2.400C7.400 6.500 10 4.500 13.300 4.500c2 0 3.700.7 5.200 2.300z',benz:'M4 21.500V5q0-2.500 2.500-2.500h5Q14 2.500 14 5v7h1.500q2.500 0 2.500 2.500V17q0 1 .7 1t.8-1V9.800L16.300 6.500 17.800 5l4 4v8q0 3-2.600 3T16.300 17v-2.700H14v7.200zM6.500 5v5h5V5z',comi:'M12 1.500 20.500 5v6.500c0 5-3.600 9-8.500 11-4.900-2-8.500-6-8.500-11V5z',cursa:'M5 22V2.500h2.500V4H20l-3 4.500 3 4.500H7.500v9z',luxe:'M6.500 3.500h11L22 9.500 12 21 2 9.500z'},CPIC={};
+const PORTL={k:'port',n:'Cotxes de luxe · Port esportiu',col:'#6a3d9a',x:11450,y:17150,r:260};
+const picsDe=z=>z.k=='taller'?[...z.serv].filter(c=>c!='r'):[{ferralla:'v',port:'luxe',cros:'cursa',autodrom:'cursa'}[z.k]||z.k],picto=(g,k,x,y,m,c)=>{g.save();g.translate(x-m/2,y-m/2);g.scale(m/24,m/24);g.fillStyle=c;g.fill(CPIC[k]||(CPIC[k]=new Path2D(PIC[k])),'evenodd');g.restore()};
+const ampleZ=(z,r)=>r+(picsDe(z).length-1)*r*.78,ICOZ=new Map(),pintaIco=(g,z,x,y,r)=>{const l=picsDe(z),v=PREUV(z),w=ampleZ(z,r);g.fillStyle=v?'#fff':z.col;g.strokeStyle=v?z.col:'#fff';g.lineWidth=r*.2;rr(g,x-w,y-r,2*w,2*r,r);g.fill();g.stroke();l.forEach((k,i)=>picto(g,k,x+(i-(l.length-1)/2)*r*1.56,y,r*1.3,v?z.col:'#fff'))},
+ icoZ=(g,z,x,y,r)=>{const k=picsDe(z)+z.col+r+(PREUV(z)?'v':''),w=ampleZ(z,r)+3,h=r+3;let c=ICOZ.get(k);if(!c){c=llenc(w*6,h*6);const q=c.getContext('2d');q.scale(3,3);pintaIco(q,z,w,h,r);ICOZ.set(k,c)}g.drawImage(c,x-w,y-h,2*w,2*h)};
+const jugadorMapa=(g,x,y,r)=>{g.save();g.translate(x,y);g.rotate(P.a);g.fillStyle='#fff';g.strokeStyle='#111418';g.lineWidth=r*.3;g.beginPath();g.moveTo(r*1.3,0);g.lineTo(-r,-r*.9);g.lineTo(-r*.5,0);g.lineTo(-r,r*.9);g.closePath();g.stroke();g.fill();g.restore()};
+const propi=()=>cotxes.filter(c=>c.propi&&c!=P.car);
+function mini(){const c=$('#mini'),g=c.getContext('2d'),n=208,k=n/2300,px=x=>n/2+(x-P.x)*k,py=y=>n/2+(y-P.y)*k;g.fillStyle='#1f6f8f';g.fillRect(0,0,n,n);g.drawImage(MAPA,(P.x-1150)*EM,(P.y-1150)*EM,2300*EM,2300*EM,0,0,n,n);
+ if(G.cursa){if(!G.cursa.d.hw)pintaRuta(g,G.cursa.d.s.filter((o,i)=>i%3==0).map(o=>[o.x,o.y]),px,py,5);{const r=G.cursa.pts[P.car.cp];if(r)icona(g,clamp(px(r.x),14,n-14),clamp(py(r.y),14,n-14),12,'#d55e00','')}for(const r of G.cursa.riv){g.fillStyle='#fff';g.fillRect(px(r.x)-5,py(r.y)-5,10,10)}}
+ else{const d=desti();if(d)pintaRuta(g,ruta(d),px,py,6);for(const z of [...ZONES,PORTL]){let x=px(z.x),y=py(z.y);const f=x<14||x>n-14||y<14||y>n-14;if(f&&z!=d)continue;{const R=z==d?17:13,w=ampleZ(z,R)+3;icoZ(g,z,clamp(x,w,n-w),clamp(y,R+3,n-R-3),R)}}}
+ for(const p of cotxes)if(p.cop){const x=px(p.x),y=py(p.y);if(!G.est&&(x<0||x>n||y<0||y>n))continue;const a=clamp(x,8,n-8),b=clamp(y,8,n-8);g.fillStyle=G.est&&temps*4%2<1?'#ff3b2f':'#2f7dff';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(a,b-10);g.lineTo(a+10,b+8);g.lineTo(a-10,b+8);g.closePath();g.fill();g.stroke()}
+ for(const o of cotxes)if(o.amb&&(o.fase||o.pacient)){const x=px(o.x),y=py(o.y);if(o.fase||x>0&&x<n&&y>0&&y<n)icona(g,clamp(x,12,n-12),clamp(y,12,n-12),11,'#d9601a','+')}
+ if(G.heli)icona(g,clamp(px(G.heli.x),12,n-12),clamp(py(G.heli.y),12,n-12),11,'#2f7d3b','H');
+ for(const o of propi()){g.fillStyle='#fff';g.strokeStyle='#111418';g.lineWidth=2;g.beginPath();g.rect(clamp(px(o.x),8,n-8)-6,clamp(py(o.y),8,n-8)-6,12,12);g.fill();g.stroke()}
+ jugadorMapa(g,n/2,n/2,11)}
+// Mapa gran: s'arrossega amb un dit i s'amplia amb dos (o amb la roda)
+const NOMSC=[...ARES.reduce((m,e)=>{if(e.n){const o=m.get(e.n)||{n:e.n,L:0,m:0};o.L+=e.L;if(e.L>o.m){o.m=e.L;const p=punt(e,e.L/2);let a=atan2(p.dy,p.dx);if(abs(a)>PI/2)a=norm(a+PI);Object.assign(o,{x:p.x,y:p.y,a})}m.set(e.n,o)}return m},new Map()).values()].sort((a,b)=>b.L-a.L);
+let MG={k:0};const cmap=$('#mapa canvas');
+function pintaMapa(){const w=innerWidth,h=innerHeight,g=cmap.getContext('2d');if(cmap.width!=round(w*DPR)||cmap.height!=round(h*DPR)){cmap.width=round(w*DPR);cmap.height=round(h*DPR)}const km=min(w/WW,h/WH);MG.k=clamp(MG.k,km,.32);const k=MG.k,f=(c,t,q)=>q*k<t?q/2:clamp(c,t/2/k,q-t/2/k);MG.x=f(MG.x,w,WW);MG.y=f(MG.y,h,WH);const ox=w/2-MG.x*k,oy=h/2-MG.y*k,px=x=>ox+x*k,py=y=>oy+y*k;
+ g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#1f6f8f';g.fillRect(0,0,w,h);g.drawImage(MAPA,ox,oy,WW*k,WH*k);const oc=[],cap=(x,y,r)=>x<-30||y<-30||x>w+30||y>h+30||oc.some(o=>abs(o[0]-x)<o[2]+r&&abs(o[1]-y)<o[3]+9)?false:(oc.push([x,y,r,11]),true),lletra=(t,x,y,c)=>{g.lineWidth=3.5;g.strokeStyle='#111418';g.fillStyle=c||'#fff';g.strokeText(t,x,y);g.fillText(t,x,y)};
+ const d=G.dest||desti();if(d)pintaRuta(g,ruta(d),px,py,4);g.textAlign='center';g.textBaseline='middle';
+ const LL=[...ZONES,PORTL];for(const z of LL){const x=px(z.x),y=py(z.y),R=z==d?17:14;icoZ(g,z,x,y,R);oc.push([x,y,ampleZ(z,R),R])}for(const z of LL){const x=px(z.x),y=py(z.y);g.font='700 14px "Barlow Condensed",Arial';const m=g.measureText(z.n).width/2+3;if(cap(x,y+25,m))lletra(z.n,x,y+25)}
+ g.font='600 14px "Barlow Condensed",Arial';for(const[n,x,y]of M0.fites)if(cap(px(x),py(y),g.measureText(n).width/2+3))lletra(n,px(x),py(y),'#ffe9a8');
+ g.font='600 13px "Barlow Condensed",Arial';for(const c of NOMSC){const m=g.measureText(c.n).width;if(c.L*k<m*1.15)continue;const x=px(c.x),y=py(c.y);if(!cap(x,y,m/2*max(.35,abs(cos(c.a)))))continue;g.save();g.translate(x,y);g.rotate(c.a);lletra(c.n,0,0);g.restore()}
+ if(G.dest&&!ZONES.includes(G.dest))icona(g,px(G.dest.x),py(G.dest.y),12,'#d55e00','');for(const o of propi()){g.fillStyle='#fff';g.strokeStyle='#111418';g.lineWidth=2;g.fillRect(px(o.x)-6,py(o.y)-6,12,12);g.strokeRect(px(o.x)-6,py(o.y)-6,12,12)}jugadorMapa(g,px(P.x),py(P.y),11)}
+function obreMapa(){if(G.cursa)return;G.pausa=true;neteja();$('#mapa').hidden=false;MG={k:max(.05,innerWidth/11000),x:P.x,y:P.y};pintaMapa()}
+{const D=new Map();let mogut=0,pin=0;const pt=()=>[...D.values()],mig=()=>{const p=pt();return[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length]},zoom=(f,x,y)=>{const a=(x-innerWidth/2)/MG.k,b=(y-innerHeight/2)/MG.k,k=clamp(MG.k*f,.01,.32);MG.x+=a-(x-innerWidth/2)/k;MG.y+=b-(y-innerHeight/2)/k;MG.k=k};
+ cmap.onpointerdown=e=>{e.preventDefault();try{cmap.setPointerCapture(e.pointerId)}catch{}if(!D.size)mogut=0;D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size>1)mogut=99};
+ cmap.onpointermove=e=>{if(!D.has(e.pointerId))return;const a=mig(),d0=D.size>1?hypot(pt()[0][0]-pt()[1][0],pt()[0][1]-pt()[1][1]):0;D.set(e.pointerId,[e.clientX,e.clientY]);const b=mig();mogut+=abs(b[0]-a[0])+abs(b[1]-a[1]);MG.x-=(b[0]-a[0])/MG.k;MG.y-=(b[1]-a[1])/MG.k;if(d0)zoom(hypot(pt()[0][0]-pt()[1][0],pt()[0][1]-pt()[1][1])/d0,...b);if(!pin){pin=1;requestAnimationFrame(()=>{pin=0;if(!$('#mapa').hidden)pintaMapa()})}};
+ cmap.onpointercancel=e=>D.delete(e.pointerId);cmap.onpointerup=e=>{if(!D.delete(e.pointerId)||D.size||mogut>9)return;const x=MG.x+(e.clientX-innerWidth/2)/MG.k,y=MG.y+(e.clientY-innerHeight/2)/MG.k;let m=null,d=30/MG.k;for(const z of [...ZONES,PORTL]){const q=hypot(z.x-x,z.y-y);if(q<d){d=q;m=z}}
+  if(!m){const v=viaProp(x,y,900,circulable);if(!v)return;const p=punt(v.e,v.t);m={x:p.x,y:p.y,r:90,n:v.e.n||'Punt marcat',col:'#d55e00'}}G.dest=G.dest==m?null:m;tancaMapa();if(G.dest)avis('Ruta cap a: '+m.n)};
+ cmap.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY);pintaMapa()}}
+const tancaMapa=()=>{$('#mapa').hidden=true;$('#lleg').hidden=true;G.pausa=false};$('#mapa button').onclick=tancaMapa;
+// Llegenda: cada fila diu què vol dir la icona i porta al lloc més proper
+const LLEG=[['p','Pintar',z=>z.pin],['m','Canviar matrícula',z=>z.mat],['t','Tunejar',z=>z.tun],['r','Arreglar',z=>z.k=='taller'&&z.rep],['v','Vendre cotxes',z=>z.compra],['benz','Benzinera',z=>z.k=='benz'],['casa','Casa',z=>z.k=='casa'&&meva(z)],['garatge','Garatge',z=>z.k=='garatge'&&meva(z)],['cursa','Curses',z=>'cursa cros autodrom'.includes(z.k)],['luxe','Cotxes de luxe',z=>z==PORTL],['comi','Comissaria',z=>z.k=='comi']];
+{const l=$('#lleg');$('#bll').onclick=()=>{l.hidden=!l.hidden;$('#bll').setAttribute('aria-expanded',!l.hidden);if(l.hidden)return;
+ l.innerHTML=LLEG.map(([k,n,f],i)=>{const z=[...ZONES,PORTL].filter(f).sort((a,b)=>dist(a,P)-dist(b,P))[0];return`<button data-l="${i}" ${z?'':'disabled'}><svg viewBox="-5 -5 34 34" aria-hidden="true"><circle cx="12" cy="12" r="16" fill="${z?z.col:'#56707a'}"/><path d="${PIC[k]}" fill="#fff" fill-rule="evenodd"/></svg><span>${n}</span></button>`}).join('')+'<p>En blanc: en venda.</p>';
+ l.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{G.dest=[...ZONES,PORTL].filter(LLEG[b.dataset.l][2]).sort((a,b)=>dist(a,P)-dist(b,P))[0];tancaMapa();avis('Ruta cap a: '+G.dest.n)})}}
+$('#mini').onclick=obreMapa;
+const mesProp=(k,f=()=>true)=>ZONES.filter(z=>z.k==k&&f(z)).sort((a,b)=>dist(a,P)-dist(b,P))[0];
+const sec=()=>P.car&&P.car.ben<=RESERVA&&!G.cursa,tallerQueCal=c=>mesProp('taller',z=>c.pnet?z.mat:z.pin);
+const desti=()=>G.dest||(P.car?sec()?mesProp('benz'):S.pas==1||calent(P.car)&&S.pas<4?tallerQueCal(P.car):S.pas==2&&!P.car.propi?(meva(CASA)?CASA:LLOCS.find(z=>z.llocs&&meva(z))||null):S.pas==3?CURSES[0]:null:null);
+const objectiu=()=>{const c=P.car;if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p=1+k.riv.filter(r=>r.fi||avanc(r,k.pts)>m).length;return`Posició ${p} de 4 · ${k.d.voltes>1?`volta ${min(k.d.voltes,1+floor((c.cp-1)/(k.pts.length-1)*k.d.voltes))} de ${k.d.voltes}`:`punt ${c.cp} de ${k.pts.length-1}`} · ${segons(max(0,k.t))}`}
+ if(G.dest)return'Vas cap a: '+G.dest.n;if(sec())return'Queda poca gasolina: ves a una benzinera';if(S.pas>=4)return S.enc?.t?`Encàrrec: ${TIPUS[S.enc.t].n} · ${euros(S.enc.paga)}`:'';if(!c)return S.pas==0?"Acosta't a un cotxe i roba'l":S.pas==3&&S.gar.length?'Agafa un cotxe i guanya una cursa':'Busca un cotxe';
+ return S.pas==1||calent(c)?c.pnet?'Ara, matrícula nova en un altre taller':"Porta'l a un taller que pinti":S.pas==2?"Desa'l al garatge de casa":'Guanya una cursa'};
+const posa=(el,t)=>{if(el._t!==t){el._t=t;el.innerHTML=t}},ESTREL=v=>`<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.7 7.3.9-5.4 5 1.4 7.2-6.4-3.6-6.4 3.6L7 14.4l-5.4-5 7.3-.9z" fill="${v?'#fff':'none'}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" ${v?'':'opacity=".45"'}/></svg>`;
+let tMini=0,tCar=0,carN='',carT=0,ACC=[];
+function hud(dt){const c=P.car;posa($('#din'),euros(S.din));
+ const p=$('#poli');p.hidden=!G.est;if(G.est){p.classList.toggle('perd',G.perd>1);posa(p,[1,2,3,4,5].map(i=>ESTREL(i<=G.est)).join('')+`<small>${COS[cosDe(G.est)].n}</small>`+(G.perd>1?`<span>${Math.ceil(perdre()-G.perd)} s</span>`:''));p.setAttribute('aria-label',`Nivell de recerca: ${G.est} de 5, ${COS[cosDe(G.est)].n}`)}
+ const o=objectiu();$('#obj').hidden=!o;posa($('#obj'),o);const h=c&&!c.propi&&!G.cursa;$('#cot').hidden=!h||document.body.classList.contains('tactil')&&!(c.hc||c.hm||c.pnet||c.mnet||c.lle||!G.est&&G.sosp>.06);if(h){const m=c.placa,q=c.hm?9:floor((c.lle||0)*9),cc=c.col=='#taxi'?'#23262c':c.col,se=G.est?0:round((G.sosp||0)*8)/8;
+  posa($('#cot'),`<span class="id ${c.hc?'bus':''}" role="img" aria-label="Color: ${c.hc?'denunciat':c.pnet?'nou':'no denunciat'}"><svg class="co" viewBox="0 0 52 30"><path d="M3 21v-6q0-2 3-3l8-2 6-6q1-1 3-1h12q2 0 4 2l5 6 5 1q3 1 3 4v5q0 2-2 2H5q-2 0-2-2z" fill="${cc}" stroke="#fff" stroke-width="2"/><path d="M18 11l4-5h5v5zM30 6h5l4 5h-9z" fill="#bfe0ee"/><circle cx="14" cy="23" r="5" fill="#111418" stroke="#fff" stroke-width="2"/><circle cx="38" cy="23" r="5" fill="#111418" stroke="#fff" stroke-width="2"/></svg>${c.hc?'<em>!</em>':c.pnet?'<em class="be">✓</em>':''}</span><span class="id ${c.hm||q?'bus':''}" role="img" aria-label="Matrícula: ${c.hm?'denunciada':c.mnet?'nova':'no denunciada'}"><span class="mt"><i></i><b>${c.hm||q?[...m].map((x,i)=>i<q||x==' '?x:'·').join(''):c.mnet?m:'···· ···'}</b></span>${c.hm?'<em>!</em>':c.mnet?'<em class="be">✓</em>':''}</span>${se?`<svg class="ull" viewBox="0 0 30 30" role="img" aria-label="T'estan mirant"><path d="M2 15q13-16 26 0-13 16-26 0z" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="15" r="${2+se*5}" fill="#ff5a36"/></svg>`:''}`)}
+ $('#vel').hidden=!c;if(c){posa($('#kmh'),String(round(abs(velF(c))*(c.m.km||150)/c.m.max)));$('#vida').style.width=c.hp+'%';$('#ben').style.width=c.ben+'%';$('#dip').classList.toggle('poc',c.ben<=RESERVA)}
+ $('#atr').hidden=G.atr<.05;$('#atrb').style.width=G.atr*100+'%';
+ document.body.classList.toggle('cotxe',!!c);const jo=CFG.volant=='palanca';document.body.classList.toggle('joy',jo);const fl=CFG.volant=='fletxes';$('#joy').hidden=$('#zona').hidden=!!c&&fl;$('#volant').hidden=!c||!fl;$('#pedals').hidden=!c||jo;
+ // Al mòbil dret, l'avís va just a sota dels marcadors de l'esquerra
+ {const a=$('#avis');if(a.classList.contains('on'))a.style.top=H>W&&document.body.classList.contains('tactil')?max(206,18+$('#esq').offsetHeight)+'px':''}
+ // Accions disponibles
+ const A=[],v=c?hypot(c.vx,c.vy):0,z=ZONES.find(z=>z.k!='comi'&&hypot(z.x-P.x,z.y-P.y)<z.r+(c?22:40));
+ if(z&&G.dest==z||G.dest&&hypot(G.dest.x-P.x,G.dest.y-P.y)<max(95,G.dest.r))G.dest=null;if((tCar-=dt)<0){tCar=.3;const v=viaProp(P.x,P.y,91),e=PISTES.find(p=>dinsPol(p.q,P.x,P.y)),n=e?e.n:v&&v.d<v.e.hw+40?v.e.n:'';if(n!=carN){carN=n;carT=temps}$('#car').hidden=!n||document.body.classList.contains('tactil')&&(G.est||temps-carT>4);if(n)posa($('#car'),n)}
+ if(!G.cursa){if(z&&(c?v<140:z.k=='casa'||z.k=='garatge'||z.k=='ferralla'))A.push([PREUV(z)?'En venda':{casa:'Casa',garatge:'Garatge',taller:'Taller',benz:G.omple?`Omplint ${round(c?.ben||0)} %`:'Omplir',ferralla:c?'Vendre':'Ferralla',cursa:'Cursa'}[z.k]||'Circuit',()=>entra(z)]);if(c&&v<70)A.push(['Baixar',baixa])}
+ if(!c&&!P.rob&&P.terra<=0){const q=cotxeProp();if(q)A.unshift([q.propi||q.meu?'Pujar':'Robar',()=>comencaRobar(q)],['Info',()=>fitxa(q)])}
+ ACC=A;posa($('#acc'),A.map((a,i)=>`<button data-i="${i}">${a[0]}<kbd>${'EFG'[i]}</kbd></button>`).join(''));
+ if((tMini-=dt)<0){tMini=.08;mini()}}
+$('#acc').onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();ACC[b.dataset.i]?.[1]()}};
+let tA;function avis(t){const a=$('#avis');a.textContent=t;a.classList.add('on');clearTimeout(tA);tA=setTimeout(()=>a.classList.remove('on'),3000)}
+const gros=t=>{$('#gros').hidden=!t;$('#gros').textContent=t};
+
+/* ========== 18. Plafons ========== */
+const vel=$('#vel0');
+function plafo(html,ops=[],creu=true){G.pausa=true;neteja();vel.hidden=false;vel.innerHTML=`<div class="plafo" role="dialog"><div class="cap">${creu?'<button class="tanca" aria-label="Tanca">×</button>':''}</div>${html}${ops.map((o,i)=>`<button class="pri" data-o="${i}">${o[0]}</button>`).join('')}</div>`;
+ vel.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>ops[b.dataset.o][1]());const c=vel.querySelector('.tanca');if(c)c.onclick=tanca;return vel.firstChild}
+function tanca(){TL=null;vel.hidden=true;vel.innerHTML='';G.pausa=false;desa()}
+const lliscador=(txt,fn)=>{const d=document.createElement('div');d.className='llisca';d.tabIndex=0;d.setAttribute('role','slider');d.setAttribute('aria-label',txt);d.innerHTML=`<i>›</i><span>${txt}</span>`;const b=d.firstChild;let x0=null,x=0;const m=()=>d.clientWidth-58;b.onpointerdown=e=>{x0=e.clientX;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(x0==null)return;x=clamp(e.clientX-x0,0,m());b.style.transform=`translateX(${x}px)`};b.onpointerup=b.onpointercancel=()=>{if(x0==null)return;x0=null;if(x>m()*.88)fn();else b.style.transform=''};d.onkeydown=e=>{if(e.key=='ArrowRight'){x=min(m(),x+m()/5);b.style.transform=`translateX(${x}px)`;if(x>=m()*.99)fn()}};return d};
+const paga=n=>{if(S.din<n)return false;S.din-=n;nota(784,988);desa();return true};
+const placaH=p=>`<span class="placa"><i></i><b>${p}</b></span>`;
+function entra(z){
+ if(z.k=='benz'){if(G.omple)return;const c=P.car;if(c.ben>=99)return avis('Ja el tens ple');if(S.din<1)return avis('No et queden diners');G.omple=z;G.raig=0;return avis(G.est?'Omplint… Vigila la policia!':'Omplint… Queda-t\'hi aturat')}
+ if(z.k=='cursa'){if(G.est)return avis('Primer despista la policia');if(P.car.hp<=0)return avis('El cotxe no arrenca');const mi=S.millors[z.id];
+  return plafo(`<h2>${z.n}</h2><p>${z.voltes>1?z.voltes+' voltes':'Una volta'} contra tres rivals. Passa per tots els cercles.</p><p>Premis: <b>${z.premi.map(euros).join(' · ')}</b>${mi?`<br>El teu millor temps: ${segons(mi)}`:''}</p>`,[['Comença',()=>comencaCursa(z)]])}
+ if(G.est&&cotxes.some(c=>c.cop&&dist(c,P)<320))return avis('La policia és massa a prop!');
+ if(z.k=='taller'){G.tall=z;return taller()}
+ if(z.k=='ferralla')return ferralla(z);
+ if(z.circ||PISTES.includes(z))return pistes(z);
+ if(G.est&&!(meva(z)&&(z.id=='casa'?S.casa>1:z.k=='casa')))return avis(z.id=='casa'&&meva(z)?"Amb la policia al darrere no hi pots entrar. Et cal l'amagatall.":'Primer despista la policia');
+ PREUV(z)?venda(z):casa(z)}
+function venda(z0){const z=z0.id=='casa'?{...z0,n:'Casa',desc:'La casa on vas començar',preu:max(valorCasa(),S.venuda),llocs:LLOC[S.casa],obrador:S.casa>=3}:z0,q=plafo(`<h2>${z.n}</h2><p>${z.desc}. Hi caben <b>${z.llocs} ${z.llocs>1?'cotxes':'cotxe'}</b>${z.obrador?', té taller propi':''}${z.k=='casa'?' i t\'hi pots amagar de la policia':''}.</p><div class="fila"><span>Preu<br><b style="font-size:1.9rem">${euros(z.preu)}</b></span><span>Tens<br><b>${euros(S.din)}</b></span></div>`);
+ if(S.din<z.preu)q.insertAdjacentHTML('beforeend',`<p>Et falten ${euros(z.preu-S.din)}.</p>`);else q.append(lliscador('Llisca per comprar',()=>{if(!paga(z.preu))return;if(z.id=='casa')S.venuda=0;else S.prop.push(z.id);if(z.k=='casa')S.viu=z.id;for(const o of[...S.gar,...cotxes])if(o.on=='magatzem')o.on=z.id;desa();aspectes();nota(523,659,784,1046);casa(z0)}))}
+// Vendre la casa inicial: S.vc.t són els segons de joc que fa que és en venda
+const valorCasa=()=>PREUCASA+CASES.slice(0,S.casa).reduce((a,c)=>a+c[2],0),partOferta=()=>S.vc?min(VENDA.fi,VENDA.ara+(VENDA.fi-VENDA.ara)*S.vc.t/VENDA.temps):VENDA.ara,oferta=()=>round(valorCasa()*partOferta()/1000)*1000;
+function pujaOferta(dt){const a=partOferta();S.vc.t+=dt;const b=partOferta();if(a<1&&b>=1||a<VENDA.fi&&b>=VENDA.fi)avis(`Per la casa ja te'n donen ${euros(oferta())}${b>=VENDA.fi?'. No pujarà més':''}`)}
+function vendreCasa(){const v=valorCasa(),alla=S.gar.filter(g=>(g.on||'casa')=='casa').length,altres=LLOCS.filter(z=>z.llocs&&meva(z)),n=o=>S.gar.filter(g=>g.on==o.id).length;
+ const q=plafo(`<h2>Vendre la casa</h2><div class="fila"><span>${S.vc?'Oferta d’ara':'Si la vens ara'}<br><b style="font-size:1.9rem">${euros(oferta())}</b></span><span>Valor<br><b>${euros(v)}</b></span></div><p>${S.vc?partOferta()>=VENDA.fi?'L’oferta ja no pujarà més.':`L'oferta puja mentre jugues, fins a <b>${euros(v*VENDA.fi)}</b> d'aquí a ${Math.ceil((VENDA.temps-S.vc.t)/60)} min.`:`Amb pressa, te'n donen un 20 % menys. Si la poses en venda i esperes, l'oferta puja mentre jugues, fins a <b>${euros(v*VENDA.fi)}</b> en ${VENDA.temps/60} minuts. Mentrestant hi pots viure.`}</p>${alla?`<p>${altres.length?'Els cotxes que hi guardes passaran als teus altres llocs.':'Et guardaran els cotxes fins que compris una casa o un garatge.'}</p>`:''}`,[S.vc?['Treure-la de la venda',()=>{S.vc=null;desa();casa()}]:['Posar-la en venda i esperar',()=>{S.vc={t:0};desa();tanca();avis('Casa en venda. L’oferta anirà pujant')}],['Enrere',()=>casa()]]);
+ q.insertBefore(lliscador('Llisca per vendre ara',()=>{const p=oferta();for(const g of S.gar)if((g.on||'casa')=='casa'){const o=altres.find(o=>n(o)<o.llocs)||altres[0];g.on=o?o.id:'magatzem';for(const c of cotxes)if(c.gid==g.id)c.on=g.on}
+  S.din+=p;S.venuda=p;S.vc=null;S.viu=altres.find(o=>o.k=='casa')?.id||'casa';desa();aspectes();nota(784,988,1175);tanca();avis('Casa venuda: + '+euros(p))}),q.querySelector('[data-o]'))}
+function pistes(z){if(G.est)return avis('Primer despista la policia');if(P.car.hp<=0)return avis('El cotxe no arrenca');
+ const l=CIRC.filter(c=>PISTES[c.p]==z),q=plafo(`<h2>${z.n}</h2><p>${z.k=='cros'?'Terra, derrapades i salts. Frena abans dels revolts.':'Asfalt ràpid. Fora de la pista, frenes molt.'} Hi corren quatre cotxes.</p><div class="fila"><span>Tens</span><b>${euros(S.din)}</b></div>${l.map((c,i)=>`<button class="op" data-c="${i}" ${S.din<c.preu?'disabled':''}><span>${c.n} · ${c.voltes} voltes<small>Premis: ${c.premi.map(euros).join(' · ')}${S.millors[c.id]?'<br>El teu millor temps: '+segons(S.millors[c.id]):''}</small></span><b>${euros(c.preu)}</b></button>`).join('')}`);
+ q.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=l[b.dataset.c];if(paga(c.preu))comencaCursa(c)})}
+// valor: preu de segona mà. pagaran: el que en donen els compradors (v % del valor, sense passar de TOPALL) o el que val l'encàrrec
+const estatV=c=>.3+.7*c.hp/100,extres=c=>c.motor*1500+CATALEG.valorTun(c)*.4,valor=c=>round(c.m.val*estatV(c)*(calent(c)?.6:1)+extres(c)),pagaran=(c,v=GENERAL.v,ok)=>round(ok?S.enc.paga*estatV(c)+extres(c)*.5:min(TOPALL,valor(c)*v/100)),carR=c=>clamp(Math.sqrt(c.m.val/6000),.5,4);
+function ven(c,v,ok){P.car=null;P.x=c.x;P.y=c.y;cotxes.splice(cotxes.indexOf(c),1);S.gar=S.gar.filter(o=>o.id!=c.gid);S.din+=v;if(ok)S.enc={t:null,queda:120};if(G.den?.c==c)G.den=null;if(G.est)fiCacera();nota(784,988,1175);tanca();avis('+ '+euros(v))}
+function ferralla(z=LLOCS.find(l=>l.k=='ferralla')){const c=P.car,e=S.enc?.t?S.enc:null,en=e?`<div class="fila"><span>Avui busquen: <b>${TIPUS[e.t].n}</b><br>Paguen <b>${euros(e.paga)}</b></span><img alt="" width="${TIPUS[e.t].L*1.9}" src="${sprCotxe(e.t,e.t=='taxi'?'#taxi':'#8f9aa6').toDataURL()}"></div>`:'<p>Avui no busquen cap model concret. Compren qualsevol cotxe.</p>';
+ if(!c)return plafo(`<h2>Ferralla</h2>${en}`,[['Entesos',tanca]]);
+ const ok=e&&e.t==c.t,v=pagaran(c,z.preus.v,ok),q=plafo(`<h2>Vendre el ${c.m.n}</h2>${en}<p>Per aquest te'n donen <b>${euros(v)}</b>. ${ok?"És el que buscaven!":c.propi?'És teu: si el vens, surt del garatge.':calent(c)?'Si fos net, valdria més.':''}</p>`);
+ q.append(lliscador('Llisca per vendre',()=>ven(c,v,ok)))}
+const net=c=>{if(!c.propi){if(G.den?.c==c&&c.pnet)G.den=null;if(!calent(c)&&G.est)fiCacera();if(c.net){if(S.pas==1)S.pas=2;avis('Cotxe net! Ja el pots desar.')}}else guardaPropi(c);desa()},novaMat=c=>{c.placa=novaPlaca();dades(c,'hm');net(c)};
+// Fitxa i taller en 3D. TL guarda què hi ha obert: cotxe, lloc, pestanya i la peça que s'està provant (encara sense pagar)
+let TL=null;
+const PNT=[['rodes','Rodes','tun'],['fora','Carrosseria','tun'],['motor','Motor','tun'],['pint','Pintura','pin'],['placa','Matrícula','mat'],['rep','Reparar','rep'],['venda','Vendre','compra']];
+const dadesH=c=>{const m=c.m,n=(v,u,t)=>`<div><small>${t}</small><b>${v}<small> ${u}</small></b></div>`;return`<div class="dades">${n(CATALEG.cavalls(c),'CV','Potència')}${n(round(m.km*REND(c).max/m.max),'km/h','Màxima')}${n(String(m.s).replace('.',','),'s','0 a 100')}${n(m.kg.toLocaleString('ca-ES'),'kg','Pes')}</div>`};
+const mesuresH=(c,p)=>{const a=REND(c),b=REND(p||c),f=(t,x,y,lo,hi)=>{const w=v=>clamp((v-lo)/(hi-lo),.04,1)*100;return`<span>${t}</span><i role="img" aria-label="${t}: ${round(w(y))} de 100">${y>x?`<s style="width:${w(y)}%"></s>`:''}<u style="width:${w(min(x,y))}%"></u></i>`};return`<div class="mesu">${f('Velocitat',a.max,b.max,280,720)}${f('Acceleració',a.acc,b.acc,100,560)}${f('Adherència',a.grip,b.grip,5,10.5)}</div>`};
+const subtitol=c=>`${c.m.vell?'':c.m.any+' · '}${c.m.c.n} · tracció ${c.m.tr=='4'?'4x4':CATALEG.TRAC[c.m.tr]}`;
+const estatH=c=>`<p>${c.propi?'És teu. ':''}Estat ${round(c.hp)} % · gasolina ${round(c.ben)} %${c.motor?` · motor nivell ${c.motor}`:''}${CATALEG.valorTun(c)?' · tunejat':''}. ${S.enc?.t==c.t?`<b>La ferralla el busca i en paga ${euros(S.enc.paga)}.</b>`:`Val uns ${euros(valor(c))} i te'n donarien <b>${euros(pagaran(c))}</b>.`}</p>`;
+function pinta3D(c,z,nom){vel.hidden=false;G.pausa=true;neteja();vel.innerHTML=`<div class="tl" role="dialog" aria-label="${nom}"><div class="esc"><canvas aria-label="Cotxe en 3D. Arrossega per girar-lo"></canvas><div class="dalt"><div><h2></h2><p></p></div><div class="din"><span></span><button class="tanca" aria-label="Tanca">×</button></div></div></div><div class="baix"><div class="pes" role="tablist"></div><div class="cos"></div><div class="peu"></div></div></div>`;
+ const e=vel.querySelector('.esc');vel.querySelector('.tanca').onclick=tanca;TL={c,z,v:null,p:null,pe:'fitxa'};
+ const pla=()=>{e.querySelector('canvas,img')?.remove();const i=new Image;i.alt='';i.src=sprCotxe(c.t,c.col,c.tun).toDataURL();e.prepend(i);if(TL)TL.v=null};let v=null;try{v=Visor3D(e.querySelector('canvas'),{perdut:()=>{if(v&&TL?.v==v)pla()}})}catch(x){console.error(x)}if(v)TL.v=v;else pla();vel.querySelector('h2').textContent=c.m.n}
+const ambProva=()=>{const{c,p}=TL;return p?{...c,tun:{...c.tun,...p.tun},col:p.col||c.col,motor:c.motor+(p.motor||0)}:c};
+function fitxa(c){if(G.cursa||c.cop||c.rival)return;pinta3D(c,null,'Fitxa del cotxe');TL.v?.posa(c);const q=vel.querySelector('.tl');q.querySelector('.dalt p').textContent=subtitol(c);q.querySelector('.pes').remove();
+ q.querySelector('.cos').innerHTML=dadesH(c)+mesuresH(c)+estatH(c);
+ q.querySelector('.peu').innerHTML=`<button class="pri">${c.propi||c.meu?'Pujar':'Robar'}</button>`;q.querySelector('.peu button').onclick=()=>{tanca();if(cotxes.includes(c)&&dist(c,P)<90)comencaRobar(c);else avis('El cotxe ja no hi és')}}
+function taller(mig){const c=P.car,z=mig?{n:'Taller propi',pin:1,mat:1,tun:1,rep:1,preus:GENERAL,mig:1}:G.tall;pinta3D(c,z,z.n);const q=vel.querySelector('.tl');q.querySelector('.dalt p').textContent=z.n;
+ const l=[...PNT.filter(p=>z[p[2]]),['fitxa','Fitxa']],b=q.querySelector('.pes');b.innerHTML=l.map(p=>`<button role="tab" data-p="${p[0]}">${p[1]}</button>`).join('');b.querySelectorAll('button').forEach(o=>o.onclick=()=>{TL.pe=o.dataset.p;TL.p=null;pagTaller(true)});
+ // Si el cotxe és buscat, comença per allò que el neteja
+ TL.pe=!c.propi&&!c.pnet&&z.pin?'pint':!c.propi&&!c.mnet&&z.mat?'placa':l[0][0];pagTaller(true)}
+function pagTaller(mou){const{c,z,pe,v}=TL,q=vel.querySelector('.tl'),cos=q.querySelector('.cos'),peu=q.querySelector('.peu'),k=z.mig?.5:1,kt=k*z.preus.t/GENERAL.t,d=ambProva(),p=TL.p;let preu=0,txt='',fet=null;const xx=[...cos.querySelectorAll('.xs')].map(e=>e.scrollLeft),yy=cos.scrollTop;
+ q.querySelector('.din span').textContent=euros(S.din);v?.posa(d);if(mou)v?.vista(pe=='placa'?'darrere':pe);
+ q.querySelectorAll('.pes button').forEach(b=>{const s=b.dataset.p==pe;b.setAttribute('aria-selected',s);if(s&&mou)b.scrollIntoView({block:'nearest',inline:'nearest'})});
+ const te=g=>c.tun?.[g.k]||0,grup=g=>`<div class="gr">${g.n}</div><div class="xs">${g.ops.map(([n,e],i)=>`<button data-k="${g.k}" data-i="${i}" class="${i==te(g)?'te':''}" aria-pressed="${i==(d.tun?.[g.k]||0)}">${n}<small>${i==te(g)?'✓ Muntat':e?euros(round(e*kt)):'Treure'}</small></button>`).join('')}</div>`;
+ const llei=c.propi?'':`<div class="fila"><span class="${c.hc?'no':'si'}">${c.hc?'! Color denunciat':c.pnet?'✓ Color nou':'Color d’origen'}</span><span class="${c.hm?'no':'si'}">${c.hm?'! Matrícula denunciada':c.mnet?'✓ Matrícula nova':'Matrícula d’origen'}</span></div>`;
+ let h='';
+ if(pe=='rodes'||pe=='fora'||pe=='motor'){const l=TUNING.filter(g=>g.g==pe);if(pe!='fora')h+=mesuresH(c,d);
+  if(pe=='motor')h+=`<div class="gr">Motor</div><div class="xs">${[0,1,2].map(i=>`<button data-m="${i}" class="${i==c.motor?'te':''}" ${i<c.motor||i>c.motor+1?'disabled style="opacity:.5"':''} aria-pressed="${i==d.motor}">${i?'Nivell '+i:'De sèrie'}<small>${i==c.motor?'✓ Muntat':i<c.motor?'Superat':euros(round(z.preus.t*(i>1?2.25:1)*k))}</small></button>`).join('')}</div>`;
+  h+=l.map(grup).join('');
+  if(p?.motor){preu=round(z.preus.t*(c.motor?2.25:1)*k);txt='Millorar el motor';fet=()=>c.motor++}
+  else if(p?.tun){const[kk,i]=Object.entries(p.tun)[0],g=TUNING.find(g=>g.k==kk);preu=round(g.ops[i][1]*kt);txt=i?`Muntar: ${g.ops[i][0]}`:`Treure: ${g.n.toLowerCase()}`;fet=()=>c.tun={...c.tun,[kk]:i}}
+  else txt='Toca una peça per provar-la'}
+ if(pe=='pint'){const g=TUNING.find(g=>g.k=='ac'),ac=d.tun?.ac||0;h=llei+`<div class="gr">Color</div><div class="xs">${COLORS.map(([x,n])=>`<button class="co" data-c="${x}" style="background:${x}" aria-label="${n}" aria-pressed="${x==d.col}"></button>`).join('')}</div>`+grup(g).replaceAll('✓ Muntat','✓ Actual').replaceAll('Treure','Sense cost');
+  const nc=d.col!=c.col,na=ac!=te(g);preu=round((nc?z.preus.p:0)*k)+(na?round(g.ops[ac][1]*k):0);if(nc||na){txt=nc?`Pintar de ${COLORS.find(q=>q[0]==d.col)[1].toLowerCase()}`:`Acabat ${g.ops[ac][0].toLowerCase()}`;fet=()=>{c.col=d.col;c.tun={...c.tun,ac};if(nc){dades(c,'hc');net(c)}}}else txt='Tria un color'}
+ if(pe=='placa'){h=llei+`<div class="fila">${placaH(c.placa)}</div>`;preu=round(z.preus.m*k);txt='Canviar la matrícula';fet=()=>novaMat(c)}
+ if(pe=='rep'){const f=100-c.hp;preu=round(f*z.preus.r/100*k*carR(c));h=`<p>Estat del cotxe: <b>${round(c.hp)} %</b>.${f>=1?'':' No li cal res.'}</p>`;txt=f<1?'Tot en ordre':'Reparar-ho tot';if(f>=1)fet=()=>{c.hp=100;c.avis=0}}
+ if(pe=='fitxa'){const no=[!z.pin&&'pinten',!z.mat&&'canvien matrícules',!z.tun&&'tunegen',!z.rep&&'arreglen'].filter(Boolean).join(' ni ');h=`<p>${subtitol(c)}</p>`+dadesH(c)+mesuresH(c)+estatH(c)+(no?`<p>Aquí no ${no}. Al mapa, toca Icones per trobar on ho fan.</p>`:'')}
+ const vv=z.compra?pagaran(c,z.preus.v):0;if(pe=='venda')h=`<p>Pel ${c.m.n} te'n donen <b>${euros(vv)}</b>.${c.propi?' És teu: si el vens, surt del garatge.':''}</p>`;
+ cos.innerHTML=h;cos.scrollTop=mou?0:yy;cos.querySelectorAll('.xs').forEach((e,i)=>{if(!mou&&xx[i])e.scrollLeft=xx[i]});if(pe=='venda')cos.append(lliscador('Llisca per vendre',()=>ven(c,vv)));
+ const falta=fet&&S.din<preu;peu.innerHTML=pe=='fitxa'||pe=='venda'?'':`<button class="pri" ${!fet||falta?'disabled':''}>${txt}${fet?preu?' · '+euros(preu):' · gratis':''}${falta?' (no et arriba)':''}</button>`;
+ const b=peu.querySelector('button');if(b)b.onclick=()=>{if(!fet||!paga(preu))return;TL.p=null;fet();if(c.propi)guardaPropi(c);desa();if(TL)pagTaller()};
+ cos.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const kk=b.dataset.k,i=+b.dataset.i;TL.p=kk=='ac'?{...TL.p,tun:{ac:i}}:i==(c.tun?.[kk]||0)?null:{tun:{[kk]:i}};pagTaller();if(kk=='al'||kk=='es')TL.v?.vista('fora');else if(kk=='ba'||kk=='fa'||kk=='ne'||kk=='vi')TL.v?.vista('tot')});
+ cos.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{TL.p=+b.dataset.m>c.motor?{motor:1}:null;pagTaller()});
+ cos.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{TL.p={...TL.p,col:b.dataset.c};pagTaller()})}
+const guardaPropi=c=>{const o={id:c.gid||(c.gid=Date.now()),t:c.t,col:c.col,placa:c.placa,motor:c.motor,tun:c.tun||null,hp:c.hp,ben:c.ben,on:c.on||'casa'},i=S.gar.findIndex(q=>q.id==o.id);if(i<0)S.gar.push(o);else S.gar[i]=o};
+const treuCotxe=c=>cotxes.splice(cotxes.indexOf(c),1);
+function casa(z=CASA){const c=P.car,base=z.id=='casa',aqui=S.gar.filter(g=>(g.on||'casa')==z.id&&g.id!=c?.gid),lloc=base?LLOC[S.casa]:z.llocs,n=aqui.length,mill=base&&S.casa<CASES.length?`<button class="op" data-m><span>Millorar la casa<small>Següent: ${CASES[S.casa][0]}</small></span><b>${euros(CASES[S.casa][2])}</b></button>`:'',ven=base?`<button class="op" data-v><span>Vendre la casa<small>${S.vc?'En venda. Oferta d’ara':'Val '+euros(valorCasa())}</small></span><b>${S.vc?euros(oferta()):'›'}</b></button>`:'';let txt='',cos='';const ops=[];
+ const surt=(t,m)=>{baixa();treuCotxe(c);if(G.est)fiCacera();tanca();avis(m)};
+ if(z.k=='casa'){S.viu=z.id;desa()}if(G.est){fiCacera();txt="T'has amagat. La policia et deixa de buscar."}
+ if(c){if(c.propi&&n<lloc)ops.push(['Desar el cotxe',()=>{c.on=z.id;guardaPropi(c);surt(c,'Cotxe desat')}]);
+  else if(!c.net&&!c.propi)txt+=' Un robat no entra al garatge fins que no té <b>pintura i matrícula noves</b>.';
+  else if(n<lloc){txt+=` Si deses el ${c.m.n}, serà teu: la policia no te'l podrà confiscar.`;ops.push(['Desar el cotxe',()=>{c.on=z.id;guardaPropi(c);c.propi=true;c.robat=false;if(S.pas<3)S.pas=3;nota(523,659,784);surt(c,`El ${c.m.n} ja és teu`)}])}
+  else txt+=" El garatge és ple. Compra un altre garatge, amplia la casa o ven un cotxe a la ferralla.";
+  if(base?S.casa>=3:z.obrador)cos+='<button class="op" data-t><span>Taller propi<small>A meitat de preu</small></span><b>›</b></button>'}
+ else{if(!n)txt+=" Porta-hi un cotxe amb pintura i matrícula noves i te'l quedes.";
+  cos+=aqui.map((g,i)=>{const f=cotxes.some(o=>o.gid==g.id);return`<button class="op" data-g="${i}" ${f&&S.din<PREUS.grua?'disabled':''}><span>${f?'Portar amb grua':'Treure'} el ${TIPUS[g.t].n}<small>${g.placa} · estat ${round(g.hp)} %</small></span><b>${f?euros(PREUS.grua):'›'}</b></button>`}).join('')}
+ const q=plafo(`<h2>${base||z.k=='garatge'?z.n:'Casa · '+z.n}</h2><div class="fila"><span>Garatge: ${n} de ${lloc}</span><b>${euros(S.din)}</b></div>${txt?`<p>${txt}</p>`:''}${cos}${mill}${ven}`,ops);
+ q.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=aqui[b.dataset.g],f=cotxes.find(o=>o.gid==g.id);if(f){if(!paga(PREUS.grua))return;treuCotxe(f);guardaPropi(f)}
+  cotxes=cotxes.filter(o=>o.propi||dist(o,z)>75);for(const o of cotxes)if(dist(o,z)<=75){o.x=z.x-sin(z.a)*58;o.y=z.y+Math.cos(z.a)*58;o.a=z.a}const{id,...d}=S.gar.find(o=>o.id==g.id);creaCotxe(g.t,z.x,z.y,z.a,{ben:100,...d,gid:id,propi:true,meu:true,net:1,quiet:true});tanca();P.x=z.x+sin(z.a)*36;P.y=z.y-Math.cos(z.a)*36});
+ const t=q.querySelector('[data-t]'),m=q.querySelector('[data-m]');if(t)t.onclick=()=>taller(true);if(m)m.onclick=millora;const w=q.querySelector('[data-v]');if(w)w.onclick=vendreCasa}
+function millora(){const q=plafo(`<h2>Millorar la casa</h2><div class="fila"><span>Tens</span><b>${euros(S.din)}</b></div>${CASES.map(([n,d,p],i)=>`<button class="op" ${i==S.casa&&S.din>=p?'data-m':'disabled'}><span>${n}<small>${d}</small></span><b>${i<S.casa?'✓ Fet':euros(p)}</b></button>`).join('')}`,[['Enrere',()=>casa()]]);
+ const b=q.querySelector('[data-m]');if(b)b.onclick=()=>{if(paga(CASES[S.casa][2])){S.casa++;desa();aspecteCasa();millora()}}}
+const aspecteCasa=()=>{const e=CASA.ed;e.z=46+S.casa*14;e.n=2+S.casa;e.sos=['#c4562f','#b34a2a','#2f7f6d','#1f5f8f','#7c3f8f'][S.casa];e.rotul=S.venuda?'EN VENDA':'CASA';if(S.venuda)e.sos='#8b8f94'},aspectes=()=>{aspecteCasa();for(const z of LLOCS)if(z.preu&&z.k!='benz'){const m=meva(z);z.ed.rotul=m?z.k=='casa'?'CASA':'GARATGE':'EN VENDA';z.ed.sos=m?(z.k=='casa'?'#2f7f6d':'#3f5f73'):'#8b8f94';delete z.ed['sos1'];}};aspectes();
+
+/* ========== 19. Menú ========== */
+const M=$('#menu');
+function pagina(tit,cos,arrel){const d=document.createElement('div');d.className='pag';d.innerHTML=`<header><button aria-label="${arrel?'Tanca':'Enrere'}">${arrel?'×':'←'}</button><span>${tit}</span></header><main></main>`;d.querySelector('button').onclick=()=>{d.remove();if(arrel){M.hidden=true;G.pausa=false}};const m=d.querySelector('main');typeof cos=='string'?m.innerHTML=cos:cos(m);M.append(d)}
+const tria2=(m,tit,k,ops)=>{const h=document.createElement('h3'),s=document.createElement('div');h.textContent=tit;s.className='seg';ops.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',CFG[k]===v);b.onclick=()=>{CFG[k]=v;[...s.children].forEach(x=>x.setAttribute('aria-pressed',x==b));aplica();desa()};s.append(b)});m.append(h,s)};
+const entrada=(m,t,sub,fn)=>{const b=document.createElement('button');b.className='op';b.innerHTML=`<span>${t}<small>${sub}</small></span><b>›</b>`;b.onclick=fn;m.append(b)};
+// Passar la partida d'un dispositiu a un altre amb un codi de text. AppJoc només existeix dins de l'app d'Android
+const codiPartida=()=>'MF1:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({S,CFG}))));
+function llegeixCodi(t){try{const c=t.replace(/\s/g,''),i=c.indexOf('MF1:');if(i<0)return null;const s=new TextDecoder().decode(Uint8Array.from(atob(c.slice(i+4)),q=>q.charCodeAt(0)));if(/[<>]/.test(s))return null;const d=JSON.parse(s);return Number.isFinite(d.S?.din)&&Array.isArray(d.S.gar)&&Array.isArray(d.S.prop)?d:null}catch{return null}}
+function passaPartida(m){const app=window.AppJoc,boto=(t,fn)=>{const b=document.createElement('button');b.className='pri';b.textContent=t;b.onclick=fn;m.append(b)},text=t=>m.insertAdjacentHTML('beforeend',t),diu=(b,t)=>{b.textContent=t},nota=()=>{const p=document.createElement('p');p.setAttribute('role','status');m.append(p);return p},camp=(v,n)=>{const a=document.createElement('textarea');a.value=v;a.readOnly=!!v;a.spellcheck=false;a.setAttribute('aria-label',n);m.append(a);return a};
+ text('<h3>Treure la partida d\'aquí</h3><p>Copia aquest codi i envia\'l a l\'altre dispositiu.</p>');const a=camp(codiPartida(),'Codi de la partida');
+ boto('Copia el codi',async()=>{let ok=false;if(app){app.copia(a.value);ok=true}else{try{await navigator.clipboard.writeText(a.value);ok=true}catch{a.focus();a.select();try{ok=document.execCommand('copy')}catch{}}}diu(na,ok?'Codi copiat.':'No es pot copiar sol: mantén premut el codi i tria Copia.')});const na=nota();
+ text('<h3>Portar una partida aquí</h3><p>Enganxa el codi. <b>Substitueix la partida que tens en aquest dispositiu.</b></p>');const b=camp('','Codi per enganxar'),nb=nota();
+ if(app)boto('Enganxa',()=>{b.value=app.enganxa()});
+ m.append(lliscador('Llisca per carregar-la',()=>{const d=llegeixCodi(b.value);if(!d){diu(nb,'Aquest codi no és bo o no és sencer.');m.lastChild.firstChild.style.transform='';return}S={...nova(),...d.S};CFG={...CFG,...d.CFG};desa();location.reload()}))}
+function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa=true;neteja();M.hidden=false;M.innerHTML='';pagina('Menú',m=>{
+ entrada(m,'Com es juga','Controls i policia',()=>pagina('Com es juga',`<h3>L'objectiu</h3><p>Fes diners i queda't els cotxes que t'agradin. Pots córrer curses al carrer, pagar la inscripció dels circuits de les afores o vendre cotxes a la ferralla, que alguns dies busca models concrets.</p><h3>Cotxes robats</h3><p>Primer denuncien el <b>color</b>. Si la policia et té a prop una estona, també llegeix la <b>matrícula</b>, xifra a xifra. Cada taller fa coses diferents: les icones del mapa diuen on pinten, on tunegen i on canvien matrícules. Per desar el cotxe calen totes dues coses noves.</p><h3>Informació i tuning</h3><p>Davant d'un cotxe, toca <b>Info</b> per veure'n la fitxa abans de robar-lo. Als tallers que tunegen pots provar totes les peces en 3D abans de pagar-les. Els pneumàtics, la suspensió, l'escapament, el turbo i el motor canvien com va el cotxe; la resta és estètica, però en puja el preu de venda.</p><h3>Entre les cases</h3><p>Els cotxes no hi passen, ni els de la policia. A peu sí: salta la tanca, que costa un moment. És una bona manera d'escapar-te.</p><h3>Gasolina</h3><p>El cotxe gasta quan acceleres, menys a les curses. Atura't en una benzinera i toca Omplir. Trigues uns segons, també si et persegueixen. Amb el dipòsit buit, gairebé no corre.</p><h3>Si et persegueixen</h3><p>Si ningú et veu robar o atropellar, no passa res. Hi ha fins a cinc estrelles: amb una o dues ve la policia municipal, amb tres o quatre els Mossos d'Esquadra i amb cinc la Guàrdia Civil amb helicòpter. Amaga't darrere els edificis: quan fan pampallugues, t'estan perdent. Si t'aturen, perds el cotxe robat i pagues una multa. Els del garatge no els perds mai.</p><h3>Ferits</h3><p>Un atropellament o un xoc fort deixa ferits a terra, i l'ambulància ve a salvar-los. Els lleus es refan allà mateix i els greus van a l'hospital. No la pots robar, i si li barres el pas trigarà més.</p><h3>Cases i garatges</h3><p>Pots comprar una casa a cada barri i sis garatges. A les cases també t'hi amagues, i la partida comença a l'última on has entrat. La casa on comences la pots vendre: de pressa, per un 20 % menys; si esperes, l'oferta va pujant.</p><h3>Diners</h3><p>Els preus són com els de l'any 2000. Pels cotxes robats et donen la meitat del que valen, i encara menys si estan denunciats. Ningú no paga més de 60.000 € per un, tret dels encàrrecs.</p><h3>Teclat</h3><p>Fletxes o WASD per moure't. Espai: fre de mà. E, F i G: accions. M: mapa.</p>`));
+ entrada(m,'Conducció','Joystick, fletxes i mida dels botons',()=>pagina('Conducció',m=>{tria2(m,'Al mòbil, condueixes amb','volant',[['joystick','Joystick'],['fletxes','Fletxes'],['palanca','Automàtic']]);tria2(m,'Mida dels botons','botons',[['normal','Normal'],['gran','Gran']]);m.insertAdjacentHTML('beforeend','<p>El joystick surt on poses el dit, a la meitat esquerra. Joystick i Fletxes van amb pedals: pots lliscar del gas al fre sense aixecar el dit, i si llisques del gas al fre de mà, derrapes. En Automàtic, el cotxe va cap on apuntes amb el joystick i accelera sol.</p>')}));
+ entrada(m,'Aspecte','Tema, lletra, hora i daltonisme',()=>pagina('Aspecte',m=>{tria2(m,'Tema dels menús','tema',[['auto','Automàtic'],['clar','Clar'],['fosc','Fosc']]);tria2(m,'Mida de lletra','mida',[['petita','Petita'],['gran','Gran']]);tria2(m,'Hora de la ciutat','hora',[['cicle','Va canviant'],['dia','Dia'],['nit','Nit']]);tria2(m,'Marques extra (daltonisme)','dalt',[[false,'No'],[true,'Sí']])}));
+ tria2(m,'So','so',[[true,'Sí'],[false,'No']]);
+ if(document.fullscreenEnabled)entrada(m,'Pantalla completa','Entra o surt',()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>avis('Aquí no es pot'))});
+ entrada(m,'Passa la partida','A un altre mòbil, ordinador o a l\'app',()=>pagina('Passa la partida',passaPartida));
+ entrada(m,'Partida nova','Esborra diners, casa i garatge',()=>pagina('Partida nova',m=>{m.innerHTML='<p>Perdràs els diners, la casa, els cotxes del garatge i els teus millors temps.</p>';m.append(lliscador('Llisca per esborrar',()=>{S=nova();aspectes();if(G.cursa)acabaCursa();P.car=null;P.terra=0;P.rob=null;G.dest=G.den=null;fiCacera();G.heli=null;cotxes=[];gent=[];for(const p of PLACES){p.car=null;p.cool=0}Object.assign(P,inici());cam.x=P.x;cam.y=P.y;desa();M.hidden=true;G.pausa=false;poblacio(0,true);avis('Partida nova')}))}));
+ entrada(m,'Sobre el mapa','El Masnou i les fonts',()=>pagina('Sobre el mapa',`<p>Els carrers, els edificis, el port, la platja i les vies són els del Masnou, a escala reduïda. Els tallers, les benzineres, la casa, la ferralla, la comissaria, els circuits, les cases i els garatges en venda són inventats. Els preus de les cases i dels cotxes són orientatius, com els de l'any 2000.</p><h3>Cotxes</h3><p>Les xifres de les fitxes són orientatives. Els models en 3D són una interpretació pròpia. El joc no té cap relació amb les marques.</p><h3>Fonts</h3><p>© Col·laboradors d'OpenStreetMap, amb llicència ODbL (openstreetmap.org/copyright). Overture Maps Foundation. Edificis: Instituto Geográfico Nacional i Microsoft.</p>`));
+ m.insertAdjacentHTML('beforeend','<p>La partida es desa sola en aquest dispositiu.</p>')},true)}
+$('#bmenu').onclick=obreMenu;
+function aplica(){const d=document.documentElement;d.dataset.tema=CFG.tema;d.dataset.mida=CFG.mida;d.dataset.botons=CFG.botons;if(mestre)mestre.gain.value=CFG.so?.5:0}
+
+/* ========== 20. Controls ========== */
+const tactil=v=>document.body.classList.toggle('tactil',v);tactil(matchMedia('(pointer:coarse)').matches);
+function neteja(){for(const k in IN)IN[k]=0;document.querySelectorAll('.bt.on').forEach(b=>b.classList.remove('on'));$('#joy i').style.transform=$('#joy').style.transform='';$('#joy').classList.remove('on')}
+const TEC={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',' ':'h'};
+addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;if(k=='Escape'){if(!$('#mapa').hidden)tancaMapa();else if(!M.hidden)M.lastChild.querySelector('button').click();else if(!vel.hidden)vel.querySelector('.tanca')?.click();else if(G.on)obreMenu();return}
+ if(!G.on||G.pausa){if(k=='m'&&!$('#mapa').hidden)tancaMapa();return}if(TEC[k]){tactil(false);IN[TEC[k]]=1;e.preventDefault()}if(e.repeat)return;if(k=='e'||k=='Enter'){e.preventDefault();ACC[0]?.[1]()}if(k=='f')ACC[1]?.[1]();if(k=='g')ACC[2]?.[1]();if(k=='m')obreMapa()});
+addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;if(TEC[k])IN[TEC[k]]=0});
+addEventListener('pointerdown',e=>{if(e.pointerType=='touch')tactil(true)},true);addEventListener('blur',neteja);addEventListener('contextmenu',e=>{if(e.target.tagName!='TEXTAREA')e.preventDefault()});
+// Un dit: el segueix des que toca fins que s'aixeca, encara que l'element s'amagui pel mig (en baixar del cotxe)
+const dit=(el,mou,fi)=>{let id=null;const acaba=e=>{if(e.pointerId===id){id=null;fi()}};
+ el.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;mou(e,true)});
+ addEventListener('pointermove',e=>{if(e.pointerId===id&&!G.pausa&&!el.hidden)mou(e,false)});addEventListener('pointerup',acaba);addEventListener('pointercancel',acaba);addEventListener('blur',()=>{id=null})};
+// Pedals: cada dit prem el que té a sota; lliscant s'hi canvia, i del gas al fre de mà es mantenen tots dos
+{const D=new Map(),z=$('#pedals'),posaP=()=>{const v=[...D.values()];for(const[k,q]of[['g','#gas'],['b','#fre'],['h','#ma']]){IN[k]=v.some(o=>o.includes(k))?1:0;$(q).classList.toggle('on',!!IN[k])}},
+  mou=e=>{const r=z.getBoundingClientRect(),dre=e.clientX>r.right-$('#gas').offsetWidth-4,dalt=e.clientY<r.top+$('#ma').offsetHeight+4,a=D.get(e.pointerId)||'';D.set(e.pointerId,dre?'g':dalt?(a.includes('g')?'gh':'h'):'b');posaP()},fi=e=>{if(D.delete(e.pointerId))posaP()};
+ z.addEventListener('pointerdown',e=>{e.preventDefault();mou(e)});addEventListener('pointermove',e=>{if(D.has(e.pointerId)){if(z.hidden||G.pausa){fi(e)}else mou(e)}});addEventListener('pointerup',fi);addEventListener('pointercancel',fi);addEventListener('blur',()=>D.clear())}
+{const v=$('#volant'),l=$('#vl').classList,r=$('#vr').classList;dit(v,e=>{const q=v.getBoundingClientRect(),d=e.clientX>q.left+q.width/2;IN.r=d?1:0;IN.l=d?0:1;l.toggle('on',!d);r.toggle('on',d)},()=>{IN.l=IN.r=0;l.remove('on');r.remove('on')})}
+// Joystick flotant: neix on toca el dit i, si el dit s'allunya, el segueix
+{const j=$('#joy'),b=j.firstChild;let ox=0,oy=0,cx=0,cy=0;dit($('#zona'),(e,nou)=>{const R=j.offsetWidth*.36;if(nou){j.style.transform='';const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;ox=max(R,e.clientX);oy=min(H-R,e.clientY);j.classList.add('on')}
+  let x=(e.clientX-ox)/R,y=(e.clientY-oy)/R;const m=hypot(x,y);if(m>1){if(m>1.35){const k=(m-1.35)/m*R;ox+=x*k;oy+=y*k}x/=m;y/=m}
+  const q=hypot(x,y),k=q<.1?0:(q-.1)/.9/q;IN.jx=x*k;IN.jy=y*k;IN.j=1;j.style.transform=`translate(${ox-cx}px,${oy-cy}px)`;b.style.transform=`translate(${x*R*.85}px,${y*R*.85}px)`},
+ ()=>{IN.j=IN.jx=IN.jy=0;b.style.transform=j.style.transform='';j.classList.remove('on')})}
+
+/* ========== 21. Arrencada ========== */
+let topDPR=1.75,mitj=16,tq=0;
+function mida(){W=innerWidth;H=innerHeight;DPR=min(devicePixelRatio||1,topDPR);cv.width=round(W*DPR);cv.height=round(H*DPR);if(!$('#mapa').hidden)pintaMapa()}
+addEventListener('resize',mida);mida();aplica();cam.z=clamp(Math.sqrt(W*H)/820,.6,1.6);
+{const n=NODES[nusProp(2.3165,41.4800)];cam.x=n.x;cam.y=n.y}poblacio(0,true);
+$('#juga').onclick=()=>{iniciaSo();$('#port').hidden=true;$('#hud').hidden=false;G.on=true;cotxes=[];gent=[];for(const p of PLACES)p.car=null;cam.x=P.x;cam.y=P.y;poblacio(0,true);
+ if(S.pas==0){const v=viaProp(CASA.x,CASA.y,300,circulable),q=punt(v.e,clamp(v.t+90,30,v.e.L-30)),o=v.e.hw-15,x=q.x-q.dy*o,y=q.y+q.dx*o;cotxes=cotxes.filter(c=>dist(c,{x,y})>80);creaCotxe('ber',x,y,atan2(q.dy,q.dx),{quiet:true,col:'#1f62c9'})}if(S.gar.length)avis(S.gar.length>1?'Els teus cotxes són al garatge':'El teu cotxe és al garatge')};
+if(document.fullscreenEnabled&&matchMedia('(pointer:coarse)').matches){$('#jugap').hidden=false;$('#jugap').onclick=()=>{document.documentElement.requestFullscreen().catch(()=>{});$('#juga').click()}}
+addEventListener('visibilitychange',()=>{if(document.hidden){neteja();desa();AC?.suspend?.()}else AC?.resume?.()});
+let ant=0,acu=0;
+function volta(t){const dt=min(.1,(t-ant)/1000||0);if(t-ant<250)mitj+=(t-ant-mitj)*.03;ant=t;
+ // Si el mòbil no arriba, baixa la resolució a poc a poc
+ if(G.on&&!G.pausa&&(tq+=dt)>2.5){tq=0;if(mitj>25&&min(devicePixelRatio||1,topDPR)>.8){if(!MON?.baixa()){topDPR=min(devicePixelRatio||1,topDPR)-.25;mida()}mitj=18}}if(!G.pausa){acu+=dt;let n=0;while(acu>=1/60&&n++<5){pas(1/60);acu-=1/60;if(G.pausa)break}if(n>5)acu=0}
+ if(!TL)pintaMon();if(G.on)hud(dt);actualitzaSo(G.on&&!G.pausa);requestAnimationFrame(volta)}
+requestAnimationFrame(volta);
+window.joc={TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
+}
+</script>
+<script>
+// Sense connexió i actualitzacions. Una versió nova només recarrega la pàgina si encara ets a la portada
+if('serviceWorker'in navigator&&!window.AppJoc&&location.protocol!='file:'){const vell=navigator.serviceWorker.controller;let fet=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(vell&&!fet&&!joc.G.on){fet=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
+</script>
+</body>
+</html>

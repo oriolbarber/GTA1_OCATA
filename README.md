@@ -1,0 +1,42 @@
+# Matrícula falsa
+
+Joc de cotxes vist des de dalt, a l'estil del primer GTA, ambientat al Masnou. Es pot caminar, robar cotxes, conduir, fugir de la policia, passar pels tallers, córrer curses i comprar cases i garatges. HTML i WebGL2, sense llibreries ni res per compilar.
+
+**Juga-hi:** https://oriolbarber.github.io/GTA1_OCATA/
+
+Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb Chrome i, al menú ⋮, tria **Afegeix a la pantalla d'inici** o **Instal·la l'aplicació**. Després funciona sense connexió i s'actualitza sol.
+
+![El joc](captures/joc.jpg)
+
+## Què hi ha
+
+| Fitxer | Què és |
+|---|---|
+| `index.html` | El joc: regles, controls, menús i pantalla |
+| `mon3d.js` | Dibuix de la ciutat en 3D |
+| `cotxes.js` | Catàleg de models, preus i tuning. |
+| `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
+| `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/get.py` (baixa les dades) i `mapa/gen.py` |
+| `editor/` | Editor de llocs sobre el mapa. `extreu.js` hi copia els llocs que ja té el joc |
+| `android/` | L'app per a Android |
+| `manifest.webmanifest`, `sw.js`, `icones/`, `fonts/` | El que fa que la web s'instal·li i funcioni sense connexió. `sw.js` porta la llista de fitxers i un codi de versió que ha de canviar a cada actualització |
+
+Alguns guions auxiliars (`cotxes3d/*.cjs`, `editor/extreu.js`, `mapa/get.py`) porten rutes de l'entorn on es van fer.
+
+## App per a Android
+
+    apt install aapt apksigner zipalign dalvik-exchange zip   # Ubuntu o Debian, amb un JDK
+    python3 android/munta.py                 # android/sortida/matricula-falsa.apk
+
+Funciona amb Android 8 o posterior, sense connexió i sense demanar cap permís.
+
+La clau de signatura no és al repositori. `munta.py` la busca a la carpeta que digui la variable `CLAU_DIR` (`joc.p12` i `contrasenya.txt`). Guarda'n una còpia: sense la mateixa clau no es pot actualitzar l'app, i desinstal·lar-la esborra la partida.
+
+Per passar una partida d'un dispositiu a un altre: menú ⋮ > **Passa la partida**.
+
+## Fonts
+
+- Mapa: © col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright), amb llicència ODbL, a través d'[Overture Maps Foundation](https://overturemaps.org). Edificis: Instituto Geográfico Nacional i Microsoft. Aquesta atribució s'ha de mantenir sempre que es distribueixi el joc.
+- Lletra: Barlow Condensed, amb llicència SIL OFL (`fonts/OFL.txt`).
+
+Els carrers són els del Masnou. Els noms dels cotxes, els tallers i les benzineres són inventats.

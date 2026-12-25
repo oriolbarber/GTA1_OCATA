@@ -1,0 +1,6 @@
+android/sortida/
+*.apk
+*.p12
+*.jks
+*.keystore
+contrasenya*
