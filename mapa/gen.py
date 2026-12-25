@@ -142,16 +142,16 @@ clean=lambda g,a:unary_union([p for p in parts(g,'Polygon') if p.area>a])
 mb=clean(moto.difference(roads).difference(fx),4000).simplify(4);rb=clean(railu.difference(roads).difference(fx),4000).simplify(3)
 print('barreres',len(parts(mb,'Polygon')),len(parts(rb,'Polygon')))
 # ---------- Llocs
-PO={'casa':(2.3088,41.4862),'ferralla':(2.2983,41.4921),'comi':(2.3165,41.4825),
- 'c1':(2.3043,41.4775),'c2':(2.3095,41.4783),'c3':(2.3158,41.4797),'c4':(2.3232,41.4811),'c6':(2.3150,41.4836),'c7':(2.3236,41.4846),
+PO={'casa':(2.323398,41.483149),'ferralla':(2.2983,41.4921),'comi':(2.3165,41.4825),
+ 'c1':(2.3043,41.4775),'c2':(2.3095,41.4783),'c3':(2.3158,41.4797),'c4':(2.3232,41.4811),'c5':(2.3088,41.4862),'c6':(2.3150,41.4836),'c7':(2.3236,41.4846),
  'g1':(2.3250,41.4817),'g2':(2.3148,41.4806),'g3':(2.3108,41.4783),'g4':(2.3196,41.4884),'g5':(2.2990,41.4915),'g6':(2.3315,41.4831),
  't1':(2.3184,41.4830),'t2':(2.3184,41.4814),'t3':(2.3199,41.4882),'t4':(2.3275,41.4831),'t5':(2.3125,41.4800),'t6':(2.2979,41.4882),'t7':(2.322459,41.480625),
  # Benzineres
  'b1':(2.3366,41.4839),'b2':(2.3337,41.4825),'b3':(2.3031,41.4840),'b4':(2.2977,41.4881)}
 # Tallers: el solar ha de donar al seu carrer
-CAR={'ferralla':'Camí del Mig','t1':'Itàlia','t2':'Sant Miquel','t3':'Indústria','t4':'Argentina','t5':'Navarra','t6':'Folch','t7':'Miquel Villà'}
+CAR={'casa':'Josep Irla','ferralla':'Camí del Mig','t1':'Itàlia','t2':'Sant Miquel','t3':'Indústria','t4':'Argentina','t5':'Navarra','t6':'Folch','t7':'Miquel Villà'}
 # Llocs situats amb l'editor: mana la distància al punt, encara que calgui treure alguna casa
-EXACTE={'t7'}
+EXACTE={'casa','t7'}
 allr=[(e['g'],e['hw']) for e in ed];RT=STRtree([g.buffer(h+8) for g,h in allr]);RG=[g.buffer(h+8) for g,h in allr];used=[];LL={}
 obst=unary_union([moto.buffer(10),railu.buffer(10),cz,BX.boundary.buffer(40)]).union(sea)
 for k,t in PO.items():

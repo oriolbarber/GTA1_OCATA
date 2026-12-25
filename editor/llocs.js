@@ -1,7 +1,7 @@
 // Llocs, preus generals i sentits canviats que ja té el joc (generat per extreu.js)
 const GENERAL={"p":600,"m":400,"t":1800,"r":1800,"v":50},CARRERS={},ZONES_COTXE=[];
 const BASE=[
- {"id":"casa","k":"casa","n":"Casa","x":9470,"y":8956,"col":"#009e73","ll":"C"},
+ {"id":"casa","k":"casa","n":"Casa","x":18945,"y":11447,"col":"#009e73","ll":"C"},
  {"id":"t1","k":"taller","n":"Rodes Maresme","x":15799,"y":11657,"col":"#a85a00","ll":"T","serv":"rt"},
  {"id":"t2","k":"taller","n":"Planxa i Pintura Llevant","x":16101,"y":13016,"col":"#a85a00","ll":"T","serv":"pr"},
  {"id":"t3","k":"taller","n":"Motors del Turó","x":16531,"y":7146,"col":"#a85a00","ll":"T","serv":"rtm"},
@@ -19,6 +19,7 @@ const BASE=[
  {"id":"c2","k":"casa","n":"11 de Setembre – Estació","x":9460,"y":15584,"col":"#009e73","ll":"C","desc":"Pis de 80 m² a tocar del tren","preu":230000,"llocs":1,"obrador":false},
  {"id":"c3","k":"casa","n":"Masnou Centre","x":14096,"y":14488,"col":"#009e73","ll":"C","desc":"Casa de poble de 120 m²","preu":300000,"llocs":2,"obrador":false},
  {"id":"c4","k":"casa","n":"Ocata","x":18779,"y":13268,"col":"#009e73","ll":"C","desc":"Pis de 90 m² prop de la platja","preu":290000,"llocs":2,"obrador":false},
+ {"id":"c5","k":"casa","n":"Masnou Alt – Pau Casals","x":9470,"y":8956,"col":"#009e73","ll":"C","desc":"Pis de 75 m² en un bloc","preu":200000,"llocs":1,"obrador":false},
  {"id":"c6","k":"casa","n":"Mercat – Vallmora","x":13465,"y":10896,"col":"#009e73","ll":"C","desc":"Pis de 85 m² vora el parc","preu":215000,"llocs":1,"obrador":false},
  {"id":"c7","k":"casa","n":"Vila Jardí – Santa Madrona","x":19157,"y":10176,"col":"#009e73","ll":"C","desc":"Casa amb jardí de 220 m²","preu":520000,"llocs":4,"obrador":true},
  {"id":"g1","k":"garatge","n":"Garatge d’Ocata","x":19919,"y":12451,"col":"#56707a","ll":"G","desc":"Doble i cèntric, a prop de la platja","preu":50000,"llocs":2,"obrador":false},
