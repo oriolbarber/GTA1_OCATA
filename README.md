@@ -17,6 +17,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
 | `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/get.py` (baixa les dades) i `mapa/gen.py` |
+| `relleu.js` | Alçades reals del terreny (IGN, CC BY 4.0). **Es genera** amb `mapa/relleu.py` |
 | `editor/` | Editor de llocs sobre el mapa. `extreu.js` hi copia els llocs que ja té el joc |
 | `android/` | L'app per a Android |
 | `manifest.webmanifest`, `sw.js`, `icones/`, `fonts/` | El que fa que la web s'instal·li i funcioni sense connexió. `sw.js` porta la llista de fitxers i un codi de versió que ha de canviar a cada actualització |

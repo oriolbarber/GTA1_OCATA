@@ -1,6 +1,6 @@
 // Guarda el joc sencer per jugar sense connexió. Quan hi ha versió nova la baixa tota de cop i la posa al proper inici.
-const VERSIO='346c1ebc29b1',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
-const FITXERS=["index.html", "mapa.js", "cotxes.js", "taller3d.js", "mon3d.js", "manifest.webmanifest", "icones/icona-192.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2"];
+const VERSIO='d32b9ad33f58',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
+const FITXERS=["index.html", "mapa.js", "cotxes.js", "taller3d.js", "mon3d.js", "relleu.js", "manifest.webmanifest", "icones/icona-192.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2"];
 addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CAU);
  // ?v= evita que un servidor intermedi doni un fitxer de la versió anterior

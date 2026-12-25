@@ -80,6 +80,7 @@ body.cotxe.tactil.joy #acc{bottom:96px;right:14px}
 body:not(.tactil) .tac{display:none!important}body.tactil #acc kbd{display:none}
 body.tactil #vel{bottom:auto;top:126px;left:auto;right:10px;transform:none;width:104px;padding:4px 6px 7px}
 body.tactil #vel .barra{min-width:0}
+#pdt{display:flex;align-items:center;justify-content:center;gap:5px;height:1.25rem;font-size:.95rem;font-weight:600;white-space:nowrap}#pdt[hidden]{display:none}#pdt svg{width:22px;height:15px;overflow:visible}#pdt g{transform-origin:15px 10px;transition:transform .2s}#pdt.puja svg{color:#ffb35c}#pdt.baixa svg{color:#7fd4ff}#pdt.pla{opacity:.65}body.tactil #pdt{font-size:.82rem;gap:4px;letter-spacing:-.01em}body.tactil #pdt svg{width:16px;height:11px}
 #dip{display:flex;align-items:center;gap:5px;margin-top:5px}#dip svg{width:18px;height:18px;flex:none}#dip .barra{flex:1}#ben{background:#ffc53d}#dip.poc{color:#ff8a70}#dip.poc #ben{background:#ff5a36}#dip.poc svg{animation:poc 1s steps(2) infinite}@keyframes poc{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){#dip.poc svg{animation:none}}
 body.tactil .xip{font-size:1rem;padding:4px 8px}body.tactil #avis{top:206px;font-size:1.15rem;padding:7px 13px}
 @media(orientation:landscape){body.tactil #vel{right:178px;top:10px}#esq{right:300px}
@@ -198,7 +199,7 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
   <button class="rod" id="bmenu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
   <canvas id="mini" width="208" height="208" role="button" aria-label="Obre el mapa"></canvas>
  </div>
- <div id="vel" hidden><b id="kmh">0</b> <small>km/h</small><div class="barra"><i id="vida"></i></div><div id="dip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" role="img" aria-label="Gasolina"><path d="M4 21V5q0-2 2-2h6q2 0 2 2v16M2 21h14M4 11h10M14 13h2q2 0 2 2v2q0 1.500 1.500 1.500T21 17V9l-4-4"/></svg><div class="barra"><i id="ben"></i></div></div></div>
+ <div id="vel" hidden><b id="kmh">0</b> <small>km/h</small><div id="pdt" role="img" hidden><svg viewBox="0 0 30 20" aria-hidden="true"><g><path d="M2 10h22M17 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span></span></div><div class="barra"><i id="vida"></i></div><div id="dip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" role="img" aria-label="Gasolina"><path d="M4 21V5q0-2 2-2h6q2 0 2 2v16M2 21h14M4 11h10M14 13h2q2 0 2 2v2q0 1.500 1.500 1.500T21 17V9l-4-4"/></svg><div class="barra"><i id="ben"></i></div></div></div>
  <div id="gros" hidden></div>
  <div id="avis" role="status"></div>
  <div id="atr" hidden>T'atrapen! Mou-te<div class="barra"><i id="atrb"></i></div></div>
@@ -219,6 +220,7 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
 <div id="vel0" hidden></div>
 <div id="menu" hidden></div>
 <script src="mapa.js"></script>
+<script src="relleu.js"></script>
 <script src="cotxes.js"></script>
 <script src="taller3d.js"></script>
 <script src="mon3d.js"></script>
@@ -256,7 +258,7 @@ const PREUCASA=400000,VENDA={ara:.8,fi:1.2,temps:1200},TOPALL=60000;
 // Tallers, amb noms inventats. Quart camp, què hi fan al joc: p pinta, m matrícula, t tuning, r repara, v compra cotxes
 const TALLERS=[["t1","Rodes Maresme","RODES MARESME",'tr'],["t2","Planxa i Pintura Llevant","PLANXA I PINTURA LLEVANT",'pr'],["t3","Motors del Turó","MOTORS DEL TURÓ",'mtr'],["t4","Elèctrica Garbí","ELÈCTRICA GARBÍ",'tr'],["t5","Reparacions Xaloc","REPARACIONS XALOC",'pr'],["t6","Taller Tres Pistons","TALLER TRES PISTONS",'pmr'],["t7","Taller petit","TALLER PETIT",'rmv']].filter(t=>MASNOU.llocs[t[0]]);
 // Benzineres, amb noms inventats, al costat de la carretera. Omplir-lo tot costa 40 € si no es diu una altra cosa a AJUSTOS
-const BENZINERES=[["b1","Benzina Blava","BENZINA BLAVA",'#1f4e9c'],["b2","Petrolis Ponent","PETROLIS PONENT",'#d9641e'],["b3","Benzina Verda","BENZINA VERDA",'#2d7a3a'],["b4","Oli i Gas","OLI I GAS",'#8c2f39']],RESERVA=15,CONSUM=.42;
+const BENZINERES=[["b1","Benzina Blava","BENZINA BLAVA",'#1f4e9c'],["b2","Petrolis Ponent","PETROLIS PONENT",'#d9641e'],["b3","Benzina Verda","BENZINA VERDA",'#2d7a3a'],["b4","Oli i Gas","OLI I GAS",'#8c2f39']],RESERVA=15,CONSUM=.42,PES=600; // PES: força dels pendents
 // Preus propis d'un lloc, amb el mateix format que l'editor de llocs. Només hi va el que canvia del general.
 // taller: serv i preus {p,m: euros per vegada; t: primera millora de motor; r: arreglar del 0 al 100 % un cotxe corrent; v: % del valor del cotxe que en paguen}. ferralla: preus {v}. benz: preu del dipòsit ple. casa i garatge: preu, llocs, obrador, desc
 /* var: extreu.js de l'editor ho llegeix des de fora */var GENERAL={p:600,m:400,t:1800,r:1800,v:50},AJUSTOS={t7:{preus:{r:800}}};
@@ -303,6 +305,14 @@ const alSeg=(a,b,x,y)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,f=clamp
 const proj=(e,x,y)=>{let m={d:1e9,t:0};for(let k=1;k<e.pts.length;k++){const[d,f]=alSeg(e.pts[k-1],e.pts[k],x,y);if(d<m.d)m={d,t:e.ac[k-1]+f*(e.ac[k]-e.ac[k-1])}}return m};
 const viaProp=(x,y,R=700,ok)=>{let m=null;for(const r of[90,R]){cerca(IV,{x:x-r,y:y-r,w:2*r,h:2*r},s=>{if(ok&&!ok(s.e))return;const[d,f]=alSeg(s.a,s.b,x,y);if(!m||d<m.d)m={d,e:s.e,t:s.e.ac[s.k-1]+f*(s.e.ac[s.k]-s.e.ac[s.k-1])}});if(m)return m}return m};
 const circulable=e=>e.cl!='s'&&!e.fora;
+// Relleu real (relleu.js): alçades en metres, a cada carrer i en una graella per a la resta. Es fa amb mapa/relleu.py. Sense aquest fitxer, tot és pla
+const suma=a=>{let s=0;return a.map(v=>(s+=v)/10)},RLL=typeof RELLEU=='undefined'?null:RELLEU,ALTG=RLL&&suma(RLL.g),ALTC=RLL&&RLL.are.length==ARES.length?RLL.are.map(suma):null;
+const alcada=(x,y)=>{if(!RLL)return 0;const n=RLL.nx,u=clamp(x/RLL.pas,0,n-1.001),v=clamp(y/RLL.pas,0,RLL.ny-1.001),i=floor(u),j=floor(v),f=u-i,g=v-j,k=j*n+i;return(ALTG[k]*(1-f)+ALTG[k+1]*f)*(1-g)+(ALTG[k+n]*(1-f)+ALTG[k+n+1]*f)*g};
+// Pendent cap a la direcció a: .1 puja un 10 %, -.1 el baixa. 8 unitats són un metre. Els circuits són plans
+function pendent(x,y,a){if(!RLL||PISTES.some(p=>dinsPol(p.q,x,y)))return 0;const cx=cos(a),cy=sin(a);let p;
+ const v=ALTC&&viaProp(x,y,90);if(v&&v.d<v.e.hw+20){const h=ALTC[v.e.i],n=h.length-1,l=v.e.L/n,i=clamp(floor(v.t/l),0,n-1),q=punt(v.e,v.t);p=(h[i+1]-h[i])/max(3,l/8)*(q.dx*cx+q.dy*cy)}
+ else p=(alcada(x+cx*80,y+cy*80)-alcada(x-cx*80,y-cy*80))/20;
+ return clamp(p,-.18,.18)}
 {const v=new Set(),mou=n=>{const o=new Set([n]),l=[n];while(l.length)for(const s of NODES[l.pop()].ad)if(s.e.cl!='s'&&!o.has(s.n)){o.add(s.n);l.push(s.n)}return o};let m=new Set();NODES.forEach((_,i)=>{if(v.has(i))return;const o=mou(i);o.forEach(n=>v.add(n));if(o.size>m.size)m=o});for(const e of ARES)if(!m.has(e.a))e.fora=1}
 // Camí més curt: distàncies de tots els nusos fins a un punt
 function distancies(x,y){const v=viaProp(x,y,2500,circulable),D=new Float64Array(NODES.length).fill(1e9);if(!v)return{D,v};const h=[],puja=(d,n)=>{let i=h.push([d,n])-1;while(i){const p=i-1>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},treu=()=>{const r=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[i][0]<=h[c][0])break;[h[i],h[c]]=[h[c],h[i]];i=c}}return r};
@@ -491,6 +501,9 @@ function pasCotxe(c,dt){
  if(th>0)vf+=(vf<0?650:ac*max(0,1-vf/mx))*th*dt;else if(th<0)vf+=vf>8?-620*-th*dt:vf>-130?-230*-th*dt:0;
  vf*=exp(-(th?.12:.75)*dt);if(c.ma)vf*=exp(-1.3*dt);if(c.quiet)vf*=exp(-5*dt);
  if(c.fr&&!(c.air>0))vf*=exp(-c.fr*dt);
+ // Pendents: costa amunt corre menys i costa avall més, però sempre pot pujar. Sense gas, el cotxe parat no es mou, i el que rodola avall ho fa a poc a poc
+ if(RLL&&!c.quiet){if((c.pt=(c.pt??floor(random()*8))+1)%8==1||c.pdo==null)c.pdo=pendent(c.x,c.y,c.a);c.pd=(c.pd||0)+(c.pdo-(c.pd||0))*min(1,6*dt);
+  if(!(c.air>0)){if(th)vf-=clamp(PES*c.pd,-150,th>0?.45*ac*th:150)*dt;else if(c==P.car&&abs(vf)>15)vf-=clamp(PES*c.pd,-45,45)*dt}}
  const vola=c.air>0;if(vola)c.air-=dt;else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
  const d=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1);if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);
  c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
@@ -681,7 +694,7 @@ function condueix(c){c.ma=IN.h;if(IN.j&&CFG.volant=='palanca'){const m=hypot(IN.
 // Dipòsit: només gasta el cotxe que portes, i mai durant una cursa. Buit, el cotxe encara va, però molt a poc a poc
 function diposit(c,dt){if(G.cursa)return;const z=G.omple;
  if(z){if(hypot(c.vx,c.vy)>60||dist(z,c)>z.r+22){G.omple=null;return}G.raig=(G.raig||0)+dt;const q=100/z.preu;while(G.raig>.045*q&&G.omple){G.raig-=.045*q;if(c.ben>=100||S.din<1){G.omple=null;avis(c.ben>=100?'Dipòsit ple':'No et queden diners');nota(660,880);desa()}else{S.din--;c.ben=min(100,c.ben+q);c.buit=0}}return}
- const b=c.ben;c.ben=max(0,b-dt*(.03+CONSUM*abs(c.thr)));if(b>RESERVA&&c.ben<=RESERVA){avis('Queda poca gasolina. Busca una benzinera.');nota(520,390)}
+ const b=c.ben;c.ben=max(0,b-dt*(.03+CONSUM*abs(c.thr)*clamp(1+6*(c.pd||0)*Math.sign(velF(c)||1),.3,2)));if(b>RESERVA&&c.ben<=RESERVA){avis('Queda poca gasolina. Busca una benzinera.');nota(520,390)}
  if(c.ben<=0&&!c.buit){c.buit=1;avis('Dipòsit buit! El cotxe gairebé no corre.');nota(330,250)}}
 
 /* ========== 13. Curses ========== */
@@ -864,15 +877,17 @@ const objectiu=()=>{const c=P.car;if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p
  return S.pas==1||calent(c)?c.pnet?'Ara, matrícula nova en un altre taller':"Porta'l a un taller que pinti":S.pas==2?"Desa'l al garatge de casa":'Guanya una cursa'};
 const posa=(el,t)=>{if(el._t!==t){el._t=t;el.innerHTML=t}},ESTREL=v=>`<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.7 7.3.9-5.4 5 1.4 7.2-6.4-3.6-6.4 3.6L7 14.4l-5.4-5 7.3-.9z" fill="${v?'#fff':'none'}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" ${v?'':'opacity=".45"'}/></svg>`;
 let tMini=0,tCar=0,carN='',carT=0,ACC=[];
+// Pendent del carrer cap on mira el cotxe. Una mica d'histèresi perquè el número no balli
+let pdtN=null;function pintaPdt(c){const v=(c.pd||0)*100;if(pdtN!=null&&abs(v-pdtN)<.8)return;pdtN=round(v);const n=abs(pdtN)<2?0:pdtN,e=$('#pdt');e.hidden=false;e.className=n>0?'puja':n<0?'baixa':'pla';e.querySelector('g').style.transform=`rotate(${-n*3}deg)`;const t=n?`${n>0?'Puja':'Baixa'} ${abs(n)} %`:'Pla';e.lastChild.textContent=t;e.setAttribute('aria-label','Carrer: '+t)}
 function hud(dt){const c=P.car;posa($('#din'),euros(S.din));
  const p=$('#poli');p.hidden=!G.est;if(G.est){p.classList.toggle('perd',G.perd>1);posa(p,[1,2,3,4,5].map(i=>ESTREL(i<=G.est)).join('')+`<small>${COS[cosDe(G.est)].n}</small>`+(G.perd>1?`<span>${Math.ceil(perdre()-G.perd)} s</span>`:''));p.setAttribute('aria-label',`Nivell de recerca: ${G.est} de 5, ${COS[cosDe(G.est)].n}`)}
  const o=objectiu();$('#obj').hidden=!o;posa($('#obj'),o);const h=c&&!c.propi&&!G.cursa;$('#cot').hidden=!h||document.body.classList.contains('tactil')&&!(c.hc||c.hm||c.pnet||c.mnet||c.lle||!G.est&&G.sosp>.06);if(h){const m=c.placa,q=c.hm?9:floor((c.lle||0)*9),cc=c.col=='#taxi'?'#23262c':c.col,se=G.est?0:round((G.sosp||0)*8)/8;
   posa($('#cot'),`<span class="id ${c.hc?'bus':''}" role="img" aria-label="Color: ${c.hc?'denunciat':c.pnet?'nou':'no denunciat'}"><svg class="co" viewBox="0 0 52 30"><path d="M3 21v-6q0-2 3-3l8-2 6-6q1-1 3-1h12q2 0 4 2l5 6 5 1q3 1 3 4v5q0 2-2 2H5q-2 0-2-2z" fill="${cc}" stroke="#fff" stroke-width="2"/><path d="M18 11l4-5h5v5zM30 6h5l4 5h-9z" fill="#bfe0ee"/><circle cx="14" cy="23" r="5" fill="#111418" stroke="#fff" stroke-width="2"/><circle cx="38" cy="23" r="5" fill="#111418" stroke="#fff" stroke-width="2"/></svg>${c.hc?'<em>!</em>':c.pnet?'<em class="be">✓</em>':''}</span><span class="id ${c.hm||q?'bus':''}" role="img" aria-label="Matrícula: ${c.hm?'denunciada':c.mnet?'nova':'no denunciada'}"><span class="mt"><i></i><b>${c.hm||q?[...m].map((x,i)=>i<q||x==' '?x:'·').join(''):c.mnet?m:'···· ···'}</b></span>${c.hm?'<em>!</em>':c.mnet?'<em class="be">✓</em>':''}</span>${se?`<svg class="ull" viewBox="0 0 30 30" role="img" aria-label="T'estan mirant"><path d="M2 15q13-16 26 0-13 16-26 0z" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="15" r="${2+se*5}" fill="#ff5a36"/></svg>`:''}`)}
- $('#vel').hidden=!c;if(c){posa($('#kmh'),String(round(abs(velF(c))*(c.m.km||150)/c.m.max)));$('#vida').style.width=c.hp+'%';$('#ben').style.width=c.ben+'%';$('#dip').classList.toggle('poc',c.ben<=RESERVA)}
+ $('#vel').hidden=!c;if(c){posa($('#kmh'),String(round(abs(velF(c))*(c.m.km||150)/c.m.max)));$('#vida').style.width=c.hp+'%';$('#ben').style.width=c.ben+'%';$('#dip').classList.toggle('poc',c.ben<=RESERVA);if(RLL)pintaPdt(c)}
  $('#atr').hidden=G.atr<.05;$('#atrb').style.width=G.atr*100+'%';
  document.body.classList.toggle('cotxe',!!c);const jo=CFG.volant=='palanca';document.body.classList.toggle('joy',jo);const fl=CFG.volant=='fletxes';$('#joy').hidden=$('#zona').hidden=!!c&&fl;$('#volant').hidden=!c||!fl;$('#pedals').hidden=!c||jo;
  // Al mòbil dret, l'avís va just a sota dels marcadors de l'esquerra
- {const a=$('#avis');if(a.classList.contains('on'))a.style.top=H>W&&document.body.classList.contains('tactil')?max(206,18+$('#esq').offsetHeight)+'px':''}
+ {const a=$('#avis');if(a.classList.contains('on'))a.style.top=H>W&&document.body.classList.contains('tactil')?max(228,18+$('#esq').offsetHeight)+'px':''}
  // Accions disponibles
  const A=[],v=c?hypot(c.vx,c.vy):0,z=ZONES.find(z=>z.k!='comi'&&hypot(z.x-P.x,z.y-P.y)<z.r+(c?22:40));
  if(z&&G.dest==z||G.dest&&hypot(G.dest.x-P.x,G.dest.y-P.y)<max(95,G.dest.r))G.dest=null;if((tCar-=dt)<0){tCar=.3;const v=viaProp(P.x,P.y,91),e=PISTES.find(p=>dinsPol(p.q,P.x,P.y)),n=e?e.n:v&&v.d<v.e.hw+40?v.e.n:'';if(n!=carN){carN=n;carT=temps}$('#car').hidden=!n||document.body.classList.contains('tactil')&&(G.est||temps-carT>4);if(n)posa($('#car'),n)}
@@ -1006,7 +1021,7 @@ function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa
  if(document.fullscreenEnabled)entrada(m,'Pantalla completa','Entra o surt',()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>avis('Aquí no es pot'))});
  entrada(m,'Passa la partida','A un altre mòbil, ordinador o a l\'app',()=>pagina('Passa la partida',passaPartida));
  entrada(m,'Partida nova','Esborra diners, casa i garatge',()=>pagina('Partida nova',m=>{m.innerHTML='<p>Perdràs els diners, la casa, els cotxes del garatge i els teus millors temps.</p>';m.append(lliscador('Llisca per esborrar',()=>{S=nova();aspectes();if(G.cursa)acabaCursa();P.car=null;P.terra=0;P.rob=null;G.dest=G.den=null;fiCacera();G.heli=null;cotxes=[];gent=[];for(const p of PLACES){p.car=null;p.cool=0}Object.assign(P,inici());cam.x=P.x;cam.y=P.y;desa();M.hidden=true;G.pausa=false;poblacio(0,true);avis('Partida nova')}))}));
- entrada(m,'Sobre el mapa','El Masnou i les fonts',()=>pagina('Sobre el mapa',`<p>Els carrers, els edificis, el port, la platja i les vies són els del Masnou, a escala reduïda. Els tallers, les benzineres, la casa, la ferralla, la comissaria, els circuits, les cases i els garatges en venda són inventats. Els preus de les cases i dels cotxes són orientatius, com els de l'any 2000.</p><h3>Cotxes</h3><p>Les xifres de les fitxes són orientatives. Els models en 3D són una interpretació pròpia. El joc no té cap relació amb les marques.</p><h3>Fonts</h3><p>© Col·laboradors d'OpenStreetMap, amb llicència ODbL (openstreetmap.org/copyright). Overture Maps Foundation. Edificis: Instituto Geográfico Nacional i Microsoft.</p>`));
+ entrada(m,'Sobre el mapa','El Masnou i les fonts',()=>pagina('Sobre el mapa',`<p>Els carrers, els edificis, el port, la platja i les vies són els del Masnou, a escala reduïda. Els tallers, les benzineres, la casa, la ferralla, la comissaria, els circuits, les cases i els garatges en venda són inventats. Els preus de les cases i dels cotxes són orientatius, com els de l'any 2000.</p><h3>Cotxes</h3><p>Les xifres de les fitxes són orientatives. Els models en 3D són una interpretació pròpia. El joc no té cap relació amb les marques.</p><h3>Fonts</h3><p>© Col·laboradors d'OpenStreetMap, amb llicència ODbL (openstreetmap.org/copyright). Overture Maps Foundation. Edificis: Instituto Geográfico Nacional i Microsoft. Pendents dels carrers: a partir del MDT de 5 m © Instituto Geográfico Nacional, CC BY 4.0 scne.es, adaptat.</p>`));
  m.insertAdjacentHTML('beforeend','<p>La partida es desa sola en aquest dispositiu.</p>')},true)}
 $('#bmenu').onclick=obreMenu;
 function aplica(){const d=document.documentElement;d.dataset.tema=CFG.tema;d.dataset.mida=CFG.mida;d.dataset.botons=CFG.botons;if(mestre)mestre.gain.value=CFG.so?.5:0}
