@@ -15,6 +15,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `index.html` | El joc: regles, controls, menús i pantalla |
 | `mon3d.js` | Dibuix de la ciutat en 3D |
 | `persones.js` | Les persones: cos, esquelet i moviments |
+| `missions.js` | Missions de les cabines de telèfon: motor i llista |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
 | `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/get.py` (baixa les dades) i `mapa/gen.py` |
