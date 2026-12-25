@@ -177,7 +177,7 @@ function pintaTerreny(g,v){const vis=v?b=>b[0]<v[2]&&b[2]>v[0]&&b[1]<v[3]&&b[3]>
 const EM=.1,FONS=llenc(WW*EM,WH*EM);{const g=FONS.getContext('2d');g.fillStyle='#1b7f95';g.fillRect(0,0,FONS.width,FONS.height);g.scale(EM,EM);pintaTerreny(g)}
 
 /* ========== 3. Llocs i canvis ========== */
-const TIPUS={casa:['Casa','C','#00795a'],garatge:['Garatge','G','#56707a'],taller:['Taller','T','#a85f00'],benz:['Benzinera','B','#0b7285'],ferralla:['Ferralla (venda de cotxes)','F','#a8477c'],comi:['Comissaria','P','#0b5fa5'],altre:['Altre lloc','?','#111418'],pista:['Circuit','X','#8a4b16'],cursa:['Sortida de cursa','1','#b8460b']};
+const TIPUS={casa:['Casa','C','#00795a'],garatge:['Garatge','G','#56707a'],taller:['Taller','T','#a85f00'],benz:['Benzinera','B','#0b7285'],ferralla:['Ferralla (venda de cotxes)','F','#a8477c'],comi:['Comissaria','P','#0b5fa5'],perista:['Compra objectes robats','O','#a3123f'],altre:['Altre lloc','?','#111418'],pista:['Circuit','X','#8a4b16'],cursa:['Sortida de cursa','1','#b8460b']};
 // Serveis: nom, preu general, unitat, aclariment i icona (24 × 24, la mateixa al mapa i als plafons)
 const SERVEIS={
  p:['Pintar',GENERAL.p,'€','Cada vegada','M4 4h13v6H4zM17 7h3v6h-8v3M10 16h4v5h-4z'],
@@ -191,8 +191,8 @@ const serveis=z=>Object.keys(SERVEIS).filter(k=>z.serv?.includes(k)),preuDe=(z,k
 const svg=d=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg'),q=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('aria-hidden','true');q.setAttribute('d',d);e.append(q);return e};
 // El que es veu sota el nom al mapa: icones de servei, o places i preu
 const info=z=>z.k=='taller'?serveis(z).map(k=>({d:SERVEIS[k][4]})):z.k=='casa'||z.k=='garatge'?z.id=='casa'?[]:[{d:CIC.cotxe},{t:String(z.llocs||1)},{t:euros(z.preu||0)}]:z.k=='benz'?[{d:CIC.benz},{t:euros(z.preu??40)}]:z.k=='ferralla'?[{d:SERVEIS.v[4]},{t:preuDe(z,'v')+' %'}]:[];
-const GRUPS=[['taller','Tallers'],['benz','Benzineres'],['ferralla','Venda de cotxes'],['casa','Cases'],['garatge','Garatges'],['altre','Altres llocs'],['comi','Policia'],['pista','Circuits'],['cursa','Curses de carrer']];
-const LLIURES=['taller','benz','casa','garatge','ferralla','altre'],BID=new Map(BASE.map(b=>[b.id,b]));
+const GRUPS=[['taller','Tallers'],['benz','Benzineres'],['ferralla','Venda de cotxes'],['perista','Venda d’objectes'],['casa','Cases'],['garatge','Garatges'],['altre','Altres llocs'],['comi','Policia'],['pista','Circuits'],['cursa','Curses de carrer']];
+const LLIURES=['taller','benz','casa','garatge','ferralla','perista','altre'],BID=new Map(BASE.map(b=>[b.id,b]));
 const CAMPS=['k','n','x','y','desc','preu','llocs','obrador','serv','preus','nota'];
 const CLAU='editor-llocs.v1',mem=llegeix(CLAU,{ed:{},pend:[]});
 let zsel=null,pinz=null,tsel=null,abast='tram',vies=false;
@@ -358,11 +358,11 @@ function fitxa(id){sel=id;const z=lloc(id);if(!z)return tanca();const b=BID.get(
  const x=px(z.x),y=py(z.y),baix=W<760?H-$('#full').offsetHeight:H;if(x<30||x>W-30||y<90||y>baix-40||W>=760&&x<430)ves(z.x-(W>=760?200/V.k:0),z.y);demana()}
 // Sense aquests serveis no es podria acabar el joc
 const unic=(z,k)=>z.k=='taller'&&z.serv?.includes(k)&&llocs().filter(l=>l.k=='taller'&&l.serv?.includes(k)).length<2;
-const ultimDe=z=>unic(z,'p')||unic(z,'m')||(z.k=='taller'||z.k=='ferralla'||z.k=='benz')&&llocs().filter(l=>l.k==z.k).length<2;
+const ultimDe=z=>unic(z,'p')||unic(z,'m')||(z.k=='taller'||z.k=='ferralla'||z.k=='benz'||z.k=='perista')&&llocs().filter(l=>l.k==z.k).length<2;
 const fila=(z,sub,et,fn)=>{const b=el('button',{className:'fil'},bola(z),el('span',{},z.n||'Sense nom',el('small',{textContent:sub})));if(et)b.append(el('em',{textContent:et}));b.onclick=fn;return b};
 const vaA=id=>{const z=lloc(id);fitxa(id);ves(z.x-(W>=760?200/max(V.k,.12):0),z.y,max(V.k,.12))};
 $('#bllocs').onclick=()=>{sel=null;const L=llocs(),f=[];for(const[k,t]of GRUPS){const l=L.filter(z=>z.k==k);if(l.length)f.push(el('h3',{textContent:t}),...l.map(z=>fila(z,(carrer(z.x,z.y)||'Fora de carrer')+(z.preu?' · '+euros(z.preu):''),z.nou?'Nou':z.mogut?'Canviat':'',()=>vaA(z.id))).map((b,i)=>{const s=serveis(l[i]);if(l[i].k=='taller'){const q=el('span',{className:'ics'},...s.map(k=>svg(SERVEIS[k][4])));q.setAttribute('role','img');q.setAttribute('aria-label',s.map(k=>SERVEIS[k][0]).join(', '));b.append(q)}return b}))}obre('Llocs',...f);demana()};
-$('#bafegeix').onclick=()=>{sel=null;obre('Què hi vols posar?',...LLIURES.map(k=>fila({k,n:TIPUS[k][0]},{taller:'Tries què s\'hi fa: pintar, arreglar…',benz:'Per omplir el dipòsit',casa:'En venda, per viure-hi',garatge:'En venda, per guardar cotxes',ferralla:'Compren els cotxes robats',altre:'Una idea teva: explica-la a la nota'}[k],'',()=>comenca({k,n:{taller:'Taller nou',benz:'Benzinera nova',casa:'Casa nova',garatge:'Garatge nou',ferralla:'Ferralla nova',altre:'Lloc nou'}[k],...(k=='casa'?{preu:250000,llocs:1}:k=='garatge'?{preu:35000,llocs:1}:k=='taller'?{serv:'prt'}:k=='benz'?{preu:40}:{})}))));demana()};
+$('#bafegeix').onclick=()=>{sel=null;obre('Què hi vols posar?',...LLIURES.map(k=>fila({k,n:TIPUS[k][0]},{taller:'Tries què s\'hi fa: pintar, arreglar…',benz:'Per omplir el dipòsit',casa:'En venda, per viure-hi',garatge:'En venda, per guardar cotxes',ferralla:'Compren els cotxes robats',perista:'Compren el que robes a la gent',altre:'Una idea teva: explica-la a la nota'}[k],'',()=>comenca({k,n:{taller:'Taller nou',benz:'Benzinera nova',casa:'Casa nova',garatge:'Garatge nou',ferralla:'Ferralla nova',perista:'Comprador nou',altre:'Lloc nou'}[k],...(k=='casa'?{preu:250000,llocs:1}:k=='garatge'?{preu:35000,llocs:1}:k=='taller'?{serv:'prt'}:k=='benz'?{preu:40}:{})}))));demana()};
 $('#desfes').onclick=()=>salta(passat,futur);$('#refes').onclick=()=>salta(futur,passat);
 
 /* ---------- Carrers: sentit i si s'hi pot conduir ---------- */

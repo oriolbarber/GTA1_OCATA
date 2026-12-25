@@ -373,6 +373,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
   if(c.amb&&(c.fase||c.pacient)){const e=CALM?0:temps*4%2<1?1:-1,x=c.x+C0*14-S0*9*e,y=c.y+S0*14+C0*9*e;pt(B3,x,y,26,42,.85,.5,.08);pt(B2,x,y,0,190,.5,.29,.05)}}
  // Persones
  PER.nou(temps);for(const g of gent)if(dins(g,30)){if(g.llit)inst(PL.llitera,g.x,g.y,0,g.a,.85,.72,1);PER.posa(g,{roba:g.roba,pell:g.pell,cab:g.cab})}
+ for(const z of K.VENDES)if(dins(z,60))PER.posa(z.qui,z.qui);
  for(const s of sanis)if(dins(s,30)){const f=s.c.f;PER.posa(s,{roba:'#f07a1a',pell:s.pell,cab:s.cab,mena:'sanitari',cura:s.c.fase=='cura'&&!s.v&&f&&hypot(s.x-f.x,s.y-f.y)<26,porta:s.c.fase=='torna'&&f?.llit})}
  for(const a of agents)if(dins(a,30))PER.posa(a,{roba:K.COS[a.c.cos||'mun'].roba,pell:'#e5b48c',cab:'#111111',gorra:'#0a1a3c',mena:'policia',agafa:!P.car&&hypot(a.x-P.x,a.y-P.y)<44});
  if(G.on&&!P.car)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#2a1c14',mena:'prota'});PER.puja();
@@ -410,11 +411,11 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  /* --- Fum, halos i avisos --- */
  U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B1);gl.blendFunc(gl.ONE,gl.ONE);pintaLot(B3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  if(G.on){gl.disable(gl.DEPTH_TEST);U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);const e=lim(1.25/cam.z,.7,1.3),E=(t,x,y,k=1,a=0,s=1)=>Q(t.t,x,y,0,t.w*e*s,t.h*e*s,a,k);
-  for(const o of ZN){const t=o.k=='cursa'?'Cursa '+o.ll:K.PREUV(o)?'En venda':o.k=='casa'?'Casa':o.k=='taller'?'Taller':o.k=='benz'?'Benzina':o.k=='garatge'?'Garatge':o.n.split(' ')[0],q=xapa(t,mixB(o.col)),y=o.y-o.r-16*e;E(q,o.x,y);if(o.k=='taller'){const i=K.icona(o);E({t:etiqueta('i'+o.id,i.w,i.h,g=>i.f(g)).t,w:i.w,h:i.h},o.x,y-27*e)}}
+  for(const o of ZN){const t=o.k=='cursa'?'Cursa '+o.ll:K.PREUV(o)?'En venda':o.k=='casa'?'Casa':o.k=='taller'?'Taller':o.k=='benz'?'Benzina':o.k=='garatge'?'Garatge':o.k=='perista'?'Objectes':o.n.split(' ')[0],q=xapa(t,mixB(o.col)),y=o.y-o.r-16*e;E(q,o.x,y);if(o.k=='taller'){const i=K.icona(o);E({t:etiqueta('i'+o.id,i.w,i.h,g=>i.f(g)).t,w:i.w,h:i.h},o.x,y-27*e)}}
   const tri=(x,y,c)=>E(punta(c),x,y-(CALM?34:35+sin(temps*5)*3)*e);
   if(CFG.dalt)for(const c of cotxes)if(c.cop&&dins(c,40)){tri(c.x,c.y,'#1f5fd0');E(xapa('P','#1f5fd0'),c.x,c.y-62*e)}
-  if(!P.car&&S.enc?.t)for(const c of cotxes)if(c.t==S.enc.t&&!c.gid&&dins(c,40))tri(c.x,c.y,'#cc79a7');const cp=!P.car&&!P.rob&&K.cotxeProp();if(cp)tri(cp.x,cp.y,'#ff5a36');
-  if(P.rob){A(1,P.x,P.y,0,24,'#10141a',.8,1,.24,.86);A(1,P.x,P.y,0,24,'#ff5a36',1,1-lim(P.rob.t/.95,0,1),.16,.86)}
+  if(!P.car&&S.enc?.t)for(const c of cotxes)if(c.t==S.enc.t&&!c.gid&&dins(c,40))tri(c.x,c.y,'#cc79a7');const cp=!P.car&&!P.rob&&K.cotxeProp();if(cp)tri(cp.x,cp.y,'#ff5a36');{const g=K.gentProp();if(g)tri(g.x,g.y,'#ffc53d')}
+  if(P.rob){A(1,P.x,P.y,0,24,'#10141a',.8,1,.24,.86);A(1,P.x,P.y,0,24,'#ff5a36',1,1-lim(P.rob.t/(P.rob.T||.95),0,1),.16,.86)}
   for(const g of gent)if(g.ferit&&!g.llit&&dins(g,40)){const c=G.amb,t=c?.f==g&&c.fase=='cura'?lim(c.tc/4,0,1):0,y=g.y-36*e;E(etiqueta('creu',30,30,q=>{q.fillStyle='#fff';q.strokeStyle='#10141a';q.lineWidth=2;q.beginPath();q.arc(15,15,13,0,7);q.fill();q.stroke();q.strokeStyle='#1f5fae';q.lineWidth=4;q.beginPath();for(let i=0;i<3;i++){const a=i*PI/3+PI/2;q.moveTo(15-cos(a)*8,15-sin(a)*8);q.lineTo(15+cos(a)*8,15+sin(a)*8)}q.stroke()}),g.x,y);if(t)A(1,g.x,y,0,19*e,'#12b886',1,t,.2,.85)}
  }
  gl.depthMask(true);gl.bindVertexArray(null);
