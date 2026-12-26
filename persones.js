@@ -135,7 +135,9 @@ function esquelet(p,a,vol,mida,out,o0){const v=k=>p[Q[k]],R=gir(I4(),a/G+v('volt
 /* ========== 5. Cada persona ========== */
 const VIU=new WeakMap(),PANTS=['#2c364e','#3a3430','#6a5c48','#24262c','#46587a','#7a6a52'],LL={home:[],dona:[],gorra:[]};let T=0,dt=0,nk=0;
 const nou=t=>{dt=lim(t-T,0,.1);T=t;for(const k in LL)LL[k].length=0};
-// o: {x,y,a,e,terra,salt,salt0,llit,rob} · q: {roba,pell,cab,gorra,mena:'policia'|'sanitari'|'prota',cura,porta,agafa}
+// On són les mans, en repòs: la bossa que s'hi porta penja d'aquí
+const MA=CANELL+1.6,mans=(b,o)=>[0,1].map(i=>{const e=i?1:-1,m=b+(5+i)*12,y=e*(ESP[0]+BS*MA),z=ESP[1]-BC*MA,f=k=>dades[m+k+1]*y+dades[m+k+2]*z+dades[m+k+3];return[o.x+f(0),o.y+f(4),f(8)]});
+// o: {x,y,a,e,terra,salt,salt0,llit,rob} · q: {roba,pell,cab,gorra,mena:'policia'|'sanitari'|'prota',cura,porta,agafa,bosses: quantes en porta, 0-2}. Amb bosses, puja() retorna on són les mans
 function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){const n=e?e.n:nk++*.618%1,m=q.mena,dona=!m&&n<.5;e={...e,x:o.x,y:o.y,a:o.a,v:0,ph:n,gir:0,ac:0,vol:0,n,k:n*20,es:'',p:null,p0:null,tb:1,t:T};
   if(!e.cos)Object.assign(e,{cos:q.gorra?'gorra':dona?'dona':'home',mida:m=='prota'?1:.94+(n*7%1)*.1-(dona?.05:0),pan:rgb(m=='policia'?'#1b2233':m=='sanitari'?'#1d3f73':m=='prota'?'#3c5684':PANTS[floor(n*31)%6]),man:m=='sanitari'||m=='policia'&&0||m=='prota'?7.3:n*13%1<.55?2.7:7.3,baix:!m&&n*17%1<.22?6.1:1.5});VIU.set(o,e)}
  const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,es=o.llit?'llit':cau?'terra':o.salt>0?'salt':o.rob?'rob':q.cura?'cura':'va';
@@ -144,13 +146,13 @@ function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){
  e.x=o.x;e.y=o.y;e.t=T;
  if(es!=e.es){if(e.p)e.p0=e.p;e.tb=e.p&&!(es=='llit'||e.es=='llit')?0:1;e.dur=es=='terra'?.3:e.es=='terra'?.45:es=='salt'?.1:.17;e.es=es}
  let p=es=='llit'?LLIT:es=='terra'?TERRA:es=='salt'?salta(1-o.salt/o.salt0):es=='rob'?roba(T):es=='cura'?cura(T+e.k):camina(e,T);if(es!='va')e.vol=0;
- if(es=='va'&&q.porta){p[Q.bf0]=p[Q.bf1]=20;p[Q.bc0]=p[Q.bc1]=18;p[Q.bo0]=p[Q.bo1]=10}if(es=='va'&&q.agafa){p[Q.bf1]=78;p[Q.bc1]=14;p[Q.bg1]=0;p[Q.bo1]=6}
+ if(es=='va'&&q.porta){p[Q.bf0]=p[Q.bf1]=20;p[Q.bc0]=p[Q.bc1]=18;p[Q.bo0]=p[Q.bo1]=10}if(es=='va'&&q.bosses)for(let i=2-q.bosses;i<2;i++){p[Q.bf0+i]*=.3;p[Q.bc0+i]=7;p[Q.bo0+i]=11;p[Q.bg0+i]=0}if(es=='va'&&q.agafa){p[Q.bf1]=78;p[Q.bc1]=14;p[Q.bg1]=0;p[Q.bo1]=6}
  if(e.tb<1){e.tb=min(1,e.tb+dt/e.dur);const k=suau(0,1,e.tb),a=e.p0;p=p.map((v,i)=>lerp(a[i],v,k))}e.p=p;LL[e.cos].push([o,q,e])}
 // Omple la textura. Cal cridar-la un cop per fotograma, abans de pintar
-function puja(){files=0;for(const k in LL)files+=LL[k].length;if(!files)return;if(dades.length<files*FILA*4)dades=new Float32Array(files*FILA*8);let r=0;
+function puja(){let M=null;files=0;for(const k in LL)files+=LL[k].length;if(!files)return M;if(dades.length<files*FILA*4)dades=new Float32Array(files*FILA*8);let r=0;
  for(const k in LL)for(const[o,q,e]of LL[k]){const b=r++*FILA*4,c=b+NO*12,m=q.mena,C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;dades[c+i*4]=s[0]/255;dades[c+i*4+1]=s[1]/255;dades[c+i*4+2]=s[2]/255;dades[c+i*4+3]=w};
-  esquelet(e.p,e.a,e.vol,e.mida,dades,b);dades[c]=o.x;dades[c+1]=o.y;dades[c+2]=.1;dades[c+3]=0;C(1,q.roba,e.man);C(2,e.pan,e.baix);C(3,q.pell,m=='policia'?1:m=='sanitari'?2:m=='prota'?3:0);C(4,q.gorra||q.cab,k=='gorra'?2:k=='dona'?1:0)}
- gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,FILA,files,0,gl.RGBA,gl.FLOAT,dades.subarray(0,files*FILA*4));for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0)}
+  esquelet(e.p,e.a,e.vol,e.mida,dades,b);if(q.bosses)M={p:mans(b,o).slice(2-q.bosses),a:e.a};dades[c]=o.x;dades[c+1]=o.y;dades[c+2]=.1;dades[c+3]=0;C(1,q.roba,e.man);C(2,e.pan,e.baix);C(3,q.pell,m=='policia'?1:m=='sanitari'?2:m=='prota'?3:0);C(4,q.gorra||q.cab,k=='gorra'?2:k=='dona'?1:0)}
+ gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,FILA,files,0,gl.RGBA,gl.FLOAT,dades.subarray(0,files*FILA*4));for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);return M}
 // Amb el programa (pG o pO) ja triat i els seus uniformes posats
 function pinta(p){if(!files)return;let b=0;for(const k in LL){const n=LL[k].length;if(!n)continue;gl.uniform1i(p.uBase,b);gl.bindVertexArray(MALLES[k].va);gl.drawElementsInstanced(gl.TRIANGLES,MALLES[k].n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null)}
 return{pG,pO,nou,posa,puja,pinta,MALLES,VIU};
