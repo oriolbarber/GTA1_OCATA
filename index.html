@@ -533,7 +533,7 @@ const topa=(x,y,r)=>{ // cercle contra la ciutat: retorna l'empenta més fonda
  cerca(IS,b,s=>{const[d,f]=alSeg(s.a,s.b,x,y);if(d<r+3&&d>.01)prova((x-lerp(s.a[0],s.b[0],f))/d,(y-lerp(s.a[1],s.b[1],f))/d,r+3-d)});
  cerca(IA,b,a=>{const d=hypot(x-a.x,y-a.y)||.01,R=a.pneu?10:5;prova((x-a.x)/d,(y-a.y)/d,r+R-d)});for(const s of[topaPol(ISO,x,y,r),ESCEN.length&&topaEsc(x,y,r)])if(s)prova(s.nx,s.ny,s.f);return m};
 // Escenaris dels festivals (missions.js), a mig muntar (f.muntat fals) o amb el festival en marxa
-let ESCEN=[];const topaEsc=(x,y,r)=>{for(const{esc:e}of ESCEN){const dx=x-e.x,dy=y-e.y;if(abs(dx)>140||abs(dy)>140)continue;const c=cos(e.a),s=sin(e.a),u=dx*c+dy*s,v=dy*c-dx*s,fu=e.d/2+r-abs(u),fv=e.w/2+r-abs(v);if(fu<=0||fv<=0)continue;const q=u<0?-1:1,w=v<0?-1:1;return fu<fv?{nx:c*q,ny:s*q,f:fu}:{nx:-s*w,ny:c*w,f:fv}}return null};
+let ESCEN=[];const topaEsc=(x,y,r)=>{for(const q of ESCEN)for(const e of q.muntat?[q.esc,...q.cossos]:[q.esc]){const dx=x-e.x,dy=y-e.y;if(abs(dx)>140||abs(dy)>140)continue;const c=cos(e.a),s=sin(e.a),u=dx*c+dy*s,v=dy*c-dx*s,fu=e.d/2+r-abs(u),fv=e.w/2+r-abs(v);if(fu<=0||fv<=0)continue;const q=u<0?-1:1,w=v<0?-1:1;return fu<fv?{nx:c*q,ny:s*q,f:fu}:{nx:-s*w,ny:c*w,f:fv}}return null};
 const visio=(ax,ay,bx,by)=>{const n=Math.ceil(hypot(bx-ax,by-ay)/30);for(let i=1;i<n;i++){const x=lerp(ax,bx,i/n),y=lerp(ay,by,i/n);for(const e of cel(IE,x,y))if(x>e.x&&x<e.x+e.w&&y>e.y&&y<e.y+e.h&&dinsPol(e.pts,x,y))return false}return true};
 
 /* ========== 5. Dibuix del terra (per trossos) ========== */

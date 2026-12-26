@@ -148,12 +148,16 @@ const cura=t=>{const a=max(0,sin(t*11));return nova({caps:8,ti:32+a*7,cx:8,cf0:8
 
 // Ballar. u: 0-1, quatre temps de la música · mv: quin pas (0-3) · retorna la posta i, a vol, quant s'aixeca de terra
 // Punk: salts, cop de cap, puny enlaire i trepitjades. Dub: balanceig, un braç enlaire, passos alternant els genolls i els dos braços enlaire
-const NBALL=4,TEMPS={punk:2.7,dub:1.17};let vol=0;
+// Bar (gent que no balla): colzes al taulell, beure, xerrar i servir
+const NBALL=4,TEMPS={punk:2.7,dub:1.17,bar:.55};let vol=0;
 function ball(estil,mv,u){const b=u*8*PI,x=sin(b),k=.5-.5*cos(b),s=sin(u*4*PI);vol=0;
  if(estil=='punk'){const j=max(0,x),t=max(0,-x);
   if(mv==1)return nova({ti:20+16*x,cx:14+24*x,ts:4*s,cf0:24,g0:34+8*k,cf1:-4,g1:16+8*k,co0:9,co1:9,bf0:48+8*x,bc0:62,bg0:34,bo0:6,bf1:16,bc1:88+10*x,bg1:46,bo1:20});
   if(mv==3){const w=sin(u*8*PI/2),a=max(0,w),c=max(0,-w);vol=1.2*abs(w);return nova({ti:10,tg:-14*w,cf0:8+58*a,g0:12+66*a,cf1:8+58*c,g1:12+66*c,co0:5,co1:5,bf0:20-52*w,bf1:20+52*w,bc0:88,bc1:88,bo0:16,bo1:16,cx:-4+8*k})}
   vol=(mv?3.4:4.4)*j;const p={ti:7+8*t,cx:-6+12*t,ts:3*s,cf0:10+24*t,g0:14+44*t,cf1:8+22*t,g1:18+42*t,p0:-24*j,p1:-24*j,co0:4,co1:4,bf0:34+22*j,bc0:92-20*j,bo0:18,bf1:30+26*j,bc1:92-20*j,bo1:18};if(mv)Object.assign(p,{bf1:152+16*x,bc1:14+34*t,bo1:8,cg:6*s});return nova(p)}
+ if(estil=='bar'){const y=sin(u*2*PI),z=sin(u*4*PI),g=suau(.25,.4,u)*suau(.75,.6,u);if(mv==3)return nova({ti:16+3*z,cx:8,tg:26*y,cg:-10*y,cf0:4,g0:6,cf1:2,g1:4,bf0:46+14*z,bf1:46-14*z,bc0:52-20*z,bc1:52+20*z,bg0:18,bg1:18});
+  if(mv==1)return nova({ti:-2*g,cx:2-14*g,ts:2*y,lm:2*y,cf0:5,g0:8,cf1:-2,g1:3,bf0:10,bc0:26,bf1:36+34*g,bc1:74+40*g,bg1:24,bo1:8});if(mv==2)return nova({ti:4,cg:24*y,ts:3*y,lm:-2*y,g0:6,g1:4,bf0:30+16*z,bc0:62-22*z,bo0:16,bf1:34,bc1:78,bg1:18});
+  return nova({ti:20,cx:-10+4*z,cg:22*y,cf0:16,g0:10,cf1:-4,g1:8,bf0:48,bc0:58,bg0:36,bf1:50,bc1:62+10*g,bg1:36,lm:3*y})}
  const P={ti:5+4*k,cf0:7+10*k,g0:12+21*k,cf1:7+10*k,g1:12+21*k,co0:7,co1:7,lm:7*s,ts:-12*s,tg:10*s,cg:-10*s,cx:-3+7*k};
  if(mv==2){const a=max(0,s),c=max(0,-s);Object.assign(P,{lm:-4*s,ts:5*s,tg:-16*s,cf0:6+46*a,g0:12+58*a,cf1:6+46*c,g1:12+58*c,bf0:22-34*s,bf1:22+34*s,bc0:80,bc1:80,bo0:17,bo1:17})}
  else if(mv==3)Object.assign(P,{bf0:150,bf1:150,bc0:22+10*k,bc1:22+10*k,bo0:17+15*s,bo1:17-15*s});
@@ -183,7 +187,7 @@ const aspecte=(n,m,q)=>{const dona=!m&&n<.5;return{cos:m=='prota'?'prota':q.gorr
 const NP=48,FETS={},MU={home:[],dona:[]};
 const passos=(estil,mv,c)=>{const id=estil+mv+c;if(FETS[id])return FETS[id];const f=new Float32Array((NP+1)*NO*12);for(let i=0;i<=NP;i++){const p=ball(estil,mv,i/NP);esquelet(p,0,vol,1,f,i*NO*12)}return FETS[id]=f};
 // o: {x,y,a,n: número propi de 0 a 1,roba,pell,cab}
-function massa(o,estil){let m=o.massa;if(!m){const n=o.n,A=aspecte(n,'',o),c=new Float32Array(16),C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;for(let k=0;k<3;k++)c[i*4+k]=s[k]/255;c[i*4+3]=w};C(0,o.roba,A.man);C(1,A.pan,A.baix);C(2,o.pell,0);C(3,o.cab,A.cos=='dona'?1:0);m=o.massa={A,c,mv:floor(n*97)%NBALL,f:(n*53%1-.5)*.07}}
+function massa(o,estil){let m=o.massa;if(!m){const n=o.n,A=aspecte(n,'',o),c=new Float32Array(16),C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;for(let k=0;k<3;k++)c[i*4+k]=s[k]/255;c[i*4+3]=w};C(0,o.roba,A.man);C(1,A.pan,A.baix);C(2,o.pell,0);C(3,o.cab,A.cos=='dona'?1:0);m=o.massa={A,c,mv:o.mv??floor(n*97)%NBALL,f:(n*53%1-.5)*.07}}
  m.e=estil;MU[m.A.cos].push(o)}
 function posaMassa(o,b){const m=o.massa,F=passos(m.e,m.mv,m.A.cos),u=T*TEMPS[m.e]/4+m.f,q=(u-floor(u))*NP,i=floor(q),t=q-i,s=m.A.mida,c=cos(o.a)*s,d=sin(o.a)*s,A=i*NO*12,B=A+NO*12;
  for(let k=0;k<NO*12;k+=12)for(let j=0;j<4;j++){const g=k+j,x=F[A+g]+(F[B+g]-F[A+g])*t,y=F[A+g+4]+(F[B+g+4]-F[A+g+4])*t;dades[b+g]=c*x-d*y;dades[b+g+4]=d*x+c*y;dades[b+g+8]=(F[A+g+8]+(F[B+g+8]-F[A+g+8])*t)*s}
@@ -256,5 +260,5 @@ function puja(){let M=null;files=0;CB.n=0;for(const L of[LL,MU])for(const k in L
  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,FILA,files,0,gl.RGBA,gl.FLOAT,dades.subarray(0,files*FILA*4));for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);return M}
 // Amb el programa (pG o pO) ja triat i els seus uniformes posats
 function pinta(p,uni){if(uni)CB.uni=uni;if(!files)return;let b=0;for(const[L,V]of[[LL,MALLES],[MU,p==pO?OMBRES:MASSA]])for(const k in L){const n=L[k].length;if(!n)continue;gl.uniform1i(p.uBase,b);gl.bindVertexArray(V[k].va);gl.drawElementsInstanced(gl.TRIANGLES,V[k].n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null);if(CB.n){const h=p==pG?CB.pG:CB.pO;gl.useProgram(h.p);CB.uni(h);gl.uniform4f(h.uOn,CB.x,CB.y,.1,CB.moll);gl.uniform3f(h.uCb,...CB.c);gl.bindVertexArray(CB.va);gl.drawElements(gl.TRIANGLES,CB.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null)}}
-return{pG,pO,nou,posa,massa,puja,pinta,MALLES,MASSA,VIU};
+return{pG,pO,nou,posa,massa,TEMPS,puja,pinta,MALLES,MASSA,VIU};
 };
