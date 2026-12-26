@@ -85,7 +85,7 @@ void main(){vec3 n=normalize(N),V=normalize(vec3(uC.xy,900.)-W);
  float ao=mix(.62,1.,smoothstep(0.,16.,W.z+n.z*14.))*mix(.72,1.,smoothstep(.2,1.3,length(vec2(s-.15,z-11.2))));
  vec3 c=a*(mix(uTer,uCel,n.z*.5+.5)*ao*1.12+uSolC*nl*sh+bany()*(.45+.55*max(n.z,.25)));
  c+=uCel*.10*pow(1.-max(dot(n,V),0.),3.)*ao;c+=uSolC*sh*gl0*.5*pow(max(dot(reflect(-V,n),uSol),0.),24.);o=vec4(fi(c),1.);}`);
-const pO=prog(`${CAP}${VS}void main(){vec3 w,n;cos3(w,n);vec2 q=(gir(w.xy-uSol.xy/uSol.z*w.z)-uOmR.xy)*uOmR.zw;gl_Position=vec4(q*2.,1.-2.*w.z/${ZM}.,1.);}`,`${CAP}void main(){}`);
+const pO=prog(`${CAP}${VS}void main(){vec3 w,n;cos3(w,n);vec2 q=(gir(w.xy-uSol.xy/uSol.z*w.z)-uOmR.xy)*uOmR.zw;gl_Position=vec4(q*2.,1.-2.*(w.z+60.)/${ZM+60}.,1.);}`,`${CAP}void main(){}`);
 for(const p of[pG,pO]){gl.useProgram(p.p);gl.uniform1i(p.uPo,6)}
 const tex=gl.createTexture();let dades=new Float32Array(FILA*4*48),files=0;
 
@@ -204,7 +204,7 @@ CB.pG=prog(`${CAP}${VH}${PROJ}out vec3 W,N;out vec2 U;void main(){W=aP+uOn.xyz;N
 void main(){vec3 n=normalize(N),V=normalize(vec3(uC.xy,900.)-W);float fil=.5+.5*sin(U.x*31.+sin(U.y*9.)*1.2);vec3 a=uCb*mix(.8,1.18,fil)*mix(.85,1.35,U.y)*mix(1.,.55,uOn.w);a*=a;
  float nl=max(dot(n,uSol)*.7+.3,0.),sh=ombra(W+n*1.+vec3(0.,0.,.6));sh*=nuvol(W.xy);float ao=mix(.7,1.,smoothstep(0.,10.,W.z));vec3 H=normalize(V+uSol);float br=pow(max(dot(n,H),0.),mix(18.,46.,uOn.w))*(.5+.5*fil);
  vec3 c=a*(mix(uTer,uCel,n.z*.5+.5)*ao*1.15+uSolC*nl*sh+bany()*(.45+.55*max(n.z,.25)))+(uSolC*sh+uCel*.5)*br*mix(.07,.20,uOn.w);o=vec4(fi(c),1.);}`);
-CB.pO=prog(`${CAP}${VH}void main(){vec3 w=aP+uOn.xyz;vec2 q=(gir(w.xy-uSol.xy/uSol.z*w.z)-uOmR.xy)*uOmR.zw;gl_Position=vec4(q*2.,1.-2.*w.z/${ZM}.,1.);}`,`${CAP}void main(){}`);
+CB.pO=prog(`${CAP}${VH}void main(){vec3 w=aP+uOn.xyz;vec2 q=(gir(w.xy-uSol.xy/uSol.z*w.z)-uOmR.xy)*uOmR.zw;gl_Position=vec4(q*2.,1.-2.*(w.z+60.)/${ZM+60}.,1.);}`,`${CAP}void main(){}`);
 const ap=(d,m,x,y,z)=>[d[m]*x+d[m+1]*y+d[m+2]*z+d[m+3],d[m+4]*x+d[m+5]*y+d[m+6]*z+d[m+7],d[m+8]*x+d[m+9]*y+d[m+10]*z+d[m+11]];
 // Treu un punt de dins d'un el·lipsoide enganxat a un os (cap o pit)
 const fora=(d,m,s2,p,cx,cy,cz,a,b,c)=>{const x=p[0]-d[m+3],y=p[1]-d[m+7],z=p[2]-d[m+11],u=(d[m]*x+d[m+4]*y+d[m+8]*z)/s2-cx,v=(d[m+1]*x+d[m+5]*y+d[m+9]*z)/s2-cy,w=(d[m+2]*x+d[m+6]*y+d[m+10]*z)/s2-cz,k=u*u/a/a+v*v/b/b+w*w/c/c;if(k>=1||k<1e-6)return false;const f=1/sqrt(k)-1,U=u*f,V=v*f,Z=w*f;p[0]+=d[m]*U+d[m+1]*V+d[m+2]*Z;p[1]+=d[m+4]*U+d[m+5]*V+d[m+6]*Z;p[2]+=d[m+8]*U+d[m+9]*V+d[m+10]*Z;return true};
