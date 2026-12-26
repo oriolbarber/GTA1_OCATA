@@ -56,6 +56,8 @@ public class Joc extends Activity {
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Pont(), "AppJoc");
         setContentView(web);
+        // El WebView passa els botons del comandament a la Gamepad API només si té el focus
+        web.requestFocus();
         web.loadUrl(INICI);
         pantallaCompleta();
     }
