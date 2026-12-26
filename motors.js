@@ -13,7 +13,7 @@ esco i4 2 6700 5 ts|delt i4 2 6600 5 ts|impr b4 2 7000 5 ts|lanc i4 2 7200 5 ts|
 vect i4 1.8 6300 5|lagu i4 1.8 6200 5|xant i4 2 6100 5|mond i4 1.8 6300 5|v850 i5 2.3 6400 5 ts|p406 v6 3 6500 5|cali i4 2 6700 5 s|mx5 i4 1.6 7200 5 s|z3 i4 1.9 6500 5|audt i4 1.8 6800 6 ts|supr i6 3 6900 6 ts
 espa i4 2 5800 5|sceni i4 1.6 6000 5|kang i4 1.9 4800 5 d|berl i4 1.9 4800 5 d|vita i4 1.6 5900 5|defe i4 2.5 4200 5 dt|hilu i4 2.4 4400 5 dt
 f355 v8p 3.5 8600 6 s|p911 b6 3.6 6800 6 s|boxs b6 2.5 6800 5 s|diab v12 5.7 7300 5 s|nsx v6 3 8100 5 s|xk8 v8 4 6200 5|sl50 v8 5 6000 5|s500 v8 5 6000 5|db7 i6 3.2 6200 5 s|vipr v10 8 5500 6 s|mcf1 v12 6.1 7700 6 s
-pop i4 1.1 5900 5|ber i4 1.8 6100 5|taxi i4 1.9 4700 5 d|fur i4 2.5 4300 5 d|pick i4 2.5 4300 5 dt|gt v6 3 6800 5 s|sup v8p 3.5 8200 6 s|poli i4 2 6600 5|amb i5 2.7 4400 5 dt`
+pop i4 1.1 5900 5|ber i4 1.8 6100 5|taxi i4 1.9 4700 5 d|fur i4 2.5 4300 5 d|pick i4 2.5 4300 5 dt|gt v6 3 6800 5 s|sup v8p 3.5 8200 6 s|poli i4 2 6600 5|amb i5 2.7 4400 5 dt|camio i4 3.9 3200 5 dt`
 .trim().split(/[|\n]/).forEach(l=>{const[id,k,l2,max,n,x='']=l.split(' ');MOTOR[id]={k,l:+l2,max:+max,n:+n,d:x.includes('d'),t:x.includes('t'),s:x.includes('s')}});
 // Quan peta cada cilindre dins del cicle (0-1) i amb quina força se sent. El que fa diferent un V8 americà d'un d'italià és la força desigual; el bòxer, que van coixos
 const ig=(n,f=()=>1,d=()=>0)=>Array.from({length:n},(_,i)=>[(i+d(i))/n,f(i)]);
