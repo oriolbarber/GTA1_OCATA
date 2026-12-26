@@ -335,11 +335,19 @@ const suma=a=>{let s=0;return a.map(v=>(s+=v)/10)},RLL=typeof RELLEU=='undefined
 const alcada=(x,y)=>{if(!RLL)return 0;const n=RLL.nx,u=clamp(x/RLL.pas,0,n-1.001),v=clamp(y/RLL.pas,0,RLL.ny-1.001),i=floor(u),j=floor(v),f=u-i,g=v-j,k=j*n+i;return(ALTG[k]*(1-f)+ALTG[k+1]*f)*(1-g)+(ALTG[k+n]*(1-f)+ALTG[k+n+1]*f)*g};
 // Alçada del carrer més proper, en metres; null si no n'hi ha cap a prop. Als encreuaments és contínua
 const altVia=(x,y)=>{const v=viaProp(x,y,91);if(!v)return alcada(x,y);const h=ALTC[v.e.i],n=h.length-1,u=clamp(v.t/v.e.L*n,0,n-.001),i=floor(u);return h[i]+(h[i+1]-h[i])*(u-i)};
-// Salts als canvis de nivell: quan el carrer fa llom (deixa de pujar o comença a baixar) i es va prou de pressa, el cotxe s'enlaira
-function canviNivell(c,v){if(!ALTC||c.air>0||temps<(c.sal||0)||v<140){c.llom=0;return}if((c.nl=(c.nl||0)+1)%2)return;const s=viaProp(c.x,c.y,90);if(!s||s.d>s.e.hw+12||PISTES.some(p=>dinsPol(p.q,c.x,c.y))){c.llom=0;return}
- const x=c.vx/v*100,y=c.vy/v*100,h=altVia(c.x,c.y),l=(2*h-altVia(c.x-x,c.y-y)-altVia(c.x+x,c.y+y))/12.5,a=c.llom||0;c.llom=l;
- if(a<.025||l>=a)return;const vz=min(80,2.6*v*min(a,.18));if(vz<14)return; // al punt més alt del llom
- c.air=c.air0=clamp(vz/65,.4,1);c.airh=clamp(vz*vz/100,14,42);c.sal=temps+c.air+.5;c.llom=0;if(c==P.car)cop(.2,320)}
+// Salts amb física de debò. 8 unitats són un metre i la gravetat real són 78 (aquí 110, perquè el relleu es veu el doble d'alt). El cotxe segueix el carrer fins que aquest cau més de pressa del que la gravetat
+// el pot fer baixar; llavors vola lliure. c.zh: alçada sobre el terra, c.vz: velocitat vertical, c.incl: morro amunt (+) o avall (-) respecte del terra
+const GRAV=110,RELV=2; // RELV: el relleu que es veu (MON.vista); el vol es calcula damunt d'aquest perquè lliguin
+function pendentVia(c,ux,uy){const s=viaProp(c.x,c.y,91);if(!s||s.d>s.e.hw+12||PISTES.some(p=>dinsPol(p.q,c.x,c.y)))return null;
+ const p=(altVia(c.x+ux*30,c.y+uy*30)-altVia(c.x-ux*30,c.y-uy*30))/7.5;return abs(p)<.3?p:null} // un graó tan fort vol dir que el carrer més proper ja és un altre
+function salta4(c,dt){const v=hypot(c.vx,c.vy);if(!ALTC||v<60&&!c.zh){c.zh=c.air=0;c.vz=null;c.incl=0;return}
+ const p=pendentVia(c,c.vx/(v||1),c.vy/(v||1));if(p!=null)c.sg=p*RELV;else if(PISTES.some(q=>dinsPol(q.q,c.x,c.y)))c.sg=0;const g=v*(c.sg||0); // g: velocitat vertical del terra sota el cotxe
+ if(c.vz==null)c.vz=g;else if(v<c.v0*.8)c.vz*=v/c.v0;c.v0=v;const lliure=c.vz-GRAV*dt;
+ if(!(c.zh>0)&&lliure<=g){c.vz=g;c.zh=c.air=0;c.incl*=exp(-14*dt);if(!(abs(c.incl)>.002))c.incl=0;return}
+ if(!(c.zh>0)){c.zh=0;c.incl=0}c.vz=min(lliure,g+30);c.zh+=(c.vz-g)*dt;
+ c.incl+=clamp((c.vz-g)/max(v,120)*.8-c.incl,-1.2*dt,1.2*dt); // el morro va caient cap on va el cotxe
+ if(c.zh>.8)c.air=1; // per sota de 10 cm les rodes encara toquen: és la suspensió
+ if(c.zh<=0){const q=g-c.vz;if(c.air&&q>9){for(const s of[-1,1])fums.push({x:c.x-cos(c.a)*c.o-sin(c.a)*s*c.r,y:c.y-sin(c.a)*c.o+cos(c.a)*s*c.r,t:.7});c.vx*=1-q*.0015;c.vy*=1-q*.0015;if(c==P.car){cop(min(.5,q/70),150);if(!calm)cam.s=max(cam.s,min(5,q/9))}}c.zh=c.air=0;c.vz=g}}
 // Pendent cap a la direcció a: .1 puja un 10 %, -.1 el baixa. 8 unitats són un metre. Els circuits són plans
 function pendent(x,y,a){if(!RLL||PISTES.some(p=>dinsPol(p.q,x,y)))return 0;const cx=cos(a),cy=sin(a);let p;
  const v=ALTC&&viaProp(x,y,90);if(v&&v.d<v.e.hw+20)p=(altVia(x+cx*60,y+cy*60)-altVia(x-cx*60,y-cy*60))/15;
@@ -544,7 +552,7 @@ function pasCotxe(c,dt){
  // Pendents: costa amunt corre menys i costa avall més, però sempre pot pujar. Sense gas, el cotxe parat no es mou, i el que rodola avall ho fa a poc a poc
  if(RLL&&!c.quiet){if((c.pt=(c.pt??floor(random()*8))+1)%8==1||c.pdo==null)c.pdo=pendent(c.x,c.y,c.a);c.pd=(c.pd||0)+(c.pdo-(c.pd||0))*min(1,6*dt);
   if(!(c.air>0)){if(th)vf-=clamp(PES*c.pd,-110,th>0?.45*ac*th:150)*dt;else if(c==P.car&&abs(vf)>15)vf-=clamp(PES*c.pd,-45,45)*dt}}
- const vola=c.air>0;if(vola){c.air-=dt;c.av*=exp(-3*dt);if(c.air<=0&&c.air0>.3){const k=c.airh||26;for(const s of[-1,1])fums.push({x:c.x-f[0]*c.o-f[1]*s*c.r,y:c.y-f[1]*c.o+f[0]*s*c.r,t:.5});if(c==P.car){cop(.15+k/60,170);if(!calm)cam.s=max(cam.s,min(7,1+k/4))}}}else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
+ const vola=c.air>0;if(vola){c.av*=exp(-1.5*dt);}else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
  const d=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1);if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);
  c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
  for(const o of[-c.o,0,c.o]){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topa(c.x+rx,c.y+ry,c.r),h1=topaTanca(c.x+rx,c.y+ry,c.r),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
@@ -796,8 +804,9 @@ function poblacio(dt,ini){if((tp-=dt)>0&&!ini)return;tp=.25;const f=P.car||cam,R
 let atraccio=null;
 function pas(dt){temps+=dt;if(S.vc)pujaOferta(dt);
  if(G.on){if(P.car){condueix(P.car);diposit(P.car,dt);P.x=P.car.x;P.y=P.car.y;P.a=P.car.a}else pasPersona(dt);if(G.cursa)pasCursa(dt)}
- for(const c of cotxes){c.ad=1;c.fr=0;if(c==P.car||c.rival||c.cac){if((c.sf=(c.sf||0)+1)%4==1)c.su=superf(c.x,c.y);[c.ad,c.fr]=c.su;const v=hypot(c.vx,c.vy);if(v>185&&!(c.air>0))for(const o of SALTS)if(hypot(o.x-c.x,o.y-c.y)<46&&abs(cos(o.a-atan2(c.vy,c.vx)))>.6&&temps>(c.sal||0)){c.air=c.air0=.25+v/850;c.airh=26;c.sal=temps+1;if(c==P.car)cop(.4,200)}canviNivell(c,v);
+ for(const c of cotxes){c.ad=1;c.fr=0;if(c==P.car||c.rival||c.cac){if((c.sf=(c.sf||0)+1)%4==1)c.su=superf(c.x,c.y);[c.ad,c.fr]=c.su;const v=hypot(c.vx,c.vy);if(v>185&&!(c.air>0))for(const o of SALTS)if(hypot(o.x-c.x,o.y-c.y)<46&&abs(cos(o.a-atan2(c.vy,c.vx)))>.6&&temps>(c.sal||0)){c.zh=9;c.sg=0;c.vz=min(35,v*.12);c.incl=.12;c.air=1;c.sal=temps+1.5;if(c==P.car)cop(.3,200)}salta4(c,dt);
    if(c.fr>.06&&v>120&&random()<.25)fums.push({x:c.x-cos(c.a)*c.o,y:c.y-sin(c.a)*c.o,t:.5,p:1})}
+  if(c.zh&&c!=P.car&&!c.rival&&!c.cac)c.zh=c.air=c.incl=0;
   if(c==P.car);else if(c.quiet)c.thr=c.st=0;else if(c.rival&&G.cursa){if(G.cursa.t<0)c.thr=0;else{const{pts,d}=G.cursa,dif=avanc(c,pts)-avanc(P.car,pts),vb=c.vb*(dif>400?.9:dif<-400?1.12:1);segueixPista(c,d,vb,dt)}}
   else if(c.cop&&G.est&&c.cac)policia(c,dt);else if(c.fase)ambulancia(c,dt);else transit(c,dt);
   pasCotxe(c,dt)}
@@ -841,7 +850,7 @@ function dibuixa(){
  if(G.cursa){const n=G.cursa.pts[P.car.cp],fi=P.car.cp==G.cursa.pts.length-1;if(n){X.strokeStyle='#fff';X.lineWidth=16;X.beginPath();X.arc(n.x,n.y,G.cursa.d.hw||96,0,7);X.stroke();X.strokeStyle='#d55e00';X.lineWidth=9;X.setLineDash(fi?[18,18]:[]);X.stroke();X.setLineDash([])}}
  decorat(dins);for(const g of gent)if(g.e=='terra'&&dins(g,20))g.ferit&&dibFerit(g),dibPersona(g,g.roba,g.pell,g.cab);if(!P.car&&P.terra>0&&G.on)dibPersona(P,'#ff5a36','#e5b48c','#2a1c14');
  // Cotxes
- for(const c of cotxes)if(dins(c,60)){const alt=c.air>0?sin(c.air/c.air0*PI):0;X.save();X.translate(c.x+5+alt*24,c.y+5+alt*20);X.rotate(c.a);if(c.tun?.ne){X.fillStyle=CATALEG.NEO[c.tun.ne];for(const[q,a]of[[13,.18],[8,.28],[4,.4]]){X.globalAlpha=a;rr(X,-c.m.L/2-q-5,-c.m.W/2-q-5,c.m.L+2*q,c.m.W+2*q,q+7);X.fill()}X.globalAlpha=1}X.fillStyle='#10182a58';rr(X,-c.m.L/2,-c.m.W/2,c.m.L,c.m.W,6);X.fill();X.restore();X.save();X.translate(c.x,c.y);X.rotate(c.a);if(alt)X.scale(1+alt*.3,1+alt*.3);X.drawImage(sprCotxe(c.t,c.col,c.tun),-c.m.L/2-5,-c.m.W/2-5,c.m.L+10,c.m.W+10);
+ for(const c of cotxes)if(dins(c,60)){const alt=(c.zh||0)/40;X.save();X.translate(c.x+5+alt*24,c.y+5+alt*20);X.rotate(c.a);if(c.tun?.ne){X.fillStyle=CATALEG.NEO[c.tun.ne];for(const[q,a]of[[13,.18],[8,.28],[4,.4]]){X.globalAlpha=a;rr(X,-c.m.L/2-q-5,-c.m.W/2-q-5,c.m.L+2*q,c.m.W+2*q,q+7);X.fill()}X.globalAlpha=1}X.fillStyle='#10182a58';rr(X,-c.m.L/2,-c.m.W/2,c.m.L,c.m.W,6);X.fill();X.restore();X.save();X.translate(c.x,c.y);X.rotate(c.a);if(alt)X.scale(1+alt*.3,1+alt*.3);X.drawImage(sprCotxe(c.t,c.col,c.tun),-c.m.L/2-5,-c.m.W/2-5,c.m.L+10,c.m.W+10);
   if(!c.quiet&&c.thr<0&&velF(c)>8){X.fillStyle='#ff4a3c';for(const y of[-c.r+2,c.r-7])X.fillRect(-c.m.L/2-1,y,4,5)}
   if(c.cop){const p=c.cac&&temps*5%2<1;X.fillStyle=c.cac?(p?'#ff3b2f':'#5b1a17'):'#a32a22';X.fillRect(-6,-9,4,7);X.fillStyle=c.cac?(p?'#16316b':'#3e8dff'):'#2a5fb8';X.fillRect(-6,2,4,7)}X.restore()}
  for(const g of gent)if(g.e!='terra'&&dins(g,20))dibPersona(g,g.roba,g.pell,g.cab);for(const z of VENDES)if(dins(z,60))dibPersona(z.qui,z.qui.roba,z.qui.pell,z.qui.cab);for(const s of sanis)dibPersona(s,'#f07a1a',s.pell,s.cab);for(const a of agents)dibPersona(a,COS[a.c.cos||'mun'].roba,'#e5b48c','#111','#0c2350');
@@ -1126,7 +1135,7 @@ function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa
 $('#bmenu').onclick=obreMenu;
 function aplica(){const d=document.documentElement;d.dataset.tema=CFG.tema;d.dataset.mida=CFG.mida;d.dataset.botons=CFG.botons;if(mestre)mestre.gain.value=CFG.so?.5:0;
  // Relleu el doble de marcat que el real, perquè es noti des de dalt, i càmera inclinada (radians), o la vista plana des de dalt
- const v=RLL&&CFG.vista!='dalt';MON?.vista(v?2:0,v?.56:0)}
+ const v=RLL&&CFG.vista!='dalt';MON?.vista(v?RELV:0,v?.56:0)}
 
 /* ========== 20. Controls ========== */
 const tactil=v=>document.body.classList.toggle('tactil',v);tactil(matchMedia('(pointer:coarse)').matches);
