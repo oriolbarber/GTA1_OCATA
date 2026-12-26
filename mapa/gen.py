@@ -99,8 +99,8 @@ import vies
 KR=pickle.load(open('cares.pkl','rb'));KC=pickle.load(open('cases.pkl','rb'));CARES=vies.joc(KR['F']);ESED=KC['B'];CASES_=vies.joc(KC['g'])
 AMBIT=unary_union(shapely.simplify(shapely.buffer(CASES_[::3],420),30)).buffer(-330).simplify(20) # on arriba el plànol: el terme del Masnou
 CALC0=vies.calcada(ed,AMBIT,(CARES,ESED));NL=vies.ample(ed,NL)
-import tunels
-ed,NL,TUN,RAM=tunels.fes(ed,NL,X,'Carrer Sant Felip');ILLA=tunels.rotondes(ed);print('rotondes',len(ILLA))
+import rectes
+ed,NL=rectes.rectifica(ed,NL)
 # Façanes i murs de parcel·la: la calçada no hi arriba mai, sempre hi ha d'haver vorera
 _e=vies.joc(KR['ed']);_e=_e[shapely.length(_e)>3];_v=vies.joc(np.concatenate([KR['G'][k] for k in'pe']))
 MURP_=_e[np.unique(STRtree(_v).query(shapely.line_interpolate_point(_e,.5,normalized=True),predicate='dwithin',distance=.4)[0])]
@@ -110,25 +110,19 @@ def publ(d):
     c0,c1=(shapely.get_coordinates(shapely.line_interpolate_point(MURP_,f,normalized=True)) for f in(.4,.6));u=c1-c0;u/=np.maximum(np.hypot(*u.T),1e-6)[:,None];p=shapely.points((c0+c1)/2+np.stack([-u[:,1],u[:,0]],1)*d)
     o=shapely.contains(CALC0,p);o[_tp.query(p,predicate='within')[0]]=1;return o
 MURP_=MURP_[~(publ(1.5)&publ(-1.5))]
-OBS=np.concatenate([CASES_,shapely.buffer(MURP_,1)]);VMIN=13;vies.fites([e for e in ed if not e.get('tun')],OBS);nest=0
+OBS=np.concatenate([CASES_,shapely.buffer(MURP_,1)])
+rectes.centra(ed,OBS,13);ed,NL=rectes.rectifica(ed,NL,6) # els estrets, centrats entre les façanes perquè hi hagi vorera a totes dues bandes
+import tunels
+ed,NL,TUN,RAM=tunels.fes(ed,NL,X,'Carrer Sant Felip');ILLA=tunels.rotondes(ed);print('rotondes',len(ILLA))
+VMIN=13;vies.fites([e for e in ed if not e.get('tun')],OBS);nest=0
 for e in ed:
-    if e['cl']!='p' and not e.get('rot') and e.get('fac') and e['fac']-VMIN<e['hw']:e['hw']=max((vies.MINO if e['o'] else vies.MIN)[e['cl']]-1,int(e['fac']-VMIN));nest+=1
-print('carrers estrets amb la calçada ajustada a les voreres',nest)
-TMX=lambda e:min(110,max(e['hw']*1.45,e['hw']+16))
-_ct=STRtree(OBS);_cc=[];lluny_=lambda j,e:j[shapely.distance(OBS[j],e['g'])>.65*e['hw']] # els murets de les mitjanes no compten
-for e in ed: # la calçada del plànol, retirada de les façanes i els murs l'amplada d'una vorera
-    if e['real'] or e['par']:
-        q=CALC0.intersection(e['g'].buffer(TMX(e)))
-        if e['cl']!='p' and not e.get('rot'):
-            j=lluny_(_ct.query(q,predicate='dwithin',distance=VMIN),e)
-            if len(j):q=q.difference(shapely.union_all(shapely.buffer(OBS[j],VMIN,quad_segs=2)))
-        _cc.append(q)
-def corr(e): # pas garantit per al trànsit: tota l'amplada, i on una casa s'hi acosta massa, només el que cal per passar
-    g=e['g'].buffer(e['hw'])
-    if e['cl']=='p' or e.get('rot') or e.get('tun'):return g
-    j=lluny_(_ct.query(g,predicate='dwithin',distance=11),e);m=e['g'].buffer(min(e['hw'],14 if e['o'] or e['hw']<22 else 19))
-    return g.difference(shapely.union_all(shapely.buffer(OBS[j],11,quad_segs=2))).union(m) if len(j) else g
-CALC=unary_union(_cc+[corr(e) for e in ed]).buffer(6).buffer(-6).difference(unary_union([Point(x,y).buffer(r) for x,y,r in ILLA]))
+    if e['cl']!='p' and not e.get('rot') and e.get('fac') and e['fac']-VMIN<e['hw']:e['hw']=max(min(e['hw'],15 if e['o'] else 20),int(e['fac']-VMIN));nest+=1
+print('carrers estrets amb la calçada ajustada a les voreres',nest);rectes.amples()
+# Vorades rectes i paral·leles a l'eix: cada carrer té una sola amplada. Del contorn del plànol només en queden els culs-de-sac i les calçades de la N-II
+suau=lambda q,r:q.buffer(r).buffer(-2*r).buffer(r)
+_gr=C.Counter(n for e in ed for n in(e['A'],e['B']));_cs=[Point(NL[n]).buffer(95) for n,k in _gr.items() if k==1]
+_cc=[suau(CALC0.intersection(q),9) for q in _cs]+[suau(CALC0.intersection(e['g'].buffer(e['hw']+16)),14) for e in ed if e['cl']=='p' and (e['real'] or e['par'])]
+CALC=unary_union(_cc+[e['g'].buffer(e['hw']) for e in ed]).buffer(20).buffer(-20).buffer(-4).buffer(4).difference(unary_union([Point(x,y).buffer(r) for x,y,r in ILLA]))
 print('carrers amb amplada real',sum(e['real'] is not None for e in ed),'de',len(ed))
 # ---------- Mar i terra
 land=unary_union([G(r).buffer(0) for r in R('land') if r['class'] in('land','peninsula','islet') and G(r).intersects(BX)]).intersection(BX)
@@ -266,7 +260,7 @@ for q in CT_:
     FR+=[p for p in parts(f,'Polygon') if p.area>40 and p.distance(q)<1]
 _no=_no.difference(unary_union([e['g'].buffer(e['hw']+20) for e in ed if e['cl'] in'rtl']))
 FR=[p for f in menys(FR,np.array(parts(_no,'Polygon'))) for p in parts(f,'Polygon')]
-VOR=unary_union([shapely.union_all(CARES[VF],grid_size=.1)]+FR+[e['g'].buffer(e['hw']+7) for e in ed if e['cl']=='p']).buffer(2).buffer(-2)
+VOR=unary_union([shapely.union_all(CARES[VF],grid_size=.1),CALC0.buffer(1).intersection(CALC.buffer(34)).difference(CALC.buffer(.1)).difference(unary_union([Point(x,y).buffer(r+1) for x,y,r in ILLA]))]+FR+[e['g'].buffer(e['hw']+7) for e in ed if e['cl']=='p']).buffer(2).buffer(-2)
 import escales
 ESC=[];_cor=unary_union([e['g'].buffer(max(9,e['hw']-3)) for e in ed]);prepare(_cor);_nb=unary_union([q for q,_ in out]);prepare(_nb)
 def posa(q): # q: extrems de cada graó, en unitats del joc
@@ -493,12 +487,31 @@ from shapely.geometry.polygon import orient
 TANCA=tanques();
 # Murs i tanques que es veuen: les partions de parcel·la del plànol que no són paret de cap casa
 EDG=vies.joc(KR['ed']);EDG=EDG[shapely.length(EDG)>3];_a,_c=EDG,shapely.line_interpolate_point(EDG,.5,normalized=True)
-_f=np.zeros(len(EDG),bool);_j=vies.joc(np.concatenate([KR['G'][k] for k in'pe']))
+_f=np.zeros(len(EDG),bool);_j=vies.joc(np.concatenate([KR['G'][k] for k in'pem']))
 _f[STRtree(_j).query(_c,predicate='dwithin',distance=.4)[0]]=1
 NB=nob.buffer(5);prepare(NB);PRV=shapely.union_all(CARES[PF],grid_size=.1).buffer(2);prepare(PRV);nou=unary_union([unary_union(used),cz,CALC]+[f.buffer(-1.5) for _,f in ESC]);prepare(nou)
-k_=_f&~shapely.contains(NB,_c)&shapely.intersects(PRV,_c)&shapely.contains(AMBIT,_c)&~shapely.intersects(nou,_c)
+_pb=unary_union([p.buffer(17) for p in pools]);prepare(_pb) # les vores de les piscines no són cap tanca
+k_=_f&~shapely.contains(_pb,_c)&~shapely.contains(NB,_c)&shapely.intersects(PRV,_c)&shapely.contains(AMBIT,_c)&~shapely.intersects(nou,_c)
 from shapely.ops import linemerge as lm_
-MU=[l.simplify(4) for l in parts(lm_([l for l in EDG[k_]]),'LineString') if l.length>36];print('murs',len(MU),'metres',round(sum(l.length for l in MU)/8))
+MU=[l.simplify(4) for l in parts(lm_([l for l in EDG[k_]]),'LineString') if l.length>30 and not(l.is_ring and l.length<170)];print('murs',len(MU),'metres',round(sum(l.length for l in MU)/8))
+# Fora del plànol (Alella i Teià) no hi ha límits dibuixats: la partió es posa a mig camí entre cada casa i les del costat
+from scipy.spatial import Voronoi
+def partions():
+    fo=[];bb=[q for q,_ in out if not AMBIT.intersects(q)];ed_=shapely.get_parts(unary_union([q.buffer(5) for q in bb])) # cases tocant-se: un sol grup
+    for m in parts(unary_union(TANCA).buffer(3).difference(AMBIT),'Polygon'):
+        t=[q for q in ed_ if q.area>2200 and m.contains(q.representative_point())]
+        if len(t)<2:continue
+        pt=[];ow=[]
+        for i,q in enumerate(t):
+            c=shapely.get_coordinates(shapely.segmentize(q.exterior,14));pt+=c.tolist();ow+=[i]*len(c)
+        _,u_=np.unique(np.round(pt,1),axis=0,return_index=True);pt=np.array(pt)[u_];ow=np.array(ow)[u_];V=Voronoi(pt);par_=C.defaultdict(list)
+        for (p,q),(u,v) in zip(V.ridge_points,V.ridge_vertices):
+            if ow[p]!=ow[q] and u>=0 and v>=0 and math.dist(V.vertices[u],V.vertices[v])>.01:par_[tuple(sorted((ow[p],ow[q])))].append(LineString([V.vertices[u],V.vertices[v]]))
+        for (p,q),l in par_.items():
+            if t[p].distance(t[q])>260:continue
+            for s in parts(lm_(l),'LineString'):fo+=[k for k in parts(s.simplify(16).intersection(m).intersection(t[p].buffer(120)).difference(nobf_),'LineString') if k.length>40]
+    return fo
+nobf_=unary_union([q.buffer(4) for q,_ in out if not AMBIT.contains(q)]+[_pb]);_n=len(MU);MU+=partions();print('partions fora del plànol',len(MU)-_n)
 # on la tanca que atura els cotxes no coincideix amb cap mur ni casa (i fora del plànol), se n'hi posa un
 tap_=np.array([l.buffer(16) for l in MU]+[q.buffer(12) for q in nobT]+[p.buffer(20) for p in used]);afe=[]
 tl_=np.array([LineString(c[i:i+7]) for p in TANCA for l in [p.exterior,*p.interiors] for c in [list(l.coords)] for i in range(0,len(c)-1,6)])
