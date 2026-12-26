@@ -42,8 +42,8 @@ ZONES.push(...CABINES);
 const LLIURA=()=>puntVora(...K.geo(2.321573,41.481018),'el carrer Mestres Villà',/Mestres Vill/);
 
 /* ---------- Festivals ---------- */
-// Nom del festival i de qui dona la feina. A la versió pública es canvien (compartir.py)
-const NOMS={punk:['FestiPunk','Bar La Cantonada'],dub:['FestiDub','Associació Marinada']};
+// Nom del festival i de qui dona la feina. Els noms de debò surten també a la versió pública
+const NOMS={punk:['OcataPunk','Cal Àngel'],dub:['OcataDub','Associació Voramar']};
 // on: qui dona la feina · fi: on es descarrega · mou: uns metres enllà, perquè la ruta hi arribi pel costat del passeig sense mur · esc: l'escenari respecte d'allà, i cap on mira · Posicions en longitud i latitud
 const FESTIVALS={
  punk:{on:[2.3276894,41.4814471],carrer:/Puerto Rico/,fi:[2.3320211,41.4826862],lloc:"l'avinguda Maresme",esc:[196,-42,PI-.28],col:'#c2185b',roba:'#1b1b1f',cab:'#d81e8a',
