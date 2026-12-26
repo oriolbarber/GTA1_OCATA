@@ -1,13 +1,13 @@
 /* Les persones del joc (WebGL2, sense llibreries): un sol cos continu amb esquelet, i els seus moviments.
    const PER=Persones3D(gl,{prog,CAP,PROJ,LLUM,ZM,rgb});  el crida mon3d.js.
    Cada fotograma: PER.nou(temps); PER.posa(o,{...}) per a cada persona; PER.puja(); PER.pinta() dins de cada programa (PER.pG escena, PER.pO ombres).
-   Mida: el cos es modela amb 24 unitats = 1,75 m i MIDA el passa a l'escala del mapa i dels cotxes, 8 unitats per metre: 14 unitats.
+   Mida: el cos es modela amb 24 unitats = 1,75 m i MIDA el passa a la mida dels cotxes: 8 unitats per metre i un 25 % més, 17,5 unitats.
    Eixos del cos: x endavant, y cap a un costat, z amunt. En repòs, dret i amb els braços oberts 40 graus. */
 const Persones3D=(gl,D)=>{
 'use strict';
 const{prog,CAP,PROJ,LLUM,ZM,rgb}=D;
 // PAS: les velocitats a peu del joc són més altes que les reals; el pas s'allarga una mica perquè les cames no vagin massa de pressa
-const MIDA=14/24,PAS=.8;
+const MIDA=17.5/24,PAS=.8;
 const PI=Math.PI,{min,max,abs,sin,cos,hypot,floor,exp,sqrt}=Math,G=PI/180,lim=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,suau=(a,b,x)=>{x=lim((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 
 /* ========== 1. El cos ==========
@@ -165,7 +165,7 @@ const MA=CANELL+1.6,mans=(b,o)=>[0,1].map(i=>{const e=i?1:-1,m=b+(5+i)*12,y=e*(E
 function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){const n=e?e.n:nk++*.618%1,m=q.mena,dona=!m&&n<.5;e={...e,x:o.x,y:o.y,a:o.a,v:0,ph:n,gir:0,ac:0,vol:0,n,k:n*20,es:'',p:null,p0:null,tb:1,t:T};
   if(!e.cos)Object.assign(e,{cos:q.gorra?'gorra':dona?'dona':'home',mida:MIDA*(m=='prota'?1:.94+(n*7%1)*.1-(dona?.05:0)),pan:rgb(m=='policia'?'#1b2233':m=='sanitari'?'#1d3f73':m=='prota'?'#3c5684':PANTS[floor(n*31)%6]),man:m=='sanitari'||m=='policia'&&0||m=='prota'?7.3:n*13%1<.55?2.7:7.3,baix:!m&&n*17%1<.22?6.1:1.5});VIU.set(o,e)}
  const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,aig=o.aig,es=o.llit?'llit':aig?aig.f:cau?'terra':o.salt>0?'salt':o.rob?'rob':q.cura?'cura':'va';
- if(dt>0){const v0=e.v;e.v+=((es=='va'||es=='neda'?d/h/PAS:0)-e.v)*(1-exp(-11*h));if(e.v<.8)e.v=0;e.ac+=(lim((e.v-v0)/h/260,-1,1)-e.ac)*(1-exp(-7*h));if(es=='va'&&e.v)e.ph=(e.ph+d/(passa(e.v)*.7))%1;
+ if(dt>0){const v0=e.v;e.v+=((es=='va'||es=='neda'?d/h/PAS:0)-e.v)*(1-exp(-11*h));if(e.v<.8)e.v=0;e.ac+=(lim((e.v-v0)/h/260,-1,1)-e.ac)*(1-exp(-7*h));if(es=='va'&&e.v)e.ph=(e.ph+d/(passa(e.v)*.8))%1;
   let g=o.a-e.a;g-=2*PI*Math.round(g/2/PI);const k=g*(1-exp(-(es=='va'?13:20)*h));e.a+=k;e.gir+=(lim(k/h/7*min(1,e.v/60),-1,1)-e.gir)*(1-exp(-8*h))}
  e.x=o.x;e.y=o.y;e.t=T;
  if(es!=e.es){if(e.p)e.p0=e.p;e.tb=e.p&&!(es=='llit'||e.es=='llit')?0:1;e.dur=es=='neda'||es=='surt'?.22:es=='terra'?.3:e.es=='terra'?.45:es=='salt'?.1:.17;e.es=es}

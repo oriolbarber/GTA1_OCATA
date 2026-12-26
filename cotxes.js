@@ -84,8 +84,8 @@ for(const r of LLISTA){let[id,nom,any,f,l,w,h,cv,km,kg,s,tr,val,fq,fars,ex]=r.sp
  tipus[id]={id,n:nom,L:mida(l),W:mida(w),max:Math.round(lim(330+(km-130)*1.2,320,575)),acc:Math.round(430-15*s),
   grip:+(6.1+(tr=='4'?.7:0)+(luxe?.8:cv>140?.5:0)).toFixed(1),val:n(val),luxe,fq:n(fq),any:n(any),forma:f,c,fars,mm:[n(l),n(w),n(h)],cv:n(cv),km:n(km),kg:n(kg),s:n(s),tr}}
 // Models de la primera versió: es mantenen perquè surten a les partides desades
-// Mides en unitats del mapa: 8 per metre
-function mida(mm){return Math.round(mm*.08)/10}
+// Mides en unitats del mapa: 8 per metre, i un 25 % més (GRAN) perquè a la pantalla es vegin bé. Les persones van igual (MIDA, a persones.js)
+function mida(mm){return Math.round(mm*.08*1.25)/10}
 // Passa un dibuix pla fet a L×W unitats (amb 5 de marge) a la mida del model T, amb el mateix marge
 const escala=(dib,L,W,T)=>{const s=5,c=document.createElement('canvas');c.width=Math.round((T.L+10)*s);c.height=Math.round((T.W+10)*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);g.scale(s*T.L/L,s*T.W/W);g.drawImage(dib,-L/2-5,-W/2-5,L+10,W+10);return c};
 const VELLS={pop:['util','r',3700,1600,1400,60,155,850,15],ber:['berlina','q',4500,1730,1420,110,195,1200,11],taxi:['berlina','q',4500,1730,1430,90,185,1250,13],fur:['furgo','q',4900,1900,2100,90,150,1700,17],pick:['pick','q',4700,1750,1700,100,160,1500,15],gt:['coupe','q',4500,1780,1330,220,235,1350,7],sup:['central','n',4350,1880,1160,380,290,1400,4.9],poli:['berlina','q',4500,1740,1420,170,220,1300,8.5]};
