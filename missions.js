@@ -32,7 +32,7 @@ function puntVora(x,y,n,carrer){const ok=e=>K.circulable(e)&&(!carrer||carrer.te
 // Les cabines, a la vorera de dalt: amb la càmera inclinada, les cases de sota les taparien
 function puntCabina(x,y){let m=null,b=1500;for(const e of CARRERS)if(lluny(K.punt(e,e.L/2),{x,y})<b+e.L/2)for(let t=70;t<e.L-70;t+=30)for(const s of[1,-1]){const q=aLaVorera(e,t,s),d=q?lluny(q,{x,y}):b;if(d<b&&q.by<q.y-15&&!K.enTanca(q.bx,q.by)&&!K.topa(q.bx,q.by,13)&&!ZONES.some(z=>lluny(z,q)<170)){b=d;m=q}}return m}
 const CABINES=[[18300,12050],[16000,14700],[10700,16500]].map(([x,y],i)=>{const q=puntCabina(x,y);return q&&{...q,id:'tel'+i,k:'tel',n:'Telèfon · '+q.n,col:'#0f7a8a',r:46}}).filter(Boolean);
-for(const c of CABINES)K.obstacle(c.bx,c.by,6);
+for(const c of CABINES)K.obstacle(c.bx,c.by,4);
 ZONES.push(...CABINES);
 // L'entrega dels paquets, situada per latitud i longitud perquè segueixi al seu lloc si canvia el mapa
 const LLIURA=()=>puntVora(...K.geo(2.321573,41.481018),'el carrer Mestres Villà',/Mestres Vill/);

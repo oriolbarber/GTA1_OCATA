@@ -277,6 +277,7 @@ const euros=n=>round(n).toLocaleString('ca-ES')+'\u00a0€';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ========== 2. Dades del joc ========== */
+// L i W són la llargada i l'amplada reals a l'escala del mapa: 8 unitats per metre. Les dels vuit models de sota les posa CATALEG.vells
 const TIPUS={
  pop:{n:'Pipa',L:46,W:25,max:335,acc:235,grip:7.2,val:2000},
  ber:{n:'Cònsol',L:56,W:27,max:390,acc:250,grip:6.6,val:4000},
@@ -287,7 +288,7 @@ const TIPUS={
  sup:{n:'Fura',L:54,W:29,max:535,acc:400,grip:7.2,val:35000,luxe:1},
  poli:{n:'Patrulla',L:57,W:28,max:455,acc:350,grip:7.4,val:0}};
 // Models de 1990 a 2000 (cotxes.js). Els de la primera versió es queden perquè surten a partides desades
-Object.assign(TIPUS,CATALEG.tipus);CATALEG.vells(TIPUS);TIPUS.gt.luxe=TIPUS.sup.luxe=0;TIPUS.amb={n:'Ambulància',L:68,W:31,max:400,acc:300,grip:7.4,val:0};const{rend:REND,TUNING,LUXE,NORMALS}=CATALEG;
+Object.assign(TIPUS,CATALEG.tipus);CATALEG.vells(TIPUS);TIPUS.gt.luxe=TIPUS.sup.luxe=0;TIPUS.amb={n:'Ambulància',L:43.2,W:15.6,max:400,acc:300,grip:7.4,val:0};const{rend:REND,TUNING,LUXE,NORMALS}=CATALEG;
 const COLORS=[['#d8342b','Vermell'],['#f2f2ee','Blanc'],['#20242b','Negre'],['#1f62c9','Blau'],['#f0b51f','Groc'],['#2f8f5b','Verd'],['#ef7a24','Taronja'],['#8f9aa6','Gris'],['#5fc4d6','Turquesa'],['#7c3f8f','Lila']];
 const PREUS={grua:120};
 const CASES=[['Garatge doble','Hi caben dos cotxes',12000],['Amagatall','Si hi entres sense policia a prop, et deixen de buscar',20000],['Taller propi','Pinta, matrícula i reparacions a meitat de preu',35000],['Garatge gran','Hi caben quatre cotxes',50000]],LLOC=[1,2,2,2,4];
@@ -325,7 +326,7 @@ const OBJ={ull:['Ulleres de sol',90,'r',0],wal:['Casset amb auriculars',70,'e',0
 // Llocs per entrenar: id, nom, rètol, longitud, latitud, carrer, preu d'una sessió, com en diuen i roba de qui hi treballa
 const GIMNASOS=[["e1","Pilates Lluna","PILATES LLUNA",2.32765,41.48158,'Kennedy',15,'Classe de pilates','#7a4fa3'],["e2","Gimnàs Ponent","GIMNÀS PONENT",2.317031,41.481432,'Roger de Flor',8,'Sessió de gimnàs','#1f7a5c']];
 // Alè: segons que s'aguanta corrent sense entrenar, segons de més per nivell, nivell màxim, segons per refer-se del tot parat i caminant, i descans entre sessions al mateix lloc (temps de joc)
-const ALE={base:20,mes:4,max:10,parat:8,camina:14,torna:.35,descans:180,v:{corre:130,cansat:92,passeja:80}};
+const ALE={base:20,mes:4,max:10,parat:8,camina:14,torna:.35,descans:180,v:{corre:105,cansat:74,passeja:64}};
 // Botigues, bars i serveis per zones, de 0 a 9 (mapa/comerc.py, dades d'Overture Maps). Diu on passeja més gent
 const COMERC={pas:320,nx:89,d:'5310000000000000000000000000000000000000000000000000000125652110000000000000000000000000054210000000000000000000000000000000000000000000000000000144310111000000000000000000000000664100000000000000000000000000000000000000000000000000000111001331000000000000000000000008762000000000000000000000000000000000000000000000011000000000013210000000000000000000000088730000000000000000000000000000000000000000000000000000000000011000000000000000000000000987310000000000000000000000000000000000000000000000000000000000000000000000000000000000009983000000000000000000000000000000000000000000000000000000000000000000000000000000000000099720000000000000000000000000000000000000000000000000000000000000011100000000000011100000885100000000000000000000000000000000000000000000000000000000000000122111000000001221000006631000000000000000000000000000000000000000000000000000000000000000111210000000012210000053100000000000000000000000000000000000000000000110000000000000000000011101100000011000000221000000000000000000000000000000000000000000012200000000000000000000000012100000122000012210000000000000000000000000000000000000000000111000000000000000000000000111000012441000223210000000000000000000000000000000000000000000000000000000000000000000000000000024410001255210000000000000000000000000000000000000000000000000000000000000000000000000000121000003663100000000000000000000000011000000000000000000000012100000000000000000000000000000000025531000000000000000000000000000000000000000000000000121000000000000000000000000000000000122110000000000000000000000000000000000000000000000001100000000000000000000000000000000000111110000000000000000000000000000000000001100000011100000000000000000000000000000000000000012320000000000000000000000000000000000122100000232100001221000000000000000000000000000001355310000000000000000000000000000000000110000013542100014421000000000000000000000000000024663100000000000000001110000000000000000000000145532100133211000000000000000000000000000135421000000000000000122111111000000000000000000244421000121100000000000000000000000000001221100000000000000001222233332100000000000000000122210011111000001210000000000000000000012100012100000000000001344566642100000000000000000000000111000000012100000000000000000000111001453100000000000024567887752100000000000000000000000000000000010000000000000000000000000125641000000000000246788877641100000000000000000000000000000000011110000000000000000000001344311100000000001367887654332100000000000000000000000000000000121100000000000000000000112211233100001100013455542223331000000001111000000000000000000001110000000000000000000012321001331000122100243222211112100000000012210000000000000000000000000000000000000000000135410001110012221002432332111000000010000011100000000000011100000000000000000000000000001366310000000121100011112321000000001210000000000000000000111100001000000110000000000000002553220000001111000000011100000000022100000000000000011001111000111000001100000000110000012223310000011221000000011100000000111000000110000001111122200012210000000000000012300000000133211000112210000000221000000001110111122210000011113442112222100000000000000124000000001343321000112100000001211111000012123334553110000111256531122110001122221000000120000000112442210001122100000001112331000223566688742100001101354321222111233333321000000100000012113311000122221000000100135420001358988998520000000012233333322324553222221000000000000121123200001332100000112101233111114799999885100000001222344433346656421112210000000000000100232000012332000012221001122222247899998752001222234323333455687642100011000000000000000001110011113420000222210011355322367899988631014554543223346778874210000000000000000000000000000132134200001222111225763344678899987311246545432455678776421000000000000000000000000000012431233100001121122245533556788998864333344466567876765431100000000000000000000000000012256522453100112232211244335446788887665665555788888754421000000000000000000000111000001343676324541111233321001343233235667877887887767888764211100000000000000000000013420000013434664334421111221100012332332112356678888888666543210000000000000000000000000133100000022224552244210001100011222345421113677889888875421100000000000000000000000000000110000000010123211221100000001232223454222258988888765431100000000000000000000000000000000000000000000000000001001100012222233444454689876653111100000000000000000000000000000000000000000000000000000000012100011222235666545775322110000000000000000000000000000000000000000000000000000001000000121000122443477764223211000000000000000000000000000000000000000000000000000000000121000001331111346544665531010000000000000000000000000000000000000000000000000000000000001321100025643224566545432100000000000000000000000000000000000000000000000000000000000000011122100257665456654221100000000000000000000000000000000000000000000000000000000000000000001222101478865554321000000000000000000000000000000000000000000000000000000000000000000000001221113687533321001110000000000000000000000000000000000000000000000000000000000000000000001112224542110000012100000000000000000000000000000000000000000000000000100000000000000110000111111100000000111000000000000000000000000000000000000000000000000001100000000000011000000000000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'};
 const novaPlaca=()=>String(floor(random()*1e4)).padStart(4,'0')+' '+Array.from({length:3},()=>tria('BCDFGHJKLMNPRSTVWXYZ')).join('');
@@ -445,7 +446,10 @@ if(M0.pas)for(let i=0;i<M0.pas.length;i+=2)(ARES[M0.pas[i]].ps??=[]).push(M0.pas
 // A quins punts del carrer hi ha pas de vianants
 const passos=(e,pA,pB,a,b)=>M0.pas?e.ps||[]:[...(pA?[a]:[]),...(pB?[b]:[])];
 const ILLA=[];if(M0.illa)for(let i=0;i<M0.illa.length;i+=3){const q={x:M0.illa[i],y:M0.illa[i+1],r:M0.illa[i+2]};ILLA.push(q);if(q.r<56)arbre(q.x,q.y,1)}
-const PLACES=[];for(let i=0;i<M0.park.length;i+=3){const p={x:M0.park[i],y:M0.park[i+1],a:norm(M0.park[i+2]/100),cool:0};PLACES.push(p);posa1(IP,floor(p.x/Q),floor(p.y/Q),p)}
+const PLACES=[];for(let i=0;i<M0.park.length;i+=3){const p={x:M0.park[i],y:M0.park[i+1],a:norm(M0.park[i+2]/100),cool:0};PLACES.push(p);
+ // mapa.js les posa per a cotxes el doble d'amples: s'acosten a la vorada, per dins o per fora de la calçada
+ const v=viaProp(p.x,p.y,91);if(v){const q=punt(v.e,v.t),d=(p.x-q.x)*-q.dy+(p.y-q.y)*q.dx,k=(abs(d)<v.e.hw?5:-5)*(d<0?-1:1);p.x-=q.dy*k;p.y+=q.dx*k}
+ posa1(IP,floor(p.x/Q),floor(p.y/Q),p)}
 if(M0.fan)for(let i=0;i<M0.fan.length;i+=3){const x=M0.fan[i],y=M0.fan[i+1],a=M0.fan[i+2]/100,o={x,y,bx:cos(a)*24,by:sin(a)*24};FANALS.push(o);posa1(IF,floor(x/Q),floor(y/Q),o)}
 else for(const e of ARES)if(e.cl!='s'){let k=0;for(let t=90;t<e.L-60;t+=240){const p=punt(e,t),s=k++%2?1:-1,o={x:p.x-p.dy*(e.hw+9)*s,y:p.y+p.dx*(e.hw+9)*s,bx:p.dy*24*s,by:-p.dx*24*s};FANALS.push(o);posa1(IF,floor(o.x/Q),floor(o.y/Q),o)}}
 // Llocs especials
@@ -522,7 +526,7 @@ function pintaTerra(g,v){
   if(t1>t0+20&&(!e.o||e.cl=='p')&&(e.hw>=36||e.cl!='r'))L(tram(e,t0,t1),'#ece7da',3,[22,20]);
   if(e.o&&e.cl!='p'&&e.L>170){const q=punt(e,e.L*.5);g.save();g.translate(q.x+q.dy*14,q.y-q.dx*14);g.rotate(atan2(q.dy,q.dx));g.fillStyle='#ece7da';g.beginPath();g.moveTo(24,0);g.lineTo(4,-8);g.lineTo(4,-2.5);g.lineTo(-24,-2.5);g.lineTo(-24,2.5);g.lineTo(4,2.5);g.lineTo(4,8);g.fill();g.restore()}
   for(const t of passos(e,pa,pb,ma+15,e.L-mb-15)){const q=punt(e,t);g.save();g.translate(q.x,q.y);g.rotate(atan2(q.dy,q.dx));g.fillStyle='#ece7da';for(let y=-e.hw+6;y<e.hw-8;y+=17)g.fillRect(-11,y,22,9);g.restore()}}
- cerca(IP,{x:v.x-60,y:v.y-60,w:TR+120,h:TR+120},p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle='#55585f';g.fillRect(-33,-15,66,29);g.strokeStyle='#d8d3c6';g.lineWidth=2;g.beginPath();g.moveTo(-33,14);g.lineTo(-33,-15);g.moveTo(33,-15);g.lineTo(33,14);g.stroke();g.restore()});
+ cerca(IP,{x:v.x-60,y:v.y-60,w:TR+120,h:TR+120},p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle='#55585f';g.fillRect(-22,-9.5,44,18);g.strokeStyle='#d8d3c6';g.lineWidth=2;g.beginPath();g.moveTo(-22,8.5);g.lineTo(-22,-9.5);g.moveTo(22,-9.5);g.lineTo(22,8.5);g.stroke();g.restore()});
  for(const c of CURSES)if(vis({x:c.x-90,y:c.y-90,w:180,h:180}))quadres(g,c,38,5);
  for(const l of LLOCS)if(vis(l.bb,20))L(traca([l.lot],1),'#e9e4d8',3,[12,10]);
  for(const t of MURP||TANCA)if(vis(t.bb,12)){g.save();g.translate(3,4);L(t.cami,'#10182a40',7);g.restore();L(t.cami,'#7d6f58',6.5);L(t.cami,'#e6dcc6',3.5)}
@@ -543,8 +547,10 @@ function tros(a,b){const k=a+b*100;let c=TROS.get(k);if(c){TROS.delete(k);TROS.s
 /* ========== 6. Dibuixos: cotxes, arbres, teulats ========== */
 const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
 const SPR=new Map();
+// Els dibuixos plans fets a mà tenen les mides de DIB; CATALEG.escala els passa a la mida real
+const DIB={amb:[68,31],taxi:[56,27],poli:[57,28]};
 function sprCotxe(t,col,tun){if(t=='amb')return sprAmb();if(t!='taxi'&&t!='poli')return CATALEG.sprite(t,TIPUS[t],col,tun);const k=t+col;if(SPR.has(k))return SPR.get(k);
- const{L,W}=TIPUS[t],s=3,c=llenc((L+10)*s,(W+10)*s),g=c.getContext('2d');g.scale(s,s);g.translate(L/2+5,W/2+5);
+ const[L,W]=DIB[t],s=3,c=llenc((L+10)*s,(W+10)*s),g=c.getContext('2d');g.scale(s,s);g.translate(L/2+5,W/2+5);
  const LV=COS[col]||COS.mun;if(t=='poli')col='#f2f4f7';if(t=='taxi'&&col=='#taxi')col='#23262c';
  const l=L/2,w=W/2,vid='#1d2a38',vi2='#5e7f98';
  g.fillStyle='#15171b';for(const x of[-l+11,l-12])for(const y of[-w-.6,w-3.4])rr(g,x-5,y,10,4,1.5),g.fill(); // rodes
@@ -588,7 +594,7 @@ const IN={l:0,r:0,g:0,b:0,h:0,jx:0,jy:0,j:0};
 const creaCotxe=(t,x,y,a,ex={})=>{const m=TIPUS[t],c={t,m,x,y,a,vx:0,vy:0,av:0,thr:0,st:0,ma:0,hp:100,motor:0,col:t=='taxi'?'#taxi':tria(COLORS)[0],placa:novaPlaca(),tun:!ex.propi&&!ex.rival&&!ex.cop&&CATALEG.tipus[t]&&random()<.07?{ll:1+floor(random()*4),al:floor(random()*4),su:1,ba:floor(random()*3)}:null,ben:40+random()*55,r:m.W/2,o:m.L/2-m.W/2,stk:0,rev:0,esp:0,atur:0,...ex};cotxes.push(c);return c};
 const velF=c=>c.vx*cos(c.a)+c.vy*sin(c.a),dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
 // Aparcament del port esportiu: places a banda i banda dels seus carrers, on hi hagi terra ferma
-for(const e of ARES){const q=punt(e,e.L/2);if(e.tun||e.cl!='s'&&!/^Passeig del Port/.test(e.n)||q.y<16892-(q.x-10542)*.27||q.x<8900||q.x>14600)continue;for(let l=110,n=0;l<e.L-90;l+=230,n++){const d=n%2?1:-1,o=punt(e,l),x=o.x-o.dy*d*(e.hw+2),y=o.y+o.dx*d*(e.hw+2),a=atan2(o.dy,o.dx);if([-34,0,34].some(k=>topa(x+o.dx*k,y+o.dy*k,17))||PLACES.some(p=>hypot(p.x-x,p.y-y)<80)||ARES.some(v=>v!=e&&xoc(v.bb,{x:x-60,y:y-60,w:120,h:120})&&proj(v,x,y).d<v.hw+30))continue;const p={x,y,a:norm(a),cool:0,luxe:1};PLACES.push(p);posa1(IP,floor(x/Q),floor(y/Q),p)}}
+for(const e of ARES){const q=punt(e,e.L/2);if(e.tun||e.cl!='s'&&!/^Passeig del Port/.test(e.n)||q.y<16892-(q.x-10542)*.27||q.x<8900||q.x>14600)continue;for(let l=110,n=0;l<e.L-90;l+=230,n++){const d=n%2?1:-1,o=punt(e,l),x=o.x-o.dy*d*(e.hw-5),y=o.y+o.dx*d*(e.hw-5),a=atan2(o.dy,o.dx);if([-24,0,24].some(k=>topa(x+o.dx*k,y+o.dy*k,17))||PLACES.some(p=>hypot(p.x-x,p.y-y)<80)||ARES.some(v=>v!=e&&xoc(v.bb,{x:x-60,y:y-60,w:120,h:120})&&proj(v,x,y).d<v.hw+30))continue;const p={x,y,a:norm(a),cool:0,luxe:1};PLACES.push(p);posa1(IP,floor(x/Q),floor(y/Q),p)}}
 // Els cotxes de luxe (luxe:1) són al port esportiu. Per la resta del poble se'n veu algun de tant en tant
 const modelLuxe=()=>S.enc?.t&&TIPUS[S.enc.t].luxe&&random()<.3?S.enc.t:CATALEG.atzar(LUXE);
 const modelAtzar=()=>{if(S.enc?.t&&!TIPUS[S.enc.t].luxe&&random()<.1)return S.enc.t;const r=random();return r<.05?'taxi':r<.065?modelLuxe():CATALEG.atzar(NORMALS)};
@@ -621,7 +627,7 @@ function pasCotxe(c,dt){
  const d=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1);if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);
  c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
  for(const o of[-c.o,0,c.o]){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topaO(c,c.x+rx,c.y+ry,c.r),h1=topaTancaO(c,c.x+rx,c.y+ry,c.r),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
-  c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0011;impacte(c,-vn)}}
+  c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0018;impacte(c,-vn)}}
  if(!c.quiet)pasTunel(c);
  if((abs(vl)>95||c.ma&&abs(vf)>120)&&(c==P.car||c.cac)&&!vola&&c.ad>.5){for(const s of[-1,1]){const x=c.x-f[0]*c.o-f[1]*s*c.r*.8,y=c.y-f[1]*c.o+f[0]*s*c.r*.8;if(c['k'+s])marques.push([...c['k'+s],x,y]);c['k'+s]=[x,y]}if(marques.length>360)marques.splice(0,60)}else c['k1']=c['k-1']=null;
  if(c.hp<38&&random()<dt*(c.hp<=0?9:5))fums.push({x:c.x+f[0]*c.o,y:c.y+f[1]*c.o,t:0,n:c.hp<=0});
@@ -631,7 +637,7 @@ function xocs(){for(let i=0;i<cotxes.length;i++)for(let j=i+1;j<cotxes.length;j+
   for(const p of[-a.o,0,a.o])for(const r of[-b.o,0,b.o]){const ax=cos(a.a)*p,ay=sin(a.a)*p,bx=cos(b.a)*r,by=sin(b.a)*r,dx=b.x+bx-a.x-ax,dy=b.y+by-a.y-ay,d=hypot(dx,dy)||.01,f=a.r+b.r-d;if(f>0&&(!m||f>m.f))m={f,nx:dx/d,ny:dy/d,ax,ay,bx,by}}
   if(!m)continue;const{nx,ny,f}=m;a.x-=nx*f/2;a.y-=ny*f/2;b.x+=nx*f/2;b.y+=ny*f/2;const v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(v<=0)continue;const J=v*.62;
   const xoca=a==P.car||b==P.car?(a==P.car?b:a):null,qx=a==P.car?1:-1,meu=xoca?qx*(P.car.vx*nx+P.car.vy*ny):0,seu=xoca?-qx*(xoca.vx*nx+xoca.vy*ny):0;
-  a.vx-=nx*J;a.vy-=ny*J;b.vx+=nx*J;b.vy+=ny*J;a.av-=(m.ax*ny-m.ay*nx)*J*.0016;b.av+=(m.bx*ny-m.by*nx)*J*.0016;impacte(a,v*.7);impacte(b,v*.7);
+  a.vx-=nx*J;a.vy-=ny*J;b.vx+=nx*J;b.vy+=ny*J;a.av-=(m.ax*ny-m.ay*nx)*J*.0026;b.av+=(m.bx*ny-m.by*nx)*J*.0026;impacte(a,v*.7);impacte(b,v*.7);
   if(v>ACCID&&!a.amb&&!b.amb)for(const c of[a,b])accidentat(c,v);if(v>110){for(const c of[a,b])if(!c.cac&&!c.rival&&c!=P.car)c.esp=1.3;const o=a==P.car?b:b==P.car?a:null;if(o?.cop&&!G.cursa&&meu>110&&meu>seu)delicte(G.est+1,'Has envestit la policia')}}}
 
 /* ========== 10. Conductors automàtics ========== */
@@ -647,7 +653,7 @@ const sortides=(t,lliure)=>{const n=t.d>0?t.e.b:t.e.a,l=NODES[n].ad.filter(s=>s.
 const girAtzar=t=>tria(sortides(t));
 let DP={D:[],t:-9};const capA=t=>capD(t,DP),capD=(t,DP)=>{let m,b=1e9;for(const s of[...sortides(t,true),{e:t.e,d:-t.d,n:t.d>0?t.e.a:t.e.b,p:260}]){const d=(s.e==DP.v?.e?s.d>0?DP.v.t:s.e.L-DP.v.t:s.e.L+DP.D[s.n])+(s.p||0);if(d<b){b=d;m=s}}return m};
 function enganxa(c,lliure){let m=null;if(c.sub){const e=TUN[c.sub-1].e,q=punt(e,proj(e,c.x,c.y).t);c.q=[{e,d:q.dx*cos(c.a)+q.dy*sin(c.a)>0?1:-1}];return}cerca(IV,{x:c.x-500,y:c.y-500,w:1000,h:1000},s=>{if(!circulable(s.e))return;const[d]=alSeg(s.a,s.b,c.x,c.y),l=hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])||1,q=((s.b[0]-s.a[0])*cos(c.a)+(s.b[1]-s.a[1])*sin(c.a))/l;for(const k of s.e.o&&!lliure?[1]:[1,-1]){const v=d-60*q*k;if(!m||v<m.v)m={v,e:s.e,d:k}}});c.q=m?[{e:m.e,d:m.d}]:null}
-const carril=(c,s)=>c.fase=='ruta'?(s.e.o?0:s.e.hw*.2):c.cedeix>temps?min(s.e.hw-15,s.e.hw/2+7):s.e.o?(s.e.cl=='p'?c.car||0:s.e.cl=='t'?0:-14*s.d):s.e.hw/2-1;
+const carril=(c,s)=>c.fase=='ruta'?(s.e.o?0:s.e.hw*.2):c.cedeix>temps?s.e.hw-9:s.e.o?(s.e.cl=='p'?c.car||0:s.e.cl=='t'?0:-14*s.d):max(s.e.hw/2-1,min(8.5,s.e.hw-7.5));
 function segueix(c,seg,v,vc,lliure,dt){
  if(!c.q?.length)enganxa(c,lliure);if(!c.q){c.thr=0;return}
  let s,t,p;for(let k=0;k<4;k++){s=c.q[0];p=proj(s.e,c.x,c.y);t=s.d>0?p.t:s.e.L-p.t;if(!c.q[1])c.q.push(seg(s));if(t>s.e.L-12||t>s.e.L-70&&proj(c.q[1].e,c.x,c.y).d<p.d&&c.q[1].e!=s.e)c.q.shift();else break}
@@ -656,11 +662,11 @@ function segueix(c,seg,v,vc,lliure,dt){
  const a=punta(42+vf*.3),b=punta(95+vf*.55),g=abs(norm(b.a-c.a));if(g>.4)v=min(v,lerp(vc*1.5,vc,min(1,(g-.4)/.7)));guia(c,a.x,a.y,v,dt)}
 function transit(c,dt){ // trànsit normal i patrulles
  if(c.esp>0){c.esp-=dt;c.thr=0;c.st=0;c.vx*=.96;c.vy*=.96;return}
- let v=c.cop?165:c.pacient?230:140,f=[cos(c.a),sin(c.a)];const vf=max(0,velF(c)),davant=(o,r)=>{const dx=o.x-c.x,dy=o.y-c.y,l=dx*f[0]+dy*f[1],w=abs(-dx*f[1]+dy*f[0]);return l>0&&l<c.m.L/2+r+16+vf*.55&&w<c.r+r*.55+3};
- let bloc=cotxes.some(o=>o!=c&&abs(o.x-c.x)<190&&abs(o.y-c.y)<190&&mateix(o,c)&&davant(o,o.m.L/2)&&!(o.quiet&&o.pl));
+ let v=c.cop?165:c.pacient?230:140,f=[cos(c.a),sin(c.a)];const vf=max(0,velF(c)),davant=(o,r,q=r*.55+3)=>{const dx=o.x-c.x,dy=o.y-c.y,l=dx*f[0]+dy*f[1],w=abs(-dx*f[1]+dy*f[0]);return l>0&&l<c.m.L/2+r+12+vf*.55&&w<c.r+q};
+ let bloc=cotxes.some(o=>o!=c&&abs(o.x-c.x)<190&&abs(o.y-c.y)<190&&mateix(o,c)&&davant(o,o.m.L/2,abs(cos(o.a-c.a))*o.r+abs(sin(o.a-c.a))*o.m.L/2+1)&&!(o.quiet&&o.pl));
  if(!P.car&&mateix(P,c)&&davant(P,10)||!c.sub&&gent.some(o=>davant(o,8)))bloc=true;
  if(!c.amb&&AMBS.some(o=>dist(o,c)<330)){c.cedeix=temps+.6;v=min(v,55)}
- if(gent.some(o=>o.ferit&&davant(o,12))||sanis.some(o=>davant(o,12))||cotxes.some(o=>o.amb&&o!=c&&(o.fase=='cura'||o.fase=='torna')&&davant(o,34)))v=0;
+ if(gent.some(o=>o.ferit&&davant(o,12))||sanis.some(o=>davant(o,12))||cotxes.some(o=>o.amb&&o!=c&&(o.fase=='cura'||o.fase=='torna')&&davant(o,22)))v=0;
  else if(bloc&&c.pacient&&c.atur>1.2){c.atur-=dt*.5;c.passa=temps+1.5}
  else if(bloc){c.atur+=dt;if(c.atur<4)v=0;else if(c.atur>5.5)c.atur=0}else c.atur=max(0,c.atur-dt*2);
  segueix(c,girAtzar,v,74,false,dt)}
@@ -668,7 +674,7 @@ function policia(c,dt){ // patrulla que persegueix
  const o=P.car||P,d=dist(c,o);c.vt=(c.vt||0)-dt;if(c.vt<=0){c.vt=.25;c.veu=d<COS[c.cos||'mun'].veu&&mateix(c,o)&&(!!c.sub||visio(c.x,c.y,o.x,o.y));c.tan=c.veu&&!c.sub&&creuaTanca(c,o)}
  c.lim=COS[c.cos||'mun'].lim;const mx=c.m.max*c.lim;
  if(c.ag){c.thr=0;c.st=0;c.vx*=.9;c.vy*=.9;return}
- if(c.veu&&d<420&&(!c.tan||!P.car&&d<230)){c.q=null;const vj=P.car?hypot(o.vx,o.vy):0;if(vj<45&&d<92||!P.car&&d<(c.tan?230:130)){guia(c,o.x,o.y,0,dt);if(!P.car&&abs(velF(c))<40){c.ag=1;agents.push({x:c.x-sin(c.a)*26,y:c.y+cos(c.a)*26,a:0,c,ph:0,sub:c.sub,bo:c.bo})}return}
+ if(c.veu&&d<420&&(!c.tan||!P.car&&d<230)){c.q=null;const vj=P.car?hypot(o.vx,o.vy):0;if(vj<45&&d<68||!P.car&&d<(c.tan?230:130)){guia(c,o.x,o.y,0,dt);if(!P.car&&abs(velF(c))<40){c.ag=1;agents.push({x:c.x-sin(c.a)*(c.r+8),y:c.y+cos(c.a)*(c.r+8),a:0,c,ph:0,sub:c.sub,bo:c.bo})}return}
   guia(c,o.x+(o.vx||0)*.35,o.y+(o.vy||0)*.35,P.car?max(140,min(mx,vj+d*.9)):min(mx,120+d*.5),dt)}
  else{if(temps>DP.t+.7)DP={...distancies(o.x,o.y),t:temps};if(temps>(c.qt||0)){c.qt=temps+.8;if(c.q)c.q.length=1}segueix(c,capA,mx,140,true,dt)}}
 
@@ -697,7 +703,7 @@ function llei(dt){
  // Les estrelles només pugen amb el temps mentre et tenen a la vista
  if(veu||G.heli?.veu){G.cacera+=dt;for(const[n,t,x]of[[2,45,'Arriba una altra patrulla'],[3,105,'No et deixen escapar'],[4,180,'Hi envien més patrulles'],[5,270,'Tot el Maresme et busca']])if(G.cacera>t&&G.est<n)delicte(n,x)}
  if(veu)G.perd=0;else if(G.heli?.veu)G.perd=0;else if((G.perd+=dt)>perdre()){fiCacera(calent(P.car)?'Els has despistat! Ara, cap al taller.':'Els has despistat!');return}
- let mal=false;if(P.car)mal=hypot(o.vx,o.vy)<32&&(prop<92||agents.some(a=>dist(a,o)<48));else mal=agents.some(a=>dist(a,P)<20)||P.terra>0&&prop<60;
+ let mal=false;if(P.car)mal=hypot(o.vx,o.vy)<32&&(prop<68||agents.some(a=>dist(a,o)<38));else mal=agents.some(a=>dist(a,P)<17)||P.terra>0&&prop<48;
  G.atr=clamp(G.atr+(mal?dt/(P.car?2.4:1):-dt*1.2),0,1);if(G.atr>=1)atrapat()}
 // Helicòpter: només amb cinc estrelles. El focus et veu encara que hi hagi edificis, però no et pot aturar i es queda sense combustible
 function helicopter(dt){let h=G.heli;if(!h){G.hesp=max(0,(G.hesp||0)-dt);if(G.est<5||G.hesp>0)return;const a=random()*6.3;h=G.heli={x:P.x+cos(a)*1300,y:P.y+sin(a)*1300,a:0,t:70,vx:0,vy:0}}
@@ -718,12 +724,12 @@ function atrapat(){const mi=MIS.atrapat(),c=P.car;let txt='';
 /* ========== 12. Vianants i personatge ========== */
 const vorera=(e,t,s)=>{const p=punt(e,t);return[p.x-p.dy*(e.hw+4)*s,p.y+p.dx*(e.hw+4)*s]};
 const ROBA=['#d8553f','#3f74b5','#e2b13c','#5b8f5a','#8d5a93','#eee7da','#30363f','#e98a5c'],PELL=['#f0c9a4','#c98f62','#8a5a3a','#e5b48c'],ROBARIC=['#f3efe6','#1c2a4a','#c9ad82','#6d1a2b','#2f2f33','#9fb4c9'],CABELL=['#2a1c14','#6a4526','#c79a4b','#8b8b8b','#111'];
-const creaGent=(x,y,ex)=>{const g={x,y,a:random()*6,v:34+random()*22,ph:random()*6,t:0,e:'va',roba:tria(ROBA),pell:tria(PELL),cab:tria(CABELL),vx:0,vy:0,dir:random()<.5?1:-1,s:0,ric:clamp(riquesa(x,y)+random()*.4-.2,0,1),...ex};if(g.ric>.6&&!ex?.roba)g.roba=tria(ROBARIC);if(!g.via)g.lliga=1;gent.push(g);return g};
+const creaGent=(x,y,ex)=>{const g={x,y,a:random()*6,v:27+random()*18,ph:random()*6,t:0,e:'va',roba:tria(ROBA),pell:tria(PELL),cab:tria(CABELL),vx:0,vy:0,dir:random()<.5?1:-1,s:0,ric:clamp(riquesa(x,y)+random()*.4-.2,0,1),...ex};if(g.ric>.6&&!ex?.roba)g.roba=tria(ROBARIC);if(!g.via)g.lliga=1;gent.push(g);return g};
 // Saltar una tanca: s'avança poc a poc fins a l'altra banda. Retorna true mentre dura
 const salta=(o,dt)=>{if(!(o.salt>0))return false;o.salt-=dt;const u=1-max(0,o.salt)/o.salt0,A=max(0,o.sd-3),B=o.sd+4,k=(u<.24?A*u/.24:u<.6?lerp(A,B,(u-.24)/.36):lerp(B,30,(u-.6)/.4))/30;o.x=o.x0+o.sx*k;o.y=o.y0+o.sy*k;return true};
 // La tanca es comença a saltar una passa abans de tocar-la, i es cau a l'altra banda. Si no hi ha lloc per caure, atura
 const potSaltar=(o,x0,y0,a,t)=>{if(o.x==x0&&o.y==y0||o.sub||o.bo)return false;const d=enTanca(x0,y0),toca=d!=enTanca(o.x,o.y);if(!toca&&d==enTanca(x0+cos(a)*9,y0+sin(a)*9))return false;const x=x0+cos(a)*30,y=y0+sin(a)*30;if(topa(x,y,8)||enTanca(x,y)==d){if(toca){o.x=x0;o.y=y0}return false}let q=1;while(q<18&&enTanca(x0+cos(a)*q,y0+sin(a)*q)==d)q++;o.sd=q;o.salt=o.salt0=t;o.x=o.x0=x0;o.y=o.y0=y0;o.sx=x-x0;o.sy=y-y0;return true};
-const mouPeu=(o,dx,dy,r=8)=>{o.x+=dx;o.y+=dy;const h=topaO(o,o.x,o.y,r);if(h){o.x+=h.nx*h.f;o.y+=h.ny*h.f}if(o==P||o.c)pasTunel(o);
+const mouPeu=(o,dx,dy,r=5)=>{o.x+=dx;o.y+=dy;const h=topaO(o,o.x,o.y,r);if(h){o.x+=h.nx*h.f;o.y+=h.ny*h.f}if(o==P||o.c)pasTunel(o);
  for(const c of cotxes)if(abs(c.x-o.x)<44&&abs(c.y-o.y)<44&&mateix(c,o))for(const p of[-c.o,0,c.o]){const x=c.x+cos(c.a)*p,y=c.y+sin(c.a)*p,ex=o.x-x,ey=o.y-y,d=hypot(ex,ey)||1,f=c.r+r-2-d;if(f>0){o.x+=ex/d*f;o.y+=ey/d*f;const v=hypot(c.vx,c.vy);if(v>75&&(c.vx*ex+c.vy*ey)/d>45)return c}}return null};
 // A cada cantonada, la gent tira més cap als carrers amb botigues
 const comVia=e=>e.com??(e.com=(p=>comerc(p.x,p.y))(punt(e,e.L/2))),triaVia=l=>{let t=0;for(const s of l)t+=.15+comVia(s.e);t*=random();for(const s of l)if((t-=.15+comVia(s.e))<=0)return s;return l[0]};
@@ -731,21 +737,21 @@ function pasGent(g,dt){
  if(g.llit)return;if(g.e=='terra'){if(!g.ferit)g.t-=dt;g.vx*=exp(-4*dt);g.vy*=exp(-4*dt);mouPeu(g,g.vx*dt,g.vy*dt);if(!g.ferit&&g.t<=0){g.e='fuig';g.t=3;g.a=random()*6}return}
  if(g.para>temps)return;
  let v=g.v,a;
- if(g.e=='fuig'){g.t-=dt;v=105;a=g.a;if(g.t<=0){g.e='va';g.lliga=1}}
+ if(g.e=='fuig'){g.t-=dt;v=85;a=g.a;if(g.t<=0){g.e='va';g.lliga=1}}
  else{if(g.lliga||!g.via){g.lliga=0;const m=viaProp(g.x,g.y,600,aPeu);if(m){g.via=m.e;g.s=m.t;const q=punt(m.e,m.t);g.cos=(g.x-q.x)*-q.dy+(g.y-q.y)*q.dx>0?1:-1;if(!caminable(m.e,g.cos))g.cos*=-1}else return}
   let p=vorera(g.via,g.s,g.cos);if(hypot(p[0]-g.x,p[1]-g.y)<14){g.s+=g.dir*20;const e=g.via;const[lo,hi]=limP(e);if(g.s<lo||g.s>hi){const l=NODES[g.s<lo?e.a:e.b].ad.filter(s=>s.e!=e&&aPeu(s.e));if(!l.length)g.dir*=-1;else{const s=triaVia(l);g.via=s.e;g.dir=s.d;{const[a,b]=limP(s.e);g.s=s.d>0?a+4:b-4}const A=vorera(s.e,g.s,1),B=vorera(s.e,g.s,-1);g.cos=hypot(A[0]-g.x,A[1]-g.y)<hypot(B[0]-g.x,B[1]-g.y)?1:-1;if(!caminable(s.e,g.cos))g.cos*=-1}{const[a,b]=limP(g.via);g.s=clamp(g.s,a,b)}}p=vorera(g.via,g.s,g.cos)}a=atan2(p[1]-g.y,p[0]-g.x);
   const c=P.car;if(c&&hypot(c.vx,c.vy)>130&&dist(c,g)<150&&(c.vx*(g.x-c.x)+c.vy*(g.y-c.y))>0){g.e='fuig';g.t=1.1;const s=(c.vx*(g.y-c.y)-c.vy*(g.x-c.x))>0?1:-1;g.a=atan2(c.vy,c.vx)+s*PI/2}}
  g.a=a;g.ph+=v*dt*.16;const ox=g.x,oy=g.y,c=mouPeu(g,cos(a)*v*dt,sin(a)*v*dt);
  if(!c&&g.e=='va'&&hypot(g.x-ox,g.y-oy)<v*dt*.3&&(g.enc=(g.enc||0)+dt)>1){g.enc=0;g.dir*=-1;g.s=clamp(g.s+g.dir*44,0,g.via.L)}
  if(c&&!c.amb){g.e='terra';g.t=2.6;fereix(g,hypot(c.vx,c.vy));g.vx=c.vx*.75;g.vy=c.vy*.75;cop(.5,240);if(c==P.car&&!G.cursa){const q=testimoni(g,g);if(q)delicte(q=='poli'?G.est+1:max(1,G.est),q=='poli'?"La policia t'ha vist atropellar algú":"T'han vist atropellar algú")}}}
-function pasAgents(dt){for(const a of agents){if(salta(a,dt))continue;const x0=a.x,y0=a.y;const torna=P.car&&hypot(P.car.vx,P.car.vy)>60||dist(a,P)>430,o=torna?a.c:(P.car||P),d=dist(a,o);a.a=atan2(o.y-a.y,o.x-a.x);if(torna&&(d<36||(a.tt=(a.tt||0)+dt)>2.5)){a.fi=1;a.c.ag=0;continue}if(d>(P.car?36:12)){a.ph+=dt*17;mouPeu(a,cos(a.a)*112*dt,sin(a.a)*112*dt);potSaltar(a,x0,y0,a.a,1.4)}}agents=agents.filter(a=>!a.fi)}
+function pasAgents(dt){for(const a of agents){if(salta(a,dt))continue;const x0=a.x,y0=a.y;const torna=P.car&&hypot(P.car.vx,P.car.vy)>60||dist(a,P)>430,o=torna?a.c:(P.car||P),d=dist(a,o);a.a=atan2(o.y-a.y,o.x-a.x);if(torna&&(d<28||(a.tt=(a.tt||0)+dt)>2.5)){a.fi=1;a.c.ag=0;continue}if(d>(P.car?28:9)){a.ph+=dt*17;mouPeu(a,cos(a.a)*92*dt,sin(a.a)*92*dt);potSaltar(a,x0,y0,a.a,1.4)}}agents=agents.filter(a=>!a.fi)}
 /* ========== 12b. Ferits i ambulància ========== */
 // Un cop fort deixa un ferit a terra (g.ferit: 1 lleu, 2 greu) fins que l'atén l'ambulància. Els lleus es refan allà mateix; els greus se'ls emporta.
 // L'ambulància és un cotxe amb amb:1 i fase: 'ruta' (hi va), 'cura' (atén), 'torna' (els sanitaris hi pugen). Sense fase circula com un més; pacient:1 si porta algú.
 const FERIDA=150,ACCID=230;let sanis=[],AMBS=[]; // AMBS: ambulàncies amb la sirena posada
 function fereix(g,v){if(!G.on||G.cursa||v<FERIDA)return;g.ferit=v>290?2:1;g.tf=0}
 function accidentat(c,v){if(c.sub||!G.on||G.cursa||c==P.car||c.quiet||c.cop||c.rival||c.amb||c.meu||c.propi)return; // el conductor surt malferit i el cotxe es queda al mig
- let x,y;for(const s of[1,-1]){x=c.x-sin(c.a)*(c.r+15)*s;y=c.y+cos(c.a)*(c.r+15)*s;if(!topa(x,y,8))break}
+ let x,y;for(const s of[1,-1]){x=c.x-sin(c.a)*(c.r+9)*s;y=c.y+cos(c.a)*(c.r+9)*s;if(!topa(x,y,8))break}
  c.quiet=true;c.q=null;c.thr=c.st=0;const g=creaGent(x,y,{e:'terra',a:c.a+random()*2-1,cot:c});fereix(g,v>400||c.hp<=0?300:FERIDA)}
 function refet(g){g.ferit=0;g.t=0;const c=g.cot;g.cot=null;if(c&&cotxes.includes(c)&&c.quiet&&!c.meu&&c.hp>0&&dist(c,g)<130){c.quiet=false;c.q=null;c.esp=.8;gent.splice(gent.indexOf(g),1)}else{g.e='va';g.lliga=1}}
 function enviaAmb(g){const D=distancies(g.x,g.y),f=P.car||P,R=vistaR()+70;if(!D.v)return null;const z={x:g.x-1700,y:g.y-1700,w:3400,h:3400},vies=ARES.filter(e=>circulable(e)&&!e.tun&&e.L>100&&xoc(e.bb,z));let m=null;
@@ -762,42 +768,42 @@ function ambulancia(c,dt){const g=c.f,meus=sanis.filter(s=>s.c==c);c.hp=100;
  if(!gent.includes(g)||!g.ferit){if(c.fase!='torna'){c.fase=meus.length?'torna':null;c.ts=0;if(!c.fase){c.f=null;c.q=null;return}}}
  if(c.fase=='ruta'){
   if(!c.D||hypot(c.D.x-g.x,c.D.y-g.y)>80){c.D={...distancies(g.x,g.y),x:g.x,y:g.y};if(c.q)c.q.length=1}
-  const V=c.D.v,q=V&&punt(V.e,V.t),d=min(dist(c,g),q?hypot(c.x-q.x,c.y-q.y):1e9),f=[cos(c.a),sin(c.a)],vf=max(0,velF(c)),davant=(o,r,k=.5)=>{const x=o.x-c.x,y=o.y-c.y,l=x*f[0]+y*f[1];return l>0&&l<50+r+vf*k&&abs(y*f[0]-x*f[1])<c.r+r*.5+3};
+  const V=c.D.v,q=V&&punt(V.e,V.t),d=min(dist(c,g),q?hypot(c.x-q.x,c.y-q.y):1e9),f=[cos(c.a),sin(c.a)],vf=max(0,velF(c)),davant=(o,r,k=.5)=>{const x=o.x-c.x,y=o.y-c.y,l=x*f[0]+y*f[1];return l>0&&l<c.m.L/2+16+r+vf*k&&abs(y*f[0]-x*f[1])<c.r+r*.5+3};
   let v=min(300,70+max(0,d-100)*.8);
   for(const o of gent)if(!o.ferit&&davant(o,10,.9)){v=min(v,80);if(o.e!='fuig'&&o.e!='terra'){o.e='fuig';o.t=.8;o.a=c.a+((o.y-c.y)*f[0]-(o.x-c.x)*f[1]>0?PI/2:-PI/2)}}
-  if(P.car?davant(P.car,30):davant(P,14))v=0;else if(cotxes.some(o=>o!=c&&!(o.quiet&&o.pl)&&davant(o,28)))v=min(v,90);
+  if(P.car?davant(P.car,20):davant(P,10))v=0;else if(cotxes.some(o=>o!=c&&!(o.quiet&&o.pl)&&davant(o,18)))v=min(v,90);
   segueix(c,s=>capD(s,c.D),v,120,true,dt);
   c.lent=vf<25?c.lent+dt:0;if(c.lent>1.2)c.passa=temps+1.5; // encallada entre el trànsit: hi passa pel mig
-  if(d<112||c.lent>2.5&&dist(c,g)<480){c.fase='cura';c.tc=c.ts=0;const s=(g.y-c.y)*f[0]-(g.x-c.x)*f[1]>0?1:-1;for(const k of[0,1])sanis.push({x:c.x-f[1]*s*(c.r+12)-f[0]*k*22,y:c.y+f[0]*s*(c.r+12)-f[1]*k*22,a:c.a,ph:k*2,v:0,c,k,pell:tria(PELL),cab:tria(CABELL)})}
+  if(d<96||c.lent>2.5&&dist(c,g)<480){c.fase='cura';c.tc=c.ts=0;const s=(g.y-c.y)*f[0]-(g.x-c.x)*f[1]>0?1:-1;for(const k of[0,1])sanis.push({x:c.x-f[1]*s*(c.r+7)-f[0]*k*14,y:c.y+f[0]*s*(c.r+7)-f[1]*k*14,a:c.a,ph:k*2,v:0,c,k,pell:tria(PELL),cab:tria(CABELL)})}
   return}
  c.thr=c.st=0;c.vx*=.88;c.vy*=.88;c.ts+=dt;
- const camina=(s,x,y,r)=>{const d=hypot(x-s.x,y-s.y);if(d<r){s.v=0;return true}const v=min(c.fase=='torna'&&g.llit?70:115,d/dt);s.a=atan2(y-s.y,x-s.x);s.v=v;s.ph+=v*dt*.15;const vx=cos(s.a)*v*dt,vy=sin(s.a)*v*dt;if(c.ts>7){s.x+=vx;s.y+=vy}else mouPeu(s,vx,vy,6);return false};
- if(c.fase=='cura'){let n=0;for(const s of meus){const k=s.k?-1:1;if(camina(s,g.x-sin(g.a)*17*k,g.y+cos(g.a)*17*k,14)){n++;s.a=atan2(g.y-s.y,g.x-s.x)}}
+ const camina=(s,x,y,r)=>{const d=hypot(x-s.x,y-s.y);if(d<r){s.v=0;return true}const v=min(c.fase=='torna'&&g.llit?56:92,d/dt);s.a=atan2(y-s.y,x-s.x);s.v=v;s.ph+=v*dt*.15;const vx=cos(s.a)*v*dt,vy=sin(s.a)*v*dt;if(c.ts>7){s.x+=vx;s.y+=vy}else mouPeu(s,vx,vy,4);return false};
+ if(c.fase=='cura'){let n=0;for(const s of meus){const k=s.k?-1:1;if(camina(s,g.x-sin(g.a)*10*k,g.y+cos(g.a)*10*k,8)){n++;s.a=atan2(g.y-s.y,g.x-s.x)}}
   if(n==meus.length&&(c.tc+=dt)>4){const a=dist(g,P)<700&&!G.est;c.fase='torna';c.ts=0;if(g.ferit>1){g.llit=1;if(a)avis("El ferit és greu: se l'emporten a l'hospital.")}else{refet(g);if(a)avis("L'ambulància ha salvat el ferit.")}if(a)nota(660,880)}return}
- const rx=c.x-cos(c.a)*(c.m.L/2+9),ry=c.y-sin(c.a)*(c.m.L/2+9);let n=0;for(const s of meus)if(camina(s,rx,ry,g.llit&&s.k?52:20))n++;
+ const rx=c.x-cos(c.a)*(c.m.L/2+6),ry=c.y-sin(c.a)*(c.m.L/2+6);let n=0;for(const s of meus)if(camina(s,rx,ry,g.llit&&s.k?32:13))n++;
  if(g.llit&&meus.length>1){const[a,b]=meus;g.x=(a.x+b.x)/2;g.y=(a.y+b.y)/2;if(dist(a,b)>4)g.a=atan2(a.y-b.y,a.x-b.x)}
  if(n==meus.length||c.ts>16){sanis=sanis.filter(s=>s.c!=c);if(g.llit){c.pacient=1;G.amb=null;const i=gent.indexOf(g);if(i>=0)gent.splice(i,1)}c.fase=null;c.f=null;c.q=null;c.D=null}}
 const creuS=(x,y,r)=>{X.beginPath();for(let i=0;i<3;i++){const a=i*PI/3+PI/2;X.moveTo(x-cos(a)*r,y-sin(a)*r);X.lineTo(x+cos(a)*r,y+sin(a)*r)}X.stroke()};
-let SAMB;function sprAmb(){if(SAMB)return SAMB;const{L,W}=TIPUS.amb,s=3,c=SAMB=llenc((L+10)*s,(W+10)*s),g=c.getContext('2d'),l=L/2,w=W/2;g.scale(s,s);g.translate(l+5,w+5);
+let SAMB;function sprAmb(){if(SAMB)return SAMB;const[L,W]=DIB.amb,s=3,c=llenc((L+10)*s,(W+10)*s),g=c.getContext('2d'),l=L/2,w=W/2;g.scale(s,s);g.translate(l+5,w+5);
  g.fillStyle='#15171b';for(const x of[-l+13,l-14])for(const y of[-w-.6,w-3.4])rr(g,x-6,y,12,4,1.5),g.fill();
  g.strokeStyle='#0d1014';g.lineWidth=1;g.fillStyle='#e3e6e4';rr(g,l-24,-w+1.5,23.5,W-3,6);g.fill();g.stroke();
  g.fillStyle='#1d2a38';g.beginPath();g.moveTo(l-19,-w+4);g.lineTo(l-10,-w+5.5);g.quadraticCurveTo(l-7,0,l-10,w-5.5);g.lineTo(l-19,w-4);g.closePath();g.fill();g.fillStyle='#5e7f98';g.fillRect(l-12,-w+7,2.4,8);
  g.fillStyle='#f7f8f5';rr(g,-l,-w+.5,L-17,W-1,2.5);g.fill();g.stroke();g.fillStyle='#ee7a1c';g.fillRect(-l+1,-w+2.2,L-19,3.4);g.fillRect(-l+1,w-5.6,L-19,3.4);
  g.strokeStyle='#1f5fae';g.lineWidth=3.2;g.beginPath();for(let i=0;i<3;i++){const a=i*PI/3;g.moveTo(-9-cos(a)*6.5,-sin(a)*6.5);g.lineTo(-9+cos(a)*6.5,sin(a)*6.5)}g.stroke();
  g.fillStyle='#ffb21a';g.strokeStyle='#0d1014';g.lineWidth=.7;for(const y of[-w+6.5,w-12.5]){rr(g,l-22.5,y,4,6,1);g.fill();g.stroke()}
- g.fillStyle='#fff3c4';for(const y of[-w+3.5,w-7.5])rr(g,l-4,y,3.2,4,1),g.fill();g.fillStyle='#d3261c';for(const y of[-w+1.5,w-5.5])rr(g,-l-.4,y,2.2,4,.8),g.fill();return c}
-function dibFerit(g){if(g.llit){X.save();X.translate(g.x,g.y);X.rotate(g.a);X.fillStyle='#f4f5f2';X.strokeStyle='#ee7a1c';X.lineWidth=2.5;rr(X,-21,-10,38,20,3);X.fill();X.stroke();X.restore()}}
-function llumsAmb(dins){for(const c of cotxes)if(c.amb&&(c.fase||c.pacient)&&dins(c,80)){const q=calm?0:temps*4%2<1?1:-1,x=c.x+cos(c.a)*14-sin(c.a)*9*q,y=c.y+sin(c.a)*14+cos(c.a)*9*q;X.globalCompositeOperation='lighter';X.globalAlpha=.55;X.drawImage(LLUMA(),x-40,y-40,80,80);X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+ g.fillStyle='#fff3c4';for(const y of[-w+3.5,w-7.5])rr(g,l-4,y,3.2,4,1),g.fill();g.fillStyle='#d3261c';for(const y of[-w+1.5,w-5.5])rr(g,-l-.4,y,2.2,4,.8),g.fill();return SAMB=CATALEG.escala(c,L,W,TIPUS.amb)}
+function dibFerit(g){if(g.llit){X.save();X.translate(g.x,g.y);X.rotate(g.a);X.fillStyle='#f4f5f2';X.strokeStyle='#ee7a1c';X.lineWidth=1.2;rr(X,-9,-3.5,18,7,1.5);X.fill();X.stroke();X.restore()}}
+function llumsAmb(dins){for(const c of cotxes)if(c.amb&&(c.fase||c.pacient)&&dins(c,80)){const q=calm?0:temps*4%2<1?1:-1,x=c.x+cos(c.a)*9-sin(c.a)*5*q,y=c.y+sin(c.a)*9+cos(c.a)*5*q;X.globalCompositeOperation='lighter';X.globalAlpha=.55;X.drawImage(LLUMA(),x-40,y-40,80,80);X.globalAlpha=1;X.globalCompositeOperation='source-over'}
  if(!G.on)return;for(const g of gent)if(g.ferit&&!g.llit&&dins(g,40)){const x=g.x,y=g.y-32,c=G.amb,t=c?.f==g&&c.fase=='cura'?clamp(c.tc/4,0,1):0;X.fillStyle='#fff';X.strokeStyle='#111418';X.lineWidth=2.5;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.stroke();X.strokeStyle='#1f5fae';X.lineWidth=3.6;creuS(x,y,7);if(t){X.strokeStyle='#009e73';X.lineWidth=4.5;X.beginPath();X.arc(x,y,15,-PI/2,-PI/2+2*PI*t);X.stroke()}}}
 let LLA;const LLUMA=()=>{if(LLA)return LLA;LLA=llenc(80,80);const g=LLA.getContext('2d'),r=g.createRadialGradient(40,40,2,40,40,40);r.addColorStop(0,'#ffc23a');r.addColorStop(.4,'#ff9a0080');r.addColorStop(1,'#ff9a0000');g.fillStyle=r;g.fillRect(0,0,80,80);return LLA};
-const cotxeProp=()=>{let m=null,d0=46;for(const c of cotxes){if(c.cop||c.rival||c.amb||!mateix(c,P))continue;let d=1e9;for(const p of[-c.o,0,c.o])d=min(d,hypot(c.x+cos(c.a)*p-P.x,c.y+sin(c.a)*p-P.y)-c.r+8);if(d<d0){d0=d;m=c}}return m};
+const cotxeProp=()=>{let m=null,d0=38;for(const c of cotxes){if(c.cop||c.rival||c.amb||!mateix(c,P))continue;let d=1e9;for(const p of[-c.o,0,c.o])d=min(d,hypot(c.x+cos(c.a)*p-P.x,c.y+sin(c.a)*p-P.y)-c.r+8);if(d<d0){d0=d;m=c}}return m};
 // Robar a la gent. Per darrere (pispar) gairebé mai no se n'adonen; de cara (atracar) sempre, i avisen la policia al cap d'uns segons si encara ets a prop
 const AVIS=8,LLUNY=850,perDarrere=g=>abs(norm(atan2(P.y-g.y,P.x-g.x)-g.a))>PI*.55;
 const gentProp=()=>{if(P.car||P.sub||P.rob||P.va||P.terra>0||P.salt>0||G.cursa)return null;let m=null,d0=48;for(const g of gent){if(g.robat||g.ferit||g.e!='va')continue;const d=dist(g,P);if(d<d0&&enTanca(g.x,g.y)==enTanca(P.x,P.y)){d0=d;m=g}}return m};
 function comencaPispar(g){P.va={g,dar:perDarrere(g),t:1.5};g.para=temps+3}
 function pasPispar(dt){const o=P.rob||P.va,g=o.g,d=dist(g,P);
  if(!gent.includes(g)||g.e!='va'||d>75||P.va&&(o.t-=dt)<0){P.rob=P.va=null;g.para=0;return}
- P.a=atan2(g.y-P.y,g.x-P.x);if(P.va){if(d>17){P.v=130;P.ph+=130*dt*.14;mouPeu(P,cos(P.a)*130*dt,sin(P.a)*130*dt)}else{P.va=null;const T=o.dar?1.2:.7;P.rob={g,dar:o.dar,t:T,T}}return}
+ P.a=atan2(g.y-P.y,g.x-P.x);if(P.va){if(d>11){P.v=105;P.ph+=105*dt*.14;mouPeu(P,cos(P.a)*105*dt,sin(P.a)*105*dt)}else{P.va=null;const T=o.dar?1.2:.7;P.rob={g,dar:o.dar,t:T,T}}return}
  if((o.t-=dt)<=0){P.rob=null;pispat(g,o.dar)}}
 const objecte=r=>{const q=random(),n=q<.02+r*.48?2:q<.3+r*.45?1:0;return tria(Object.keys(OBJ).filter(k=>OBJ[k][3]==n))};
 function pispat(g,dar){g.robat=1;g.para=0;const r=g.ric||0,eur=5*round((10+random()*random()*50+r*random()*250)/5),plena=S.obj.length>=BOSSA,o=!plena&&random()<.7?objecte(r):null;S.din+=eur;if(o)S.obj.push(o);
@@ -808,15 +814,15 @@ function comencaRobar(c){P.rob={c,t:c.propi||c.meu?.25:c.quiet?.95:.5};c.esp=max
 function puja(c){
  const nouRob=!c.propi&&!c.meu;P.car=c;P.rob=null;P.salt=0;const cond=!c.quiet&&nouRob;c.quiet=false;c.esp=0;c.q=null;c.lim=1;if(c.pl){c.pl.car=null;c.pl.cool=temps+90;c.pl=null}
  if(nouRob){c.robat=c.meu=true;const q=testimoni(c),vist=q=='poli';
-  if(cond){const g=creaGent(c.x+sin(c.a)*30,c.y-cos(c.a)*30,{e:'fuig',t:3,a:c.a-PI/2});g.a+=.3}
+  if(cond){const g=creaGent(c.x+sin(c.a)*(c.r+9),c.y-cos(c.a)*(c.r+9),{e:'fuig',t:3,a:c.a-PI/2});g.a+=.3}
   if(vist)delicte(1,"La policia t'ha vist");else if(cond||q){G.den={c,t:temps+(cond?12:8)};avis(`${c.m.n} robat. ${cond?'Qui conduïa':"Algú t'ha vist i"} avisarà la policia`)}else{G.den=null;avis(`${c.m.n} robat. No t'ha vist ningú`)}
   nota(440,660);if(S.pas==0){S.pas=1;desa()}}}
-function baixa(){const c=P.car;if(!c)return;for(const s of[-1,1,0]){const x=c.x-sin(c.a)*(c.r+13)*s-(s?0:cos(c.a)*(c.m.L/2+14)),y=c.y+cos(c.a)*(c.r+13)*s-(s?0:sin(c.a)*(c.m.L/2+14));if(!topaO(c,x,y,7)||!s){P.x=x;P.y=y;P.sub=c.sub;P.bo=c.bo;break}}
+function baixa(){const c=P.car;if(!c)return;for(const s of[-1,1,0]){const x=c.x-sin(c.a)*(c.r+8)*s-(s?0:cos(c.a)*(c.m.L/2+8)),y=c.y+cos(c.a)*(c.r+8)*s-(s?0:sin(c.a)*(c.m.L/2+8));if(!topaO(c,x,y,5)||!s){P.x=x;P.y=y;P.sub=c.sub;P.bo=c.bo;break}}
  P.car=null;G.omple=null;P.a=c.a;c.quiet=true;c.thr=0;c.st=0;c.ma=0;if(G.cursa)acabaCursa('Has deixat la cursa')}
 // Cansament: córrer gasta l'alè. Si s'acaba, només es pot anar a poc a poc fins que se'n recupera una part
 const nivell=()=>clamp(floor(+S.res||0),0,ALE.max),aguant=(n=nivell())=>ALE.base+ALE.mes*n;
 function pasAle(dt){for(const k in S.ent)if((S.ent[k]-=dt)<=0)delete S.ent[k];
- const mou=!P.car&&!P.rob&&!(P.terra>0)?P.v:0;if(mou>100)P.ale=max(0,P.ale-dt/aguant());else P.ale=min(1,P.ale+dt/(mou>8?ALE.camina:ALE.parat));
+ const mou=!P.car&&!P.rob&&!(P.terra>0)?P.v:0;if(mou>84)P.ale=max(0,P.ale-dt/aguant());else P.ale=min(1,P.ale+dt/(mou>8?ALE.camina:ALE.parat));
  if(P.ale<=0&&!P.cansat){P.cansat=true;if(!G.cansat||temps-G.cansat>240){G.cansat=temps;avis(nivell()<3?'Estàs cansat! Entrena per aguantar més':'Estàs cansat! Camina una mica')}}else if(P.cansat&&P.ale>=ALE.torna)P.cansat=false}
 function pasPersona(dt){
  if(P.terra>0){P.terra-=dt;P.vx*=exp(-4*dt);P.vy*=exp(-4*dt);mouPeu(P,P.vx*dt,P.vy*dt);return}
@@ -884,7 +890,7 @@ function pas(dt){temps+=dt;pasAle(dt);if(S.vc)pujaOferta(dt);
  xocs();for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);MIS.pas(dt);if(!G.pausa){llei(dt);helicopter(dt)}encarrec(dt)}
  for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);poblacio(dt);
  let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
- const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),b=(G.on&&!P.car?max(1.3,b0*1.75):b0)/(1+.42*min(1,v/500)),k=1-exp(-4.5*dt);
+ const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),b=(G.on&&!P.car?max(1.95,b0*2.6):b0*1.35)/(1+.75*min(1,v/500)),k=1-exp(-4.5*dt);
  cam.x+=(o.x+(P.car||!G.on?(o.vx||0)*.36:0)-cam.x)*k;cam.y+=(o.y+(P.car||!G.on?(o.vy||0)*.36:0)-cam.y)*k;cam.z+=(b-cam.z)*(1-exp(-1.8*dt));cam.s*=exp(-9*dt)}
 
 /* ========== 16. Dibuix de cada fotograma ========== */
@@ -904,7 +910,7 @@ const llarga=q=>{const p=dec(q),ac=[0];for(let i=1;i<p.length;i++)ac.push(ac[i-1
 const VAGO=(()=>{const c=llenc(200*2,34*2),g=c.getContext('2d');g.scale(2,2);rr(g,1,1,198,32,5);g.fillStyle='#f1f2f3';g.fill();g.fillStyle='#d9402f';g.fillRect(1,3,198,4);g.fillRect(1,27,198,4);g.fillStyle='#cfd3d6';g.fillRect(14,11,172,12);g.fillStyle='#8d959b';for(const x of[26,86,146])g.fillRect(x,12,30,10);return c})();
 function decorat(dins){AUTM.forEach((l,j)=>{const n=floor(l.L/620);for(let i=0;i<n;i++){const v=330+(i*37+j*13)%5*0,p=punt(l,(i*620+(i*i*97)%300+temps*v)%l.L);if(!dins(p,60)||(i*7+j)%5==0)continue;const w=viaProp(p.x,p.y,91);if(w&&w.d<w.e.hw+34)continue;const t=['ber','fur','pop','gt','ber','fur','pick'][(i+j)%7],m=TIPUS[t],o=(i%2?17:-17);X.save();X.translate(p.x-p.dy*o,p.y+p.dx*o);X.rotate(atan2(p.dy,p.dx));X.drawImage(sprCotxe(t,COLORS[(i*3+j)%10][0]),-m.L/2-5,-m.W/2-5,m.L+10,m.W+10);X.restore()}})}
 function trens(dins){TRM.forEach((l,j)=>{const cap=(temps*430+j*17000)%(l.L+16000);for(let k=0;k<6;k++){let t=cap-k*204;if(t<0||t>l.L)continue;if(j)t=l.L-t;const p=punt(l,t);if(!dins(p,130))continue;X.save();X.translate(p.x,p.y);X.rotate(atan2(p.dy,p.dx));X.drawImage(VAGO,-100,-17,200,34);X.restore()}})}
-function dibPersona(o,roba,pell,cab,gorra){X.save();X.translate(o.x,o.y);X.scale(.75,.75);if(o.salt>0){const k=sin(PI*o.salt/o.salt0);X.fillStyle='#10182a50';X.beginPath();X.ellipse(4+k*12,4+k*14,9,7,0,0,7);X.fill();X.scale(1+k*.4,1+k*.4)}const t=o.e=='terra'||o.terra>0;X.fillStyle='#10182a50';X.beginPath();X.ellipse(4,4,9,7,0,0,7);X.fill();X.rotate(o.a);const q=t?0:sin(o.ph)*5*(o.v===0?0:1);
+function dibPersona(o,roba,pell,cab,gorra){X.save();X.translate(o.x,o.y);X.scale(.46,.46);if(o.salt>0){const k=sin(PI*o.salt/o.salt0);X.fillStyle='#10182a50';X.beginPath();X.ellipse(4+k*12,4+k*14,9,7,0,0,7);X.fill();X.scale(1+k*.4,1+k*.4)}const t=o.e=='terra'||o.terra>0;X.fillStyle='#10182a50';X.beginPath();X.ellipse(4,4,9,7,0,0,7);X.fill();X.rotate(o.a);const q=t?0:sin(o.ph)*5*(o.v===0?0:1);
  X.lineCap='round';if(t){X.strokeStyle='#2b3340';X.lineWidth=4.5;X.beginPath();X.moveTo(-4,-3);X.lineTo(-16,-5);X.moveTo(-4,3);X.lineTo(-16,6);X.stroke();X.strokeStyle=pell;X.lineWidth=3.5;X.beginPath();X.moveTo(0,-6);X.lineTo(6,-13);X.moveTo(0,6);X.lineTo(5,13);X.stroke()}
  else{X.strokeStyle='#2b3340';X.lineWidth=5;X.beginPath();X.moveTo(-1,-3);X.lineTo(q,-3);X.moveTo(-1,3);X.lineTo(-q,3);X.stroke();X.strokeStyle=pell;X.lineWidth=3.6;X.beginPath();X.moveTo(0,-7.5);X.lineTo(3-q,-8);X.moveTo(0,7.5);X.lineTo(3+q,8);X.stroke();if(o.rob){X.beginPath();X.moveTo(2,-6);X.lineTo(12,-3);X.moveTo(2,6);X.lineTo(12,3);X.stroke()}}
  X.fillStyle=roba;X.strokeStyle='#0d1014a0';X.lineWidth=1;X.beginPath();X.ellipse(0,0,5,8.8,0,0,7);X.fill();X.stroke();X.fillStyle=pell;X.beginPath();X.arc(1.4,0,4.6,0,7);X.fill();X.fillStyle=gorra||cab;X.beginPath();X.arc(.2,0,4.7,gorra?0:.9,gorra?7:5.4);X.fill();X.restore()}
@@ -915,17 +921,17 @@ function dibuixa(){
  {const ox=clamp((P.car?.vx||0)*1.6,-700,700),oy=clamp((P.car?.vy||0)*1.6,-700,700),x0=floor((v.x+min(ox,0)-60)/TR),x1=floor((v.x+v.w+max(ox,0)+60)/TR),y0=floor((v.y+min(oy,0)-60)/TR),y1=floor((v.y+v.h+max(oy,0)+60)/TR);prep:for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++)if(!TROS.has(a+b*100)){tros(a,b);break prep}}
  const dins=(o,m)=>o.x>v.x-m&&o.x<v.x+v.w+m&&o.y>v.y-m&&o.y<v.y+v.h+m;
  {const r=G.on&&rutaTerra();if(r){X.lineJoin=X.lineCap='round';for(const[c,w]of[['#ff54a866',46]]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();for(const q of r)if(q[3]>50)X.lineTo(q[0],q[1]);X.stroke()}}}
- if(marques.length){X.strokeStyle='#15171b48';X.lineWidth=5;X.beginPath();for(const m of marques){X.moveTo(m[0],m[1]);X.lineTo(m[2],m[3])}X.stroke()}
+ if(marques.length){X.strokeStyle='#15171b48';X.lineWidth=2;X.beginPath();for(const m of marques){X.moveTo(m[0],m[1]);X.lineTo(m[2],m[3])}X.stroke()}
  // Zones
  if(G.on&&!G.cursa)for(const o of ZONES)if(dins(o,90)&&o.k!='comi'){const r=o.r-6+(calm?0:sin(temps*3)*3);X.fillStyle=o.col+'55';X.beginPath();X.arc(o.x,o.y,r,0,7);X.fill();X.strokeStyle='#fff';X.lineWidth=7;X.stroke();X.strokeStyle=o.col;X.lineWidth=4;X.stroke();X.font=(PREUV(o)||o.k=='benz'||o.k=='perista'?'800 22px':'800 34px')+'  "Barlow Condensed",Arial';X.textAlign='center';X.textBaseline='middle';X.lineWidth=6;X.strokeStyle='#111418';X.fillStyle='#fff';const t=o.k=='cursa'?'CURSA '+o.ll:PREUV(o)?'EN VENDA':o.k=='casa'?'CASA':o.k=='taller'?'TALLER':o.k=='benz'?'BENZINA':o.k=='perista'?'OBJECTES':o.n.split(' ')[0].toUpperCase();const h=o.k=='taller'?-14:0;X.strokeText(t,o.x,o.y+h);X.fillText(t,o.x,o.y+h);if(h)icoZ(X,o,o.x,o.y+18,14)}
  if(G.cursa){const n=G.cursa.pts[P.car.cp],fi=P.car.cp==G.cursa.pts.length-1;if(n){X.strokeStyle='#fff';X.lineWidth=16;X.beginPath();X.arc(n.x,n.y,G.cursa.d.hw||96,0,7);X.stroke();X.strokeStyle='#d55e00';X.lineWidth=9;X.setLineDash(fi?[18,18]:[]);X.stroke();X.setLineDash([])}}
  decorat(dins);for(const g of gent)if(g.e=='terra'&&dins(g,20))g.ferit&&dibFerit(g),dibPersona(g,g.roba,g.pell,g.cab);if(!P.car&&P.terra>0&&G.on)dibPersona(P,'#ff5a36','#e5b48c','#2a1c14');
  // Cotxes
- for(const c of cotxes)if(dins(c,60)){const alt=(c.zh||0)/40;X.save();X.translate(c.x+5+alt*24,c.y+5+alt*20);X.rotate(c.a);if(c.tun?.ne){X.fillStyle=CATALEG.NEO[c.tun.ne];for(const[q,a]of[[13,.18],[8,.28],[4,.4]]){X.globalAlpha=a;rr(X,-c.m.L/2-q-5,-c.m.W/2-q-5,c.m.L+2*q,c.m.W+2*q,q+7);X.fill()}X.globalAlpha=1}X.fillStyle='#10182a58';rr(X,-c.m.L/2,-c.m.W/2,c.m.L,c.m.W,6);X.fill();X.restore();X.save();X.translate(c.x,c.y);X.rotate(c.a);if(alt)X.scale(1+alt*.3,1+alt*.3);X.drawImage(sprCotxe(c.t,c.col,c.tun),-c.m.L/2-5,-c.m.W/2-5,c.m.L+10,c.m.W+10);
-  if(!c.quiet&&c.thr<0&&velF(c)>8){X.fillStyle='#ff4a3c';for(const y of[-c.r+2,c.r-7])X.fillRect(-c.m.L/2-1,y,4,5)}
-  if(c.cop){const p=c.cac&&temps*5%2<1;X.fillStyle=c.cac?(p?'#ff3b2f':'#5b1a17'):'#a32a22';X.fillRect(-6,-9,4,7);X.fillStyle=c.cac?(p?'#16316b':'#3e8dff'):'#2a5fb8';X.fillRect(-6,2,4,7)}X.restore()}
+ for(const c of cotxes)if(dins(c,60)){const alt=(c.zh||0)/40;X.save();X.translate(c.x+3+alt*24,c.y+3+alt*20);X.rotate(c.a);if(c.tun?.ne){X.fillStyle=CATALEG.NEO[c.tun.ne];for(const[q,a]of[[13,.18],[8,.28],[4,.4]]){X.globalAlpha=a;rr(X,-c.m.L/2-q-5,-c.m.W/2-q-5,c.m.L+2*q,c.m.W+2*q,q+7);X.fill()}X.globalAlpha=1}X.fillStyle='#10182a58';rr(X,-c.m.L/2,-c.m.W/2,c.m.L,c.m.W,3);X.fill();X.restore();X.save();X.translate(c.x,c.y);X.rotate(c.a);if(alt)X.scale(1+alt*.3,1+alt*.3);X.drawImage(sprCotxe(c.t,c.col,c.tun),-c.m.L/2-5,-c.m.W/2-5,c.m.L+10,c.m.W+10);
+  if(!c.quiet&&c.thr<0&&velF(c)>8){X.fillStyle='#ff4a3c';for(const y of[-c.r+1,c.r-4])X.fillRect(-c.m.L/2-.5,y,2,3)}
+  if(c.cop){const p=c.cac&&temps*5%2<1;X.fillStyle=c.cac?(p?'#ff3b2f':'#5b1a17'):'#a32a22';X.fillRect(-3,-5,2,4);X.fillStyle=c.cac?(p?'#16316b':'#3e8dff'):'#2a5fb8';X.fillRect(-3,1,2,4)}X.restore()}
  for(const g of gent)if(g.e!='terra'&&dins(g,20))dibPersona(g,g.roba,g.pell,g.cab);for(const z of[...VENDES,...ENTRENA])if(dins(z,60))dibPersona(z.qui,z.qui.roba,z.qui.pell,z.qui.cab);for(const s of sanis)dibPersona(s,'#f07a1a',s.pell,s.cab);for(const a of agents)dibPersona(a,COS[a.c.cos||'mun'].roba,'#e5b48c','#111','#0c2350');
- if(G.on&&!P.car&&P.terra<=0){X.strokeStyle='#ffffffc0';X.lineWidth=2;X.beginPath();X.arc(P.x,P.y,15,0,7);X.stroke();dibPersona(P,'#ff5a36','#e5b48c','#2a1c14')}
+ if(G.on&&!P.car&&P.terra<=0){X.strokeStyle='#ffffffc0';X.lineWidth=2;X.beginPath();X.arc(P.x,P.y,10,0,7);X.stroke();dibPersona(P,'#ff5a36','#e5b48c','#2a1c14')}
  trens(dins);for(const f of fums){X.fillStyle=f.p?`rgba(170,125,75,${.5*(1-f.t/1.4)})`:f.n?`rgba(25,25,28,${.5*(1-f.t/1.4)})`:`rgba(225,225,225,${.45*(1-f.t/1.4)})`;X.beginPath();X.arc(f.x+f.t*16,f.y-f.t*20,6+f.t*18,0,7);X.fill()}
  // Tot el que té alçada, del més llunyà al més proper
  const alts=[],zv={x:v.x-60,y:v.y-60,w:v.w+120,h:v.h+120};cerca(IE,v,e=>{if(!xoc(e,v))return;let d=1e9;if(C.x>e.x&&C.x<e.x+e.w&&C.y>e.y&&C.y<e.y+e.h)d=0;else for(const m of e.mur)d=min(d,alSeg(m.a,m.b,C.x,C.y)[0]);alts.push([d,e,0])});
@@ -1118,7 +1124,7 @@ function pistes(z){if(G.est)return avis('Primer despista la policia');if(P.car.h
 // valor: preu de segona mà. pagaran: el que en donen els compradors (v % del valor, sense passar de TOPALL) o el que val l'encàrrec
 const estatV=c=>.3+.7*c.hp/100,extres=c=>c.motor*1500+CATALEG.valorTun(c)*.4,valor=c=>round(c.m.val*estatV(c)*(calent(c)?.6:1)+extres(c)),pagaran=(c,v=GENERAL.v,ok)=>round(ok?S.enc.paga*estatV(c)+extres(c)*.5:min(TOPALL,valor(c)*v/100)),carR=c=>clamp(Math.sqrt(c.m.val/6000),.5,4);
 function ven(c,v,ok){P.car=null;P.x=c.x;P.y=c.y;cotxes.splice(cotxes.indexOf(c),1);S.gar=S.gar.filter(o=>o.id!=c.gid);S.din+=v;if(ok)S.enc={t:null,queda:120};if(G.den?.c==c)G.den=null;if(G.est)fiCacera();nota(784,988,1175);tanca();avis('+ '+euros(v))}
-function ferralla(z=LLOCS.find(l=>l.k=='ferralla')){const c=P.car,e=S.enc?.t?S.enc:null,en=e?`<div class="fila"><span>Avui busquen: <b>${TIPUS[e.t].n}</b><br>Paguen <b>${euros(e.paga)}</b></span><img alt="" width="${TIPUS[e.t].L*1.9}" src="${sprCotxe(e.t,e.t=='taxi'?'#taxi':'#8f9aa6').toDataURL()}"></div>`:'<p>Avui no busquen cap model concret. Compren qualsevol cotxe.</p>';
+function ferralla(z=LLOCS.find(l=>l.k=='ferralla')){const c=P.car,e=S.enc?.t?S.enc:null,en=e?`<div class="fila"><span>Avui busquen: <b>${TIPUS[e.t].n}</b><br>Paguen <b>${euros(e.paga)}</b></span><img alt="" width="${round(TIPUS[e.t].L*3)}" src="${sprCotxe(e.t,e.t=='taxi'?'#taxi':'#8f9aa6').toDataURL()}"></div>`:'<p>Avui no busquen cap model concret. Compren qualsevol cotxe.</p>';
  if(!c)return plafo(`<h2>Ferralla</h2>${en}`,[['Entesos',tanca]]);
  const ok=e&&e.t==c.t,v=pagaran(c,z.preus.v,ok),q=plafo(`<h2>Vendre el ${c.m.n}</h2>${en}<p>Per aquest te'n donen <b>${euros(v)}</b>. ${ok?"És el que buscaven!":c.propi?'És teu: si el vens, surt del garatge.':calent(c)?'Si fos net, valdria més.':''}</p>`);
  q.append(lliscador('Llisca per vendre',()=>ven(c,v,ok)))}
@@ -1249,7 +1255,7 @@ const dit=(el,mou,fi)=>{let id=null;const acaba=e=>{if(e.pointerId===id){id=null
 /* ========== 21. Arrencada ========== */
 let topDPR=1.75,mitj=16,tq=0;
 function mida(){W=innerWidth;H=innerHeight;DPR=min(devicePixelRatio||1,topDPR);cv.width=round(W*DPR);cv.height=round(H*DPR);if(!$('#mapa').hidden)pintaMapa()}
-addEventListener('resize',mida);mida();aplica();cam.z=clamp(Math.sqrt(W*H)/820,.6,1.6);
+addEventListener('resize',mida);mida();aplica();cam.z=clamp(Math.sqrt(W*H)/820,.6,1.6)*1.35;
 {const n=NODES[nusProp(2.3165,41.4800)];cam.x=n.x;cam.y=n.y}poblacio(0,true);
 $('#juga').onclick=()=>{iniciaSo();$('#port').hidden=true;$('#hud').hidden=false;G.on=true;cotxes=[];gent=[];for(const p of PLACES)p.car=null;cam.x=P.x;cam.y=P.y;poblacio(0,true);
  if(S.pas==0){const v=viaProp(CASA.x,CASA.y,300,circulable),q=punt(v.e,clamp(v.t+90,30,v.e.L-30)),o=v.e.hw-15,x=q.x-q.dy*o,y=q.y+q.dx*o;cotxes=cotxes.filter(c=>dist(c,{x,y})>80);creaCotxe('ber',x,y,atan2(q.dy,q.dx),{quiet:true,col:'#1f62c9'})}if(S.gar.length)avis(S.gar.length>1?'Els teus cotxes són al garatge':'El teu cotxe és al garatge')};

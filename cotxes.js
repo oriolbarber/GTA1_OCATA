@@ -81,11 +81,15 @@ lx:mcf1|Maclarà F|1993|central|4287|1820|1140|627|386|1140|3.2|P|750000|1|q|`.t
 const lim=(v,a,b)=>v<a?a:v>b?b:v,tipus={};
 for(const r of LLISTA){let[id,nom,any,f,l,w,h,cv,km,kg,s,tr,val,fq,fars,ex]=r.split('|');const luxe=id.startsWith('lx:');if(luxe)id=id.slice(3);
  const n=k=>+k,c={...FORMES[f]};(ex||'').split(',').filter(Boolean).forEach(q=>{const[k,v]=q.split(':');c[k]=+v});
- tipus[id]={id,n:nom,L:Math.round(l/1000*12.4),W:Math.round(w/1000*15.6),max:Math.round(lim(330+(km-130)*1.2,320,575)),acc:Math.round(430-15*s),
+ tipus[id]={id,n:nom,L:mida(l),W:mida(w),max:Math.round(lim(330+(km-130)*1.2,320,575)),acc:Math.round(430-15*s),
   grip:+(6.1+(tr=='4'?.7:0)+(luxe?.8:cv>140?.5:0)).toFixed(1),val:n(val),luxe,fq:n(fq),any:n(any),forma:f,c,fars,mm:[n(l),n(w),n(h)],cv:n(cv),km:n(km),kg:n(kg),s:n(s),tr}}
 // Models de la primera versió: es mantenen perquè surten a les partides desades
+// Mides en unitats del mapa: 8 per metre
+function mida(mm){return Math.round(mm*.08)/10}
+// Passa un dibuix pla fet a L×W unitats (amb 5 de marge) a la mida del model T, amb el mateix marge
+const escala=(dib,L,W,T)=>{const s=5,c=document.createElement('canvas');c.width=Math.round((T.L+10)*s);c.height=Math.round((T.W+10)*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);g.scale(s*T.L/L,s*T.W/W);g.drawImage(dib,-L/2-5,-W/2-5,L+10,W+10);return c};
 const VELLS={pop:['util','r',3700,1600,1400,60,155,850,15],ber:['berlina','q',4500,1730,1420,110,195,1200,11],taxi:['berlina','q',4500,1730,1430,90,185,1250,13],fur:['furgo','q',4900,1900,2100,90,150,1700,17],pick:['pick','q',4700,1750,1700,100,160,1500,15],gt:['coupe','q',4500,1780,1330,220,235,1350,7],sup:['central','n',4350,1880,1160,380,290,1400,4.9],poli:['berlina','q',4500,1740,1420,170,220,1300,8.5]};
-const vells=T=>{for(const k in VELLS)if(T[k]){const[f,fars,l,w,h,cv,km,kg,s]=VELLS[k];T[k]={...T[k],id:k,forma:f,c:{...FORMES[f]},fars,mm:[l,w,h],cv,km,kg,s,tr:f=='pick'?'4':f=='central'||f=='coupe'?'P':'D',vell:1}}return T};
+const vells=T=>{for(const k in VELLS)if(T[k]){const[f,fars,l,w,h,cv,km,kg,s]=VELLS[k];T[k]={...T[k],id:k,L:mida(l),W:mida(w),forma:f,c:{...FORMES[f]},fars,mm:[l,w,h],cv,km,kg,s,tr:f=='pick'?'4':f=='central'||f=='coupe'?'P':'D',vell:1}}return T};
 const total=l=>l.reduce((a,k)=>a+tipus[k].fq,0),NORMALS=Object.keys(tipus).filter(k=>!tipus[k].luxe),LUXE=Object.keys(tipus).filter(k=>tipus[k].luxe);
 const atzar=(l,r=Math.random())=>{let q=r*total(l);for(const k of l)if((q-=tipus[k].fq)<0)return k;return l[0]};
 const TRAC={D:'davant',P:'darrere','4':'4x4'};
@@ -113,7 +117,7 @@ const valorTun=c=>TUNING.reduce((a,g)=>a+(g.ops[t(c,g.k)]?.[1]||0),0);
 const to=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=k=>lim(Math.round((n>>k&255)*f),0,255);return`rgb(${c(16)},${c(8)},${c(0)})`};
 const SPR=new Map();
 function sprite(id,T,col,tun){tun=tun||{};const k=id+col+(tun.al||0)+(tun.ba||0)+(tun.ll||0)+(tun.vi||0)+(tun.fa||0);if(SPR.has(k))return SPR.get(k);if(SPR.size>260)SPR.delete(SPR.keys().next().value);
- const{L,W,c}=T,s=3,cv=document.createElement('canvas');cv.width=(L+10)*s;cv.height=(W+10)*s;const g=cv.getContext('2d');g.scale(s,s);g.translate(L/2+5,W/2+5);
+ const{c}=T,L=Math.round(T.L*1.55),W=Math.round(T.W*1.95),s=3,cv=document.createElement('canvas');cv.width=(L+10)*s;cv.height=(W+10)*s;const g=cv.getContext('2d');g.scale(s,s);g.translate(L/2+5,W/2+5);
  const l=L/2,w=W/2,X=u=>l-u*L,rr=(x,y,a,b,r)=>{g.beginPath();g.roundRect(x,y,a,b,r)},vid=tun.vi==2?'#7f93a6':tun.vi==1?'#0c1117':'#1d2a38';
  g.fillStyle='#15171b';for(const u of[c.ef,c.er])for(const y of[-w-.7,w-3.3]){rr(X(u)-5,y,10,4,1.5);g.fill()}
  if(tun.fa){g.fillStyle=to(col,.5);rr(X(c.er)+4,-w-.9,X(c.ef)-X(c.er)-8,W+1.8,1);g.fill()}
@@ -140,5 +144,5 @@ function sprite(id,T,col,tun){tun=tun||{};const k=id+col+(tun.al||0)+(tun.ba||0)
  g.fillStyle='#fff3c4';const fy=-w+p;for(const e of[-1,1]){g.save();g.scale(1,e);if(T.fars=='r'){g.beginPath();g.ellipse(l-3.6,fy+2.2,2.2,2.3,0,0,7);g.fill()}else if(T.fars=='n'){rr(l-9,fy+.6,5,3.6,.8);g.fillStyle=to(col,.86);g.fill();g.fillStyle='#fff3c4';g.fillRect(l-1.8,fy+3,1.6,2.6)}else{rr(l-4.4,fy,3.4,4.4,1);g.fill()}g.restore()}
  g.fillStyle='#d3261c';for(const y of[-w+cua,w-cua-4.4]){rr(-l+.2,y,2.3,4.4,.8);g.fill()}
  g.fillStyle=to(col,.8);for(const y of[-w-1.7,w-.8]){rr(b-4,y,3.2,2.5,1);g.fill()}
- SPR.set(k,cv);return cv}
-return{FORMES,tipus,vells,NORMALS,LUXE,atzar,TRAC,TUNING,NEO,rend,cavalls,valorTun,sprite}})();
+ const r=escala(cv,L,W,T);SPR.set(k,r);return r}
+return{FORMES,tipus,vells,NORMALS,LUXE,atzar,TRAC,TUNING,NEO,rend,cavalls,valorTun,sprite,escala}})();
