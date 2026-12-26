@@ -405,7 +405,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  for(const z of K.VENDES)if(dins(z,60))PER.posa(z.qui,z.qui);
  for(const s of sanis)if(dins(s,30)){const f=s.c.f;PER.posa(s,{roba:'#f07a1a',pell:s.pell,cab:s.cab,mena:'sanitari',cura:s.c.fase=='cura'&&!s.v&&f&&hypot(s.x-f.x,s.y-f.y)<16,porta:s.c.fase=='torna'&&f?.llit})}
  for(const a of agents)if(!a.sub&&dins(a,30))PER.posa(a,{roba:K.COS[a.c.cos||'mun'].roba,pell:'#e5b48c',cab:'#111111',gorra:'#0a1a3c',mena:'policia',agafa:!P.car&&hypot(a.x-P.x,a.y-P.y)<30});
- if(G.on&&!P.car&&!SB)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#2a1c14',mena:'prota',bosses:min(2,K.bosses())});{const m=PER.puja();if(m)for(const[x,y,z]of m.p)inst(PL.bossa,x,y,z,m.a,.72,.72,.72)}
+ if(G.on&&!P.car&&!SB)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#38201a',mena:'prota',bosses:min(2,K.bosses())});{const m=PER.puja();if(m)for(const[x,y,z]of m.p)inst(PL.bossa,x,y,z,m.a,.72,.72,.72)}
  if(n>.05){for(const z of LLOCS)if(dins(z,260)){const q=rgb(z.col).map(c=>c/255);pt(B2,z.x,z.y,0,180,(.3+q[0]*.4)*n*.6,(.27+q[1]*.4)*n*.6,(.2+q[2]*.4)*n*.6)}if(!P.car&&G.on)pt(B2,P.x,P.y,0,120,.07*n,.07*n,.085*n)}
  if(G.heli){const h=G.heli;inst(PL.heli,h.x+(cx-h.x)*0,h.y,150,h.a,1,1,1);inst(PL.pales,h.x,h.y,150,CALM?.6:temps*22,1,1,1);if(!h.fora){pt(B2,h.x,h.y,0,200,.55+.5*n,.52+.45*n,.40+.2*n);pt(B3,h.x-20,h.y-14,150,60,h.veu?.7:.1,.06,.05)}}
  // Cabines de telèfon i paquets de les missions
@@ -424,14 +424,14 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  const fixos=()=>{gl.vertexAttrib4f(5,...IDT);gl.vertexAttrib4f(6,...IDS);gl.vertexAttrib4f(7,...U4);for(const m of cel1)if(m.n){gl.bindVertexArray(m.va);gl.drawArrays(gl.TRIANGLES,0,m.n)}},mobils=f=>{for(const p of pl)if(p.fulla==f){gl.bindVertexArray(p.va);gl.drawArraysInstanced(gl.TRIANGLES,0,p.n,p.k)}},
   esSolts=(prg)=>{for(const[p,t,x,y,z,a,s]of solts){p.k=0;inst(p,x,y,z,a,s,s,s);if(prg){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,t)}gl.bindBuffer(gl.ARRAY_BUFFER,p.ib);gl.bufferData(gl.ARRAY_BUFFER,p.d.subarray(0,12),gl.DYNAMIC_DRAW);gl.bindVertexArray(p.va);gl.drawArraysInstanced(gl.TRIANGLES,0,p.n,1);p.k=0}};
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,texArr);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);
- gl.bindFramebuffer(gl.FRAMEBUFFER,OM.f);gl.viewport(0,0,OM.n,OM.n);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);U(pO);fixos();mobils(false);esSolts(0);U(PER.pO);PER.pinta(PER.pO);U(pOF);mobils(true);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,OM.f);gl.viewport(0,0,OM.n,OM.n);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);U(pO);fixos();mobils(false);esSolts(0);U(PER.pO);PER.pinta(PER.pO,h=>U(h));U(pOF);mobils(true);
  /* --- Bany de llum --- */
  if(B2.k){banyMida(max(2,round(cw/5)),max(2,round(ch/5)));gl.bindFramebuffer(gl.FRAMEBUFFER,LLB.f);gl.viewport(0,0,LLB.w,LLB.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B2)}
  /* --- Escena --- */
  const TB=[];for(let b=floor(v.y/TR);b<=floor((v.y+v.h)/TR);b++)for(let a=floor(v.x/TR);a<=floor((v.x+v.w)/TR);a++)TB.push([a,b,tros(a,b)]);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cw,ch);gl.clearColor(.03,.12,.17,1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,OM.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B2.k?LLB.t:negre);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,blanc);
- U(pS);gl.uniform1f(pS.uSpr,0);fixos();mobils(false);if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}U(PER.pG);PER.pinta(PER.pG);
+ U(pS);gl.uniform1f(pS.uSpr,0);fixos();mobils(false);if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}U(PER.pG);PER.pinta(PER.pG,h=>U(h));
  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);U(pF);mobils(true);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  U(pT);gl.bindVertexArray(REL.k||si?MT.va:quad.va);gl.activeTexture(gl.TEXTURE4);for(const[a,b,t]of TB){gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pT.uQ,a*TR,b*TR,TR,0);REL.k||si?gl.drawArrays(gl.TRIANGLES,0,MT.n):gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(B4.k){U(pB);pintaLot(B4)}const RT=K.ruta();if(RT.length){U(pR);for(const r of RT)if(!r.s)pintaRuta(r.p)}
@@ -447,10 +447,10 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  if(TU.f>0&&TUN.length){const k=TU.k,op=suau(0,1,TU.f);gl.disable(gl.DEPTH_TEST);U(pV);gl.uniform4f(pV.uK,.012*op,.014*op,.02*op,.86*op);gl.bindVertexArray(quad.va);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST);
   if(TU.f>.35){dinsT=k;gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);const S0=[sol,cel,ter];sol=[0,0,0];cel=[.62,.55,.42];ter=[.40,.35,.27];for(const q in PL)PL[q].k=0;solts=[];
    for(const c of cotxes)if(c.sub==k&&dins(c,70)){posaCotxe(c,c.x,c.y,0,c.a,1,!c.quiet&&c.thr<0&&velC(c)>8?1:0);if(c.cop){const p=c.cac&&temps*5%2<1;for(const[e,q]of[[-1,[255,40,28]],[1,[40,110,255]]])inst(PL.llumet,c.x-2*cos(c.a)-sin(c.a)*e*3.7,c.y-2*sin(c.a)+cos(c.a)*e*3.7,mallaCotxe(c)?c.m.H||13.8:13,c.a,3,5.2,1.8,fosc(q,p==(e<0)?1:.5))}}
-   PER.nou(temps);for(const a of agents)if(a.sub==k&&dins(a,30))PER.posa(a,{roba:K.COS[a.c.cos||'mun'].roba,pell:'#e5b48c',cab:'#111111',gorra:'#0a1a3c',mena:'policia',agafa:!P.car&&hypot(a.x-P.x,a.y-P.y)<30});if(!P.car&&SB)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#2a1c14',mena:'prota'});PER.puja();
+   PER.nou(temps,1);for(const a of agents)if(a.sub==k&&dins(a,30))PER.posa(a,{roba:K.COS[a.c.cos||'mun'].roba,pell:'#e5b48c',cab:'#111111',gorra:'#0a1a3c',mena:'policia',agafa:!P.car&&hypot(a.x-P.x,a.y-P.y)<30});if(!P.car&&SB)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#38201a',mena:'prota'});PER.puja();
    const pq=Object.values(PL).filter(p=>p.k);for(const p of pq){gl.bindBuffer(gl.ARRAY_BUFFER,p.ib);gl.bufferData(gl.ARRAY_BUFFER,p.d.subarray(0,p.k*12),gl.DYNAMIC_DRAW)}
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,negre);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,blanc);U(pS);gl.uniform1f(pS.uSpr,0);gl.vertexAttrib4f(5,...IDT);gl.vertexAttrib4f(6,...IDS);gl.vertexAttrib4f(7,...U4);const m=malT[k-1];gl.bindVertexArray(m.va);gl.drawArrays(gl.TRIANGLES,0,m.n);
-   for(const p of pq){gl.bindVertexArray(p.va);gl.drawArraysInstanced(gl.TRIANGLES,0,p.n,p.k)}if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}U(PER.pG);PER.pinta(PER.pG);
+   for(const p of pq){gl.bindVertexArray(p.va);gl.drawArraysInstanced(gl.TRIANGLES,0,p.n,p.k)}if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}U(PER.pG);PER.pinta(PER.pG,h=>U(h));
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);U(pR);for(const r of RT)if(r.s==k)pintaRuta(r.p);[sol,cel,ter]=S0;U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);if(!P.car&&SB)A(1,P.x,P.y,.9,17,'#ffffff',.75,1,.10,.9)}}
  /* --- Fum, halos i avisos --- */
  U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B1);gl.blendFunc(gl.ONE,gl.ONE);if(TU.f<.5)pintaLot(B3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);

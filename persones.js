@@ -1,4 +1,4 @@
-/* Les persones del joc (WebGL2, sense llibreries): un sol cos continu amb esquelet, i els seus moviments.
+/* Les persones del joc (WebGL2, sense llibreries): un sol cos continu amb esquelet, i els seus moviments. La protagonista porta, a més, cabell llarg amb física.
    const PER=Persones3D(gl,{prog,CAP,PROJ,LLUM,ZM,rgb});  el crida mon3d.js.
    Cada fotograma: PER.nou(temps); PER.posa(o,{...}) per a cada persona; PER.puja(); PER.pinta() dins de cada programa (PER.pG escena, PER.pO ombres).
    Mida: el cos es modela amb 24 unitats = 1,75 m i MIDA el passa a la mida dels cotxes: 8 unitats per metre i un 25 % més, 17,5 unitats.
@@ -24,16 +24,18 @@ const tronc=(S,x,y,z)=>{const a=S[0],b=S[S.length-1],q=lim(z,a[0],b[0]);let i=0;
 const brac=(x,s,z,dona)=>{const k=dona?.86:1,X=ESP[0]-(dona?.3:0),Z=ESP[1],p=t=>[.0,X+BS*t,Z-BC*t],a=p(0),b=p(COLZE),c=p(CANELL),m=p(CANELL+1.25);
  return fon(fon(os(x,s,z,...a,...b,.92*k,.66*k),os(x,s,z,...b,...c,.66*k,.46*k),.4),os(x,s,z,.1,c[1],c[2],.35,m[1],m[2],.42*k,.44*k),.35)};
 const cama=(x,s,z)=>fon(fon(os(x,s,z,0,CADERA,MALUC-.4,.05,CADERA+.05,GENOLL,1.3,.88),os(x,s,z,.05,CADERA+.05,GENOLL,-.12,CADERA+.1,TURMELL+.3,.88,.62),.5),max(ou(x-.75,s-CADERA-.12,z-.45,1.85,.78,.95),.02-z),.3);
+// La protagonista té cos de dona, però sense la mitja melena fixa: el cabell llarg és a part i es mou (6. Cabell)
+const esDona=m=>m=='dona'||m=='prota';
 const cap=(m,x,s,z)=>{let d=fon(ou(x-.12,s,z-22.45,1.36,1.12,1.5),ou(x-.42,s,z-21.55,.95,.78,.8),.5);d=fon(d,ou(x-1.42,s,z-22.05,.24,.17,.3),.25);d=min(d,ou(x-.05,s-1.12,z-22.1,.26,.16,.38));
  d=fon(d,os(x,s,z,-.12,0,19.6,.05,0,21.4,.68,.6),.45);
  d=fon(d,ou(x+.18,s,z-22.85,1.5,1.27,1.36),.12);
  if(m=='dona')d=fon(d,ou(x+.95,s,z-21.7,.75,1.12,1.75),.5);
  if(m=='gorra')d=min(d,fon(max(ou(x-.02,s,z-23.35,1.72,1.52,1.05),23.1-z),ou(x-1.62,s,z-23.12,.95,1.05,.17),.2));return d};
-const COS={};for(const m of['home','dona','gorra']){const S=TRONC[m=='dona'?'dona':'home'],w=m=='dona';COS[m]=(x,y,z)=>{const s=abs(y);let d=1e9;if(z<14.5)d=cama(x,s,z);if(z>9.5){d=fon(d,tronc(S,x,y,z),.7);if(s>1)d=fon(d,brac(x,s,z,w),.7)}if(z>19)d=fon(d,cap(m,x,s,z),.3);return d}}
+const COS={};for(const m of['home','dona','gorra','prota']){const S=TRONC[esDona(m)?'dona':'home'],w=esDona(m);COS[m]=(x,y,z)=>{const s=abs(y);let d=1e9;if(z<14.5)d=cama(x,s,z);if(z>9.5){d=fon(d,tronc(S,x,y,z),.7);if(s>1)d=fon(d,brac(x,s,z,w),.7)}if(z>19)d=fon(d,cap(m,x,s,z),.3);return d}}
 
 // Ossos: 0 malucs, 1 pit, 2 cap, 3-4 braços, 5-6 avantbraços, 7-8 cuixes, 9-10 cames, 11-12 peus
 const NO=13;
-const pesos=(m,x,y,z)=>{const s=abs(y),e=y>0?1:0,w=new Float32Array(NO),X=ESP[0]-(m=='dona'?.3:0),t=(s-X)*BS-(z-ESP[1])*BC,b=z>9?suau(-.7,.5,tronc(TRONC[m=='dona'?'dona':'home'],x,y,z)-brac(x,s,z,m=='dona'))*suau(-1.1,1.3,t):0;
+const pesos=(m,x,y,z)=>{const s=abs(y),e=y>0?1:0,w=new Float32Array(NO),X=ESP[0]-(esDona(m)?.3:0),t=(s-X)*BS-(z-ESP[1])*BC,b=z>9?suau(-.7,.5,tronc(TRONC[esDona(m)?'dona':'home'],x,y,z)-brac(x,s,z,esDona(m)))*suau(-1.1,1.3,t):0;
  if(b>0){const c=suau(COLZE-.75,COLZE+.75,t);w[3+e]=b*(1-c);w[5+e]=b*c}const r=1-b,l=suau(13.3,11,z),k=suau(GENOLL+.9,GENOLL-.9,z),p=suau(TURMELL+.8,TURMELL-.1,z),o=suau(-.35,.35,y);
  for(const[i,q]of[[0,1-o],[1,o]]){w[7+i]+=r*l*q*(1-k);w[9+i]+=r*l*q*k*(1-p);w[11+i]+=r*l*q*k*p}
  const c=suau(CINT-1.6,CINT+1.6,z),h=suau(COLL-.5,COLL+.5,z);w[0]+=r*(1-l)*(1-c);w[1]+=r*(1-l)*c*(1-h);w[2]+=r*(1-l)*c*h;
@@ -157,13 +159,54 @@ function esquelet(p,a,vol,mida,out,o0){const v=k=>p[Q[k]],R=gir(I4(),a/G+v('volt
  for(let i=0;i<NO;i++)out.set(os[i],o0+i*12)}
 
 /* ========== 5. Cada persona ========== */
-const VIU=new WeakMap(),PANTS=['#2c364e','#3a3430','#6a5c48','#24262c','#46587a','#7a6a52'],LL={home:[],dona:[],gorra:[]};let T=0,dt=0,nk=0;
-const nou=t=>{dt=lim(t-T,0,.1);T=t;for(const k in LL)LL[k].length=0};
+// --- Cabell llarg de la protagonista: blens que pengen del cap i es mouen amb física (Verlet) ---
+// Cada ble té NB+1 punts en coordenades del món. Actuen la gravetat, l'aire (creix amb el quadrat de la velocitat), el cap i l'esquena, i l'aigua.
+// Angle 0 = clatell; z = alçada del naixement; l = llargada, en unitats del cos
+const NB=7,CR=[0,-.1,22.5],BLE=[];for(const[n,A,z,l,w]of[[9,2.15,22.3,9.4,.86],[6,1.45,23.15,9.6,.95]])for(let i=0;i<n;i++){const u=i/(n-1)*2-1,a=u*A,r=z>23?1.12:1.42;BLE.push({a,sx:-cos(a),sy:sin(a),p:[-.18-cos(a)*r,sin(a)*r*.87,z],l:l*(1-.13*abs(u))/NB,w:w*(1-.12*abs(u)),f:i*1.7+z})}
+const COST=6,CB={n:0,uni:()=>{},nv:BLE.length*(NB+1)*COST},cbv=new Float32Array(CB.nv*8);
+{const t=[];BLE.forEach((_,b)=>{for(let i=0;i<NB;i++)for(let k=0;k<COST;k++){const A=(b*(NB+1)+i)*COST,B=A+COST,q=(k+1)%COST;t.push(A+k,A+q,B+q,A+k,B+q,B+k)}});CB.ni=t.length;CB.va=gl.createVertexArray();CB.b=gl.createBuffer();gl.bindVertexArray(CB.va);gl.bindBuffer(gl.ARRAY_BUFFER,CB.b);gl.bufferData(gl.ARRAY_BUFFER,cbv.byteLength,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(t),gl.STATIC_DRAW);for(const[i,n,o]of[[0,3,0],[1,3,12],[2,2,24]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o)}gl.bindVertexArray(null)}
+const VH=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;uniform vec4 uOn;`;
+CB.pG=prog(`${CAP}${VH}${PROJ}out vec3 W,N;out vec2 U;void main(){W=aP+uOn.xyz;N=aN;U=aU;gl_Position=pr(W);}`,`${CAP}${LLUM}uniform vec4 uOn;uniform vec3 uCb;in vec3 W,N;in vec2 U;out vec4 o;
+void main(){vec3 n=normalize(N),V=normalize(vec3(uC.xy,900.)-W);float fil=.5+.5*sin(U.x*31.+sin(U.y*9.)*1.2);vec3 a=uCb*mix(.8,1.18,fil)*mix(.85,1.35,U.y)*mix(1.,.55,uOn.w);a*=a;
+ float nl=max(dot(n,uSol)*.7+.3,0.),sh=ombra(W+n*1.+vec3(0.,0.,.6));sh*=nuvol(W.xy);float ao=mix(.7,1.,smoothstep(0.,10.,W.z));vec3 H=normalize(V+uSol);float br=pow(max(dot(n,H),0.),mix(18.,46.,uOn.w))*(.5+.5*fil);
+ vec3 c=a*(mix(uTer,uCel,n.z*.5+.5)*ao*1.15+uSolC*nl*sh+bany()*(.45+.55*max(n.z,.25)))+(uSolC*sh+uCel*.5)*br*mix(.07,.20,uOn.w);o=vec4(fi(c),1.);}`);
+CB.pO=prog(`${CAP}${VH}void main(){vec3 w=aP+uOn.xyz;vec2 q=(w.xy-uSol.xy/uSol.z*w.z-uOmR.xy)*uOmR.zw;gl_Position=vec4(q*2.,1.-2.*w.z/${ZM}.,1.);}`,`${CAP}void main(){}`);
+const ap=(d,m,x,y,z)=>[d[m]*x+d[m+1]*y+d[m+2]*z+d[m+3],d[m+4]*x+d[m+5]*y+d[m+6]*z+d[m+7],d[m+8]*x+d[m+9]*y+d[m+10]*z+d[m+11]];
+// Treu un punt de dins d'un el·lipsoide enganxat a un os (cap o pit)
+const fora=(d,m,s2,p,cx,cy,cz,a,b,c)=>{const x=p[0]-d[m+3],y=p[1]-d[m+7],z=p[2]-d[m+11],u=(d[m]*x+d[m+4]*y+d[m+8]*z)/s2-cx,v=(d[m+1]*x+d[m+5]*y+d[m+9]*z)/s2-cy,w=(d[m+2]*x+d[m+6]*y+d[m+10]*z)/s2-cz,k=u*u/a/a+v*v/b/b+w*w/c/c;if(k>=1||k<1e-6)return false;const f=1/sqrt(k)-1,U=u*f,V=v*f,Z=w*f;p[0]+=d[m]*U+d[m+1]*V+d[m+2]*Z;p[1]+=d[m+4]*U+d[m+5]*V+d[m+6]*Z;p[2]+=d[m+8]*U+d[m+9]*V+d[m+10]*Z;return true};
+// d: matrius de la persona, b: on comencen. Els punts es guarden al món (x, y) i z damunt del terra
+function cabell(o,q,e,d,b){const s=e.mida,s2=s*s,mc=b+24,mp=b+12,moll=o.aig&&(o.aig.f!='cau'||o.aig.t>.36)?1:o.moll>T?min(1,(o.moll-T)/9):0,aig=o.aig&&o.aig.f!='surt',N=NB+1;
+ const arrel=BLE.map(l=>{const p=ap(d,mc,...l.p);return[p[0]+o.x,p[1]+o.y,p[2]]});let c=e.cb;
+ if(!c){c=e.cb={r:arrel,p:BLE.map((l,j)=>Array.from({length:N},(_,i)=>{const k=ap(d,mc,l.p[0]+l.sx*min(i,1)*.7,l.p[1]+l.sy*min(i,1)*.7,l.p[2]-l.l*i);return[k[0]+o.x,k[1]+o.y,k[2],0,0,0]}))}}
+ const passos=dt>0?lim(Math.ceil(dt*100),1,7):0,h=passos?dt/passos:0,VX=dt?(o.x-(c.x??o.x))/dt:0,VY=dt?(o.y-(c.y??o.y))/dt:0;
+ for(let n=1;n<=passos;n++){const f=n/passos;
+  BLE.forEach((l,j)=>{const P=c.p[j],A=c.r[j],B=arrel[j],L=l.l*s;for(let i=0;i<N;i++){const p=P[i];if(!i){for(let k=0;k<3;k++)p[k]=lerp(A[k],B[k],f);continue}
+    const sota=aig&&p[2]<.35,v=hypot(p[3],p[4],p[5]),dr=sota?7:(.3+.0125*v*(1-.5*moll)),g=sota?-30:78*(1+.35*moll),r=v*.5*sin(T*17+l.f*3+i*.9)*(1-.7*moll);// aire, gravetat i una mica de turbulència
+    const F=1/(1+dr*h),D=2.4*h;p[3]=p[3]*F-sin(e.a)*r*h;p[4]=p[4]*F+cos(e.a)*r*h;p[5]=(p[5]-g*h)*F;p[3]+=(VX-p[3])*D;p[4]+=(VY-p[4])*D;p[5]-=p[5]*D;
+    if(i<3&&!sota){const w=(i==1?150:45)*h*(1-.6*moll),t=ap(d,mc,l.p[0]+l.sx*(.55+.25*i),l.p[1]+l.sy*(.55+.25*i),l.p[2]-l.l*i*.93);p[3]+=(t[0]+o.x-p[0])*w;p[4]+=(t[1]+o.y-p[1])*w;p[5]+=(t[2]-p[2])*w}// el naixement conserva la forma
+    p[6]=p[0];p[7]=p[1];p[8]=p[2];p[0]+=p[3]*h;p[1]+=p[4]*h;p[2]+=p[5]*h}
+   // Llargada fixa i ble sense plecs, uns quants cops; després, fora del cap i de l'esquena
+   const gr=.42-.2*moll,X=lerp(c.x??o.x,o.x,f),Y=lerp(c.y??o.y,o.y,f),te=.3,sura=aig&&arrel[j][2]>-1;
+   const junta=(a,b,l,wa,min1)=>{const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],m=hypot(x,y,z)||1;if(min1&&m>=l)return;const q=(m-l)/m,u=wa*q,w=(1-wa)*q;a[0]+=x*u;a[1]+=y*u;a[2]+=z*u;b[0]-=x*w;b[1]-=y*w;b[2]-=z*w};
+   for(let k=0;k<5;k++){for(let i=1;i<N;i++)junta(P[i-1],P[i],L,i==1?0:.5);for(let i=2;i<N;i++)junta(P[i-2],P[i],L*1.86,i==2?0:.5,1);
+    if(k%2==0)for(let i=1;i<N;i++){const p=P[i];p[0]-=X;p[1]-=Y;const t1=fora(d,mc,s2,p,-.1,0,22.35,1.5+gr,1.27+gr,1.62+gr),t2=fora(d,mp,s2,p,0,0,16.6,1.55+gr,2.55+gr,4.1);p[0]+=X;p[1]+=Y;if(t1||t2)p[9]=1;if(p[2]<te&&(!aig||sura))p[2]=te}}
+   for(let i=1;i<N;i++){const p=P[i],k=p[9]?.86:1;p[9]=0;for(let u=0;u<3;u++)p[3+u]=lim((p[u]-p[6+u])/h,-220,220)*k}});
+  // Els blens veïns s'arrosseguen: el cabell es mou com una sola melena
+  const vis=1-exp(-(14+20*moll)*h);for(const[a,z]of[[0,9],[9,BLE.length]])for(let i=1;i<N;i++)for(let j=a+1;j<z;j++){const p=c.p[j-1][i],r=c.p[j][i];for(let u=3;u<6;u++){const m=(p[u]+r[u])/2;p[u]=lerp(p[u],m,vis);r[u]=lerp(r[u],m,vis)}}}
+ c.r=arrel;c.x=o.x;c.y=o.y;
+ // La malla: cada ble és una cinta gruixuda que s'aprima cap a la punta
+ let k=0;const gx=1-.38*moll;BLE.forEach((l,j)=>{const P=c.p[j];let lx=d[mc]*l.sy+d[mc+1]*-l.sx,ly=d[mc+4]*l.sy+d[mc+5]*-l.sx,lz=d[mc+8]*l.sy+d[mc+9]*-l.sx;for(let i=0;i<N;i++){const a=P[max(0,i-1)],p=P[i],z=P[min(N-1,i+1)];let tx=z[0]-a[0],ty=z[1]-a[1],tz=z[2]-a[2],m=hypot(tx,ty,tz)||1;tx/=m;ty/=m;tz/=m;m=lx*tx+ly*ty+lz*tz;lx-=tx*m;ly-=ty*m;lz-=tz*m;m=hypot(lx,ly,lz)||1;lx/=m;ly/=m;lz/=m;const nx=ty*lz-tz*ly,ny=tz*lx-tx*lz,nz=tx*ly-ty*lx,u=i/NB,w=l.w*s*gx*(u<.12?.75+2*u:1-.82*suau(.45,1.05,u)),g=w*(.55-.1*u);
+   for(let v=0;v<COST;v++){const t=v/COST*2*PI,A=cos(t),B=sin(t),q=hypot(A/w,B/g);cbv[k++]=p[0]-o.x+lx*A*w+nx*B*g;cbv[k++]=p[1]-o.y+ly*A*w+ny*B*g;cbv[k++]=p[2]+lz*A*w+nz*B*g;const na=A/w/q,nb=B/g/q;cbv[k++]=lx*na+nx*nb;cbv[k++]=ly*na+ny*nb;cbv[k++]=lz*na+nz*nb;cbv[k++]=l.f+A*.5;cbv[k++]=u}}});
+ gl.bindBuffer(gl.ARRAY_BUFFER,CB.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,cbv);CB.n=CB.ni;CB.x=o.x;CB.y=o.y;CB.moll=moll;CB.c=rgb(q.cab).map(v=>v/255)}
+
+const VIU=new WeakMap(),PANTS=['#2c364e','#3a3430','#6a5c48','#24262c','#46587a','#7a6a52'],LL={home:[],dona:[],gorra:[],prota:[]};let T=0,dt=0,nk=0;
+// segona: la passada del túnel, dins del mateix fotograma
+const nou=(t,segona)=>{if(!segona)dt=lim(t-T,0,.1);T=t;for(const k in LL)LL[k].length=0};
 // On són les mans, en repòs: la bossa que s'hi porta penja d'aquí
 const MA=CANELL+1.6,mans=(b,o)=>[0,1].map(i=>{const e=i?1:-1,m=b+(5+i)*12,y=e*(ESP[0]+BS*MA),z=ESP[1]-BC*MA,f=k=>dades[m+k+1]*y+dades[m+k+2]*z+dades[m+k+3];return[o.x+f(0),o.y+f(4),f(8)]});
 // o: {x,y,a,e,terra,salt,salt0,llit,rob} · q: {roba,pell,cab,gorra,mena:'policia'|'sanitari'|'prota',cura,porta,agafa,bosses: quantes en porta, 0-2}. Amb bosses, puja() retorna on són les mans
-function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){const n=e?e.n:nk++*.618%1,m=q.mena,dona=!m&&n<.5;e={...e,x:o.x,y:o.y,a:o.a,v:0,ph:n,gir:0,ac:0,vol:0,n,k:n*20,es:'',p:null,p0:null,tb:1,t:T};
-  if(!e.cos)Object.assign(e,{cos:q.gorra?'gorra':dona?'dona':'home',mida:MIDA*(m=='prota'?1:.94+(n*7%1)*.1-(dona?.05:0)),pan:rgb(m=='policia'?'#1b2233':m=='sanitari'?'#1d3f73':m=='prota'?'#3c5684':PANTS[floor(n*31)%6]),man:m=='sanitari'||m=='policia'&&0||m=='prota'?7.3:n*13%1<.55?2.7:7.3,baix:!m&&n*17%1<.22?6.1:1.5});VIU.set(o,e)}
+function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){const n=e?e.n:nk++*.618%1,m=q.mena,dona=!m&&n<.5;e={...e,cb:null,x:o.x,y:o.y,a:o.a,v:0,ph:n,gir:0,ac:0,vol:0,n,k:n*20,es:'',p:null,p0:null,tb:1,t:T};
+  if(!e.cos)Object.assign(e,{cos:m=='prota'?'prota':q.gorra?'gorra':dona?'dona':'home',mida:MIDA*(m=='prota'?.97:.94+(n*7%1)*.1-(dona?.05:0)),pan:rgb(m=='policia'?'#1b2233':m=='sanitari'?'#1d3f73':m=='prota'?'#3c5684':PANTS[floor(n*31)%6]),man:m=='sanitari'||m=='policia'&&0||m=='prota'?7.3:n*13%1<.55?2.7:7.3,baix:!m&&n*17%1<.22?6.1:1.5});VIU.set(o,e)}
  const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,aig=o.aig,es=o.llit?'llit':aig?aig.f:cau?'terra':o.salt>0?'salt':o.rob?'rob':q.cura?'cura':'va';
  if(dt>0){const v0=e.v;e.v+=((es=='va'||es=='neda'?d/h/PAS:0)-e.v)*(1-exp(-11*h));if(e.v<.8)e.v=0;e.ac+=(lim((e.v-v0)/h/260,-1,1)-e.ac)*(1-exp(-7*h));if(es=='va'&&e.v)e.ph=(e.ph+d/(passa(e.v)*.8))%1;
   let g=o.a-e.a;g-=2*PI*Math.round(g/2/PI);const k=g*(1-exp(-(es=='va'?13:20)*h));e.a+=k;e.gir+=(lim(k/h/7*min(1,e.v/60),-1,1)-e.gir)*(1-exp(-8*h))}
@@ -175,11 +218,11 @@ function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){
  if(es=='va'&&q.porta){p[Q.bf0]=p[Q.bf1]=20;p[Q.bc0]=p[Q.bc1]=18;p[Q.bo0]=p[Q.bo1]=10}if(es=='va'&&q.bosses)for(let i=2-q.bosses;i<2;i++){p[Q.bf0+i]*=.3;p[Q.bc0+i]=7;p[Q.bo0+i]=11;p[Q.bg0+i]=0}if(es=='va'&&q.agafa){p[Q.bf1]=78;p[Q.bc1]=14;p[Q.bg1]=0;p[Q.bo1]=6}
  if(e.tb<1){e.tb=min(1,e.tb+dt/e.dur);const k=suau(0,1,e.tb),a=e.p0;p=p.map((v,i)=>lerp(a[i],v,k))}e.p=p;LL[e.cos].push([o,q,e])}
 // Omple la textura. Cal cridar-la un cop per fotograma, abans de pintar
-function puja(){let M=null;files=0;for(const k in LL)files+=LL[k].length;if(!files)return M;if(dades.length<files*FILA*4)dades=new Float32Array(files*FILA*8);let r=0;
+function puja(){let M=null;files=0;CB.n=0;for(const k in LL)files+=LL[k].length;if(!files)return M;if(dades.length<files*FILA*4)dades=new Float32Array(files*FILA*8);let r=0;
  for(const k in LL)for(const[o,q,e]of LL[k]){const b=r++*FILA*4,c=b+NO*12,m=q.mena,C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;dades[c+i*4]=s[0]/255;dades[c+i*4+1]=s[1]/255;dades[c+i*4+2]=s[2]/255;dades[c+i*4+3]=w};
-  esquelet(e.p,e.a,e.vol,e.mida,dades,b);if(q.bosses)M={p:mans(b,o).slice(2-q.bosses),a:e.a};dades[c]=o.x;dades[c+1]=o.y;dades[c+2]=.1;dades[c+3]=0;{const w=o.aig&&o.aig.f!='cau'?.62:o.moll>T?lerp(1,.62,min(1,(o.moll-T)/8)):1,D=s=>w<1?(typeof s=='string'?rgb(s):s).map(v=>v*w):s;C(1,D(q.roba),e.man);C(2,D(e.pan),e.baix)}C(3,q.pell,m=='policia'?1:m=='sanitari'?2:m=='prota'?3:0);C(4,q.gorra||q.cab,k=='gorra'?2:k=='dona'?1:0)}
+  esquelet(e.p,e.a,e.vol,e.mida,dades,b);if(q.bosses)M={p:mans(b,o).slice(2-q.bosses),a:e.a};dades[c]=o.x;dades[c+1]=o.y;dades[c+2]=.1;dades[c+3]=0;{const w=o.aig&&o.aig.f!='cau'?.62:o.moll>T?lerp(1,.62,min(1,(o.moll-T)/8)):1,D=s=>w<1?(typeof s=='string'?rgb(s):s).map(v=>v*w):s;C(1,D(q.roba),e.man);C(2,D(e.pan),e.baix)}C(3,q.pell,m=='policia'?1:m=='sanitari'?2:m=='prota'?3:0);C(4,q.gorra||q.cab,k=='gorra'?2:esDona(k)?1:0);if(k=='prota')cabell(o,q,e,dades,b)}
  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,FILA,files,0,gl.RGBA,gl.FLOAT,dades.subarray(0,files*FILA*4));for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);return M}
 // Amb el programa (pG o pO) ja triat i els seus uniformes posats
-function pinta(p){if(!files)return;let b=0;for(const k in LL){const n=LL[k].length;if(!n)continue;gl.uniform1i(p.uBase,b);gl.bindVertexArray(MALLES[k].va);gl.drawElementsInstanced(gl.TRIANGLES,MALLES[k].n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null)}
+function pinta(p,uni){if(uni)CB.uni=uni;if(!files)return;let b=0;for(const k in LL){const n=LL[k].length;if(!n)continue;gl.uniform1i(p.uBase,b);gl.bindVertexArray(MALLES[k].va);gl.drawElementsInstanced(gl.TRIANGLES,MALLES[k].n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null);if(CB.n){const h=p==pG?CB.pG:CB.pO;gl.useProgram(h.p);CB.uni(h);gl.uniform4f(h.uOn,CB.x,CB.y,.1,CB.moll);gl.uniform3f(h.uCb,...CB.c);gl.bindVertexArray(CB.va);gl.drawElements(gl.TRIANGLES,CB.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null)}}
 return{pG,pO,nou,posa,puja,pinta,MALLES,VIU};
 };
