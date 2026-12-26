@@ -598,7 +598,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);U(pR);for(const r of RT)if(r.s==k)pintaRuta(r.p);[sol,cel,ter]=S0;U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);if(!P.car&&SB)A(1,P.x,P.y,.9,17,'#ffffff',.75,1,.10,.9)}}
  /* --- Fum, halos i avisos --- */
  U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B1);gl.blendFunc(gl.ONE,gl.ONE);if(TU.f<.5)pintaLot(B3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- if(G.on){gl.disable(gl.DEPTH_TEST);U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);const e=lim(1.25/cam.z,.7,1.3),E=(t,x,y,k=1,a=0,s=1)=>Q(t.t,x,y,0,t.w*e*s,t.h*e*s,a,k);
+ if(G.on){gl.disable(gl.DEPTH_TEST);U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);const e=lim(1.25/cam.z,.45,1.3),E=(t,x,y,k=1,a=0,s=1)=>Q(t.t,x,y,0,t.w*e*s,t.h*e*s,a,k);
   for(const o of ZN){const t=o.k=='cursa'?'Cursa '+o.ll:K.PREUV(o)?'En venda':o.k=='casa'?'Casa':o.k=='taller'?'Taller':o.k=='benz'?'Benzina':o.k=='garatge'?'Garatge':o.k=='perista'?'Objectes':o.k=='feina'||o.k=='obra'?o.n:o.n.split(' ')[0],q=xapa(t,mixB(o.col)),y=o.y-o.r-16*e;E(q,o.x,y);if(o.k=='taller'){const i=K.icona(o);E({t:etiqueta('i'+o.id,i.w,i.h,g=>i.f(g)).t,w:i.w,h:i.h},o.x,y-27*e)}}
   const tri=(x,y,c)=>E(punta(c),x,y-(CALM?34:35+sin(temps*5)*3)*e);
   if(CFG.dalt)for(const c of cotxes)if(c.cop&&dins(c,40)){tri(c.x,c.y,'#1f5fd0');E(xapa('P','#1f5fd0'),c.x,c.y-62*e)}

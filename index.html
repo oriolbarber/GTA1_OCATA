@@ -334,7 +334,8 @@ const OBJ={ull:['Ulleres de sol',90,'r',0],wal:['Casset amb auriculars',70,'e',0
 // Llocs per entrenar: id, nom, rètol, longitud, latitud, carrer, preu d'una sessió, com en diuen i roba de qui hi treballa
 const GIMNASOS=[["e1","Pilates Lluna","PILATES LLUNA",2.32765,41.48158,'Kennedy',15,'Classe de pilates','#7a4fa3'],["e2","Gimnàs Ponent","GIMNÀS PONENT",2.317031,41.481432,'Roger de Flor',8,'Sessió de gimnàs','#1f7a5c']];
 // Alè: segons que s'aguanta a tota velocitat sense entrenar, segons de més per nivell, nivell màxim, segons per refer-se del tot parat i caminant, i descans entre sessions al mateix lloc (temps de joc)
-const ALE={base:6,mes:2,max:10,parat:4,camina:16,torna:.35,descans:180,v:{corre:105,cansat:82,passeja:64}};
+// v: velocitats a peu, en unitats per segon (8 o 10 són un metre). poli: policies a peu i sanitaris, més ràpids que tu cansada i més lents que tu corrent. fuig: la gent espantada
+const ALE={base:8,mes:2,max:10,parat:4,camina:16,torna:.35,descans:180,v:{corre:74,cansat:40,passeja:30,poli:52,fuig:60}};
 // Botigues, bars i serveis per zones, de 0 a 9 (mapa/comerc.py, dades d'Overture Maps). Diu on passeja més gent
 const COMERC={pas:320,nx:89,d:'5310000000000000000000000000000000000000000000000000000125652110000000000000000000000000054210000000000000000000000000000000000000000000000000000144310111000000000000000000000000664100000000000000000000000000000000000000000000000000000111001331000000000000000000000008762000000000000000000000000000000000000000000000011000000000013210000000000000000000000088730000000000000000000000000000000000000000000000000000000000011000000000000000000000000987310000000000000000000000000000000000000000000000000000000000000000000000000000000000009983000000000000000000000000000000000000000000000000000000000000000000000000000000000000099720000000000000000000000000000000000000000000000000000000000000011100000000000011100000885100000000000000000000000000000000000000000000000000000000000000122111000000001221000006631000000000000000000000000000000000000000000000000000000000000000111210000000012210000053100000000000000000000000000000000000000000000110000000000000000000011101100000011000000221000000000000000000000000000000000000000000012200000000000000000000000012100000122000012210000000000000000000000000000000000000000000111000000000000000000000000111000012441000223210000000000000000000000000000000000000000000000000000000000000000000000000000024410001255210000000000000000000000000000000000000000000000000000000000000000000000000000121000003663100000000000000000000000011000000000000000000000012100000000000000000000000000000000025531000000000000000000000000000000000000000000000000121000000000000000000000000000000000122110000000000000000000000000000000000000000000000001100000000000000000000000000000000000111110000000000000000000000000000000000001100000011100000000000000000000000000000000000000012320000000000000000000000000000000000122100000232100001221000000000000000000000000000001355310000000000000000000000000000000000110000013542100014421000000000000000000000000000024663100000000000000001110000000000000000000000145532100133211000000000000000000000000000135421000000000000000122111111000000000000000000244421000121100000000000000000000000000001221100000000000000001222233332100000000000000000122210011111000001210000000000000000000012100012100000000000001344566642100000000000000000000000111000000012100000000000000000000111001453100000000000024567887752100000000000000000000000000000000010000000000000000000000000125641000000000000246788877641100000000000000000000000000000000011110000000000000000000001344311100000000001367887654332100000000000000000000000000000000121100000000000000000000112211233100001100013455542223331000000001111000000000000000000001110000000000000000000012321001331000122100243222211112100000000012210000000000000000000000000000000000000000000135410001110012221002432332111000000010000011100000000000011100000000000000000000000000001366310000000121100011112321000000001210000000000000000000111100001000000110000000000000002553220000001111000000011100000000022100000000000000011001111000111000001100000000110000012223310000011221000000011100000000111000000110000001111122200012210000000000000012300000000133211000112210000000221000000001110111122210000011113442112222100000000000000124000000001343321000112100000001211111000012123334553110000111256531122110001122221000000120000000112442210001122100000001112331000223566688742100001101354321222111233333321000000100000012113311000122221000000100135420001358988998520000000012233333322324553222221000000000000121123200001332100000112101233111114799999885100000001222344433346656421112210000000000000100232000012332000012221001122222247899998752001222234323333455687642100011000000000000000001110011113420000222210011355322367899988631014554543223346778874210000000000000000000000000000132134200001222111225763344678899987311246545432455678776421000000000000000000000000000012431233100001121122245533556788998864333344466567876765431100000000000000000000000000012256522453100112232211244335446788887665665555788888754421000000000000000000000111000001343676324541111233321001343233235667877887887767888764211100000000000000000000013420000013434664334421111221100012332332112356678888888666543210000000000000000000000000133100000022224552244210001100011222345421113677889888875421100000000000000000000000000000110000000010123211221100000001232223454222258988888765431100000000000000000000000000000000000000000000000000001001100012222233444454689876653111100000000000000000000000000000000000000000000000000000000012100011222235666545775322110000000000000000000000000000000000000000000000000000001000000121000122443477764223211000000000000000000000000000000000000000000000000000000000121000001331111346544665531010000000000000000000000000000000000000000000000000000000000001321100025643224566545432100000000000000000000000000000000000000000000000000000000000000011122100257665456654221100000000000000000000000000000000000000000000000000000000000000000001222101478865554321000000000000000000000000000000000000000000000000000000000000000000000001221113687533321001110000000000000000000000000000000000000000000000000000000000000000000001112224542110000012100000000000000000000000000000000000000000000000000100000000000000110000111111100000000111000000000000000000000000000000000000000000000000001100000000000011000000000000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'};
 const novaPlaca=()=>String(floor(random()*1e4)).padStart(4,'0')+' '+Array.from({length:3},()=>tria('BCDFGHJKLMNPRSTVWXYZ')).join('');
@@ -611,7 +612,9 @@ let W=0,H=0,DPR=1,cotxes=[],gent=[],agents=[],marques=[],fums=[],temps=0;
 const inici=()=>{const z=LLOCS.find(z=>z.id==S.viu&&meva(z))||CASA;return{x:z.x+cos(z.a)*64,y:z.y+sin(z.a)*64}};
 const P={...inici(),a:PI/2,v:0,car:null,terra:0,vx:0,vy:0,rob:null,ph:0,ale:1,cansat:false};
 const G={on:false,pausa:false,est:0,cacera:0,perd:0,atr:0,cursa:null,dest:null,guia:null,refred:0,den:null};
-const cam={x:P.x,y:P.y,z:1,s:0};
+const cam={x:P.x,y:P.y,z:1,s:0,v:0,ox:0,oy:0};
+// Càmera a peu: quant s'acosta respecte de la vista de lluny segons què fas. La vista de lluny (1) és per quan et busca la policia
+const APEU={parat:1.75,camina:1.62,corre:1.42,roba:1.9,fuig:1},zPeu=()=>max(1.95,clamp(Math.sqrt(W*H)/820,.6,1.6)*2.6);
 const IN={l:0,r:0,g:0,b:0,h:0,jx:0,jy:0,j:0};let mandoAra=false;
 const creaCotxe=(t,x,y,a,ex={})=>{const m=TIPUS[t],c={t,m,x,y,a,vx:0,vy:0,av:0,thr:0,st:0,ma:0,hp:100,motor:0,col:t=='taxi'?'#taxi':tria(COLORS)[0],placa:novaPlaca(),tun:!ex.propi&&!ex.rival&&!ex.cop&&CATALEG.tipus[t]&&random()<.07?{ll:1+floor(random()*4),al:floor(random()*4),su:1,ba:floor(random()*3)}:null,ben:40+random()*55,r:m.W/2,o:m.L/2-m.W/2,stk:0,rev:0,esp:0,atur:0,...ex};cotxes.push(c);return c};
 const velF=c=>c.vx*cos(c.a)+c.vy*sin(c.a),dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
@@ -620,7 +623,7 @@ for(const e of ARES){const q=punt(e,e.L/2);if(e.tun||e.cl!='s'&&!/^Passeig del P
 // Els cotxes de luxe (luxe:1) són al port esportiu. Per la resta del poble se'n veu algun de tant en tant
 const modelLuxe=()=>S.enc?.t&&TIPUS[S.enc.t].luxe&&random()<.3?S.enc.t:CATALEG.atzar(LUXE);
 const modelAtzar=()=>{if(S.enc?.t&&!TIPUS[S.enc.t].luxe&&random()<.1)return S.enc.t;const r=random();return r<.05?'taxi':r<.065?modelLuxe():CATALEG.atzar(NORMALS)};
-const vistaR=()=>hypot(W,H)/2/cam.z*(typeof MON!='undefined'&&MON?.REL.inc?1.4:1)+90;
+const vistaR=()=>hypot(W,H)/2/min(cam.z,zPeu())*(typeof MON!='undefined'&&MON?.REL.inc?1.4:1)+90;
 
 /* ========== 8. So ========== */
 let AC,mot,sir,soroll,mestre;
@@ -781,14 +784,14 @@ function pasGent(g,dt){
  if(g.llit)return;if(g.e=='terra'){if(!g.ferit)g.t-=dt;g.vx*=exp(-4*dt);g.vy*=exp(-4*dt);mouPeu(g,g.vx*dt,g.vy*dt);if(!g.ferit&&g.t<=0){g.e='fuig';g.t=3;g.a=random()*6}return}
  if(g.para>temps)return;
  let v=g.v,a;
- if(g.e=='fuig'){g.t-=dt;v=85;a=g.a;if(g.t<=0){g.e='va';g.lliga=1}}
+ if(g.e=='fuig'){g.t-=dt;v=g.esq?85:ALE.v.fuig;a=g.a;if(g.t<=0){g.e='va';g.lliga=1;g.esq=0}}
  else{if(g.lliga||!g.via){g.lliga=0;const m=viaProp(g.x,g.y,600,aPeu);if(m){g.via=m.e;g.s=m.t;const q=punt(m.e,m.t);g.cos=(g.x-q.x)*-q.dy+(g.y-q.y)*q.dx>0?1:-1;if(!caminable(m.e,g.cos))g.cos*=-1}else return}
   let p=vorera(g.via,g.s,g.cos);if(hypot(p[0]-g.x,p[1]-g.y)<14){g.s+=g.dir*20;const e=g.via;const[lo,hi]=limP(e);if(g.s<lo||g.s>hi){const l=NODES[g.s<lo?e.a:e.b].ad.filter(s=>s.e!=e&&aPeu(s.e));if(!l.length)g.dir*=-1;else{const s=triaVia(l);g.via=s.e;g.dir=s.d;{const[a,b]=limP(s.e);g.s=s.d>0?a+4:b-4}const A=vorera(s.e,g.s,1),B=vorera(s.e,g.s,-1);g.cos=hypot(A[0]-g.x,A[1]-g.y)<hypot(B[0]-g.x,B[1]-g.y)?1:-1;if(!caminable(s.e,g.cos))g.cos*=-1}{const[a,b]=limP(g.via);g.s=clamp(g.s,a,b)}}p=vorera(g.via,g.s,g.cos)}a=atan2(p[1]-g.y,p[0]-g.x);
-  const c=P.car;if(c&&hypot(c.vx,c.vy)>130&&dist(c,g)<150&&(c.vx*(g.x-c.x)+c.vy*(g.y-c.y))>0){g.e='fuig';g.t=1.1;const s=(c.vx*(g.y-c.y)-c.vy*(g.x-c.x))>0?1:-1;g.a=atan2(c.vy,c.vx)+s*PI/2}}
+  const c=P.car;if(c&&hypot(c.vx,c.vy)>130&&dist(c,g)<150&&(c.vx*(g.x-c.x)+c.vy*(g.y-c.y))>0){g.e='fuig';g.t=1.1;g.esq=1;const s=(c.vx*(g.y-c.y)-c.vy*(g.x-c.x))>0?1:-1;g.a=atan2(c.vy,c.vx)+s*PI/2}}
  g.a=a;g.ph+=v*dt*.16;const ox=g.x,oy=g.y,c=mouPeu(g,cos(a)*v*dt,sin(a)*v*dt);if(piscina(g.x,g.y)&&!piscina(ox,oy)){g.x=ox;g.y=oy;g.a+=PI/2}
  if(!c&&g.e=='va'&&hypot(g.x-ox,g.y-oy)<v*dt*.3&&(g.enc=(g.enc||0)+dt)>1){g.enc=0;g.dir*=-1;g.s=clamp(g.s+g.dir*44,0,g.via.L)}
  if(c&&!c.amb){g.e='terra';g.t=2.6;fereix(g,hypot(c.vx,c.vy));g.vx=c.vx*.75;g.vy=c.vy*.75;cop(.5,240);if(c==P.car&&!G.cursa){const q=testimoni(g,g);if(q)delicte(q=='poli'?G.est+1:max(1,G.est),q=='poli'?"La policia t'ha vist atropellar algú":"T'han vist atropellar algú")}}}
-function pasAgents(dt){for(const a of agents){if(salta(a,dt))continue;const x0=a.x,y0=a.y;const torna=P.car&&hypot(P.car.vx,P.car.vy)>60||dist(a,P)>430,o=torna?a.c:(P.car||P),d=dist(a,o);a.a=atan2(o.y-a.y,o.x-a.x);if(pasAigua(a,dt,a.a,d>9?1:0))continue;if(torna&&(d<33||(a.tt=(a.tt||0)+dt)>2.5)){a.fi=1;a.c.ag=0;continue}if(d>(P.car?32:10)){a.ph+=dt*17;mouPeu(a,cos(a.a)*92*dt,sin(a.a)*92*dt);potSaltar(a,x0,y0,a.a,1.4)}}agents=agents.filter(a=>!a.fi)}
+function pasAgents(dt){for(const a of agents){if(salta(a,dt))continue;const x0=a.x,y0=a.y;const torna=P.car&&hypot(P.car.vx,P.car.vy)>60||dist(a,P)>430,o=torna?a.c:(P.car||P),d=dist(a,o);a.a=atan2(o.y-a.y,o.x-a.x);if(pasAigua(a,dt,a.a,d>9?1:0))continue;if(torna&&(d<33||(a.tt=(a.tt||0)+dt)>2.5)){a.fi=1;a.c.ag=0;continue}if(d>(P.car?32:10)){a.ph+=dt*12;mouPeu(a,cos(a.a)*ALE.v.poli*dt,sin(a.a)*ALE.v.poli*dt);potSaltar(a,x0,y0,a.a,1.4)}}agents=agents.filter(a=>!a.fi)}
 /* ========== 12b. Ferits i ambulància ========== */
 // Un cop fort deixa un ferit a terra (g.ferit: 1 lleu, 2 greu) fins que l'atén l'ambulància. Els lleus es refan allà mateix; els greus se'ls emporta.
 // L'ambulància és un cotxe amb amb:1 i fase: 'ruta' (hi va), 'cura' (atén), 'torna' (els sanitaris hi pugen). Sense fase circula com un més; pacient:1 si porta algú.
@@ -814,14 +817,14 @@ function ambulancia(c,dt){const g=c.f,meus=sanis.filter(s=>s.c==c);c.hp=100;
   if(!c.D||hypot(c.D.x-g.x,c.D.y-g.y)>80){c.D={...distancies(g.x,g.y),x:g.x,y:g.y};if(c.q)c.q.length=1}
   const V=c.D.v,q=V&&punt(V.e,V.t),d=min(dist(c,g),q?hypot(c.x-q.x,c.y-q.y):1e9),f=[cos(c.a),sin(c.a)],vf=max(0,velF(c)),davant=(o,r,k=.5)=>{const x=o.x-c.x,y=o.y-c.y,l=x*f[0]+y*f[1];return l>0&&l<c.m.L/2+16+r+vf*k&&abs(y*f[0]-x*f[1])<c.r+r*.5+3};
   let v=min(300,70+max(0,d-100)*.8);
-  for(const o of gent)if(!o.ferit&&davant(o,10,.9)){v=min(v,80);if(o.e!='fuig'&&o.e!='terra'){o.e='fuig';o.t=.8;o.a=c.a+((o.y-c.y)*f[0]-(o.x-c.x)*f[1]>0?PI/2:-PI/2)}}
+  for(const o of gent)if(!o.ferit&&davant(o,10,.9)){v=min(v,80);if(o.e!='fuig'&&o.e!='terra'){o.e='fuig';o.t=.8;o.esq=1;o.a=c.a+((o.y-c.y)*f[0]-(o.x-c.x)*f[1]>0?PI/2:-PI/2)}}
   if(P.car?davant(P.car,20):davant(P,10))v=0;else if(cotxes.some(o=>o!=c&&!(o.quiet&&o.pl)&&davant(o,18)))v=min(v,90);
   segueix(c,s=>capD(s,c.D),v,120,true,dt);
   c.lent=vf<25?c.lent+dt:0;if(c.lent>1.2)c.passa=temps+1.5; // encallada entre el trànsit: hi passa pel mig
   if(d<96||c.lent>2.5&&dist(c,g)<480){c.fase='cura';c.tc=c.ts=0;const s=(g.y-c.y)*f[0]-(g.x-c.x)*f[1]>0?1:-1;for(const k of[0,1])sanis.push({x:c.x-f[1]*s*(c.r+7)-f[0]*k*14,y:c.y+f[0]*s*(c.r+7)-f[1]*k*14,a:c.a,ph:k*2,v:0,c,k,pell:tria(PELL),cab:tria(CABELL)})}
   return}
  c.thr=c.st=0;c.vx*=.88;c.vy*=.88;c.ts+=dt;
- const camina=(s,x,y,r)=>{const d=hypot(x-s.x,y-s.y);if(d<r){s.v=0;return true}const v=min(c.fase=='torna'&&g.llit?56:92,d/dt);s.a=atan2(y-s.y,x-s.x);s.v=v;s.ph+=v*dt*.15;const vx=cos(s.a)*v*dt,vy=sin(s.a)*v*dt;if(c.ts>7){s.x+=vx;s.y+=vy}else mouPeu(s,vx,vy,4);return false};
+ const camina=(s,x,y,r)=>{const d=hypot(x-s.x,y-s.y);if(d<r){s.v=0;return true}const v=min(c.fase=='torna'&&g.llit?44:ALE.v.poli,d/dt);s.a=atan2(y-s.y,x-s.x);s.v=v;s.ph+=v*dt*.15;const vx=cos(s.a)*v*dt,vy=sin(s.a)*v*dt;if(c.ts>7){s.x+=vx;s.y+=vy}else mouPeu(s,vx,vy,4);return false};
  if(c.fase=='cura'){let n=0;for(const s of meus){const k=s.k?-1:1;if(camina(s,g.x-sin(g.a)*10*k,g.y+cos(g.a)*10*k,8)){n++;s.a=atan2(g.y-s.y,g.x-s.x)}}
   if(n==meus.length&&(c.tc+=dt)>4){const a=dist(g,P)<700&&!G.est;c.fase='torna';c.ts=0;if(g.ferit>1){g.llit=1;if(a)avis("El ferit és greu: se l'emporten a l'hospital.")}else{refet(g);if(a)avis("L'ambulància ha salvat el ferit.")}if(a)nota(660,880)}return}
  const rx=c.x-cos(c.a)*(c.m.L/2+6),ry=c.y-sin(c.a)*(c.m.L/2+6);let n=0;for(const s of meus)if(camina(s,rx,ry,g.llit&&s.k?32:13))n++;
@@ -842,17 +845,17 @@ function llumsAmb(dins){for(const c of cotxes)if(c.amb&&(c.fase||c.pacient)&&din
 let LLA;const LLUMA=()=>{if(LLA)return LLA;LLA=llenc(80,80);const g=LLA.getContext('2d'),r=g.createRadialGradient(40,40,2,40,40,40);r.addColorStop(0,'#ffc23a');r.addColorStop(.4,'#ff9a0080');r.addColorStop(1,'#ff9a0000');g.fillStyle=r;g.fillRect(0,0,80,80);return LLA};
 const cotxeProp=()=>{let m=null,d0=38;for(const c of cotxes){if(c.cop||c.rival||c.amb||!mateix(c,P))continue;let d=1e9;for(const p of[-c.o,0,c.o])d=min(d,hypot(c.x+cos(c.a)*p-P.x,c.y+sin(c.a)*p-P.y)-c.r+8);if(d<d0){d0=d;m=c}}return m};
 // Robar a la gent. Per darrere (pispar) gairebé mai no se n'adonen; de cara (atracar) sempre, i avisen la policia al cap d'uns segons si encara ets a prop
-const AVIS=8,LLUNY=850,perDarrere=g=>abs(norm(atan2(P.y-g.y,P.x-g.x)-g.a))>PI*.55;
+const AVIS=8,LLUNY=600,perDarrere=g=>abs(norm(atan2(P.y-g.y,P.x-g.x)-g.a))>PI*.55;
 const gentProp=()=>{if(P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa)return null;let m=null,d0=48;for(const g of gent){if(g.robat||g.ferit||g.e!='va')continue;const d=dist(g,P);if(d<d0&&enTanca(g.x,g.y)==enTanca(P.x,P.y)){d0=d;m=g}}return m};
 function comencaPispar(g){P.va={g,dar:perDarrere(g),t:1.5};g.para=temps+3}
 function pasPispar(dt){const o=P.rob||P.va,g=o.g,d=dist(g,P);
  if(!gent.includes(g)||g.e!='va'||d>75||P.va&&(o.t-=dt)<0){P.rob=P.va=null;g.para=0;return}
- P.a=atan2(g.y-P.y,g.x-P.x);if(P.va){if(d>11){P.v=105;P.ph+=105*dt*.14;mouPeu(P,cos(P.a)*105*dt,sin(P.a)*105*dt)}else{P.va=null;const T=o.dar?1.2:.7;P.rob={g,dar:o.dar,t:T,T}}return}
+ P.a=atan2(g.y-P.y,g.x-P.x);if(P.va){if(d>11){const v=P.v=ALE.v.corre;P.ph+=v*dt*.14;mouPeu(P,cos(P.a)*v*dt,sin(P.a)*v*dt)}else{P.va=null;const T=o.dar?1.2:.7;P.rob={g,dar:o.dar,t:T,T}}return}
  if((o.t-=dt)<=0){P.rob=null;pispat(g,o.dar)}}
 const objecte=r=>{const q=random(),n=q<.02+r*.48?2:q<.3+r*.45?1:0;return tria(Object.keys(OBJ).filter(k=>OBJ[k][3]==n))};
 function pispat(g,dar){g.robat=1;g.para=0;const r=g.ric||0,eur=5*round((10+random()*random()*50+r*random()*250)/5),plena=S.obj.length>=BOSSA,o=!plena&&random()<.7?objecte(r):null;S.din+=eur;if(o)S.obj.push(o);
  const poli=testimoni(P,g)=='poli'&&(!dar||cotxes.some(c=>c.cop&&dist(c,P)<200)),vist=!dar||random()<.18;let t=`+ ${euros(eur)}${o?` i ${OBJ[o][0].toLowerCase()}`:''}. `;
- if(vist){g.e='fuig';g.t=5;g.a=atan2(g.y-P.y,g.x-P.x)+random()-.5}nota(660,880);
+ if(vist){g.e='fuig';g.esq=0;g.t=5;g.a=atan2(g.y-P.y,g.x-P.x)+random()-.5}nota(660,880);
  if(poli)delicte(G.est+1,"La policia t'ha vist robar");else{if(vist&&!G.est){if(!G.denP)G.denP={x:P.x,y:P.y,t:temps+AVIS};t+="Avisa la policia: allunya't!"}else t+=plena?'La bossa és plena: ves a vendre':o?S.obj.length==1?'Al mapa, busca on vendre-ho':`En val ${euros(OBJ[o][1])}`:"No se n'ha adonat";avis(t)}desa()}
 function comencaRobar(c){P.rob={c,t:c.propi||c.meu?.25:c.quiet?.95:.5};c.esp=max(c.esp,1.6)}
 function puja(c){
@@ -866,7 +869,7 @@ function baixa(){const c=P.car;if(!c)return;for(const s of[-1,1,0]){const x=c.x-
 // Cansament: córrer gasta l'alè. Si s'acaba, només es pot anar a poc a poc fins que se'n recupera una part
 const nivell=()=>clamp(floor(+S.res||0),0,ALE.max),aguant=(n=nivell())=>ALE.base+ALE.mes*n;
 function pasAle(dt){for(const k in S.ent)if((S.ent[k]-=dt)<=0)delete S.ent[k];
- const mou=!P.car&&!P.rob&&!(P.terra>0)?P.v:0;if(P.aig&&mou>8)P.ale=max(0,P.ale-dt/(30+6*nivell()));else if(mou>84)P.ale=max(0,P.ale-dt/aguant());else if(P.cansat||mou<70)P.ale=min(1,P.ale+dt/(mou>8?ALE.camina:ALE.parat));
+ const mou=!P.car&&!P.rob&&!(P.terra>0)?P.v:0;if(P.aig&&mou>8)P.ale=max(0,P.ale-dt/(30+6*nivell()));else if(mou>ALE.v.corre*.8)P.ale=max(0,P.ale-dt/aguant());else if(P.cansat||mou<ALE.v.corre*.67)P.ale=min(1,P.ale+dt/(mou>8?ALE.camina:ALE.parat));
  if(P.ale<=0&&!P.cansat){P.cansat=true;if(!G.cansat||temps-G.cansat>240){G.cansat=temps;avis(nivell()<3?'Estàs cansada! Entrena per aguantar més':'Estàs cansada! Camina una mica')}}else if(P.cansat&&P.ale>=ALE.torna)P.cansat=false}
 function pasPersona(dt){
  if(!(P.salt>0)&&!P.rob&&!P.va){let x=IN.r-IN.l,y=IN.b-IN.g;if(IN.j){x=IN.jx;y=IN.jy}const m=hypot(x,y);if(pasAigua(P,dt,atan2(y,x),m>.15?min(1,m):0))return}
@@ -924,6 +927,9 @@ function poblacio(dt,ini){if((tp-=dt)>0&&!ini)return;tp=.25;const f=P.car||cam,R
 
 /* ========== 15. Un pas de joc ========== */
 let atraccio=null;
+// cam.v és la velocitat a peu suavitzada: les parades curtes no fan anar i venir el zoom
+function acosta(dt){cam.v+=((P.v||0)-cam.v)*(1-exp(-1.5*dt));if(G.est)return APEU.fuig;if(calm)return APEU.camina;if(P.rob?.g||P.va)return APEU.roba;
+ const{passeja:a,corre:c}=ALE.v;return cam.v<a?lerp(APEU.parat,APEU.camina,cam.v/a):lerp(APEU.camina,APEU.corre,min(1,(cam.v-a)/(c-a)))}
 function pas(dt){temps+=dt;pasAle(dt);if(S.vc)pujaOferta(dt);
  if(G.on){if(P.car){condueix(P.car);diposit(P.car,dt);P.x=P.car.x;P.y=P.car.y;P.a=P.car.a;P.sub=P.car.sub;P.bo=P.car.bo}else pasPersona(dt);SOTA=P;if(G.cursa)pasCursa(dt)}
  for(const c of cotxes){c.ad=1;c.fr=0;if(c==P.car||c.rival||c.cac){if((c.sf=(c.sf||0)+1)%4==1)c.su=c.sub?[1,0]:superf(c.x,c.y);[c.ad,c.fr]=c.su;const v=hypot(c.vx,c.vy);if(v>185&&!(c.air>0))for(const o of SALTS)if(hypot(o.x-c.x,o.y-c.y)<46&&abs(cos(o.a-atan2(c.vy,c.vx)))>.6&&temps>(c.sal||0)){c.zh=9;c.sg=0;c.vz=min(35,v*.12);c.incl=.12;c.air=1;c.sal=temps+1.5;if(c==P.car)cop(.3,200)}salta4(c,dt);
@@ -935,8 +941,10 @@ function pas(dt){temps+=dt;pasAle(dt);if(S.vc)pujaOferta(dt);
  xocs();for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);MIS.pas(dt);if(!G.pausa){llei(dt);helicopter(dt)}encarrec(dt)}
  for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);pasGotes(dt);poblacio(dt);
  let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
- const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),b=(G.on&&!P.car?max(1.95,b0*2.6):b0*1.35)/(1+.75*min(1,v/500)),k=1-exp(-4.5*dt);
- cam.x+=(o.x+(P.car||!G.on?(o.vx||0)*.36:0)-cam.x)*k;cam.y+=(o.y+(P.car||!G.on?(o.vy||0)*.36:0)-cam.y)*k;cam.z+=(b-cam.z)*(1-exp(-1.8*dt));cam.s*=exp(-9*dt)}
+ const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!P.car,b=peu?min(max(5.4,zPeu()),zPeu()*acosta(dt)):b0*1.35/(1+.75*min(1,v/500)),k=1-exp(-4.5*dt);
+ // A peu, la càmera s'avança cap on vas: es veu més carrer al davant que al darrere
+ {const m=peu&&!P.rob&&!(P.terra>0)?(P.v||0)*.55:0,q=1-exp(-2.4*dt);cam.ox+=(cos(P.a)*m-cam.ox)*q;cam.oy+=(sin(P.a)*m-cam.oy)*q}
+ cam.x+=(o.x+(peu?cam.ox:(o.vx||0)*.36)-cam.x)*k;cam.y+=(o.y+(peu?cam.oy:(o.vy||0)*.36)-cam.y)*k;cam.z+=(b-cam.z)*(1-exp(-1.8*dt));cam.s*=exp(-9*dt)}
 
 /* ========== 16. Dibuix de cada fotograma ========== */
 const ALT=900,HALO=(()=>{const c=llenc(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.45,'#ffffff90');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,128,128);return c})(),FAR=(()=>{const c=llenc(200,140),g=c.getContext('2d'),r=g.createRadialGradient(0,70,6,0,70,195);r.addColorStop(0,'#fff');r.addColorStop(.6,'#ffffff70');r.addColorStop(1,'#fff0');g.fillStyle=r;g.beginPath();g.moveTo(0,58);g.lineTo(200,4);g.lineTo(200,136);g.lineTo(0,82);g.fill();return c})(),NIT=llenc(1,1);
