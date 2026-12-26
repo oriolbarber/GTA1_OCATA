@@ -5,7 +5,7 @@ const Mon3D=(cv,K)=>{
 'use strict';
 const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
 const PI=Math.PI,{min,max,abs,sin,cos,hypot,atan2,floor,ceil,round,random,sqrt}=Math,lim=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,suau=(a,b,x)=>{x=lim((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const{llavor,llenc,dinsPol,cerca,traca,punt,NODES,ARES,CALM}=K,ALT=900,ZM=400;
+const{llavor,llenc,dinsPol,cerca,traca,punt,NODES,ARES,CALM}=K,ALT=1500,ZM=400;
 const HEX=new Map(),rgb=h=>{let c=HEX.get(h);if(!c){const n=parseInt(h.slice(1,7),16);c=[n>>16,n>>8&255,n&255];HEX.set(h,c)}return c},fosc=(c,f)=>c.map(v=>lim(v*f,0,255)),mescla=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 // Capes de la textura: façanes, teulades i fulles. A partir de 200, materials sense textura
 const C={arrebossat:0,finestra:1,balco:2,modern:3,antic:4,nau:5,porta:6,botiga:7,garatge:8,teula:9,rajola:10,grava:11,xapa:12,fulla:13,palma:14,agulla:15,tanca:16,solar:17,barana:18,vidriera:19};
@@ -44,7 +44,7 @@ const TERRES={
  formigo:pat((x,y,i)=>{const j=x%128<2||y%128<2?.8:1;return br(mx([150,146,137],[172,166,154],S2[i]),(.92+.16*S3[i])*j)}),
  balast:pat((x,y,i)=>br(mx([112,102,88],[150,138,120],S3[i]),.7+.6*S4[i])),
  // Panot: rajola quadrada amb quatre pastilles
- panot:pat((x,y,i)=>{const u=x%16,v=y%16,p=u<1||v<1?.8:(u%8<1||v%8<1)?.93:1,t=((x>>4)*7+(y>>4)*13)%11/11;return br(mx([176,166,150],[196,187,170],t*.5+S1[i]*.5),p*(.95+.1*S3[i]))}),
+ panot:pat((x,y,i)=>{const u=x%16,v=y%16,p=u<1||v<1?.8:(u%8<1||v%8<1)?.93:1,t=((x>>4)*7+(y>>4)*13)%11/11;return br(mx([186,188,190],[206,207,206],t*.5+S1[i]*.5),p*(.97+.06*S3[i]))}),
  llosa:pat((x,y,i)=>{const w=32,f=y>>5,u=(x+(f%2)*16)%w,v=y%w,j=u<1.5||v<1.5?.78:1,t=((((x+(f%2)*16)>>5)*5+f*11)%7)/7;return br(mx([205,186,156],[222,204,176],t),j*(.93+.14*S4[i]))}),
  llamborda:pat((x,y,i)=>{const f=y>>3,u=(x+(f%2)*8)%16,v=y%8,j=u<1||v<1?.68:1,t=((((x+(f%2)*8)>>4)*5+f*3)%9)/9;return br(mx([130,120,108],[160,148,132],t),j*(.88+.24*S4[i]))}),
  vinya:pat((x,y,i)=>{const v=abs(y%64-20+S4[i]*8-4),c=abs(x%28-14);return v<11&&c<12.5?br(mx([74,104,38],[112,142,58],S4[i]),v>6?.72:1.05):br(mx([168,138,92],[190,160,112],S1[i]),(v<20?.8:1)*(.88+.24*S3[i]))}),
@@ -168,10 +168,17 @@ let nivell=1;creaOmbra(2048);
 const banyMida=(w,h)=>{if(LLB&&LLB.w==w&&LLB.h==h)return;if(LLB){gl.deleteTexture(LLB.t);gl.deleteFramebuffer(LLB.f)}const t=tex2(w,h,null),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);LLB={t,f,w,h}};
 /* ========== 4. Terra: trossos pintats una vegada i guardats com a textura ========== */
 const TR=256,TROS=new Map(),pint=llenc(512,512),gp=pint.getContext('2d');let PXT=512;
-const{ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TUN,ILLA,RAM,IE,IA,IP,IF,xoc,caixa,tram,quadres}=K;
+const{ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TUN,ILLA,RAM,IGR,IE,IA,IP,IF,xoc,caixa,tram,quadres}=K;
 const LOTS=new Map(LLOCS.map(l=>[l,traca([l.lot],1)])),CEDIF=new Map(),camiE=e=>{let c=CEDIF.get(e);if(!c)CEDIF.set(e,c=traca([e.pts],1));return c},azar=(a,b=0)=>{const s=sin(a*127.1+b*311.7)*43758.5453;return s-floor(s)};
 const MZ={i:'formigo',j:'llosa',s:'sorra',b:'bosc',m:'sec',p:'gespa',c:'conreu',v:'vinya'};
 const VORA_MAR=new Set();for(const p of K.TERRA)p.forEach((a,i)=>{const b=p[(i+1)%p.length],n=ceil(hypot(b[0]-a[0],b[1]-a[1])/80)+1;for(let k=0;k<=n;k++){const x=lerp(a[0],b[0],k/n),y=lerp(a[1],b[1],k/n);for(const dx of[-170,0,170])for(const dy of[-170,0,170])VORA_MAR.add(floor((x+dx)/TR)+floor((y+dy)/TR)*200)}});
+function graons(g,z,F,L,P){
+ const n=z.gr.length;L(z.cami,'#3a332955',4.5);F(z.cami,'#cdbfa4');
+ for(let i=0;i<n-1;i++){const[a,b]=z.gr[i],[c,d]=z.gr[i+1],m=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)],pas=hypot((a[0]+b[0]-c[0]-d[0])/2,(a[1]+b[1]-c[1]-d[1])/2);
+  const tira=(t0,t1,col)=>{g.fillStyle=col;g.beginPath();for(const p of[m(a,c,t0),m(b,d,t0),m(b,d,t1),m(a,c,t1)])g.lineTo(...p);g.fill()};
+  // de baix a dalt: la vora clara del graó, la petjada i l'ombra al peu del següent
+  if(i%2)tira(0,1,'#ffffff1c');const o=min(.42,1.7/pas),l=min(.3,1.1/pas);tira(1-o*1.7,1,'#4a3f3030');tira(1-o,1,'#4a3f30a8');tira(0,l,'#fff6e2')}
+ for(const s of[0,1]){g.beginPath();for(const q of z.gr)g.lineTo(...q[s]);g.strokeStyle='#8a7c66';g.lineWidth=2.2;g.stroke();g.strokeStyle='#e9dfca';g.lineWidth=1.1;g.stroke()}}
 function pintaTerra(g,v){
  const vis=(b,m=0)=>xoc(b,v,m),L=(p,c,w,d,cap)=>{g.strokeStyle=c;g.lineWidth=w;if(cap)g.lineCap=cap;g.setLineDash(d||[]);g.stroke(p);g.setLineDash([])},P=k=>pa(g,k),F=(p,c)=>{g.fillStyle=c;g.fill(p)};g.lineJoin='round';g.lineCap='round';
  g.clearRect(v.x-4,v.y-4,TR+8,TR+8);
@@ -189,15 +196,17 @@ function pintaTerra(g,v){
  for(const p of PISTES)if(vis(p.bb,300))pista(g,p,v,L,F,P);
  const me=ARES.filter(e=>!e.tun&&vis(e.bb));
  // Voreres, vorada, rigola i calçada
- const rl=CALCA.length>0,vo=rl?VORAC.filter(p=>vis(p.bb)):[];if(rl){for(const p of VORER)if(vis(p.bb,6))L(p.cami,'#8f8675',4);for(const p of VORER)if(vis(p.bb,4))F(p.cami,P('panot'))}
- else{for(const e of me)L(e.cami,'#4a443a55',e.hw*2+36);for(const e of me)L(e.cami,'#8f8675',e.hw*2+29);for(const e of me)L(e.cami,P('panot'),e.hw*2+25)}
  for(const l of LLOCS)if(vis(l.bb,20)){const c=LOTS.get(l);F(c,P(l.k=='casa'||l.k=='garatge'?'llosa':'formigo'));L(c,'#0002',8)}
- if(rl){for(const p of vo)L(p.cami,'#6f685b',7.5);for(const p of vo)L(p.cami,'#d9d1c0',5.5);for(const p of CALCA)if(vis(p.bb,4))F(p.cami,P('asfalt'));for(const p of vo)L(p.cami,'#25272b66',3);for(const p of vo)L(p.cami,'#25272b22',10)}
+ const rl=CALCA.length>0,vo=rl?VORAC.filter(p=>vis(p.bb)):[];if(rl){for(const p of VORER)if(vis(p.bb,6))L(p.cami,'#6d675c',4);for(const p of VORER)if(vis(p.bb,4))F(p.cami,P('panot'))}
+ else{for(const e of me)L(e.cami,'#4a443a55',e.hw*2+36);for(const e of me)L(e.cami,'#8f8675',e.hw*2+29);for(const e of me)L(e.cami,P('panot'),e.hw*2+25)}
+ if(rl){for(const p of vo)L(p.cami,'#7b7365',7.5);for(const p of vo)L(p.cami,'#fbf7ec',6.5);for(const p of CALCA)if(vis(p.bb,4))F(p.cami,P('asfalt'));for(const p of vo)L(p.cami,'#25272b66',3);for(const p of vo)L(p.cami,'#25272b22',10)}
  else{for(const e of me)L(e.cami,'#6f685b',e.hw*2+7);for(const e of me)L(e.cami,'#d9d1c0',e.hw*2+5);for(const e of me)L(e.cami,'#3a3b3e',e.hw*2+.5)}
- for(const e of me)if(e.cl=='s')L(e.cami,P('asfalt2'),e.hw*2-1);for(const e of me)if(e.cl=='l')L(e.cami,P('llamborda'),e.hw*2-1);const mc=me.filter(e=>e.cl!='s'&&e.cl!='l');
+ for(const e of me)if(e.cl=='s')L(e.cami,P('asfalt2'),e.hw*2-1);if(me.some(e=>e.cl=='l')){g.save();if(rl){const c=new Path2D();for(const p of CALCA)if(vis(p.bb,4))c.addPath(p.cami);g.clip(c)}for(const e of me)if(e.cl=='l')L(e.cami,P('llamborda'),e.hw*2+6);if(rl)for(const p of vo)L(p.cami,'#25272b44',5);g.restore()}const mc=me.filter(e=>e.cl!='s'&&e.cl!='l');
  if(!rl){for(const e of mc)L(e.cami,'#37393d',e.hw*2-1);for(const e of mc)L(e.cami,P('asfalt'),e.hw*2-7)}g.lineCap='butt';for(const e of mc)if(e.L>e.hw*4){const c=tram(e,e.hw,e.L-e.hw);L(c,'#ffffff09',e.hw*1.25);L(c,'#00000012',e.hw*.35)}g.lineCap='round';
  // Illes de les rotondes: vorada, gespa i, a les grosses, cercles de pedra
  for(const q of ILLA)if(xoc({x:q.x-q.r-9,y:q.y-q.r-9,w:2*q.r+18,h:2*q.r+18},v)){const D=(r,c)=>{g.fillStyle=c;g.beginPath();g.arc(q.x,q.y,r,0,7);g.fill()};D(q.r+6,'#25272b55');D(q.r+3,'#6f685b');D(q.r+2,'#d9d1c0');D(q.r-3,P(q.r<24?'panot':'gespa'));if(q.r>=56){D(q.r*.72,'#e4dcc8');D(q.r*.6,'#9aa39a');D(q.r*.46,'#e4dcc8');D(q.r*.32,'#8fb0ab');D(q.r*.16,'#efe9da')}else if(q.r>30){D(q.r*.45,'#b0543f');D(q.r*.32,P('gespa'))}}
+ // Escales: cada graó amb la seva cantonada clara i l'ombra del davant, i un ampit de pedra a cada costat
+ cerca(IGR,{x:v.x-4,y:v.y-4,w:TR+8,h:TR+8},z=>graons(g,z,F,L,P));
  // Boques dels túnels: PORT i fletxa pintats a terra
  for(const T of TUN)for(const s of[0,1]){const e=T.e,q=punt(e,s?e.L:0),k=s?-1:1,x=q.x-q.dx*k*46,y=q.y-q.dy*k*46;if(!xoc({x:x-60,y:y-60,w:120,h:120},v))continue;if(!s){g.save();g.translate(x-q.dy*-17,y+q.dx*-17);g.rotate(atan2(q.dy,q.dx)+PI/2);g.fillStyle='#ebe7dcd8';g.font='800 15px Arial';g.textAlign='center';g.textBaseline='middle';g.scale(.85,1.7);g.fillText('PORT',0,0);g.restore()}}
  for(const p of PISTES)if(vis(caixa(p.acc,80)))L(p.ac,P(p.k=='cros'?'terra':'asfalt'),116);
@@ -249,12 +258,12 @@ function edifMalla(M,e){const H=altE(e),r=llavor(e.ll+7),par=fosc(rgb(e.par),.9+
    if(carrer&&n>1&&(estil==C.balco||estil==C.antic)&&n<8)for(let k=1;k<n;k++){const z=g0+(H-g0)*(k-1)/(n-1);M.capsa(cx+nx*3.6,cy+ny*3.6,z,w*.62,7.2,8.5,an,[255,255,255],C.barana,0,1,fosc(par,.8))}}}
  // Teulada
  const teu=e.tj!=null?!!e.tj:K.TEULES.includes(e.sos);
- if(e.teula){const Q=encongeix(P,-4.5),k=p=>{const i=P.indexOf(p);return i<0?null:Q[i]},am=min(...e.mur.map(m=>m.l)),dz=lim(am*.26,9,30),c=fosc(rgb(e.sos),1.05+r()*.2),z0=H-1;
+ if(e.teula){const Q=encongeix(P,-2.5),k=p=>{const i=P.indexOf(p);return i<0?null:Q[i]},am=min(...e.mur.map(m=>m.l)),dz=lim(am*.26,9,30),c=fosc(rgb(e.sos),1.05+r()*.2),z0=H-1;
   for(const[,...q]of e.cares){const p=q.map((o,i)=>i<2?[...k(o),z0]:[...o,z0+dz]),N=nrm(p[0],p[1],p[2]),d=[p[1][0]-p[0][0],p[1][1]-p[0][1]],L=hypot(...d)||1,u=o=>{const t=((o[0]-p[0][0])*d[0]+(o[1]-p[0][1])*d[1])/L;return[t/31,-hypot(o[0]-p[0][0]-d[0]/L*t,o[1]-p[0][1]-d[1]/L*t,o[2]-p[0][2])/31]};q.length>3?M.q(p,N,p.map(u),c,C.teula,255):M.t(p,N,p.map(u),c,C.teula,255);M.q([p[0],p[1],[p[1][0],p[1][1],z0-3],[p[0][0],p[0][1],z0-3]],[N[0],N[1],0],null,fosc(c,.62))}
   const[a,b]=e.car,L=hypot(b[0]-a[0],b[1]-a[1]);if(L>4)M.capsa((a[0]+b[0])/2,(a[1]+b[1])/2,z0+dz-1.6,L+3,5,3,atan2(b[1]-a[1],b[0]-a[0]),fosc(c,.9),MAT,0,.6);
   if(r()<.75){const t=.2+r()*.6,w=(r()<.5?-1:1)*am*.16,x=lerp(a[0],b[0],t)-ax[1]*w,y=lerp(a[1],b[1],t)+ax[0]*w;M.capsa(x,y,z0+dz*.5,9,7,dz*.5+13,ra,fosc(par,.95),C.arrebossat,255);M.capsa(x,y,z0+dz+13,11,9,2.5,ra,fosc(c,.8))}
   if(r()<.3){const f=e.cares[0].slice(1),q=(s,t)=>{const A=[lerp(f[0][0],f[1][0],s),lerp(f[0][1],f[1][1],s)],B=[lerp(f[3][0],f[2][0],s),lerp(f[3][1],f[2][1],s)];return[lerp(A[0],B[0],t),lerp(A[1],B[1],t),z0+dz*t+1.6]},p=[q(.3,.25),q(.62,.25),q(.62,.75),q(.3,.75)];M.q(p,nrm(p[0],p[1],p[2]),[[0,0],[2,0],[2,1],[0,1]],[255,255,255],C.solar)}return}
- if(teu&&!e.gran&&!e.rotul){let d=0,Q=null;const A=encongeix(P,-4);for(const t of[60,46,36,28,20,14,9]){const q=encongeix(P,t);if(valid(P,q)&&q.every(o=>dinsPol(P,o[0],o[1]))){d=t;Q=q;break}}if(Q){const dz=min(30,d*.52),c=fosc(rgb(e.sos),1.05+r()*.2),z0=H-1;P.forEach((_,i)=>{const j=(i+1)%P.length,p=[[...A[i],z0],[...A[j],z0],[...Q[j],z0+dz],[...Q[i],z0+dz]],N=nrm(p[0],p[1],p[2]),dd=[p[1][0]-p[0][0],p[1][1]-p[0][1]],L=hypot(...dd)||1,u=o=>{const t=((o[0]-p[0][0])*dd[0]+(o[1]-p[0][1])*dd[1])/L;return[t/31,-hypot(o[0]-p[0][0]-dd[0]/L*t,o[1]-p[0][1]-dd[1]/L*t,o[2]-p[0][2])/31]};M.q(p,N,p.map(u),c,C.teula,255);M.q([p[0],p[1],[p[1][0],p[1][1],z0-3],[p[0][0],p[0][1],z0-3]],[N[0],N[1],0],null,fosc(c,.62))});
+ if(teu&&!e.gran&&!e.rotul){let d=0,Q=null;const A=encongeix(P,-2.5);for(const t of[60,46,36,28,20,14,9]){const q=encongeix(P,t);if(valid(P,q)&&q.every(o=>dinsPol(P,o[0],o[1]))){d=t;Q=q;break}}if(Q){const dz=min(30,d*.52),c=fosc(rgb(e.sos),1.05+r()*.2),z0=H-1;P.forEach((_,i)=>{const j=(i+1)%P.length,p=[[...A[i],z0],[...A[j],z0],[...Q[j],z0+dz],[...Q[i],z0+dz]],N=nrm(p[0],p[1],p[2]),dd=[p[1][0]-p[0][0],p[1][1]-p[0][1]],L=hypot(...dd)||1,u=o=>{const t=((o[0]-p[0][0])*dd[0]+(o[1]-p[0][1])*dd[1])/L;return[t/31,-hypot(o[0]-p[0][0]-dd[0]/L*t,o[1]-p[0][1]-dd[1]/L*t,o[2]-p[0][2])/31]};M.q(p,N,p.map(u),c,C.teula,255);M.q([p[0],p[1],[p[1][0],p[1][1],z0-3],[p[0][0],p[0][1],z0-3]],[N[0],N[1],0],null,fosc(c,.62))});
    for(const t of talla(Q))M.t(t.map(i=>[...Q[i],z0+dz]),[0,0,1],t.map(i=>uvT(Q[i],31)),fosc(c,.97),C.teula,255);const x=Q[0];M.capsa(lerp(x[0],e.cx,.3),lerp(x[1],e.cy,.3),z0+dz-3,10,8,15,ra,fosc(par,.95),C.arrebossat,255);return}}
  const I=encongeix(P,3.4),ok=valid(P,I),Zp=e.gran?4:7,bl=mescla(par,[255,250,240],.45),c=e.gran?fosc(rgb(e.sos),1.12):mescla(rgb(e.sos),[205,190,170],r()*.55),la=e.gran?C.xapa:e.rotul?C.grava:r()<.62?C.rajola:C.grava;
  for(const t of talla(P))M.t(t.map(i=>[...P[i],H]),[0,0,1],t.map(i=>uvT(P[i],e.gran?110:62)),c,la,255);

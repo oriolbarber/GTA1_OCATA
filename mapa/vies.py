@@ -10,7 +10,8 @@ def joc(g):
     def f(a):
         lo,la=_tr.transform(a[:,0],a[:,1]);return np.stack([(lo-LON)*K*E,(LAT-la)*111320*E],1)
     return shapely.transform(g,f)
-MIN={'p':44,'t':38,'r':36,'l':30,'s':28};MINO={'p':40,'t':32,'r':29,'l':27,'s':26};MAX={'p':80,'t':64,'r':56,'l':44,'s':44}
+# mínims perquè hi passi un cotxe de mida real (uns 16 d'ample): els carrers estrets ho són de debò, i així hi caben les voreres
+MIN={'p':42,'t':30,'r':23,'l':20,'s':20};MINO={'p':36,'t':25,'r':19,'l':18,'s':18};MAX={'p':80,'t':64,'r':56,'l':44,'s':44}
 def calcada(ed,dins,cares):
     """ed: trams {g,cl,o}. Torna la calçada del plànol, i recol·loca cada tram al mig de la seva calçada, amb la seva amplada"""
     F,B=cares;T=STRtree(F);A=shapely.area(F)
@@ -45,7 +46,7 @@ def ample(ed,nus):
         lr=e['lr'].copy();lr[(lr.sum(1)>(200 if e['cl']=='p' else 140))]=np.nan;k=slice(1,-1) if len(lr)>4 else slice(None);w=lr[k].sum(1)/2
         w=w[~np.isnan(w)] if not e['par'] else w[:0];mn=(MINO if e['o'] else MIN)[e['cl']]
         e['real']=float(np.median(w)) if len(w)>=max(1,.35*len(lr[k])) else None
-        base=e['real'] if e['real'] else {'p':44 if e['par'] else 52,'t':40,'r':34,'l':30,'s':28}[e['cl']]
+        base=e['real'] if e['real'] else {'p':44 if e['par'] else 52,'t':34,'r':22 if e['o'] else 27,'l':24,'s':22}[e['cl']]
         e['hw']=int(round(min(MAX[e['cl']],max(mn,base))))
         d=(lr[:,0]-lr[:,1])/2;d[abs(d)>30]=np.nan
         if e['real'] is None:d[:]=np.nan
@@ -74,3 +75,15 @@ def ample(ed,nus):
             P[i]+=mou[e['A']]*a+mou[e['B']]*b+base[i]*w if L>=180 else (mou[e['A']]*a+mou[e['B']]*b)*(1-w)+base[i]*w
         P[0]=np.array(nus[e['A']])+mou[e['A']];P[-1]=np.array(nus[e['B']])+mou[e['B']];e['g']=LineString(P).simplify(2.5)
     return [tuple(np.array(p)+m) for p,m in zip(nus,mou)]
+
+def fites(ed,obst):
+    """distància de l'eix de cada carrer a la façana o el mur de cada banda (mediana), per deixar-hi lloc per a la vorera"""
+    T=STRtree(obst)
+    for e in ed:
+        L=e['g'].length;o=[]
+        for s in np.arange(L*.15,max(L*.85,L*.15+1),24):
+            p=e['g'].interpolate(s);q=e['g'].interpolate(min(L,s+2));a=math.atan2(q.y-p.y,q.x-p.x);r=[]
+            for sd in(1,-1):
+                l=LineString([p,(p.x-math.sin(a)*sd*70,p.y+math.cos(a)*sd*70)]);r.append(min((d for k in T.query(l,predicate='intersects') for d in [p.distance(l.intersection(obst[k]))] if d>.5*e['hw']),default=np.nan))
+            if np.isfinite(r).all():o.append(sum(r)/2)
+        e['fac']=float(np.median(o)) if len(o)*24>.35*L*.7 else None

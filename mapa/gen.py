@@ -101,8 +101,34 @@ AMBIT=unary_union(shapely.simplify(shapely.buffer(CASES_[::3],420),30)).buffer(-
 CALC0=vies.calcada(ed,AMBIT,(CARES,ESED));NL=vies.ample(ed,NL)
 import tunels
 ed,NL,TUN,RAM=tunels.fes(ed,NL,X,'Carrer Sant Felip');ILLA=tunels.rotondes(ed);print('rotondes',len(ILLA))
+# Façanes i murs de parcel·la: la calçada no hi arriba mai, sempre hi ha d'haver vorera
+_e=vies.joc(KR['ed']);_e=_e[shapely.length(_e)>3];_v=vies.joc(np.concatenate([KR['G'][k] for k in'pe']))
+MURP_=_e[np.unique(STRtree(_v).query(shapely.line_interpolate_point(_e,.5,normalized=True),predicate='dwithin',distance=.4)[0])]
+# les vorades no compten: tenen calçada o una cara estreta (la vorera) a totes dues bandes
+_ar=shapely.area(CARES);_pu=CARES[~ESED&(_ar<2e6)&(2*_ar/np.maximum(shapely.length(CARES),1)<42)];_tp=STRtree(_pu);prepare(CALC0)
+def publ(d):
+    c0,c1=(shapely.get_coordinates(shapely.line_interpolate_point(MURP_,f,normalized=True)) for f in(.4,.6));u=c1-c0;u/=np.maximum(np.hypot(*u.T),1e-6)[:,None];p=shapely.points((c0+c1)/2+np.stack([-u[:,1],u[:,0]],1)*d)
+    o=shapely.contains(CALC0,p);o[_tp.query(p,predicate='within')[0]]=1;return o
+MURP_=MURP_[~(publ(1.5)&publ(-1.5))]
+OBS=np.concatenate([CASES_,shapely.buffer(MURP_,1)]);VMIN=13;vies.fites([e for e in ed if not e.get('tun')],OBS);nest=0
+for e in ed:
+    if e['cl']!='p' and not e.get('rot') and e.get('fac') and e['fac']-VMIN<e['hw']:e['hw']=max((vies.MINO if e['o'] else vies.MIN)[e['cl']]-1,int(e['fac']-VMIN));nest+=1
+print('carrers estrets amb la calçada ajustada a les voreres',nest)
 TMX=lambda e:min(110,max(e['hw']*1.45,e['hw']+16))
-CALC=unary_union([CALC0.intersection(e['g'].buffer(TMX(e))) for e in ed if e['real'] or e['par']]+[e['g'].buffer(e['hw']) for e in ed]).buffer(6).buffer(-6).difference(unary_union([Point(x,y).buffer(r) for x,y,r in ILLA]))
+_ct=STRtree(OBS);_cc=[];lluny_=lambda j,e:j[shapely.distance(OBS[j],e['g'])>.65*e['hw']] # els murets de les mitjanes no compten
+for e in ed: # la calçada del plànol, retirada de les façanes i els murs l'amplada d'una vorera
+    if e['real'] or e['par']:
+        q=CALC0.intersection(e['g'].buffer(TMX(e)))
+        if e['cl']!='p' and not e.get('rot'):
+            j=lluny_(_ct.query(q,predicate='dwithin',distance=VMIN),e)
+            if len(j):q=q.difference(shapely.union_all(shapely.buffer(OBS[j],VMIN,quad_segs=2)))
+        _cc.append(q)
+def corr(e): # pas garantit per al trànsit: tota l'amplada, i on una casa s'hi acosta massa, només el que cal per passar
+    g=e['g'].buffer(e['hw'])
+    if e['cl']=='p' or e.get('rot') or e.get('tun'):return g
+    j=lluny_(_ct.query(g,predicate='dwithin',distance=11),e);m=e['g'].buffer(min(e['hw'],14 if e['o'] or e['hw']<22 else 19))
+    return g.difference(shapely.union_all(shapely.buffer(OBS[j],11,quad_segs=2))).union(m) if len(j) else g
+CALC=unary_union(_cc+[corr(e) for e in ed]).buffer(6).buffer(-6).difference(unary_union([Point(x,y).buffer(r) for x,y,r in ILLA]))
 print('carrers amb amplada real',sum(e['real'] is not None for e in ed),'de',len(ed))
 # ---------- Mar i terra
 land=unary_union([G(r).buffer(0) for r in R('land') if r['class'] in('land','peninsula','islet') and G(r).intersects(BX)]).intersection(BX)
@@ -231,7 +257,44 @@ prepare(CALC);prepare(AMBIT);enC=shapely.contains(CALC,PR);dinsA=shapely.contain
 segm=lambda g:np.array([LineString(c[i:i+9]) for q in parts(g,'Polygon') for l in [q.exterior,*q.interiors] for c in [list(l.coords)] for i in range(0,len(c)-1,8)])
 prop=np.zeros(len(CARES),bool);ip_=np.flatnonzero(dinsA&~ESED&(ARC<2e6));prop[ip_[STRtree(segm(CALC)).query(CARES[ip_],predicate='dwithin',distance=3)[0]]]=1
 VF=dinsA&~ESED&~enC&prop&(GR<42)&(ARC>60)
-VOR=unary_union([shapely.union_all(CARES[VF],grid_size=.1)]+[e['g'].buffer(e['hw']+(7 if e['real'] else 12)) for e in ed if e['cl']!='s']).buffer(3).buffer(-3)
+# A cada costat de cada carrer hi ha vorera: la del plànol i, on no la dibuixa o és massa prima, una franja fins a la façana o el mur
+_m=OBS[len(CASES_):];_m=_m[np.setdiff1d(np.arange(len(_m)),STRtree(shapely.buffer(CASES_,2)).query(_m,predicate='within')[0])];_o=np.concatenate([_m,[q for q,_ in out]]);_ot=STRtree(_o);FR=[]
+_no=unary_union([e['g'].buffer(e['hw']+20) for e in ed if e['cl']=='p' or e['cl']=='s'])
+for q in CT_:
+    f=q.buffer(18).difference(CALC);j=_ot.query(f,predicate='intersects')
+    if len(j):f=f.difference(shapely.union_all(shapely.buffer(_o[j],.5,quad_segs=1)))
+    FR+=[p for p in parts(f,'Polygon') if p.area>40 and p.distance(q)<1]
+_no=_no.difference(unary_union([e['g'].buffer(e['hw']+20) for e in ed if e['cl'] in'rtl']))
+FR=[p for f in menys(FR,np.array(parts(_no,'Polygon'))) for p in parts(f,'Polygon')]
+VOR=unary_union([shapely.union_all(CARES[VF],grid_size=.1)]+FR+[e['g'].buffer(e['hw']+7) for e in ed if e['cl']=='p']).buffer(2).buffer(-2)
+import escales
+ESC=[];_cor=unary_union([e['g'].buffer(max(9,e['hw']-3)) for e in ed]);prepare(_cor);_nb=unary_union([q for q,_ in out]);prepare(_nb)
+def posa(q): # q: extrems de cada graó, en unitats del joc
+    f=escales.forma(q)
+    if f.is_empty or f.area<120 or not land.contains(f.centroid) or f.intersects(cz) or f.intersection(_nb).area>.35*f.area:return
+    if f.intersects(_cor): # només els graons que queden fora de la calçada
+        b=[];c=[]
+        for g in q:
+            if _cor.intersects(LineString(g)):
+                if len(c)>len(b):b=c
+                c=[]
+            else:c.append(g)
+        b=max(b,c,key=len)
+        if len(b)<3:return
+        q=np.array(b);f=escales.forma(q)
+    ESC.append((q,f))
+for q,_ in escales.grups(CP[0]):posa(shapely.get_coordinates(vies.joc(shapely.linestrings(q))).reshape(-1,2,2))
+_n=len(ESC);_t=STRtree([f for _,f in ESC])
+for r in seg: # les d'OpenStreetMap que el plànol no dibuixa graó a graó
+    if r['class']!='steps' or not G(r).intersects(BX):continue
+    g=G(r)
+    if g.length<14 or any(ESC[j][1].buffer(12).intersection(g).length>.25*g.length for j in _t.query(g,predicate='dwithin',distance=12)):continue
+    q=[]
+    for s in np.arange(1,g.length,4.5):
+        p=g.interpolate(s);u=g.interpolate(min(g.length,s+3));v=g.interpolate(max(0,s-3));a=math.atan2(u.y-v.y,u.x-v.x);q.append(((p.x-math.sin(a)*10,p.y+math.cos(a)*10),(p.x+math.sin(a)*10,p.y-math.cos(a)*10)))
+    if len(q)>2:posa(np.array(q))
+_fp=unary_union(foot+ped);ESPU=[f.distance(_fp)<14 for _,f in ESC] # les que són de pas
+print('escales',len(ESC),'d’OpenStreetMap',len(ESC)-_n,'de pas',sum(ESPU),'graons',sum(len(q) for q,_ in ESC))
 VT_=np.array([q for p in menys(rajoles(VOR),CT_) for q in parts(p,'Polygon') if q.area>20]);VOR=clean(unary_union(VT_),150).simplify(2);VT_=rajoles(VOR);print('voreres',len(parts(VOR,'Polygon')))
 PF=dinsA&~ESED&~enC&~VF&(ARC<2.2e6)
 pati=clean(unary_union([shapely.union_all(CARES[PF],grid_size=.1).buffer(1.5),pati.difference(AMBIT)]),3000).simplify(3)
@@ -288,8 +351,12 @@ for r in R('water'):
         if g.geom_type=='Point':g=A.rotate(box(g.x-22,g.y-12,g.x+22,g.y+12),random.random()*180)
         if g.geom_type=='Polygon' and not g.intersects(cut) and not g.intersects(nob) and g.area>300:pools.append(g.simplify(3))
 # ---------- Arbres: els del plànol, un per un; fora del poble, les capçades del LiDAR. Cada un amb la seva alçada
-ENT=[Polygon(l['lot']).buffer(26) for l in LL.values()]+[a.buffer(8) for a in ACCES] # entrades dels llocs, sense arbres ni fanals al mig
-noa=unary_union(ENT+[mb,rb,cz,nob.buffer(4),unary_union(pools)]+used+[a.buffer(70) for a in acc]);prepare(noa);tr=[];CA=CALC.buffer(3);prepare(CA);CAv=CALC.buffer(7).boundary;prepare(land)
+ENT=[f.buffer(5) for _,f in ESC]+[Polygon(l['lot']).buffer(26) for l in LL.values()]+[a.buffer(8) for a in ACCES] # entrades dels llocs, sense arbres ni fanals al mig
+_pas=[] # per on passen les rodes no hi pot haver cap arbre
+for e in ed:
+    if e['cl']=='s' or e.get('tun'):continue
+    c=0 if e['o'] else max(e['hw']/2-1,min(8.5,e['hw']-7.5));q=e['g'].buffer(c+15);_pas.append(q.difference(e['g'].buffer(c-15)) if c>18 else q)
+noa=unary_union(_pas+ENT+[mb,rb,cz,nob.buffer(4),unary_union(pools)]+used+[a.buffer(70) for a in acc]);prepare(noa);tr=[];CA=CALC.buffer(3);prepare(CA);CAv=CALC.buffer(7).boundary;prepare(land)
 tg={}
 def arb(x,y,d,p=0,h=6):
     q=Point(x,y)
@@ -334,13 +401,14 @@ print('arbres',len(tr),'zones',len(AR),'piscines',len(pools))
 occ=unary_union([shapely.union_all(shapely.buffer(shapely.points([(x,y) for x,y,*_ in tr]),7))]+ENT+[nob,mb.buffer(4),rb.buffer(4)]+used+[a.buffer(66) for a in acc]);prepare(occ);PK=[];RB=[e['g'].buffer(e['hw']-2) for e in ed];RT=STRtree(RB);occ=unary_union([occ,land.boundary.buffer(22)]+[l.buffer(20) for l in RAM]+[Point(x,y).buffer(r+8) for x,y,r in ILLA]);prepare(occ)
 for i,e in enumerate(ed):
     if e['cl'] not in('r','t','l') or e.get('rot') or e['n'].startswith(('Accés al Port','Passatge de Baixada')):continue
-    L=e['g'].length;s=95;inn=(e['o'] and e['cl']!='t' and e['hw']>=28) or e['hw']>=52
+    L=e['g'].length;s=95;inn=(e['o'] and e['cl']!='t' and e['hw']>=22) or e['hw']>=32
+    if not inn:continue # sense lloc a la calçada no s'hi aparca: la vorera és per a la gent
     while s<L-95:
         s+=66
         if random.random()<.52 or s>L-90:continue
         p=e['g'].interpolate(s-24);q=e['g'].interpolate(s+24);a=math.atan2(q.y-p.y,q.x-p.x);p=e['g'].interpolate(s)
         for sd in((1,) if inn else (1,-1)):
-            d=max(e['hw']-14,20) if inn else e['hw']+15;x,y=p.x-math.sin(a)*sd*d,p.y+math.cos(a)*sd*d;b=a if sd>0 else a+math.pi
+            d=e['hw']-14;x,y=p.x-math.sin(a)*sd*d,p.y+math.cos(a)*sd*d;b=a if sd>0 else a+math.pi
             r=A.rotate(box(x-34,y-14,x+34,y+14),math.degrees(a),origin=(x,y))
             if occ.intersects(r) or any(RB[j].intersects(r) for j in RT.query(r) if j!=i):continue
             PK.append((round(x),round(y),round(b*100)%628));break
@@ -414,7 +482,7 @@ def tanques():
     t=unary_union(t).difference(lliure)
     for z in ZONES_COTXE:
         c=list(zip(z['p'][::2],z['p'][1::2]));g=(LineString(c) if len(c)>1 else Point(c[0])).buffer(z['w']/2) if z.get('w') else Polygon(c).buffer(0);t=t.difference(g) if z['s']=='oberta' else t.union(g)
-    t=t.difference(fix).intersection(land.buffer(-20)).difference(unary_union([f.buffer(13) for f in foot]))
+    t=t.difference(fix).intersection(land.buffer(-20)).difference(unary_union([f.buffer(13) for f in foot]+[f.buffer(8) for (_,f),k in zip(ESC,ESPU) if k]))
     t=t.buffer(-9).buffer(9,join_style=2).simplify(5).difference(fix.buffer(-6))
     o=[]
     for p in parts(t,'Polygon'):
@@ -427,7 +495,7 @@ TANCA=tanques();
 EDG=vies.joc(KR['ed']);EDG=EDG[shapely.length(EDG)>3];_a,_c=EDG,shapely.line_interpolate_point(EDG,.5,normalized=True)
 _f=np.zeros(len(EDG),bool);_j=vies.joc(np.concatenate([KR['G'][k] for k in'pe']))
 _f[STRtree(_j).query(_c,predicate='dwithin',distance=.4)[0]]=1
-NB=nob.buffer(5);prepare(NB);PRV=shapely.union_all(CARES[PF],grid_size=.1).buffer(2);prepare(PRV);nou=unary_union([unary_union(used),cz,CALC]);prepare(nou)
+NB=nob.buffer(5);prepare(NB);PRV=shapely.union_all(CARES[PF],grid_size=.1).buffer(2);prepare(PRV);nou=unary_union([unary_union(used),cz,CALC]+[f.buffer(-1.5) for _,f in ESC]);prepare(nou)
 k_=_f&~shapely.contains(NB,_c)&shapely.intersects(PRV,_c)&shapely.contains(AMBIT,_c)&~shapely.intersects(nou,_c)
 from shapely.ops import linemerge as lm_
 MU=[l.simplify(4) for l in parts(lm_([l for l in EDG[k_]]),'LineString') if l.length>36];print('murs',len(MU),'metres',round(sum(l.length for l in MU)/8))
@@ -484,6 +552,7 @@ D=dict(W=W,H=H,noms=names,nus=[[round(x),round(y)] for x,y in NL],
  llocs={k:dict(z=[round(v) for v in l['z']],lot=fl(l['lot']),ed=fl(orient(Polygon(l['ed']),1).exterior.coords),c=l['n']) for k,l in LL.items()},
  circ={k:dict(ang=p['ang'],cx=p['cx'],cy=p['cy'],x=p['x'],y=p['y'],q=fl(p['q'].exterior.coords),acc=fl(a.coords,False)) for (k,p),a in zip(place.items(),acc)},
  zcotxe=ZONES_COTXE,tanca=[[fl(p.exterior.coords)]+[fl(i.coords) for i in p.interiors] for p in TANCA],
+ esc=[fl((q*4).reshape(-1,2),False) for q,_ in ESC],
  fites=[[n,*[round(v) for v in X(lo,la)]] for n,lo,la in[('Ajuntament',2.31913,41.47916),('Estació del Masnou',2.31085,41.47705),('Estació d’Ocata',2.31966,41.47885),('Port esportiu',2.3126,41.4757),('Església de Sant Pere',2.3164,41.4792),('Parc de Vallmora',2.3153,41.485),('Platja d’Ocata',2.3225,41.4788),('Polígon la Bòbila',2.3197,41.4886),('Parc del Llac',2.3038,41.4787)]])
 s='// El Masnou. Dades © col·laboradors d’OpenStreetMap (ODbL), Overture Maps Foundation, IGN i Microsoft. Cartografia 1:1000, ortofoto i LiDAR © Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0)\nconst MASNOU='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n'
 open(sys.argv[1],'w').write(s);import gzip;print('KB',len(s)//1024,'comprimit',len(gzip.compress(s.encode()))//1024)
