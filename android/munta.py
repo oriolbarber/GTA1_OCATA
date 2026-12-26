@@ -13,7 +13,7 @@ AQUI = Path(__file__).resolve().parent
 JOC = AQUI.parent
 OBRA = Path(tempfile.gettempdir()) / 'joc-cotxes-obra'
 CLAU_DIR = Path(os.environ.get('CLAU_DIR', '/mnt/project-files/clau-app'))
-FITXERS = ['index.html', 'mapa.js', 'relleu.js', 'cotxes.js', 'taller3d.js', 'persones.js', 'mon3d.js', 'missions.js', 'top10.js']
+FITXERS = ['index.html', 'mapa.js', 'relleu.js', 'cotxes.js', 'taller3d.js', 'persones.js', 'mon3d.js', 'missions.js', 'motors.js', 'top10.js']
 V = '14-robolectric-10818077'
 API = f'https://repo1.maven.org/maven2/org/robolectric/android-all/{V}/android-all-{V}.jar'
 
@@ -31,6 +31,8 @@ def main():
     # 1. El joc
     f = {n: (JOC / n).read_text() for n in FITXERS}
     # Fora els comentaris de línia sencera: parlen de decisions del projecte, no del joc
+    falten = set(re.findall(r'<script src="([^"]+)"', h)) - set(FITXERS)
+    assert not falten, f'falten a FITXERS: {falten}'
     f['index.html'] = re.sub(r'(?m)^\s*//.*\n', '', f['index.html'])
     for n, s in f.items():
         (joc / n).write_text(s)

@@ -4,7 +4,7 @@
    Desat a S.rq: {id: codi de la partida, ini: inicials, mes: millor puntuació, env: última puntuació que ha arribat al rànquing}. */
 const Top10=(()=>{
 'use strict';
-const ADRECA='';
+const ADRECA='https://script.google.com/macros/s/AKfycbxtY44UVEK7NsRMH5xmcoYmsBJIsi7cRH9dRCV43EKWpcCt9GdsJumywigt7q8LzTXI/exec';
 const WEB='https://oriolbarber.github.io/GTA1_OCATA/',CLAU='gto1.top10',CADA=3e5; // CADA: mil·lisegons entre enviaments mentre es juga
 // Lletra de màquina recreativa, de 5 × 7 punts: cinc columnes per caràcter, en hexadecimal
 const LL={0:'3e5149453e',1:'00427f4000',2:'4261514946',3:'2141454b31',4:'1814127f10',5:'2745454539',6:'3c4a494930',7:'0171090503',8:'3649494936',9:'064949291e',

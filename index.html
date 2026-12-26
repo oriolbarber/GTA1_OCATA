@@ -258,6 +258,7 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
 <script src="mapa.js" onload="carrega(0.5)"></script>
 <script src="relleu.js" onload="carrega(0.58)"></script>
 <script src="cotxes.js" onload="carrega(0.62)"></script>
+<script src="motors.js" onload="carrega(0.63)"></script>
 <script src="taller3d.js" onload="carrega(0.7)"></script>
 <script src="persones.js" onload="carrega(0.74)"></script>
 <script src="mon3d.js" onload="carrega(0.82)"></script>
@@ -604,12 +605,14 @@ const vistaR=()=>hypot(W,H)/2/cam.z*(typeof MON!='undefined'&&MON?.REL.inc?1.4:1
 let AC,mot,sir,soroll,mestre;
 function iniciaSo(){if(AC){AC.resume?.();return}try{AC=new(window.AudioContext||webkitAudioContext)();mestre=AC.createGain();mestre.gain.value=CFG.so?.5:0;mestre.connect(AC.destination);
  const osc=(t,f,q)=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=t;o.frequency.value=f;l.type='lowpass';l.frequency.value=q;g.gain.value=0;o.connect(l);l.connect(g);g.connect(mestre);o.start();return{o,g,l}};
- mot=osc('sawtooth',50,420);sir=osc('triangle',700,2200);const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;soroll=b;
- const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=3;g.gain.value=0;n.connect(f);f.connect(g);g.connect(mestre);n.start();mot.pat=g}catch{AC=null}}
+ sir=osc('triangle',700,2200);const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;soroll=b;
+ const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=3;g.gain.value=0;n.connect(f);f.connect(g);g.connect(mestre);n.start();mot={pat:g,M:Motors(AC,mestre,soroll),t:0}}catch{AC=null}}
 const cop=(v,f=500)=>{if(!AC||!CFG.so)return;const s=AC.createBufferSource(),g=AC.createGain(),l=AC.createBiquadFilter();s.buffer=soroll;l.type='lowpass';l.frequency.value=f;g.gain.setValueAtTime(min(.9,v),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.28);s.connect(l);l.connect(g);g.connect(mestre);s.start(0,random()*.5,.3)};
 const nota=(...fs)=>{if(!AC||!CFG.so)return;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(mestre);o.start(t);o.stop(t+.17)})};
 function actualitzaSo(viu){if(!AC)return;const t=AC.currentTime,c=viu&&P.car,s=(p,v)=>p.setTargetAtTime(v,t,.06);
- s(mot.g.gain,c&&c.hp>0?.16+.08*abs(c.thr):0);if(c){const v=abs(velF(c)),m=v/150%1*.6+v/c.m.max;s(mot.o.frequency,46+m*85);s(mot.l.frequency,300+m*700)}
+ // Motors (motors.js): el que es condueix i els dos que passen més a prop
+ const o=P.car||P,l=c?[{c,vol:.34,jo:1}]:[];if(viu)for(const q of cotxes.filter(q=>q!=c&&!q.quiet&&q.hp>0&&mateix(q,o)&&dist(q,o)<420).map(q=>[dist(q,o),q]).sort((a,b)=>a[0]-b[0]).slice(0,c?2:3))l.push({c:q[1],vol:(c?.1:.2)*(1-q[0]/420)**1.6,pan:(q[1].x-o.x)/260});
+ mot.M.pas(l,clamp(t-mot.t,0,.1));mot.t=t;
  s(mot.pat.gain,c?clamp((abs(c.lat||0)-70)/500,0,.22):0);
  const d=viu&&G.est?min(9e9,...cotxes.filter(c=>c.cop&&c.cac).map(c=>dist(c,P))):9e9;const e=viu?min(9e9,...AMBS.map(c=>dist(c,P))):9e9,m=min(d,e);s(sir.g.gain,m<1100?.16*(1-m/1100):0);sir.o.frequency.value=e<d?(temps%1.5<.75?440:585):temps%1.1<.55?640:860}
 
