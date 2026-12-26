@@ -274,7 +274,7 @@ const PREUCASA=400000,VENDA={ara:.8,fi:1.2,temps:1200},TOPALL=60000;
 // Tallers, amb noms inventats. Quart camp, què hi fan al joc: p pinta, m matrícula, t tuning, r repara, v compra cotxes
 const TALLERS=[["t1","Rodes Maresme","RODES MARESME",'tr'],["t2","Planxa i Pintura Llevant","PLANXA I PINTURA LLEVANT",'pr'],["t3","Motors del Turó","MOTORS DEL TURÓ",'mtr'],["t4","Elèctrica Garbí","ELÈCTRICA GARBÍ",'tr'],["t5","Reparacions Xaloc","REPARACIONS XALOC",'pr'],["t6","Taller Tres Pistons","TALLER TRES PISTONS",'pmr'],["t7","Taller petit","TALLER PETIT",'rmv']].filter(t=>MASNOU.llocs[t[0]]);
 // Benzineres, amb noms inventats, al costat de la carretera. Omplir-lo tot costa 40 € si no es diu una altra cosa a AJUSTOS
-const BENZINERES=[["b1","Benzina Blava","BENZINA BLAVA",'#1f4e9c'],["b2","Petrolis Ponent","PETROLIS PONENT",'#d9641e'],["b3","Benzina Verda","BENZINA VERDA",'#2d7a3a'],["b4","Oli i Gas","OLI I GAS",'#8c2f39']],RESERVA=15,CONSUM=.42,PES=600; // PES: força dels pendents
+const BENZINERES=[["b1","Benzina Blava","BENZINA BLAVA",'#1f4e9c'],["b2","Petrolis Ponent","PETROLIS PONENT",'#d9641e'],["b3","Benzina Verda","BENZINA VERDA",'#2d7a3a'],["b4","Oli i Gas","OLI I GAS",'#8c2f39']],RESERVA=15,CONSUM=.42,PES=800; // PES: força dels pendents
 // Preus propis d'un lloc, amb el mateix format que l'editor de llocs. Només hi va el que canvia del general.
 // taller: serv i preus {p,m: euros per vegada; t: primera millora de motor; r: arreglar del 0 al 100 % un cotxe corrent; v: % del valor del cotxe que en paguen}. ferralla: preus {v}. benz: preu del dipòsit ple. casa i garatge: preu, llocs, obrador, desc
 /* var: extreu.js de l'editor ho llegeix des de fora */var GENERAL={p:600,m:400,t:1800,r:1800,v:50},AJUSTOS={t7:{preus:{r:800}}};
@@ -333,9 +333,16 @@ const circulable=e=>e.cl!='s'&&!e.fora;
 // Relleu real (relleu.js): alçades en metres, a cada carrer i en una graella per a la resta. Es fa amb mapa/relleu.py. Sense aquest fitxer, tot és pla
 const suma=a=>{let s=0;return a.map(v=>(s+=v)/10)},RLL=typeof RELLEU=='undefined'?null:RELLEU,ALTG=RLL&&suma(RLL.g),ALTC=RLL&&RLL.are.length==ARES.length?RLL.are.map(suma):null;
 const alcada=(x,y)=>{if(!RLL)return 0;const n=RLL.nx,u=clamp(x/RLL.pas,0,n-1.001),v=clamp(y/RLL.pas,0,RLL.ny-1.001),i=floor(u),j=floor(v),f=u-i,g=v-j,k=j*n+i;return(ALTG[k]*(1-f)+ALTG[k+1]*f)*(1-g)+(ALTG[k+n]*(1-f)+ALTG[k+n+1]*f)*g};
+// Alçada del carrer més proper, en metres; null si no n'hi ha cap a prop. Als encreuaments és contínua
+const altVia=(x,y)=>{const v=viaProp(x,y,91);if(!v)return alcada(x,y);const h=ALTC[v.e.i],n=h.length-1,u=clamp(v.t/v.e.L*n,0,n-.001),i=floor(u);return h[i]+(h[i+1]-h[i])*(u-i)};
+// Salts als canvis de nivell: quan el carrer fa llom (deixa de pujar o comença a baixar) i es va prou de pressa, el cotxe s'enlaira
+function canviNivell(c,v){if(!ALTC||c.air>0||temps<(c.sal||0)||v<140){c.llom=0;return}if((c.nl=(c.nl||0)+1)%2)return;const s=viaProp(c.x,c.y,90);if(!s||s.d>s.e.hw+12||PISTES.some(p=>dinsPol(p.q,c.x,c.y))){c.llom=0;return}
+ const x=c.vx/v*100,y=c.vy/v*100,h=altVia(c.x,c.y),l=(2*h-altVia(c.x-x,c.y-y)-altVia(c.x+x,c.y+y))/12.5,a=c.llom||0;c.llom=l;
+ if(a<.025||l>=a)return;const vz=min(80,2.6*v*min(a,.18));if(vz<14)return; // al punt més alt del llom
+ c.air=c.air0=clamp(vz/65,.4,1);c.airh=clamp(vz*vz/100,14,42);c.sal=temps+c.air+.5;c.llom=0;if(c==P.car)cop(.2,320)}
 // Pendent cap a la direcció a: .1 puja un 10 %, -.1 el baixa. 8 unitats són un metre. Els circuits són plans
 function pendent(x,y,a){if(!RLL||PISTES.some(p=>dinsPol(p.q,x,y)))return 0;const cx=cos(a),cy=sin(a);let p;
- const v=ALTC&&viaProp(x,y,90);if(v&&v.d<v.e.hw+20){const h=ALTC[v.e.i],n=h.length-1,l=v.e.L/n,i=clamp(floor(v.t/l),0,n-1),q=punt(v.e,v.t);p=(h[i+1]-h[i])/max(3,l/8)*(q.dx*cx+q.dy*cy)}
+ const v=ALTC&&viaProp(x,y,90);if(v&&v.d<v.e.hw+20)p=(altVia(x+cx*60,y+cy*60)-altVia(x-cx*60,y-cy*60))/15;
  else p=(alcada(x+cx*80,y+cy*80)-alcada(x-cx*80,y-cy*80))/20;
  return clamp(p,-.18,.18)}
 {const v=new Set(),mou=n=>{const o=new Set([n]),l=[n];while(l.length)for(const s of NODES[l.pop()].ad)if(s.e.cl!='s'&&!o.has(s.n)){o.add(s.n);l.push(s.n)}return o};let m=new Set();NODES.forEach((_,i)=>{if(v.has(i))return;const o=mou(i);o.forEach(n=>v.add(n));if(o.size>m.size)m=o});for(const e of ARES)if(!m.has(e.a))e.fora=1}
@@ -532,12 +539,12 @@ function pasCotxe(c,dt){
  const f=[cos(c.a),sin(c.a)];let vf=c.vx*f[0]+c.vy*f[1],vl=-c.vx*f[1]+c.vy*f[0];
  const viu=c.hp>0,R=c.motor||c.tun?REND(c):c.m,mx=R.max*(c.lim||1)*(c.ben<=0&&c==P.car&&!G.cursa?.2:1),ac=R.acc;let th=viu&&!(c.air>0)?c.thr:0;
  if(th>0)vf+=(vf<0?650:ac*max(0,1-vf/mx))*th*dt;else if(th<0)vf+=vf>8?-620*-th*dt:vf>-130?-230*-th*dt:0;
- vf*=exp(-(th?.12:.75)*dt);if(c.ma)vf*=exp(-1.3*dt);if(c.quiet)vf*=exp(-5*dt);
+ vf*=exp(-(c.air>0?.05:th?.12:.75)*dt);if(c.ma)vf*=exp(-1.3*dt);if(c.quiet)vf*=exp(-5*dt);
  if(c.fr&&!(c.air>0))vf*=exp(-c.fr*dt);
  // Pendents: costa amunt corre menys i costa avall més, però sempre pot pujar. Sense gas, el cotxe parat no es mou, i el que rodola avall ho fa a poc a poc
  if(RLL&&!c.quiet){if((c.pt=(c.pt??floor(random()*8))+1)%8==1||c.pdo==null)c.pdo=pendent(c.x,c.y,c.a);c.pd=(c.pd||0)+(c.pdo-(c.pd||0))*min(1,6*dt);
-  if(!(c.air>0)){if(th)vf-=clamp(PES*c.pd,-150,th>0?.45*ac*th:150)*dt;else if(c==P.car&&abs(vf)>15)vf-=clamp(PES*c.pd,-45,45)*dt}}
- const vola=c.air>0;if(vola)c.air-=dt;else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
+  if(!(c.air>0)){if(th)vf-=clamp(PES*c.pd,-110,th>0?.45*ac*th:150)*dt;else if(c==P.car&&abs(vf)>15)vf-=clamp(PES*c.pd,-45,45)*dt}}
+ const vola=c.air>0;if(vola){c.air-=dt;c.av*=exp(-3*dt);if(c.air<=0&&c.air0>.3){const k=c.airh||26;for(const s of[-1,1])fums.push({x:c.x-f[0]*c.o-f[1]*s*c.r,y:c.y-f[1]*c.o+f[0]*s*c.r,t:.5});if(c==P.car){cop(.15+k/60,170);if(!calm)cam.s=max(cam.s,min(7,1+k/4))}}}else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
  const d=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1);if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);
  c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
  for(const o of[-c.o,0,c.o]){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topa(c.x+rx,c.y+ry,c.r),h1=topaTanca(c.x+rx,c.y+ry,c.r),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
@@ -789,7 +796,7 @@ function poblacio(dt,ini){if((tp-=dt)>0&&!ini)return;tp=.25;const f=P.car||cam,R
 let atraccio=null;
 function pas(dt){temps+=dt;if(S.vc)pujaOferta(dt);
  if(G.on){if(P.car){condueix(P.car);diposit(P.car,dt);P.x=P.car.x;P.y=P.car.y;P.a=P.car.a}else pasPersona(dt);if(G.cursa)pasCursa(dt)}
- for(const c of cotxes){c.ad=1;c.fr=0;if(c==P.car||c.rival||c.cac){if((c.sf=(c.sf||0)+1)%4==1)c.su=superf(c.x,c.y);[c.ad,c.fr]=c.su;const v=hypot(c.vx,c.vy);if(v>185&&!(c.air>0))for(const o of SALTS)if(hypot(o.x-c.x,o.y-c.y)<46&&abs(cos(o.a-atan2(c.vy,c.vx)))>.6&&temps>(c.sal||0)){c.air=c.air0=.25+v/850;c.sal=temps+1;if(c==P.car)cop(.4,200)}
+ for(const c of cotxes){c.ad=1;c.fr=0;if(c==P.car||c.rival||c.cac){if((c.sf=(c.sf||0)+1)%4==1)c.su=superf(c.x,c.y);[c.ad,c.fr]=c.su;const v=hypot(c.vx,c.vy);if(v>185&&!(c.air>0))for(const o of SALTS)if(hypot(o.x-c.x,o.y-c.y)<46&&abs(cos(o.a-atan2(c.vy,c.vx)))>.6&&temps>(c.sal||0)){c.air=c.air0=.25+v/850;c.airh=26;c.sal=temps+1;if(c==P.car)cop(.4,200)}canviNivell(c,v);
    if(c.fr>.06&&v>120&&random()<.25)fums.push({x:c.x-cos(c.a)*c.o,y:c.y-sin(c.a)*c.o,t:.5,p:1})}
   if(c==P.car);else if(c.quiet)c.thr=c.st=0;else if(c.rival&&G.cursa){if(G.cursa.t<0)c.thr=0;else{const{pts,d}=G.cursa,dif=avanc(c,pts)-avanc(P.car,pts),vb=c.vb*(dif>400?.9:dif<-400?1.12:1);segueixPista(c,d,vb,dt)}}
   else if(c.cop&&G.est&&c.cac)policia(c,dt);else if(c.fase)ambulancia(c,dt);else transit(c,dt);
@@ -1118,8 +1125,8 @@ function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa
  m.insertAdjacentHTML('beforeend','<p>La partida es desa sola en aquest dispositiu.</p>')},true)}
 $('#bmenu').onclick=obreMenu;
 function aplica(){const d=document.documentElement;d.dataset.tema=CFG.tema;d.dataset.mida=CFG.mida;d.dataset.botons=CFG.botons;if(mestre)mestre.gain.value=CFG.so?.5:0;
- // Relleu real i càmera inclinada (radians), o la vista plana des de dalt
- const v=RLL&&CFG.vista!='dalt';MON?.vista(v?1:0,v?.5:0)}
+ // Relleu el doble de marcat que el real, perquè es noti des de dalt, i càmera inclinada (radians), o la vista plana des de dalt
+ const v=RLL&&CFG.vista!='dalt';MON?.vista(v?2:0,v?.56:0)}
 
 /* ========== 20. Controls ========== */
 const tactil=v=>document.body.classList.toggle('tactil',v);tactil(matchMedia('(pointer:coarse)').matches);

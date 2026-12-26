@@ -348,7 +348,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  // Hora: sol alt de dia, llum daurada cap al tard, lluna de nit
  const n=K.nit(),cru=CFG.hora=='dia'?-3:CFG.hora=='nit'?1:sin((temps/420+.06)*2*PI)*-2.4-.5,dau=suau(-1.5,-.05,cru)*(1-suau(.35,.8,n)),fn=suau(.25,.85,n),mm=(a,b,c)=>a.map((q,i)=>lerp(lerp(q,b[i],dau),c[i],fn));
  const kz=lerp(lerp(.60,1.05,dau),.75,fn),sl=nrmL([-.55*kz/.6,-.42*kz/.6,1]),sol=mm([1.62,1.43,1.12],[1.75,1.0,.46],[.06,.10,.20]),cel=mm([.25,.33,.47],[.27,.27,.42],[.034,.055,.125]),ter=mm([.22,.19,.16],[.24,.16,.13],[.02,.024,.05]);
- const o=P.car||P,uJ=G.on?[o.x,o.y,o==P?0:4,nivell>0?1:0]:[1e7,1e7,0,nivell>0?1:0];
+ const o=P.car||P,uJ=G.on?[o.x,o.y,o==P?0:4+(o.air>0?sin(o.air/o.air0*PI)*(o.airh||26):0),nivell>0?1:0]:[1e7,1e7,0,nivell>0?1:0];
  // Ombres: finestra que es mou a salts d'un píxel perquè no tremolin
  const mg=90,ew=ceil((v.w+2*mg)/64)*64,eh=ceil((v.h+2*mg)/64)*64,qx=ew/OM.n,qy=eh/OM.n,omr=[round((v.x+v.w/2-20)/qx)*qx,round((v.y+v.h/2-15)/qy)*qy,1/ew,1/eh];
  const U=p=>{gl.useProgram(p.p);const u=(k,f,...a)=>p[k]&&gl[f](p[k],...a);u('uC','uniform4f',cx,cy,2*cam.z/W,-2*cam.z/H);u('uZ','uniform2f',...ZA);u('uPan','uniform4f',cw,ch,n,CALM?20:temps);u('uSol','uniform3f',...sl);u('uSolC','uniform3f',...sol);u('uCel','uniform3f',...cel);u('uTer','uniform3f',...ter);u('uOmR','uniform4f',...omr);u('uJ','uniform4f',...uJ);u('uRel','uniform3f',hc,REL.k,K.graella?K.graella.pas:1);u('uInc','uniform2f',si,co);
@@ -366,10 +366,10 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  K.autopista((x,y,a,t,col)=>{const q={x,y};if(!dins(q,60))return;posaCotxe({t,m:K.TIPUS[t],col},x,y,0,a,1,0);if(n>.1){far(x,y,a,K.TIPUS[t],n*.7)}});
  K.vagons((x,y,a)=>{if(dins({x,y},130)){inst(PL.vago,x,y,1,a,1,1,1);if(n>.1)pt(B2,x,y,0,130,.25*n,.23*n,.18*n,0,a,55)}});
  function far(x,y,a,m,k){const L=m.L/2,c=cos(a),s=sin(a);for(const e of[-1,1])pt(B2,x+c*(L-4)-s*e*m.W*.3,y+s*(L-4)+c*e*m.W*.3,0,270,.46*k,.42*k,.33*k,0,a+e*.05,74,1);for(const e of[-1,1]){pt(B3,x+c*(L-1)-s*e*m.W*.32,y+s*(L-1)+c*e*m.W*.32,8,13,.6*k,.55*k,.42*k);pt(B3,x-c*L-s*e*m.W*.32,y-s*L+c*e*m.W*.32,8,9,.6*k,.06*k,.04*k)}}
- for(const c of cotxes)if(dins(c,300)){const al=c.air>0?sin(c.air/c.air0*PI):0,a=c.a,C0=cos(a),S0=sin(a),vf=c.vx*C0+c.vy*S0,fre=!c.quiet&&c.thr<0&&vf>8?1:0;if(n>.05&&!c.quiet)far(c.x,c.y,a,c.m,n);if(!dins(c,70))continue;posaCotxe(c,c.x,c.y,al*26,a,1+al*.1,fre);
+ for(const c of cotxes)if(dins(c,300)){const al=c.air>0?sin(c.air/c.air0*PI):0,a=c.a,C0=cos(a),S0=sin(a),vf=c.vx*C0+c.vy*S0,fre=!c.quiet&&c.thr<0&&vf>8?1:0;if(n>.05&&!c.quiet)far(c.x,c.y,a,c.m,n);if(!dins(c,70))continue;posaCotxe(c,c.x,c.y,al*(c.airh||26),a,1+al*.1,fre);
   if(c.tun?.ne){const q=rgb(K.NEO[c.tun.ne]).map(x=>x/255);pt(B4,c.x,c.y,.6,c.m.L*.85,q[0]*.75,q[1]*.75,q[2]*.75,0,a,c.m.W*1.35);pt(B2,c.x,c.y,0,c.m.L*1.1,q[0]*.5,q[1]*.5,q[2]*.5,0,a,c.m.W*2)}
   if(fre)for(const e of[-1,1]){const x=c.x-C0*c.m.L/2-S0*e*c.m.W*.33,y=c.y-S0*c.m.L/2+C0*e*c.m.W*.33;pt(B3,x,y,8,13,.75,.10,.06);pt(B2,x-C0*14,y-S0*14,0,46,.30,.03,.02)}
-  if(c.cop){const p=c.cac&&(temps*5%2<1),mk=!!mallaCotxe(c),z=al*26+(mk?c.m.H||20:19.5);for(const[e,q,on]of[[-1,[255,40,28],p],[1,[40,110,255],c.cac&&!p]]){const x=c.x-3*C0-S0*e*5.5,y=c.y-3*S0+C0*e*5.5;inst(PL.llumet,x,y,z,a,4.5,7.5,2.6,fosc(q,on?1:.5));if(on){const f=q.map(k=>k/255);pt(B3,x,y,z+3,38,f[0]*.55,f[1]*.55,f[2]*.55);pt(B2,x,y,0,210,f[0]*.42,f[1]*.42,f[2]*.42)}}}
+  if(c.cop){const p=c.cac&&(temps*5%2<1),mk=!!mallaCotxe(c),z=al*(c.airh||26)+(mk?c.m.H||20:19.5);for(const[e,q,on]of[[-1,[255,40,28],p],[1,[40,110,255],c.cac&&!p]]){const x=c.x-3*C0-S0*e*5.5,y=c.y-3*S0+C0*e*5.5;inst(PL.llumet,x,y,z,a,4.5,7.5,2.6,fosc(q,on?1:.5));if(on){const f=q.map(k=>k/255);pt(B3,x,y,z+3,38,f[0]*.55,f[1]*.55,f[2]*.55);pt(B2,x,y,0,210,f[0]*.42,f[1]*.42,f[2]*.42)}}}
   if(c.amb&&(c.fase||c.pacient)){const e=CALM?0:temps*4%2<1?1:-1,x=c.x+C0*14-S0*9*e,y=c.y+S0*14+C0*9*e;pt(B3,x,y,26,42,.85,.5,.08);pt(B2,x,y,0,190,.5,.29,.05)}}
  // Persones
  PER.nou(temps);for(const g of gent)if(dins(g,30)){if(g.llit)inst(PL.llitera,g.x,g.y,0,g.a,.85,.72,1);PER.posa(g,{roba:g.roba,pell:g.pell,cab:g.cab})}
