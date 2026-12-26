@@ -381,7 +381,7 @@ const pasTunel=o=>{if(o.sub){const T=TUN[o.sub-1],s=enTun(T,o.x,o.y).s;if(s<-1||
 const mateix=(a,b)=>(a.sub||0)==(b.sub||0)||a.bo>0&&a.bo==b.bo;
 const xocTunel=(o,x,y,r)=>{const k=o.sub||o.bo;if(!k)return;const T=TUN[k-1],{s,d,q}=enTun(T,x,y);if(s<-r-4||s>T.e.L+r+4)return;const w=T.e.hw-r;let m=null;if(abs(d)>w){const g=d<0?1:-1;m={nx:-q.dy*g,ny:q.dx*g,f:abs(d)-w}}
  for(const[a,b]of T.col){const h=hypot(x-a,y-b)||.01,f=r+4-h;if(f>0&&(!m||f>m.f))m={nx:(x-a)/h,ny:(y-b)/h,f}}return m};
-const topaO=(o,x,y,r)=>{const m=xocTunel(o,x,y,r);return m===undefined?topa(x,y,r):m},topaTancaO=(o,x,y,r)=>o.sub||o.bo&&xocTunel(o,x,y,r)!==undefined?null:pitjor(topaTanca(x,y,r),topaGraons(x,y,r)),pitjor=(a,b)=>a&&(!b||a.f>b.f)?a:b;
+const topaO=(o,x,y,r)=>{const m=xocTunel(o,x,y,r);return m===undefined?topa(x,y,r):m},topaTancaO=(o,x,y,r)=>o.sub||o.bo&&xocTunel(o,x,y,r)!==undefined?null:pitjor(pitjor(topaTanca(x,y,r),topaGraons(x,y,r)),topaPol(IPL,x,y,r)),pitjor=(a,b)=>a&&(!b||a.f>b.f)?a:b;
 let SOTA=null;const viaTunel=(x,y)=>{if(!SOTA?.sub||hypot(SOTA.x-x,SOTA.y-y)>70)return null;const e=TUN[SOTA.sub-1].e,p=proj(e,x,y);return{d:p.d,e,t:p.t}};
 // Per on no camina ningú (MASNOU.nov: 1 una banda, 2 l'altra, 3 cap de les dues): banda de mar de la N-II, mig de les calçades dobles, rotondes i túnels
 if(M0.nov)for(let i=0;i<M0.nov.length;i+=2)ARES[M0.nov[i]].nov=M0.nov[i+1];
@@ -454,7 +454,13 @@ if(M0.pas)for(let i=0;i<M0.pas.length;i+=2)(ARES[M0.pas[i]].ps??=[]).push(M0.pas
 // A quins punts del carrer hi ha pas de vianants
 // Escales, amb els graons del plànol: s'hi passa a peu i aturen els cotxes. gr: extrems de cada graó, de baix a dalt; so: els dos costats i els dos caps
 const IGR=graella(),GRAONS=(M0.esc||[]).map(q=>{let gr=[];const p=dec(q);for(let i=0;i<p.length;i+=2)gr.push([p[i].map(v=>v/4),p[i+1].map(v=>v/4)]);if(alcada(...gr[0][0])>alcada(...gr.at(-1)[0]))gr.reverse();const so=[...gr.map(g=>g[0]),...gr.map(g=>g[1]).reverse()],z={gr,so,bb:caixa(so),cami:traca([so],1)};posaC(IGR,z.bb,z);return z});
-const topaGraons=(x,y,r)=>{let m=null;cerca(IGR,{x:x-r,y:y-r,w:2*r,h:2*r},z=>{const d=dinsPol(z.so,x,y);let d0=1e9,q=null;z.so.forEach((a,i)=>{const b=z.so[(i+1)%z.so.length],[e,f]=alSeg(a,b,x,y);if(e<d0){d0=e;q=[a,b,f]}});if(!d&&d0>=r)return;const[a,b,f]=q,k=d?-1:1,e=max(d0,.01),g=d?r+d0:r-d0;if(!m||g>m.f)m={nx:k*(x-lerp(a[0],b[0],f))/e,ny:k*(y-lerp(a[1],b[1],f))/e,f:g}});return m};
+const topaPol=(ix,x,y,r)=>{let m=null;cerca(ix,{x:x-r,y:y-r,w:2*r,h:2*r},z=>{const d=dinsPol(z.so,x,y);let d0=1e9,q=null;z.so.forEach((a,i)=>{const b=z.so[(i+1)%z.so.length],[e,f]=alSeg(a,b,x,y);if(e<d0){d0=e;q=[a,b,f]}});if(!d&&d0>=r)return;const[a,b,f]=q,k=d?-1:1,e=max(d0,.01),g=d?r+d0:r-d0;if(!m||g>m.f)m={nx:k*(x-lerp(a[0],b[0],f))/e,ny:k*(y-lerp(a[1],b[1],f))/e,f:g}});return m};
+const topaGraons=(x,y,r)=>topaPol(IGR,x,y,r);
+// Places fetes a mà (mapa/placa.py). q(u,v): del pla de la plaça al joc. ISO: el que no es pot trepitjar; IPL: tota la plaça, tancada als cotxes
+const ISO=graella(),IPL=graella(),PLACA=(M0.placa||[]).map(p=>{const c=cos(p.a),s=sin(p.a),q=(u,v)=>[p.x+u*c-v*s,p.y+u*s+v*c],quad=(u,v,w,h)=>[q(u,v),q(u+w,v),q(u+w,v+h),q(u,v+h)],posa=(ix,so)=>{const z={so,bb:caixa(so)};posaC(ix,z.bb,z);return z},z={...p,q,quad,...posa(IPL,quad(0,0,p.w,p.h))};z.cami=traca([z.so],1);const r=llavor(31);
+ for(const l of p.llits)posa(ISO,quad(...l));for(const[a,b,d,e]of p.murs)posa(ISO,quad(min(a,d)-2.5,min(b,e)-2.5,abs(d-a)+5,abs(e-b)+5));posa(ISO,quad(p.font[0]-6,p.font[1]-3,12,8));for(const[v,s]of p.bancs)posa(ISO,quad(s?p.w-22:17,v-8,5,16));for(const[u,v]of p.taules)posa(ISO,quad(u-3,v-3,6,6));
+ for(let i=0;i<p.arb.length;i+=2){const[x,y]=q(p.arb[i],p.arb[i+1]),a={x,y,r:13+r()*2.5,z:46+r()*9,p:0,v:0,pl:1};ARBRES.push(a);posaC(IA,{x:x-6,y:y-6,w:12,h:12},a)}
+ for(let i=0;i<p.fan.length;i+=2){const[x,y]=q(p.fan[i],p.fan[i+1]),o={x,y,bx:.01,by:0,cl:1};FANALS.push(o);posa1(IF,floor(x/Q),floor(y/Q),o)}return z});
 const passos=(e,pA,pB,a,b)=>M0.pas?e.ps||[]:[...(pA?[a]:[]),...(pB?[b]:[])];
 const ILLA=[];if(M0.illa)for(let i=0;i<M0.illa.length;i+=3){const q={x:M0.illa[i],y:M0.illa[i+1],r:M0.illa[i+2]};ILLA.push(q);if(q.r<56)arbre(q.x,q.y,1)}
 const PLACES=[];for(let i=0;i<M0.park.length;i+=3){const p={x:M0.park[i],y:M0.park[i+1],a:norm(M0.park[i+2]/100),cool:0};PLACES.push(p);
@@ -509,7 +515,7 @@ const topa=(x,y,r)=>{ // cercle contra la ciutat: retorna l'empenta més fonda
  let m=null;const prova=(nx,ny,f)=>{if(f>0&&(!m||f>m.f))m={nx,ny,f}},b={x:x-r,y:y-r,w:2*r,h:2*r};
  cerca(IE,b,e=>{if(x<e.x-r||x>e.x+e.w+r||y<e.y-r||y>e.y+e.h+r)return;let d0=1e9,q=null;for(const s of e.mur){const[d,f]=alSeg(s.a,s.b,x,y);if(d<d0){d0=d;q=[s,f]}}const[s,f]=q;if(dinsPol(e.pts,x,y))prova(s.nx,s.ny,r+d0);else if(d0<r){const px=lerp(s.a[0],s.b[0],f),py=lerp(s.a[1],s.b[1],f);d0>.01?prova((x-px)/d0,(y-py)/d0,r-d0):prova(s.nx,s.ny,r)}});
  cerca(IS,b,s=>{const[d,f]=alSeg(s.a,s.b,x,y);if(d<r+3&&d>.01)prova((x-lerp(s.a[0],s.b[0],f))/d,(y-lerp(s.a[1],s.b[1],f))/d,r+3-d)});
- cerca(IA,b,a=>{const d=hypot(x-a.x,y-a.y)||.01,R=a.pneu?10:5;prova((x-a.x)/d,(y-a.y)/d,r+R-d)});return m};
+ cerca(IA,b,a=>{const d=hypot(x-a.x,y-a.y)||.01,R=a.pneu?10:5;prova((x-a.x)/d,(y-a.y)/d,r+R-d)});const s=topaPol(ISO,x,y,r);if(s)prova(s.nx,s.ny,s.f);return m};
 const visio=(ax,ay,bx,by)=>{const n=Math.ceil(hypot(bx-ax,by-ay)/30);for(let i=1;i<n;i++){const x=lerp(ax,bx,i/n),y=lerp(ay,by,i/n);for(const e of cel(IE,x,y))if(x>e.x&&x<e.x+e.w&&y>e.y&&y<e.y+e.h&&dinsPol(e.pts,x,y))return false}return true};
 
 /* ========== 5. Dibuix del terra (per trossos) ========== */
@@ -530,7 +536,7 @@ function pintaTerra(g,v){
  for(const p of PISTES)if(vis(p.bb,300))pintaPista(g,p,v,L);
  const me=ARES.filter(e=>!e.tun&&vis(e.bb)),F=(l,c)=>{g.fillStyle=c;for(const p of l)if(vis(p.bb,4))g.fill(p.cami)};F(VORER,'#c4bcad');
  if(!M0.calc){for(const e of me)L(e.cami,'#8f887b',e.hw*2+30);for(const e of me)L(e.cami,'#c4bcad',e.hw*2+24)}for(const l of LLOCS)if(vis(l.bb,20)){g.fillStyle='#7c7a76';g.fill(traca([l.lot],1))}
- for(const p of VORAC)if(vis(p.bb))L(p.cami,'#8b8478',5);F(CALCA,'#4b4e55');for(const z of GRAONS)if(vis(z.bb)){g.fillStyle='#d8ccb4';g.fill(z.cami);g.strokeStyle='#75695a';g.lineWidth=1;g.beginPath();for(const[a,b]of z.gr){g.moveTo(...a);g.lineTo(...b)}g.stroke()}if(!M0.calc)for(const e of me)L(e.cami,'#8b8478',e.hw*2+4);for(const e of me)if(e.cl=='s')L(e.cami,'#6a6b6e',e.hw*2);for(const e of me)if(e.cl=='l')L(e.cami,'#8d8177',e.hw*2);if(!M0.calc)for(const e of me)if(e.cl!='s'&&e.cl!='l')L(e.cami,'#4b4e55',e.hw*2);
+ for(const p of VORAC)if(vis(p.bb))L(p.cami,'#8b8478',5);F(CALCA,'#4b4e55');for(const p of PLACA)if(vis(p.bb)){g.fillStyle='#e0d3bb';g.fill(p.cami);for(const l of p.llits){g.fillStyle='#5f8a48';g.fill(traca([p.quad(...l)],1))}}for(const z of GRAONS)if(vis(z.bb)){g.fillStyle='#d8ccb4';g.fill(z.cami);g.strokeStyle='#75695a';g.lineWidth=1;g.beginPath();for(const[a,b]of z.gr){g.moveTo(...a);g.lineTo(...b)}g.stroke()}if(!M0.calc)for(const e of me)L(e.cami,'#8b8478',e.hw*2+4);for(const e of me)if(e.cl=='s')L(e.cami,'#6a6b6e',e.hw*2);for(const e of me)if(e.cl=='l')L(e.cami,'#8d8177',e.hw*2);if(!M0.calc)for(const e of me)if(e.cl!='s'&&e.cl!='l')L(e.cami,'#4b4e55',e.hw*2);
  for(const p of PISTES)if(vis(caixa(p.acc,80)))L(p.ac,p.k=='cros'?'#8a6539':'#5a5d64',116);
  // Marques viàries
  g.lineCap='butt';for(const e of me){if(e.cl=='s'||e.cl=='l')continue;const a=NODES[e.a],b=NODES[e.b],ma=a.ad.length>2?a.m+8:0,mb=b.ad.length>2?b.m+8:0,pa=ma&&e.L>210&&(e.i*7)%10<5,pb=mb&&e.L>210&&(e.i*3)%10<5,t0=ma+(pa?34:4),t1=e.L-mb-(pb?34:4);
@@ -995,7 +1001,7 @@ function dibuixa(){
 // mon3d.js dibuixa la ciutat amb WebGL2. Si el navegador no en té, es fa servir dibuixa(), de dalt.
 // Tot el que es vegi al món s'ha d'afegir a mon3d.js; aquí només hi ha l'accés a l'estat.
 let MON=null;const cv3=$('#joc3');
-function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{GRAONS,IGR,llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,alcada,graella:RLL&&{nx:RLL.nx,ny:RLL.ny,pas:RLL.pas,z:ALTG},NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TERRA,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,gentProp,VENDES:[...VENDES,...ENTRENA],
+function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{PLACA,GRAONS,IGR,llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,alcada,graella:RLL&&{nx:RLL.nx,ny:RLL.ny,pas:RLL.pas,z:ALTG},NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TERRA,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,gentProp,VENDES:[...VENDES,...ENTRENA],
  estat:()=>({P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fums,W,H,DPR}),sprCotxe:c=>sprCotxe(c.t,c.col,c.tun),bosses:()=>MIS.porta(),
  icona:z=>{const w=ampleZ(z,12)+3;return{w:2*w,h:30,f:g=>pintaIco(g,z,w,15,12)}},
  ruta:()=>G.on?rutaTrossos():[],TUN,ILLA,RAM:(M0.ram||[]).map(dec),
@@ -1364,7 +1370,7 @@ function volta(t){const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250)mi
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
-window.joc={GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
+window.joc={PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
 }
 </script>
 <script>

@@ -168,7 +168,7 @@ let nivell=1;creaOmbra(2048);
 const banyMida=(w,h)=>{if(LLB&&LLB.w==w&&LLB.h==h)return;if(LLB){gl.deleteTexture(LLB.t);gl.deleteFramebuffer(LLB.f)}const t=tex2(w,h,null),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);LLB={t,f,w,h}};
 /* ========== 4. Terra: trossos pintats una vegada i guardats com a textura ========== */
 const TR=256,TROS=new Map(),pint=llenc(512,512),gp=pint.getContext('2d');let PXT=512;
-const{ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TUN,ILLA,RAM,IGR,IE,IA,IP,IF,xoc,caixa,tram,quadres}=K;
+const{ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TUN,ILLA,RAM,PLACA,IGR,IE,IA,IP,IF,xoc,caixa,tram,quadres}=K;
 const LOTS=new Map(LLOCS.map(l=>[l,traca([l.lot],1)])),CEDIF=new Map(),camiE=e=>{let c=CEDIF.get(e);if(!c)CEDIF.set(e,c=traca([e.pts],1));return c},azar=(a,b=0)=>{const s=sin(a*127.1+b*311.7)*43758.5453;return s-floor(s)};
 const MZ={i:'formigo',j:'llosa',s:'sorra',b:'bosc',m:'sec',p:'gespa',c:'conreu',v:'vinya'};
 const VORA_MAR=new Set();for(const p of K.TERRA)p.forEach((a,i)=>{const b=p[(i+1)%p.length],n=ceil(hypot(b[0]-a[0],b[1]-a[1])/80)+1;for(let k=0;k<=n;k++){const x=lerp(a[0],b[0],k/n),y=lerp(a[1],b[1],k/n);for(const dx of[-170,0,170])for(const dy of[-170,0,170])VORA_MAR.add(floor((x+dx)/TR)+floor((y+dy)/TR)*200)}});
@@ -179,6 +179,18 @@ function graons(g,z,F,L,P){
   // de baix a dalt: la vora clara del graó, la petjada i l'ombra al peu del següent
   if(i%2)tira(0,1,'#ffffff1c');const o=min(.42,1.7/pas),l=min(.3,1.1/pas);tira(1-o*1.7,1,'#4a3f3030');tira(1-o,1,'#4a3f30a8');tira(0,l,'#fff6e2')}
  for(const s of[0,1]){g.beginPath();for(const q of z.gr)g.lineTo(...q[s]);g.strokeStyle='#8a7c66';g.lineWidth=2.2;g.stroke();g.strokeStyle='#e9dfca';g.lineWidth=1.1;g.stroke()}}
+// Plaça: rajola clara amb quadres rosats posats a portell, parterres amb vorada i terra
+function placa(g,p,P,dalt){
+ const W=p.w,H=p.h,R=(c,...r)=>{g.fillStyle=c;g.fillRect(...r)},M=W/9;g.save();g.translate(p.x,p.y);g.rotate(p.a);if(!dalt){R(P('panot'),-46,-6,W+98,H+6);return g.restore()}
+ {const[u,v,w,h]=p.vor;R('#25272b66',u-3,v,w+6,h+3.5);R('#7b7365',u-1,v,w+2,h+1.6);R('#fbf7ec',u-.6,v,w+1.2,h+1);R(P('panot'),u+1.6,v,w-3.2,h-1.6)}
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip();R('#e6dac3',0,0,W,H);
+ for(let j=0;j*M<H;j++)for(let i=0;i<9;i++){if(j%2==0&&i%2==(j%4?1:0))R('#d59c8a',i*M,j*M,M,M);R(azar(i+p.x,j)<.5?'#ffffff14':'#7a5a4010',i*M,j*M,M,M)}
+ R('#cf9583',18,0,4,H);R('#cf9583',W-22,0,4,H);
+ for(let u=0;u<W;u+=M/6)R('#5c4a3a20',u,0,.55,H);for(let v=0;v<H;v+=M/6)R('#5c4a3a20',0,v,W,.55);for(let u=0;u<W;u+=M)R('#5c4a3a38',u,0,.8,H);for(let v=0;v<H;v+=M)R('#5c4a3a38',0,v,W,.8);
+ g.restore();
+ for(const[u,v,w,h]of p.llits){R('#8a7c66',u-1.6,v-1.6,w+3.2,h+3.2);R('#efe6d2',u-1,v-1,w+2,h+2);R('#5a4330',u+1,v+1,w-2,h-2);for(let i=0;i<150;i++)R(i%3?'#6f8f45':'#3f2e20',u+1+azar(i,v)*(w-3),v+1+azar(u,i)*(h-3),1.5,1.5)}
+ for(let i=0;i<p.arb.length;i+=2){const u=p.arb[i],v=p.arb[i+1];R('#a99c86',u-6.5,v-6.5,13,13);R('#5a4330',u-5.4,v-5.4,10.8,10.8)}
+ g.restore()}
 function pintaTerra(g,v){
  const vis=(b,m=0)=>xoc(b,v,m),L=(p,c,w,d,cap)=>{g.strokeStyle=c;g.lineWidth=w;if(cap)g.lineCap=cap;g.setLineDash(d||[]);g.stroke(p);g.setLineDash([])},P=k=>pa(g,k),F=(p,c)=>{g.fillStyle=c;g.fill(p)};g.lineJoin='round';g.lineCap='round';
  g.clearRect(v.x-4,v.y-4,TR+8,TR+8);
@@ -195,6 +207,7 @@ function pintaTerra(g,v){
  for(const p of PISC)if(vis(p.bb)){L(p.cami,'#0002',18);L(p.cami,P('llosa'),15);L(p.cami,'#f7f3e8',6);F(p.cami,P('piscina'));g.save();g.clip(p.cami);g.save();g.translate(3,3);L(p.cami,'#06405a55',7);g.restore();g.restore()}
  for(const p of PISTES)if(vis(p.bb,300))pista(g,p,v,L,F,P);
  const me=ARES.filter(e=>!e.tun&&vis(e.bb));
+ for(const p of PLACA)if(vis(p.bb,60))placa(g,p,P);
  // Voreres, vorada, rigola i calçada
  for(const l of LLOCS)if(vis(l.bb,20)){const c=LOTS.get(l);F(c,P(l.k=='casa'||l.k=='garatge'?'llosa':'formigo'));L(c,'#0002',8)}
  const rl=CALCA.length>0,vo=rl?VORAC.filter(p=>vis(p.bb)):[];if(rl){for(const p of VORER)if(vis(p.bb,6))L(p.cami,'#6d675c',4);for(const p of VORER)if(vis(p.bb,4))F(p.cami,P('panot'))}
@@ -205,6 +218,7 @@ function pintaTerra(g,v){
  if(!rl){for(const e of mc)L(e.cami,'#37393d',e.hw*2-1);for(const e of mc)L(e.cami,P('asfalt'),e.hw*2-7)}g.lineCap='butt';for(const e of mc)if(e.L>e.hw*4){const c=tram(e,e.hw,e.L-e.hw);L(c,'#ffffff09',e.hw*1.25);L(c,'#00000012',e.hw*.35)}g.lineCap='round';
  // Illes de les rotondes: vorada, gespa i, a les grosses, cercles de pedra
  for(const q of ILLA)if(xoc({x:q.x-q.r-9,y:q.y-q.r-9,w:2*q.r+18,h:2*q.r+18},v)){const D=(r,c)=>{g.fillStyle=c;g.beginPath();g.arc(q.x,q.y,r,0,7);g.fill()};D(q.r+6,'#25272b55');D(q.r+3,'#6f685b');D(q.r+2,'#d9d1c0');D(q.r-3,P(q.r<24?'panot':'gespa'));if(q.r>=56){D(q.r*.72,'#e4dcc8');D(q.r*.6,'#9aa39a');D(q.r*.46,'#e4dcc8');D(q.r*.32,'#8fb0ab');D(q.r*.16,'#efe9da')}else if(q.r>30){D(q.r*.45,'#b0543f');D(q.r*.32,P('gespa'))}}
+ for(const p of PLACA)if(vis(p.bb,60))placa(g,p,P,1);
  // Escales: cada graó amb la seva cantonada clara i l'ombra del davant, i un ampit de pedra a cada costat
  cerca(IGR,{x:v.x-4,y:v.y-4,w:TR+8,h:TR+8},z=>graons(g,z,F,L,P));
  // Boques dels túnels: PORT i fletxa pintats a terra
@@ -288,7 +302,7 @@ for(const e of K.EDIF){if(e.rotul){ESP.push({e,k:''});continue}const c=celAt(e.c
 const segC=(a,b,t)=>{const n=max(1,ceil(hypot(b[0]-a[0],b[1]-a[1])/(K.graella?120:420)));for(let i=0;i<n;i++){const p=[lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)],q=[lerp(a[0],b[0],(i+1)/n),lerp(a[1],b[1],(i+1)/n)],c=celAt((p[0]+q[0])/2,(p[1]+q[1])/2);c.s.push([p,q,t]);eix(c,...p);eix(c,...q)}};
 if(MURP)MURP.forEach((z,i)=>{const t=azar(i,3);z.pts.forEach((a,j)=>j&&segC(z.pts[j-1],a,t))});else TANCA.forEach((z,i)=>{const t=azar(i,3);for(const r of z.p)r.forEach((a,j)=>segC(a,r[(j+1)%r.length],t))});for(const[l,t]of[[K.AUTO,2],[K.TREN,3]])for(const r of l)r.forEach((a,j)=>segC(a,r[(j+1)%r.length],t));for(const r of RAM)r.forEach((a,j)=>j&&segC(r[j-1],a,4));
 const MURS=['#d9cdb4','#c9b797','#e8dfcd','#b9a88c'].map(rgb);
-function fesCel(c){const M=new Malla(4096);for(const e of c.e){const n0=M.n;edifMalla(M,e);anivella(M,n0,e)}for(const[a,b,t]of c.s){if(t==2){mur(M,a,b,4,9,[196,200,202],LLUENT,40,0,4)}else if(t==3){mur(M,a,b,3.4,11,[150,146,138],C.arrebossat,60)}else if(t==4){mur(M,a,b,5,17,[168,162,150],C.arrebossat,60);mur(M,a,b,7,19,[196,190,178],MAT,60,0,17)}
+function fesCel(c){const M=new Malla(4096);for(const e of c.e){const n0=M.n;edifMalla(M,e);anivella(M,n0,e)}for(const[a,b,t]of c.s){if(t==2){mur(M,a,b,4,9,[196,200,202],LLUENT,40,0,4)}else if(t==3){mur(M,a,b,3.4,11,[150,146,138],C.arrebossat,60)}else if(t==5){mur(M,a,b,6,9,[246,243,236],C.arrebossat,60);mur(M,a,b,3.6,10,[176,84,58],MAT,60,0,9)}else if(t==6){mur(M,a,b,4.5,8,[84,120,52],C.tanca,34)}else if(t==4){mur(M,a,b,5,17,[168,162,150],C.arrebossat,60);mur(M,a,b,7,19,[196,190,178],MAT,60,0,17)}
   else if(t<.42)mur(M,a,b,9,15,mescla([88,122,54],[118,140,70],t*2.3),C.tanca,34);else if(t<.72){mur(M,a,b,5,9,MURS[floor(t*97)%4],C.arrebossat,60);mur(M,a,b,6,10.4,fosc(MURS[floor(t*97)%4],1.1),MAT,60,0,9)}else{mur(M,a,b,5,6.5,MURS[floor(t*97)%4],C.arrebossat,60);mur(M,a,b,6.5,14,[82,116,52],C.tanca,34,255,6.5)}}
  c.m=M.n?M.puja():{n:0}}
 
@@ -326,6 +340,21 @@ nova('llitera',M=>{M.capsa(0,0,4,40,18,4,0,[245,246,243]);M.capsa(0,0,1,42,20,3,
 const FIX=[],GFIX=new Map(),posaF=o=>{const k=floor(o.x/QM)+floor(o.y/QM)*100;(GFIX.get(k)||(GFIX.set(k,[]),GFIX.get(k))).push(o);FIX.push(o)};
 {const T=K.TERRA,mar=(x,y)=>x>30&&y>30&&x<K.WW-30&&y<K.WH-30&&!T.some(p=>dinsPol(p,x,y)),r=llavor(8);for(const p of T)for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(max(a[0],b[0])<8900||min(a[0],b[0])>14700||max(a[1],b[1])<15600)continue;const L=hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(const s of[-1,1]){const n=[-t[1]*s,t[0]*s];for(let d=22;d<L-14;d+=31){const x=a[0]+t[0]*d,y=a[1]+t[1]*d;if(!mar(x+n[0]*14,y+n[1]*14))break;if(r()<.2||![20,60,100,150].every(k=>mar(x+n[0]*k,y+n[1]*k)))continue;let prop=false;for(let k=200;k<900;k+=60)if(!mar(x+n[0]*k,y+n[1]*k)){prop=true;break}if(!prop)continue;const v=r()<.6,X=x+n[0]*(v?48:40),Y=y+n[1]*(v?48:40);if(FIX.some(o=>hypot(o.x-X,o.y-Y)<27))continue;posaF({p:v?'veler':'llanxa',x:X,y:Y,r:atan2(n[1],n[0])+(r()<.5?PI:0),s:.86+r()*.3,c:rgb(['#f6f6f2','#f6f6f2','#23446e','#8c2b26','#e9edf0','#2d5b52'][floor(r()*6)]),b:1})}}}
  for(const z of ZT)if(z.t=='s'){let q=0;for(let i=0;i<9000&&q<520;i++){const x=z.bb.x+r()*z.bb.w,y=z.bb.y+r()*z.bb.h;if(!dinsPol(z.p[0],x,y)||x>9900&&x<14900||K.viaProp(x,y,91)?.d<80||FIX.some(o=>hypot(o.x-x,o.y-y)<62))continue;q++;posaF({p:'para',x,y,r:r()*6,s:.7,c:rgb(['#d9402f','#2f7fc0','#f0b51f','#2f8f6b','#e06a9a','#f08030'][floor(r()*6)])})}}}
+
+/* ---- Mobiliari de les places ---- */
+nova('farola',M=>{const c=[44,52,50];M.tub(0,0,0,5,2.6,1.6,c,MAT,0,8);M.tub(0,0,5,32,1.1,.8,c,MAT,0,7);M.tub(0,0,37,1.2,2,2,c,MAT,0,6);M.tub(0,0,38.2,6,1.7,3.2,[255,232,176],FAR,0,6);M.tub(0,0,44.2,1,4.2,4.2,c,MAT,0,6);M.tub(0,0,45.2,3.2,3.6,.8,c,MAT,0,6);M.bola(0,0,49,.9,.9,1.2,c,MAT,0,6,4)});
+nova('banc',M=>{const f=[150,84,44];for(const y of[-6,6])M.capsa(.4,y,0,4.6,.8,4,0,[48,50,52]);for(const x of[-1,.6,2.2])M.capsa(x,0,4,1.3,15,.7,0,f);for(const z of[5.6,7.4])M.capsa(-2.2,0,z,.6,15,1.3,0,f);for(const y of[-6,6])M.capsa(-2.6,y,4,.6,.8,5,0,[48,50,52])});
+nova('taula',M=>{M.tub(0,0,0,5.6,.5,.5,[70,72,74],MAT,0,5);M.tub(0,0,5.6,.6,3.1,3.1,[226,222,212],MAT,0,12);for(let i=0;i<4;i++){const a=i*PI/2+.5,x=cos(a)*5.6,y=sin(a)*5.6;M.capsa(x,y,3.4,3,3,.6,a,[255,255,255],MAT,255);M.capsa(x+cos(a)*1.5,y+sin(a)*1.5,3.6,.5,3,4,a,[255,255,255],MAT,255);for(const s of[-1,1])M.capsa(x-sin(a)*s*1.2,y+cos(a)*s*1.2,0,2.4,.4,3.4,a,[90,92,94])}});
+nova('tendal',M=>{M.tub(0,0,0,19,.6,.5,[90,92,94],MAT,0,5);for(let i=0;i<8;i++){const a=i/8*2*PI+PI/8,b=a+PI/4,p=[[0,0,22],[cos(a)*11,sin(a)*11,17.5],[cos(b)*11,sin(b)*11,17.5]];M.t(p,nrm(...p),null,i%2?[255,255,255]:[238,236,230],MAT,255)}});
+nova('fontana',M=>{M.capsa(0,-1.2,0,13,4.4,12.5,0,[246,243,236]);M.capsa(0,-1.2,12.5,14,5.6,1.2,0,[188,92,62]);M.capsa(0,1.1,3.4,7,.5,5,0,[28,92,214]);M.tub(0,1.05,8.2,.6,3.5,3.4,[28,92,214],MAT,0,14);M.capsa(0,1.5,8.4,.7,1.2,.7,0,[196,160,70],LLUENT);M.tub(0,2.4,0,3,4.6,5,[206,198,180],MAT,0,14);M.tub(0,2.4,3,.3,3.9,3.9,[60,132,210],LLUENT,0,14)});
+nova('f_mata',M=>cartes(M,20,0,0,.4,.9,.9,.6,.5,C.fulla,[[96,130,58],[116,146,70],[82,116,50]],-.1));nova('f_flor',M=>cartes(M,10,0,0,.8,.7,.7,.3,.24,C.fulla,[[255,255,255],[240,236,240]],.3));
+for(const p of PLACA){const Q=(n,u,v,r,o)=>{const[x,y]=p.q(u,v);posaF({p:n,x,y,r:p.a+r,s:1,...o})},W=p.w,r=llavor(21);
+ for(const[a,b,c,d]of p.murs)segC(p.q(a,b),p.q(c,d),5);
+ for(const[u,v,w,h]of p.llits){const e=u<W/2,x=e?u+3:u+w-3,b=e?u+w-2.2:u+2.2;segC(p.q(x,v+2),p.q(x,v+h-2),6);
+  for(let t=v+5,i=0;t<v+h-3;t+=6.4,i++){const a=b+(e?-1:1)*(1.6+r()*1.8),k=3+r()*1.5,c=[[236,96,120],[250,206,70],[214,120,220],[255,255,255]][floor(r()*4)];Q('f_mata',a,t,r()*6,{s:k,z:5+r()*3,c:[225,240,205]});if(i%2)Q('f_flor',a,t,r()*6,{s:k,z:7+r()*2,c})}
+  for(const t of e?[v+9]:[])for(const n of['f_arbre3','arbre3'])Q(n,u+w/2,t,1,{s:13,z:24})}
+ Q('fontana',...p.font,0);for(const[v,s]of p.bancs)Q('banc',s?W-19.5:19.5,v,s?PI:0);
+ for(const[i,[u,v,t]]of p.taules.entries()){Q('taula',u,v,i,{c:t?[66,62,60]:[190,44,48]});if(t||i%2)Q('tendal',u+1,v+1,i*.4,{c:t?[58,60,66]:[244,238,222]})}}
 
 /* ========== 7. Cotxes ========== */
 const COTX=new Map(),SPT=new Map();
@@ -385,12 +414,12 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
 
  /* --- Què es veu --- */
  for(const k in PL)PL[k].k=0;B1.k=B2.k=B3.k=B4.k=0;solts=[];
- const cel1=[];let fets=0;for(let b=floor((v.y-250)/QM);b<=floor((v.y+v.h+250)/QM);b++)for(let a=floor((v.x-250)/QM);a<=floor((v.x+v.w+250)/QM);a++){const c=CEL.get(a+b*100);if(c&&c.b[2]>v.x-110&&c.b[0]<v.x+v.w+50&&c.b[3]>v.y-110&&c.b[1]<v.y+v.h+50){if(!c.m){fesCel(c);fets++}cel1.push(c.m)}for(const o of GFIX.get(a+b*100)||[])if(dins(o,90)){const q=o.b?sin(temps*.9+o.x)*.03:0;inst(PL[o.p],o.x,o.y,o.b?sin(temps*1.1+o.y)*1.1-1:0,o.r+q,o.s,o.s,o.s,o.c)}}
+ const cel1=[];let fets=0;for(let b=floor((v.y-250)/QM);b<=floor((v.y+v.h+250)/QM);b++)for(let a=floor((v.x-250)/QM);a<=floor((v.x+v.w+250)/QM);a++){const c=CEL.get(a+b*100);if(c&&c.b[2]>v.x-110&&c.b[0]<v.x+v.w+50&&c.b[3]>v.y-110&&c.b[1]<v.y+v.h+50){if(!c.m){fesCel(c);fets++}cel1.push(c.m)}for(const o of GFIX.get(a+b*100)||[])if(dins(o,90)){const q=o.b?sin(temps*.9+o.x)*.03:0;inst(PL[o.p],o.x,o.y,o.b?sin(temps*1.1+o.y)*1.1-1:0,o.r+q,o.s,o.s,o.z||o.s,o.c)}}
  for(const s of ESP)if(xoc(s.e,v,110)){const k=[s.e.z,s.e.n,s.e.sos,REL.k].join();if(s.k!=k){if(s.m){gl.deleteBuffer(s.m.vb);gl.deleteVertexArray(s.m.va)}const M=new Malla(2048);edifMalla(M,s.e);const w=s.e.rt||(s.e.rotul.length>7?290:150);M.capsa(s.e.cx,s.e.cy,altE(s.e)+3,w*.66,min(48,(s.e.rt||300)*2.3/s.e.rotul.length)*.92,3,s.e.ra,fosc(rgb(s.e.sos),.62));anivella(M,0,s.e);s.m=M.puja();s.k=k}cel1.push(s.m)}if(TUN.length)cel1.push(malB);
  cerca(IA,{x:v.x-60,y:v.y-60,w:v.w+120,h:v.h+120},a=>{if(!dins(a,60))return;if(a.pneu)return inst(PL.pneu,a.x,a.y,0,0,1,1,1);let q=a._e;if(q===undefined){const h=azar(a.x,a.y);q=a._e=a.p?3:[0,1,2][a.v]==1&&h<.25?4:a.v;a._r=h*6.283;a._c=mescla([232,240,222],[255,246,214],azar(a.y,a.x)).map(c=>c*(.86+.28*h))}
   const r=a.r*(q==4?.62:q==3?1.75:1.3),z=a.z*(q==4?1.6:q==3?1.25:1.18);inst(PL['f_arbre'+q],a.x,a.y,0,a._r,r,r,z,a._c);inst(PL['arbre'+q],a.x,a.y,0,a._r,r,r,z)});
  for(const o of PNEUS)if(dins(o,30))inst(PL.pneu,o.x,o.y,0,0,1,1,1);for(const o of SALTS)if(dins(o,120))inst(PL.salt,o.x,o.y,0,o.a,1,1,1);
- cerca(IF,{x:v.x-160,y:v.y-160,w:v.w+320,h:v.h+320},f=>{if(!dins(f,170))return;const a=atan2(f.by,f.bx),x=f.x+f.bx*.75,y=f.y+f.by*.75;inst(PL.fanal,f.x,f.y,0,a,1,1,1);if(n>.05){pt(B2,x,y,0,185,.80*n,.53*n,.23*n);pt(B3,x,y,60,15,.55*n,.42*n,.22*n)}});
+ cerca(IF,{x:v.x-160,y:v.y-160,w:v.w+320,h:v.h+320},f=>{if(!dins(f,170))return;const a=atan2(f.by,f.bx),x=f.x+f.bx*.75,y=f.y+f.by*.75;inst(f.cl?PL.farola:PL.fanal,f.x,f.y,0,a,1,1,1);if(n>.05){{const k=f.cl?.3*n:n;pt(B2,x,y,0,f.cl?120:185,.80*k,.53*k,.23*k)}pt(B3,x,y,f.cl?41:60,15,.55*n,.42*n,.22*n)}});
  // Autopista i trens
  K.autopista((x,y,a,t,col)=>{const q={x,y};if(!dins(q,60))return;posaCotxe({t,m:K.TIPUS[t],col},x,y,0,a,1,0);if(n>.1){far(x,y,a,K.TIPUS[t],n*.7)}});
  K.vagons((x,y,a)=>{if(dins({x,y},130)){inst(PL.vago,x,y,1,a,1,1,1);if(n>.1)pt(B2,x,y,0,130,.25*n,.23*n,.18*n,0,a,55)}});
