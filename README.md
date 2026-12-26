@@ -47,4 +47,4 @@ Per passar una partida d'un dispositiu a un altre: menú ⋮ > **Passa la partid
 - Mapa: © col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright), amb llicència ODbL, a través d'[Overture Maps Foundation](https://overturemaps.org). Edificis: Instituto Geográfico Nacional i Microsoft. Cartografia 1:1000, ortofoto i LiDAR: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Aquesta atribució s'ha de mantenir sempre que es distribueixi el joc.
 - Lletra: Barlow Condensed, amb llicència SIL OFL (`fonts/OFL.txt`).
 
-Els carrers són els del Masnou. Els noms dels cotxes, els tallers, les benzineres i els gimnasos són inventats.
+Els carrers són els del Masnou. Els noms dels cotxes, els tallers, les benzineres, els gimnasos i els restaurants són inventats, tret dels dels festivals i els dos locals que hi donen feina.

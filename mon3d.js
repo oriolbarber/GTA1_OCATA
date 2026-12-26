@@ -547,7 +547,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  pintaFestivals();
  for(const s of sanis)if(dins(s,30)){const f=s.c.f;PER.posa(s,{roba:'#f07a1a',pell:s.pell,cab:s.cab,mena:'sanitari',cura:s.c.fase=='cura'&&!s.v&&f&&hypot(s.x-f.x,s.y-f.y)<16,porta:s.c.fase=='torna'&&f?.llit})}
  for(const a of agents)if(!a.sub&&dins(a,30))PER.posa(a,{roba:K.COS[a.c.cos||'mun'].roba,pell:'#e5b48c',cab:'#111111',gorra:'#0a1a3c',mena:'policia',agafa:!P.car&&hypot(a.x-P.x,a.y-P.y)<30});
- if(G.on&&!P.car&&!SB)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#38201a',mena:'prota',bosses:min(2,K.bosses())});{const m=PER.puja();if(m)for(const[x,y,z]of m.p)inst(PL.bossa,x,y,z,m.a,.72,.72,.72)}
+ if(G.on&&!P.car&&!SB&&!P.rob?.dins)PER.posa(P,{roba:'#ff5a36',pell:'#e5b48c',cab:'#38201a',mena:'prota',bosses:min(2,K.bosses())});{const m=PER.puja();if(m)for(const[x,y,z]of m.p)inst(PL.bossa,x,y,z,m.a,.72,.72,.72)}
  if(n>.05){for(const z of LLOCS)if(dins(z,260)){const q=rgb(z.col).map(c=>c/255);pt(B2,z.x,z.y,0,180,(.3+q[0]*.4)*n*.6,(.27+q[1]*.4)*n*.6,(.2+q[2]*.4)*n*.6)}if(!P.car&&G.on)pt(B2,P.x,P.y,0,120,.07*n,.07*n,.085*n)}
  if(G.heli){const h=G.heli;inst(PL.heli,h.x+(cx-h.x)*0,h.y,150,h.a,1,1,1);inst(PL.pales,h.x,h.y,150,CALM?.6:temps*22,1,1,1);if(!h.fora){pt(B2,h.x,h.y,0,200,.55+.5*n,.52+.45*n,.40+.2*n);pt(B3,h.x-20,h.y-14,150,60,h.veu?.7:.1,.06,.05)}}
  // Cabines de telèfon i paquets de les missions
@@ -599,7 +599,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  /* --- Fum, halos i avisos --- */
  U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B1);gl.blendFunc(gl.ONE,gl.ONE);if(TU.f<.5)pintaLot(B3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  if(G.on){gl.disable(gl.DEPTH_TEST);U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);const e=lim(1.25/cam.z,.45,1.3),E=(t,x,y,k=1,a=0,s=1)=>Q(t.t,x,y,0,t.w*e*s,t.h*e*s,a,k);
-  for(const o of ZN){const t=o.k=='cursa'?'Cursa '+o.ll:K.PREUV(o)?'En venda':o.k=='casa'?'Casa':o.k=='taller'?'Taller':o.k=='benz'?'Benzina':o.k=='garatge'?'Garatge':o.k=='perista'?'Objectes':o.k=='feina'||o.k=='obra'?o.n:o.n.split(' ')[0],q=xapa(t,mixB(o.col)),y=o.y-o.r-16*e;E(q,o.x,y);if(o.k=='taller'){const i=K.icona(o);E({t:etiqueta('i'+o.id,i.w,i.h,g=>i.f(g)).t,w:i.w,h:i.h},o.x,y-27*e)}}
+  for(const o of ZN){const t=o.k=='cursa'?'Cursa '+o.ll:K.PREUV(o)?'En venda':o.k=='casa'?'Casa':o.k=='taller'?'Taller':o.k=='benz'?'Benzina':o.k=='garatge'?'Garatge':o.k=='perista'?'Objectes':o.k=='gust'?o.n.replace(/^(El|Cinema|Llibreria) /,''):o.k=='feina'||o.k=='obra'?o.n:o.n.split(' ')[0],q=xapa(t,mixB(o.col)),y=o.y-o.r-16*e;E(q,o.x,y);if(o.k=='taller'){const i=K.icona(o);E({t:etiqueta('i'+o.id,i.w,i.h,g=>i.f(g)).t,w:i.w,h:i.h},o.x,y-27*e)}}
   const tri=(x,y,c)=>E(punta(c),x,y-(CALM?34:35+sin(temps*5)*3)*e);
   if(CFG.dalt)for(const c of cotxes)if(c.cop&&dins(c,40)){tri(c.x,c.y,'#1f5fd0');E(xapa('P','#1f5fd0'),c.x,c.y-62*e)}
   if(!P.car&&S.enc?.t)for(const c of cotxes)if(c.t==S.enc.t&&!c.gid&&dins(c,40))tri(c.x,c.y,'#cc79a7');const cp=!P.car&&!P.rob&&K.cotxeProp();if(cp)tri(cp.x,cp.y,'#ff5a36');{const g=K.gentProp();if(g)tri(g.x,g.y,'#ffc53d')}
