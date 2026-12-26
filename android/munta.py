@@ -36,6 +36,9 @@ def main():
         (joc / n).write_text(s)
     shutil.copytree(JOC / 'fonts', joc / 'fonts')
 
+    for n in ('portada-v.jpg', 'portada-h.jpg'):
+        shutil.copy(JOC / n, joc)
+
     # 2. Codi i recursos
     memoria = Path.home() / '.cache/joc-cotxes'
     memoria.mkdir(parents=True, exist_ok=True)
@@ -56,7 +59,7 @@ def main():
     # 3. Signatura
     fora = AQUI / 'sortida'
     fora.mkdir(exist_ok=True)
-    apk = fora / 'matricula-falsa.apk'
+    apk = fora / 'gto1.apk'
     corre('zipalign', '-f', '4', OBRA / 'a.apk', OBRA / 'b.apk')
     corre('apksigner', 'sign', '--ks', CLAU_DIR / 'joc.p12', '--ks-type', 'PKCS12', '--ks-pass', f'file:{CLAU_DIR}/contrasenya.txt',
           '--min-sdk-version', '26', '--out', apk, OBRA / 'b.apk')

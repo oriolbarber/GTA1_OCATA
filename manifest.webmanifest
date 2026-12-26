@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Matrícula falsa",
-  "short_name": "Matrícula falsa",
+  "name": "GTO1 Gran Turisme Ocata",
+  "short_name": "GTO1",
   "description": "Joc de cotxes vist des de dalt, ambientat al Masnou.",
   "lang": "ca",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#1b7f95",
-  "theme_color": "#1b7f95",
+  "background_color": "#2a1358",
+  "theme_color": "#2a1358",
   "categories": ["games"],
   "icons": [
     {"src": "icones/icona-192.png", "sizes": "192x192", "type": "image/png"},

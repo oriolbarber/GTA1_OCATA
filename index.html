@@ -2,13 +2,13 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<title>Matrícula falsa</title>
-<meta name="description" content="Joc de cotxes vist des de dalt, ambientat al Masnou.">
+<title>GTO1 Gran Turisme Ocata</title>
+<meta name="description" content="GTO1 Gran Turisme Ocata: joc de cotxes vist des de dalt, ambientat al Masnou.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icona-192.png">
 <link rel="apple-touch-icon" href="icones/icona-apple.png">
-<meta name="theme-color" content="#1b7f95">
+<meta name="theme-color" content="#2a1358">
 <style>@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2)}
 @media(display-mode:fullscreen){#jugap,#jugap+br{display:none!important}}</style>
 <style>
@@ -19,7 +19,7 @@
 :root[data-tema=clar]{color-scheme:light}:root[data-tema=fosc]{color-scheme:dark}
 :root[data-mida=gran]{font-size:21px}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b7f95;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1358;overscroll-behavior:none}
 body{font:600 1rem/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--viu);outline-offset:2px}
@@ -91,11 +91,22 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
 @media(orientation:portrait) and (max-width:430px){#esq .placa{font-size:28px}:root[data-botons=gran]{--t:1.1}:root[data-botons=gran] #joy{width:136px;height:136px;left:12px}}
 #port .pri.alt{background:#fff;font-size:1.25rem;min-height:52px;margin-top:10px}
 /* --- Portada --- */
-#port{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6vh 18px 5vh;background:linear-gradient(#0b4ea2d0,#0b4ea200 45%,#11141800 60%,#111418d0);color:#fff;text-align:center}
-#port h1{margin:0;background:#fff;color:#111418;border:5px solid #111418;border-radius:16px;display:flex;overflow:hidden;font-weight:800;font-size:clamp(2.5rem,11.5vw,5.4rem);line-height:.95;transform:rotate(-2.5deg);box-shadow:0 10px 0 #11141855}
-#port h1 i{background:#0b4ea2;width:.62em;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-style:normal;font-size:.55em;padding-bottom:.25em;flex:none;width:1.3em}
-#port h1 span{padding:.12em .3em .16em}
-#port p{font-size:1.3rem;margin:0 0 14px;text-shadow:0 2px 4px #000a}
+#port{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6vh 18px 5vh;background:#2a1358;color:#fff;text-align:center}
+#port::before{content:"";position:absolute;inset:0;background:#2a1358 url(portada-v.jpg) 50% 62%/cover}
+#port::after{content:"";position:absolute;inset:0;background:linear-gradient(#1a104899,#1a104800 34%,#160c3300 66%,#160c33d9)}
+#port>*{position:relative;z-index:1}
+#port h1{margin:0;font-weight:800;width:min(88vw,46vh,560px);line-height:1}
+#port h1 svg{display:block;width:100%;filter:drop-shadow(0 8px 16px #1a104899)}
+#port h1 span{display:block;margin-top:.12em;font-size:calc(min(88vw,46vh,560px)*.118);white-space:nowrap;text-transform:uppercase;color:#fff6e4;text-shadow:0 2px 0 #1b0a3a,0 0 14px #1b0a3a}
+#port p{font-size:1.3rem;margin:0 0 12px;text-shadow:0 2px 4px #000a}
+#port>div{width:min(340px,100%)}#port .pri{width:100%}
+#carr{height:14px;border-radius:8px;background:#1b0a3ab0;border:2px solid #fff6e4;overflow:hidden;margin:0 0 8px}
+#carr i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffe45c,#ff9a3c 45%,#ff2f7e);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+#port:not(.carregant) .cr,#port.carregant .pt{display:none}
+@media(max-aspect-ratio:999/1000) and (max-height:720px){#port::before{background-position:50% 100%}#port{padding:4vh 18px 3vh}#port .pt p{display:none}#port .pri{min-height:50px}#port .pri.alt{min-height:46px}}
+@media(min-aspect-ratio:1/1){#port::before{background-image:url(portada-h.jpg);background-position:62% 60%}
+ #port::after{background:linear-gradient(90deg,#1a1048b3,#1a104800 58%)}
+ #port{align-items:flex-start;padding:6vh 5vw 5vh max(5vw,env(safe-area-inset-left))}#port h1,#port>div{--w:min(42vw,84vh,620px);width:var(--w)}#port h1 span{font-size:calc(var(--w)*.118)}#port>div{width:min(340px,42vw)}}
 .pri{background:var(--viu);color:#111418;border-radius:14px;min-height:58px;padding:8px 26px;font-size:1.5rem;font-weight:700;border:2px solid #111418}
 /* --- Plafons --- */
 #vel0{position:fixed;inset:0;background:#0b1526a0;display:grid;place-items:center;padding:12px}
@@ -155,7 +166,7 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
 #lleg{position:absolute;right:10px;bottom:90px;max-height:calc(100% - 160px);overflow-y:auto;touch-action:pan-y;background:#fff;color:#111418;border:2px solid #111418;border-radius:14px;padding:6px;width:min(340px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr;gap:2px}#lleg[hidden]{display:none}
 #lleg button{display:flex;align-items:center;gap:8px;min-height:48px;padding:2px 6px;text-align:left;font-size:1.1rem;font-weight:600;line-height:1.1;color:inherit;background:none;border-radius:9px}#lleg button:disabled{opacity:.45}#lleg svg{width:36px;height:36px;flex:none}#lleg p{position:static;grid-column:1/-1;max-width:none;width:auto;padding:4px 6px;font-size:1rem}
 #mapa>p{position:absolute;left:10px;top:10px;right:70px;margin:0;width:max-content;max-width:calc(100% - 80px)}
-@media(max-height:430px){.tac,#acc{bottom:10px}#port{padding:3vh 18px}#port h1{font-size:3.4rem}#gros{top:24%}}
+@media(max-height:430px){.tac,#acc{bottom:10px}#port .pri{min-height:48px;padding:4px 18px}#port p{font-size:1.1rem;margin-bottom:6px}#port .pri.alt{min-height:44px;margin-top:6px}#gros{top:24%}}
 @media(prefers-reduced-motion:reduce){.pag{animation:none}}
 
 /* --- Aspecte: vidre fosc, relleu i ombra suau --- */
@@ -175,14 +186,14 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
 #joy{background:radial-gradient(circle,#0d131d40 40%,#0d131dbb);border-color:#ffffff90;box-shadow:0 6px 18px #0006}#joy i{background:radial-gradient(circle at 38% 30%,#fff,#b9c4d0);box-shadow:0 5px 12px #0008}
 #acc button{background:linear-gradient(#ff8055,#f4481f);border:0;color:#14100c;box-shadow:0 1px 0 #ffffff80 inset,0 -3px 0 #0003 inset,0 7px 18px #0007}#acc button+button,#acc button.ven{background:linear-gradient(#fff,#dfe5ec)}#acc button:active,.pri:active{transform:translateY(2px)}
 .pri{background:linear-gradient(#ff8055,#f4481f);border:0;box-shadow:0 1px 0 #ffffff80 inset,0 -3px 0 #0003 inset,0 8px 20px #0005}#port .pri.alt{background:linear-gradient(#fff,#dfe5ec)}
-#port{background:radial-gradient(120% 80% at 50% 45%,#0b152600 35%,#0b1526cc),linear-gradient(#0b1526b0,#0b152600 40%,#0b152600 58%,#0b1526d8)}
-#port h1{border-width:4px;background:linear-gradient(#fff,#dce2e9);box-shadow:0 0 0 3px #ffffffa0,0 18px 40px #000a}#port h1 i{background:linear-gradient(#2b74d4,#0b4391)}
 #vel0{background:#070c16b8}.plafo{border-radius:22px;border:1px solid light-dark(#ffffff,#ffffff1f);box-shadow:0 24px 70px #000a}
 .op{border:1px solid light-dark(#0b4ea21c,#ffffff17);box-shadow:0 1px 0 light-dark(#ffffff,#ffffff12) inset}.op:not(:disabled):active{filter:brightness(.94)}
 #menu{box-shadow:-20px 0 60px #0008}.pag header{background:linear-gradient(#1f66c4,#0b4391)}.seg button[aria-pressed=true]{background:linear-gradient(#1f66c4,#0b4391)}
 #bll,#lleg{border:0;box-shadow:0 0 0 2px #10151d,0 8px 24px #0006}
 @media(prefers-reduced-motion:reduce){#avis,.bt{transition:none}}
 </style>
+<link rel="preload" as="image" href="portada-v.jpg" media="(max-aspect-ratio:999/1000)">
+<link rel="preload" as="image" href="portada-h.jpg" media="(min-aspect-ratio:1/1)">
 </head>
 <body>
 <canvas id="joc" aria-label="Ciutat vista des de dalt"></canvas>
@@ -214,20 +225,21 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
  </div>
  <div id="acc"></div>
 </div>
-<div id="port">
- <h1><i>C</i><span>Matrícula<br>falsa</span></h1>
- <div><p>Roba'l, pinta'l i que no t'enxampin.</p><button class="pri" id="juga">Juga</button><br><button class="pri alt" id="jugap" hidden>Juga a pantalla completa</button></div>
+<div id="port" class="carregant">
+ <h1 aria-label="GTO1 Gran Turisme Ocata"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 126"><defs><linearGradient id="lcr" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff0d6"/><stop offset="1" stop-color="#ffc79a"/></linearGradient><linearGradient id="lso" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset=".5" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff2f7e"/></linearGradient><linearGradient id="ltu" x2="0" y2="1"><stop offset="0" stop-color="#a8fff2"/><stop offset=".5" stop-color="#26d6cb"/><stop offset="1" stop-color="#0a93a6"/></linearGradient></defs><g transform="translate(0 9) skewX(-7)"><g transform="translate(7.2 9)"><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="13" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="13" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="13" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="13" stroke-linejoin="round"/></g><g transform="translate(6 7.5)"><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/></g><g transform="translate(4.800000000000001 6)"><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/></g><g transform="translate(3.6 4.5)"><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/></g><g transform="translate(2.4000000000000004 3)"><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/></g><g transform="translate(1.2000000000000002 1.5)"><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/></g><g transform="translate(0 0)"><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#e0217a" stroke="#1b0a3a" stroke-width="0" stroke-linejoin="round"/></g><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="#1b0a3a" stroke="#1b0a3a" stroke-width="11" stroke-linejoin="round"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="#1b0a3a" stroke="#1b0a3a" stroke-width="11" stroke-linejoin="round"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="#1b0a3a" stroke="#1b0a3a" stroke-width="11" stroke-linejoin="round"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="#1b0a3a" stroke="#1b0a3a" stroke-width="11" stroke-linejoin="round"/><path transform="translate(18 0)" d="M20 0H84V27H33L27 33V67L33 73H57V60H44V40H84V80L64 100H20L0 80V20Z" fill="url(#lcr)" fill-rule="evenodd"/><path transform="translate(108 0)" d="M0 0H82L77 27H55V100H27V27H5Z" fill="url(#lcr)" fill-rule="evenodd"/><path transform="translate(190 0)" d="M52-4A54 54 0 1 1 51.900-4ZM52 28A22 22 0 1 0 52.100 28Z" fill="url(#lso)" fill-rule="evenodd"/><path transform="translate(304 0)" d="M16 0H48V73H60V100H4V73H19V31H0V13Z" fill="url(#ltu)" fill-rule="evenodd"/><g transform="translate(190 0)" fill="#1b0a3a"><path d="M-2 62H31V65H-2ZM73 62H106V65H73ZM1 73.500H38V78H1ZM66 73.500H103V78H66ZM8 86H96V91.500H8Z"/></g></g></svg><span aria-hidden="true">Gran Turisme Ocata</span></h1>
+ <div><div class="cr"><div id="carr"><i></i></div><p role="status">Carregant el poble…</p></div><div class="pt"><p>Roba'l, pinta'l i que no t'enxampin.</p><button class="pri" id="juga">Juga</button><br><button class="pri alt" id="jugap" hidden>Juga a pantalla completa</button></div></div>
 </div>
 <div id="mapa" hidden><canvas></canvas><p class="xip">Toca un lloc i segueix la línia rosa</p><small id="font">Mapa © col·laboradors d'OpenStreetMap · Overture Maps</small><button class="rod" aria-label="Tanca el mapa">×</button><button id="bll" aria-expanded="false" aria-controls="lleg">Icones</button><div id="lleg" hidden></div></div>
 <div id="vel0" hidden></div>
 <div id="menu" hidden></div>
-<script src="mapa.js"></script>
-<script src="relleu.js"></script>
-<script src="cotxes.js"></script>
-<script src="taller3d.js"></script>
-<script src="persones.js"></script>
-<script src="mon3d.js"></script>
-<script src="missions.js"></script>
+<script>const carrega=v=>{document.querySelector("#carr i").style.transform=`scaleX(${v})`};carrega(.06)</script>
+<script src="mapa.js" onload="carrega(0.5)"></script>
+<script src="relleu.js" onload="carrega(0.58)"></script>
+<script src="cotxes.js" onload="carrega(0.62)"></script>
+<script src="taller3d.js" onload="carrega(0.7)"></script>
+<script src="persones.js" onload="carrega(0.74)"></script>
+<script src="mon3d.js" onload="carrega(0.82)"></script>
+<script src="missions.js" onload="carrega(0.86)"></script>
 <script>
 {
 'use strict';
@@ -1147,6 +1159,8 @@ function volta(t){const dt=min(.1,(t-ant)/1000||0);if(t-ant<250)mitj+=(t-ant-mit
  if(G.on&&!G.pausa&&(tq+=dt)>2.5){tq=0;if(mitj>25&&min(devicePixelRatio||1,topDPR)>.8){MAXGENT=max(16,MAXGENT-10);if(!MON?.baixa()){topDPR=min(devicePixelRatio||1,topDPR)-.25;mida()}mitj=18}}if(!G.pausa){acu+=dt;let n=0;while(acu>=1/60&&n++<5){pas(1/60);acu-=1/60;if(G.pausa)break}if(n>5)acu=0}
  if(!TL)pintaMon();if(G.on)hud(dt);actualitzaSo(G.on&&!G.pausa);requestAnimationFrame(volta)}
 requestAnimationFrame(volta);
+// Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
+{let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
 window.joc={VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
 }
 </script>

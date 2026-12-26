@@ -42,7 +42,7 @@ public class Joc extends Activity {
 
     private void creaWeb() {
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(0x1b, 0x7f, 0x95));
+        web.setBackgroundColor(Color.rgb(0x2a, 0x13, 0x58));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings a = web.getSettings();
         a.setJavaScriptEnabled(true);
@@ -156,6 +156,7 @@ public class Joc extends Activity {
         private String tipus(String cami) {
             if (cami.endsWith(".html")) return "text/html";
             if (cami.endsWith(".js")) return "text/javascript";
+            if (cami.endsWith(".jpg")) return "image/jpeg";
             if (cami.endsWith(".woff2")) return "font/woff2";
             return "application/octet-stream";
         }
