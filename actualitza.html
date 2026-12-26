@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actualitza GTO1</title>
+<style>html,body{margin:0;height:100%;background:#2a1358}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;box-sizing:border-box;color:#fff6e4;font:700 22px/1.35 "Arial Narrow",Arial,sans-serif;text-align:center}img{width:160px}a{color:#ffd65c}</style>
+</head>
+<body>
+<img src="icones/gto1-512.png" alt="GTO1">
+<div id="t" role="status">Baixant la darrera versió…</div>
+<script>
+// Treu la còpia vella del joc i torna a entrar. sw.js no guarda aquesta pàgina, així que sempre ve de la xarxa. No toca la partida (localStorage).
+(async()=>{const t=document.getElementById('t');
+ try{
+  const r=await fetch('sw.js',{cache:'no-store'});if(!r.ok)throw 0;
+  const s=await navigator.serviceWorker?.getRegistration();if(s)await s.unregister();
+  if(self.caches)for(const k of await caches.keys())if(k.startsWith('matricula-falsa-'))await caches.delete(k);
+  for(const f of['./','index.html'])await fetch(f,{cache:'reload'});
+  t.textContent='Fet! Obrint el joc…';setTimeout(()=>location.replace('./?v='+Date.now()),900)
+ }catch{t.innerHTML='No s\'ha pogut baixar. Mira si tens connexió i <a href="">torna-ho a provar</a>.'}
+})();
+</script>
+</body>
+</html>
