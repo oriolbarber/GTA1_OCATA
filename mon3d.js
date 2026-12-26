@@ -488,7 +488,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  for(const k in PL)PL[k].k=0;B1.k=B2.k=B3.k=B4.k=0;solts=[];
  // Festivals: l'escenari, el grup i el públic quan estan muntats, i la pila de material on es carrega i es descarrega
  function pintaFestivals(){
-  for(const f of K.escenaris()){if(!dins(f.esc,210))continue;const e=f.esc,c=cos(e.a),s=sin(e.a),t=CALM?0:temps,punk=f.id=='punk',L=(u,v)=>[e.x+c*u-s*v,e.y+s*u+c*v],B=(u,v,z,d,w,h,col,g=0)=>{const p=L(u,v);inst(PL.caixa,p[0],p[1],z,e.a+g,d,w,h,col)},O=(u,v,z,r,h,col)=>{const p=L(u,v);inst(PL.cilindre,p[0],p[1],z,0,r,r,h,col)},N=[30,31,35],G1=[150,154,160],C=rgb(f.col);
+  for(const f of K.escenaris()){if(!dins(f.esc,360))continue;const e=f.esc,c=cos(e.a),s=sin(e.a),t=CALM?0:temps,punk=f.id=='punk',L=(u,v)=>[e.x+c*u-s*v,e.y+s*u+c*v],B=(u,v,z,d,w,h,col,g=0)=>{const p=L(u,v);inst(PL.caixa,p[0],p[1],z,e.a+g,d,w,h,col)},O=(u,v,z,r,h,col)=>{const p=L(u,v);inst(PL.cilindre,p[0],p[1],z,0,r,r,h,col)},N=[30,31,35],G1=[150,154,160],C=rgb(f.col);
    const llum=(u,v,z,q,R=16)=>{const p=L(u,v),m=.3+n*.6,g=L(u+34,v);inst(PL.llumet,p[0],p[1],z,e.a,2.5,4,2.5,q.map(x=>x*255));pt(B3,p[0],p[1],z+1,R,q[0]*m,q[1]*m,q[2]*m);if(n>.05)pt(B2,g[0],g[1],0,100,q[0]*.6*n,q[1]*.6*n,q[2]*.6*n)};
    // A mig muntar: la tarima amb forats, quatre bastides i material per terra, sense rètol ni gent
    if(!f.muntat){const w=e.w/2,d=e.d/2,F=[176,146,104],H=punk?8:3;
@@ -515,10 +515,11 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
     for(const v of[-13,13]){B(12,v,15,11,13,1.200,[58,60,66]);O(12,v,16.200,4.800,.5,[14,14,16]);O(12,v,16.700,1.700,.2,v<0?X:Y);const g=t*3.500,p=L(12,v);inst(PL.caixa,p[0]+cos(g)*3,p[1]+sin(g)*3,16.700,g,2.600,.5,.15,[190,194,200])}B(12,0,15,10,9,1.600,[88,92,100]);for(let i=0;i<4;i++)B(9+i*2,-2.500+(i%2)*5,16.600,1,1,.8,[V,Y,X,[230,230,230]][i]);
     for(const v of[-31,31]){B(12,v,15,8,8,8,[24,24,28])}
     const LL=[[.2,1,.45],[1,.8,.2],[1,.25,.2]];[-84,-50,50,84].forEach((v,i)=>llum(-20,v,57,LL[(i+floor(t*1.200))%3]))}
-   const q0=P.car||P,cs=cotxes.filter(o=>!o.sub&&abs(o.x-e.x)<260&&abs(o.y-e.y)<260),pocs=nivell?1:2;
+   // El públic balla. Els cotxes l'aparten; la protagonista, no (és ella qui els esquiva: MIS.esquiva). Els que ballen amb ella (o.cer) els mou missions.js
+   const cs=cotxes.filter(o=>!o.sub&&abs(o.x-e.x)<340&&abs(o.y-e.y)<340),pocs=f.pocs=nivell?1:2;
    const aparta=(o,j,r)=>{const x=o.x-j.x,y=o.y-j.y;if(abs(x)>r||abs(y)>r)return;const d=hypot(x,y)||1;if(d<r){o.x+=x/d*(r-d);o.y+=y/d*(r-d)}};
-   f.public.forEach((o,i)=>{if(i%pocs)return;if(o.rog!=null){const g=o.rog+t*2.300;o.x=o.c[0]+cos(g)*o.r;o.y=o.c[1]+sin(g)*o.r;o.a=g+PI/2}else{const k=t?sin(t*(punk?7:2.600)+o.ph*1.700)*(punk?2.200:1.500):0;o.x=o.x0-s*k;o.y=o.y0+c*k}
-    if(!P.car)aparta(o,q0,13);for(const j of cs)aparta(o,j,42);if(dins(o,25))PER.posa(o,o)});
+   f.public.forEach((o,i)=>{if(i%pocs&&!o.cer)return;if(o.rog!=null){const g=o.rog+t*2.300;o.x=o.c[0]+cos(g)*o.r;o.y=o.c[1]+sin(g)*o.r;o.a=g+PI/2;if(P.balla)aparta(o,P,10)}else if(!o.cer){o.x=o.x0;o.y=o.y0}
+    for(const j of cs)aparta(o,j,42);if(dins(o,25))o.cer||o.rog!=null?PER.posa(o,o):PER.massa(o,f.id)});
    for(const o of f.grup){const k=t?sin(t*(punk?6:2.600)+o.ph)*(o.que=='bateria'||o.que=='dj'?.5:1.800):0;o.x=o.x0-s*k;o.y=o.y0+c*k;const z=punk?8.500:3;PER.posa(o,{...o,z});
     if(o.que=='guitarra'||o.que=='baix'){const g=e.a+PI/2+.35,x=o.x+c*3.600,y=o.y+s*3.600,q=o.que=='baix'?[240,240,236]:[214,40,48];inst(PL.caixa,x-cos(g)*2.500,y-sin(g)*2.500,z+9,g,6,4.200,1.300,q);inst(PL.caixa,x+cos(g)*5,y+sin(g)*5,z+9.500,g,10,1,.8,[120,84,52])}
     if(o.que=='veu'&&!punk)inst(PL.caixa,o.x+c*2.600,o.y+s*2.600,z+14,e.a,1.200,1.200,2.500,[30,30,34])}}
