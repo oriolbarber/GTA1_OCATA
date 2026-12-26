@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#2a1358;overscroll-behavior:none}
 body{font:600 1rem/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:pan-x pan-y}summary,.xip{touch-action:pan-x pan-y}
 button:focus-visible,input:focus-visible{outline:3px solid var(--viu);outline-offset:2px}
 [hidden]{display:none!important}
 #joc,#joc3{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -160,7 +160,7 @@ body.tactil #poli svg{width:22px;height:22px}body.tactil #poli span{margin-left:
 .pag header{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;min-height:58px;background:var(--blau);color:#fff;text-align:center;font-size:1.4rem}
 .pag header button{height:58px;font-size:1.7rem}
 .pag main{padding:6px 14px 20px;overflow-y:auto;touch-action:pan-y;flex:1}
-.pag textarea{width:100%;height:9em;padding:10px;font:500 16px/1.3 monospace;color:var(--ink);background:var(--soft);border:2px solid var(--blau);border-radius:7px;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}
+.pag textarea{width:100%;height:9em;padding:10px;font:500 16px/1.3 monospace;color:var(--ink);background:var(--soft);border:2px solid var(--blau);border-radius:7px;resize:none;user-select:text;-webkit-user-select:text;touch-action:pan-x pan-y}
 .pag main p{font-weight:500}.pag main h3{margin:18px 0 4px;font-size:1.15rem}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:50px;background:var(--soft);border-radius:10px;font-size:1.1rem}.seg button[aria-pressed=true]{background:var(--blau);color:#fff}
 :root[data-mida=gran] .seg{flex-wrap:wrap}:root[data-mida=gran] .seg button{flex:1 0 auto;padding:0 12px}
@@ -217,6 +217,8 @@ body.mando .tac,body.mando #zona{display:none!important}body.mando #acc{bottom:2
 #menu{box-shadow:-20px 0 60px #0008}.pag header{background:linear-gradient(#1f66c4,#0b4391)}.seg button[aria-pressed=true]{background:linear-gradient(#1f66c4,#0b4391)}
 #bll,#lleg{border:0;box-shadow:0 0 0 2px #10151d,0 8px 24px #0006}
 @media(prefers-reduced-motion:reduce){#avis,.bt{transition:none}}
+/* iPhones amb iOS anterior a 17.5: no coneixen light-dark() */
+@supports not (color:light-dark(#000,#fff)){:root{--paper:#fbfaf6;--ink:#111418;--soft:#e9eef5;--ok:#00664a;--mal:#b3261e}:root[data-tema=fosc]{--paper:#111b2b;--ink:#f3f6fb;--soft:#1d2c44;--ok:#5fe0b4;--mal:#ff9d8c}@media(prefers-color-scheme:dark){:root:not([data-tema=clar]){--paper:#111b2b;--ink:#f3f6fb;--soft:#1d2c44;--ok:#5fe0b4;--mal:#ff9d8c}}}
 </style>
 <link rel="preload" as="image" href="portada-v.jpg" media="(max-aspect-ratio:999/1000)">
 <link rel="preload" as="image" href="portada-h.jpg" media="(min-aspect-ratio:1/1)">
@@ -1063,18 +1065,18 @@ function mini(){const c=$('#mini'),g=c.getContext('2d'),n=208,k=n/2300,px=x=>n/2
 // Mapa gran: s'arrossega amb un dit i s'amplia amb dos (o amb la roda)
 const NOMSC=[...ARES.reduce((m,e)=>{if(e.n){const o=m.get(e.n)||{n:e.n,L:0,m:0};o.L+=e.L;if(e.L>o.m){o.m=e.L;const p=punt(e,e.L/2);let a=atan2(p.dy,p.dx);if(abs(a)>PI/2)a=norm(a+PI);Object.assign(o,{x:p.x,y:p.y,a})}m.set(e.n,o)}return m},new Map()).values()].sort((a,b)=>b.L-a.L);
 let MG={k:0};const cmap=$('#mapa canvas');
-function pintaMapa(){const w=innerWidth,h=innerHeight,g=cmap.getContext('2d');if(cmap.width!=round(w*DPR)||cmap.height!=round(h*DPR)){cmap.width=round(w*DPR);cmap.height=round(h*DPR)}const km=min(w/WW,h/WH);MG.k=clamp(MG.k,km,.32);const k=MG.k,f=(c,t,q)=>q*k<t?q/2:clamp(c,t/2/k,q-t/2/k);MG.x=f(MG.x,w,WW);MG.y=f(MG.y,h,WH);const ox=w/2-MG.x*k,oy=h/2-MG.y*k,px=x=>ox+x*k,py=y=>oy+y*k;
+function pintaMapa(){const w=W,h=H,g=cmap.getContext('2d');if(cmap.width!=round(w*DPR)||cmap.height!=round(h*DPR)){cmap.width=round(w*DPR);cmap.height=round(h*DPR)}const km=min(w/WW,h/WH);MG.k=clamp(MG.k,km,.32);const k=MG.k,f=(c,t,q)=>q*k<t?q/2:clamp(c,t/2/k,q-t/2/k);MG.x=f(MG.x,w,WW);MG.y=f(MG.y,h,WH);const ox=w/2-MG.x*k,oy=h/2-MG.y*k,px=x=>ox+x*k,py=y=>oy+y*k;
  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#1f6f8f';g.fillRect(0,0,w,h);g.drawImage(MAPA,ox,oy,WW*k,WH*k);const oc=[],cap=(x,y,r)=>x<-30||y<-30||x>w+30||y>h+30||oc.some(o=>abs(o[0]-x)<o[2]+r&&abs(o[1]-y)<o[3]+9)?false:(oc.push([x,y,r,11]),true),lletra=(t,x,y,c)=>{g.lineWidth=3.5;g.strokeStyle='#111418';g.fillStyle=c||'#fff';g.strokeText(t,x,y);g.fillText(t,x,y)};
  const d=desti();if(d)pintaRuta(g,ruta(d),px,py,4);g.textAlign='center';g.textBaseline='middle';
  const LL=[...ZONES,PORTL];for(const z of LL){const x=px(z.x),y=py(z.y),R=z==d?17:14;icoZ(g,z,x,y,R);oc.push([x,y,ampleZ(z,R),R])}for(const z of LL){const x=px(z.x),y=py(z.y);g.font='700 14px "Barlow Condensed",Arial';const m=g.measureText(z.n).width/2+3;if(cap(x,y+25,m))lletra(z.n,x,y+25)}
  g.font='600 14px "Barlow Condensed",Arial';for(const[n,x,y]of M0.fites)if(cap(px(x),py(y),g.measureText(n).width/2+3))lletra(n,px(x),py(y),'#ffe9a8');
  g.font='600 13px "Barlow Condensed",Arial';for(const c of NOMSC){const m=g.measureText(c.n).width;if(c.L*k<m*1.15)continue;const x=px(c.x),y=py(c.y);if(!cap(x,y,m/2*max(.35,abs(cos(c.a)))))continue;g.save();g.translate(x,y);g.rotate(c.a);lletra(c.n,0,0);g.restore()}
  for(const o of[G.dest,G.guia?.on])if(o&&!LL.includes(o))icona(g,px(o.x),py(o.y),12,o.col||'#d55e00','');for(const o of propi()){g.fillStyle='#fff';g.strokeStyle='#111418';g.lineWidth=2;g.fillRect(px(o.x)-6,py(o.y)-6,12,12);g.strokeRect(px(o.x)-6,py(o.y)-6,12,12)}jugadorMapa(g,px(P.x),py(P.y),11)}
-function obreMapa(){if(G.cursa)return;G.pausa=true;neteja();$('#mapa').hidden=false;MG={k:max(.05,innerWidth/11000),x:P.x,y:P.y};pintaMapa()}
-{const D=new Map();let mogut=0,pin=0;const pt=()=>[...D.values()],mig=()=>{const p=pt();return[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length]},zoom=(f,x,y)=>{const a=(x-innerWidth/2)/MG.k,b=(y-innerHeight/2)/MG.k,k=clamp(MG.k*f,.01,.32);MG.x+=a-(x-innerWidth/2)/k;MG.y+=b-(y-innerHeight/2)/k;MG.k=k};
+function obreMapa(){if(G.cursa)return;G.pausa=true;neteja();$('#mapa').hidden=false;MG={k:max(.05,W/11000),x:P.x,y:P.y};pintaMapa()}
+{const D=new Map();let mogut=0,pin=0;const pt=()=>[...D.values()],mig=()=>{const p=pt();return[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length]},zoom=(f,x,y)=>{const a=(x-W/2)/MG.k,b=(y-H/2)/MG.k,k=clamp(MG.k*f,.01,.32);MG.x+=a-(x-W/2)/k;MG.y+=b-(y-H/2)/k;MG.k=k};
  cmap.onpointerdown=e=>{e.preventDefault();try{cmap.setPointerCapture(e.pointerId)}catch{}if(!D.size)mogut=0;D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size>1)mogut=99};
  cmap.onpointermove=e=>{if(!D.has(e.pointerId))return;const a=mig(),d0=D.size>1?hypot(pt()[0][0]-pt()[1][0],pt()[0][1]-pt()[1][1]):0;D.set(e.pointerId,[e.clientX,e.clientY]);const b=mig();mogut+=abs(b[0]-a[0])+abs(b[1]-a[1]);MG.x-=(b[0]-a[0])/MG.k;MG.y-=(b[1]-a[1])/MG.k;if(d0)zoom(hypot(pt()[0][0]-pt()[1][0],pt()[0][1]-pt()[1][1])/d0,...b);if(!pin){pin=1;requestAnimationFrame(()=>{pin=0;if(!$('#mapa').hidden)pintaMapa()})}};
- cmap.onpointercancel=e=>D.delete(e.pointerId);cmap.onpointerup=e=>{if(!D.delete(e.pointerId)||D.size||mogut>9)return;const x=MG.x+(e.clientX-innerWidth/2)/MG.k,y=MG.y+(e.clientY-innerHeight/2)/MG.k;let m=null,d=30/MG.k;for(const z of [...ZONES,PORTL,...G.dest?[G.dest]:[]]){const q=hypot(z.x-x,z.y-y);if(q<d){d=q;m=z}}
+ cmap.onpointercancel=e=>D.delete(e.pointerId);cmap.onpointerup=e=>{if(!D.delete(e.pointerId)||D.size||mogut>9)return;const x=MG.x+(e.clientX-W/2)/MG.k,y=MG.y+(e.clientY-H/2)/MG.k;let m=null,d=30/MG.k;for(const z of [...ZONES,PORTL,...G.dest?[G.dest]:[]]){const q=hypot(z.x-x,z.y-y);if(q<d){d=q;m=z}}
   if(!m){const v=viaProp(x,y,900,circulable);if(!v)return;const p=punt(v.e,v.t);m={x:p.x,y:p.y,r:90,n:v.e.n||'Punt marcat',col:'#d55e00'}}G.dest=G.dest==m?null:m;tancaMapa();if(G.dest)avis('Ruta cap a: '+m.n)};
  cmap.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY);pintaMapa()}}
 const tancaMapa=()=>{$('#mapa').hidden=true;$('#lleg').hidden=true;G.pausa=false};$('#mapa button').onclick=tancaMapa;
@@ -1264,6 +1266,7 @@ function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa
  entrada(m,'Aspecte','Vista, gràfics, tema, lletra i hora',()=>pagina('Aspecte',m=>{if(MON&&RLL)tria2(m,'Vista de la ciutat','visio',[['dalt','Des de dalt'],['inclinada','Amb perspectiva i relleu']]);if(MON)tria2(m,'Gràfics','grafics',[['auto','Automàtics'],['baixa','Senzills']]);tria2(m,'Tema dels menús','tema',[['auto','Automàtic'],['clar','Clar'],['fosc','Fosc']]);tria2(m,'Mida de lletra','mida',[['petita','Petita'],['gran','Gran']]);tria2(m,'Hora de la ciutat','hora',[['cicle','Va canviant'],['dia','Dia'],['nit','Nit']]);tria2(m,'Marques extra (daltonisme)','dalt',[[false,'No'],[true,'Sí']])}));
  if(MIS.ara())entrada(m,'Missió en curs',MIS.text(),()=>{M.hidden=true;MIS.enCurs()});
  tria2(m,'So','so',[[true,'Sí'],[false,'No']]);
+ if(IPHONE&&!navigator.standalone&&self==top)entrada(m,'Pantalla completa','Al teu iPhone',()=>pagina('Pantalla completa',`<p>A l'iPhone, el joc es veu sencer si l'obres des d'una icona:</p><p>1. A Safari, toca <b>Comparteix</b>.<br>2. Tria <b>Afegeix a la pantalla d'inici</b>.<br>3. Obre el joc des de la icona nova.</p><p>Allà la partida pot començar de zero. Per portar-hi la d'ara, copia'n abans el codi a <b>Passa la partida</b>.</p>`));
  if(document.fullscreenEnabled)entrada(m,'Pantalla completa','Entra o surt',()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>avis('Aquí no es pot'))});
  entrada(m,'Passa la partida','A un altre mòbil, ordinador o a l\'app',()=>pagina('Passa la partida',passaPartida));
  entrada(m,'Partida nova','Esborra diners, casa i garatge',()=>pagina('Partida nova',m=>{m.innerHTML='<p>Perdràs els diners, la casa, els cotxes del garatge i els teus millors temps.</p>';m.append(lliscador('Llisca per esborrar',()=>{TOP.acomiada();S=nova();aspectes();if(G.cursa)acabaCursa();P.car=null;P.terra=0;P.aig=null;P.rob=P.va=null;P.ale=1;P.cansat=false;G.dest=G.den=G.denP=G.guia=null;fiCacera();G.heli=null;cotxes=[];gent=[];for(const p of PLACES){p.car=null;p.cool=0}Object.assign(P,inici());cam.x=P.x;cam.y=P.y;desa();M.hidden=true;G.pausa=false;poblacio(0,true);avis('Partida nova')}))}));
@@ -1285,6 +1288,16 @@ addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key
  if(!G.on||G.pausa){if(k=='m'&&!$('#mapa').hidden)tancaMapa();return}if(TEC[k]){tactil(false);IN[TEC[k]]=1;e.preventDefault()}if(e.repeat)return;if(k=='e'||k=='Enter'){e.preventDefault();ACC[0]?.[1]()}if(k=='f')ACC[1]?.[1]();if(k=='g')ACC[2]?.[1]();if(k=='m')obreMapa()});
 addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;if(TEC[k])IN[TEC[k]]=0});
 addEventListener('pointerdown',e=>{if(!e.isTrusted)return;MANDO.deixa();if(e.pointerType=='touch')tactil(true)},true);addEventListener('keydown',e=>{if(e.isTrusted)MANDO.deixa()},true);addEventListener('blur',neteja);addEventListener('contextmenu',e=>{if(e.target.tagName!='TEXTAREA')e.preventDefault()});
+// Zoom de la pàgina: l'iOS no fa cas del viewport i amplia amb dos dits o amb dos tocs. S'atura aquí; el zoom del mapa i el del cotxe en 3D són propis (pointer events)
+const IPHONE=/iPhone|iPod/.test(navigator.userAgent);
+{const D=document,no=e=>{if(e.cancelable)e.preventDefault()},op={passive:false},JOC='#joc,#zona,.tac,#mapa canvas,.tl canvas,#port';let ultim=0;
+ for(const t of['gesturestart','gesturechange','gestureend','dblclick'])D.addEventListener(t,no,op);
+ D.addEventListener('touchstart',e=>{if(e.touches.length>1&&!e.target.closest?.('button')||e.target.closest?.(JOC)&&!e.target.closest('button'))no(e)},op);
+ D.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!=1)no(e)},op);
+ D.addEventListener('touchend',e=>{const t=e.timeStamp;if(t-ultim<400&&!e.target.closest?.('button,summary,a,textarea,.llisca,#mini'))no(e);ultim=t},op);
+ // Si tot i així la pàgina ha quedat ampliada, es torna a posar a mida. I en tancar el teclat, a dalt de tot
+ const vv=window.visualViewport,vp=$('meta[name=viewport]'),bo=vp.content;let tz;vv?.addEventListener('resize',()=>{clearTimeout(tz);if(vv.scale>1.02&&D.activeElement?.tagName!='TEXTAREA')tz=setTimeout(()=>{vp.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1.001';setTimeout(()=>{vp.content=bo;scrollTo(0,0)},60)},300)});
+ addEventListener('focusout',()=>setTimeout(()=>scrollTo(0,0),60))}
 // Un dit: el segueix des que toca fins que s'aixeca, encara que l'element s'amagui pel mig (en baixar del cotxe)
 const dit=(el,mou,fi)=>{let id=null;const acaba=e=>{if(e.pointerId===id){id=null;fi()}};
  el.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;mou(e,true)});
@@ -1362,13 +1375,15 @@ const MANDO=(()=>{let idx=-1,abans=[],actiu=false,blocat=false,sel=null,selI=0,c
 
 /* ========== 21. Arrencada ========== */
 let topDPR=1.75,mitj=16,tq=0;
-function mida(){W=innerWidth;H=innerHeight;DPR=min(devicePixelRatio||1,topDPR);cv.width=round(W*DPR);cv.height=round(H*DPR);if(!$('#mapa').hidden)pintaMapa()}
-addEventListener('resize',mida);mida();aplica();cam.z=clamp(Math.sqrt(W*H)/820,.6,1.6)*1.35;
+function mida(){W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;DPR=min(devicePixelRatio||1,topDPR);cv.width=round(W*DPR);cv.height=round(H*DPR);if(!$('#mapa').hidden)pintaMapa()}
+addEventListener('resize',mida);if(window.ResizeObserver)new ResizeObserver(()=>{if(cv.clientWidth!=W||cv.clientHeight!=H)mida()}).observe(cv);mida();aplica();cam.z=clamp(Math.sqrt(W*H)/820,.6,1.6)*1.35;
 {const n=NODES[nusProp(2.3165,41.4800)];cam.x=n.x;cam.y=n.y}poblacio(0,true);
-$('#juga').onclick=()=>{iniciaSo();$('#port').hidden=true;$('#hud').hidden=false;G.on=true;cotxes=[];gent=[];for(const p of PLACES)p.car=null;cam.x=P.x;cam.y=P.y;poblacio(0,true);
+$('#juga').onclick=()=>{iniciaSo();if(window.GestureEvent)navigator.storage?.persist?.().catch(()=>{});/* Safari esborra la partida si fa dies que no s'hi juga: es demana que la guardi */$('#port').hidden=true;$('#hud').hidden=false;G.on=true;cotxes=[];gent=[];for(const p of PLACES)p.car=null;cam.x=P.x;cam.y=P.y;poblacio(0,true);
  if(S.pas==0){const v=viaProp(CASA.x,CASA.y,300,circulable),q=punt(v.e,clamp(v.t+90,30,v.e.L-30)),o=v.e.hw-15,x=q.x-q.dy*o,y=q.y+q.dx*o;cotxes=cotxes.filter(c=>dist(c,{x,y})>80);creaCotxe('ber',x,y,atan2(q.dy,q.dx),{quiet:true,col:'#1f62c9'})}if(S.gar.length)avis(S.gar.length>1?'Els teus cotxes són al garatge':'El teu cotxe és al garatge')};
 if(document.fullscreenEnabled&&matchMedia('(pointer:coarse)').matches){$('#jugap').hidden=false;$('#jugap').onclick=()=>{document.documentElement.requestFullscreen().catch(()=>{});$('#juga').click()}}
 addEventListener('visibilitychange',()=>{if(document.hidden){neteja();desa();AC?.suspend?.()}else AC?.resume?.()});
+// A l'iPhone, després d'una trucada o de canviar d'app, el so només torna amb un toc
+for(const t of['pointerup','touchend'])addEventListener(t,()=>{if(AC&&G.on&&AC.state!='running')AC.resume?.()?.catch?.(()=>{})},true);
 let ant=0,acu=0;
 function volta(t){const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250)mitj+=(t-ant-mitj)*.03;ant=t;
  // Si el mòbil no arriba, baixa la resolució a poc a poc
