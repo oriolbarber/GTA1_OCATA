@@ -559,7 +559,8 @@ const ARB=[0,1,2,3].map(v=>{const c=llenc(140,140),g=c.getContext('2d'),r=llavor
 const cv=$('#joc'),X=cv.getContext('2d',{alpha:false});
 // Es col·loquen a la vorera del seu carrer, al punt lliure més proper: així no depenen de com sigui el mapa
 const ENTRENA=GIMNASOS.map(([id,n,,lo,la,carrer,preu,que,roba])=>{const[x,y]=geo(lo,la),v=viaProp(x,y,1500,e=>circulable(e)&&e.n.includes(carrer))||viaProp(x,y,1500,circulable);let m=null;
- for(let k=0;v&&k<60&&!m;k++){const t=v.t+(k%4<2?1:-1)*floor(k/4)*20;if(t<30||t>v.e.L-30)continue;const p=punt(v.e,t),s=((x-p.x)*-p.dy+(y-p.y)*p.dx>0?1:-1)*(k%2?-1:1),q=d=>[p.x-p.dy*d*s,p.y+p.dx*d*s],a=q(v.e.hw-10),b=q(v.e.hw+13);if(!topa(...a,16)&&!topa(...b,9)&&!enTanca(...b)&&![...LLOCS,...VENDES].some(o=>hypot(o.x-a[0],o.y-a[1])<100))m={a,b}}
+ // Si la vorera és estreta, qui hi treballa s'espera cada cop més a tocar del carrer
+ for(const f of[13,7,1])for(let k=0;v&&k<60&&!m;k++){const t=v.t+(k%4<2?1:-1)*floor(k/4)*20;if(t<30||t>v.e.L-30)continue;const p=punt(v.e,t),s=((x-p.x)*-p.dy+(y-p.y)*p.dx>0?1:-1)*(k%2?-1:1),q=d=>[p.x-p.dy*d*s,p.y+p.dx*d*s],a=q(v.e.hw-10),b=q(v.e.hw+f);if(!topa(...a,16)&&!topa(...b,f>7?9:5)&&!enTanca(...b)&&![...LLOCS,...VENDES].some(o=>hypot(o.x-a[0],o.y-a[1])<100))m={a,b}}
  return m&&{id,k:'entrena',n,x:m.a[0],y:m.a[1],r:42,preu,que,col:'#4a3fb0',ll:'E',qui:{x:m.b[0],y:m.b[1],a:atan2(m.a[1]-m.b[1],m.a[0]-m.b[0]),v:0,ph:0,roba,pell:'#e0ac7e',cab:'#2a1c14'}}}).filter(Boolean);
 ZONES.push(...ENTRENA);
 let W=0,H=0,DPR=1,cotxes=[],gent=[],agents=[],marques=[],fums=[],temps=0;
