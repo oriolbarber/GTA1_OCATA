@@ -22,7 +22,7 @@ import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** Mostra el joc, que va sencer a assets/joc, a pantalla completa i sense connexió. */
+/** Mostra el joc, que va sencer a assets/joc, a pantalla completa. Només es connecta per al top 10. */
 public class Joc extends Activity {
     // La partida es desa lligada a aquesta adreça: si es canvia, tothom la perd.
     private static final String AMFITRIO = "appassets.androidplatform.net";
@@ -128,6 +128,12 @@ public class Joc extends Activity {
     private final class Client extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            // El top 10 és l'única connexió: qualsevol altra adreça de fora rep un 404
+            String amfitrio = r.getUrl().getHost();
+            if ("https".equals(r.getUrl().getScheme())
+                    && ("script.google.com".equals(amfitrio) || "script.googleusercontent.com".equals(amfitrio))) {
+                return null;
+            }
             String cami = r.getUrl().getPath();
             if (AMFITRIO.equals(r.getUrl().getHost()) && cami != null && cami.startsWith("/joc/")) {
                 try {

@@ -16,6 +16,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `mon3d.js` | Dibuix de la ciutat en 3D |
 | `persones.js` | Les persones: cos, esquelet i moviments |
 | `missions.js` | Missions de les cabines de telèfon: motor i llista |
+| `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
 | `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/fes.sh`: Overture per als noms i els sentits, i el plànol 1:1000, el LiDAR i l'ortofoto de l'ICGC per a la forma de tot |
@@ -34,7 +35,7 @@ Alguns guions auxiliars (`cotxes3d/*.cjs`, `editor/extreu.js`, `mapa/get.py`) po
     apt install aapt apksigner zipalign dalvik-exchange zip   # Ubuntu o Debian, amb un JDK
     python3 android/munta.py                 # android/sortida/gto1.apk
 
-Funciona amb Android 8 o posterior, sense connexió i sense demanar cap permís.
+Funciona amb Android 8 o posterior, també sense connexió. Només demana el permís d'internet, per al top 10 públic.
 
 La clau de signatura no és al repositori. `munta.py` la busca a la carpeta que digui la variable `CLAU_DIR` (`joc.p12` i `contrasenya.txt`). Guarda'n una còpia: sense la mateixa clau no es pot actualitzar l'app, i desinstal·lar-la esborra la partida.
 
