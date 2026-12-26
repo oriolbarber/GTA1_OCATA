@@ -1,0 +1,13 @@
+#!/bin/bash
+# Refà mapa.js i relleu.js des de zero, en una carpeta buida. Ús: bash fes.sh CARPETA_DE_TREBALL CARPETA_DEL_JOC
+# Cal: python3 amb pyarrow, shapely, pyproj, numpy i pillow. Baixa centenars de MB i tarda uns minuts.
+set -e
+M=$(cd "$(dirname "$0")" && pwd); J=$(cd "$2" && pwd); mkdir -p "$1"; cd "$1"; export PYTHONPATH=$M
+mkdir -p ov; (cd ov; python3 "$M/get.py" transportation/segment transportation/connector buildings/building base/land_use base/land base/water base/infrastructure places/place)   # Overture: noms, sentits i usos
+python3 "$M/baixa.py"      # plànol 1:1000 de l'ICGC (SVG) i ortofoto
+python3 "$M/lid.py"        # alçades LiDAR d'1 m
+python3 "$M/llegeix.py"    # línies, punts i textos del plànol -> ct.pkl
+python3 "$M/planol.py"     # cares del plànol i què és cadascuna -> cares.pkl
+python3 "$M/edificis.py"   # cases -> cases.pkl
+python3 "$M/gen.py" "$J/mapa.js"
+python3 "$M/relleu.py" "$J"

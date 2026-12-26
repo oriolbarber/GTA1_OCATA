@@ -1,6 +1,6 @@
 # Genera relleu.js: alçades reals del Masnou, en una graella de 20 m i al llarg de cada carrer.
-# Ús: python3 relleu.py CARPETA_DEL_JOC   (cal numpy, scipy, shapely i node). Es torna a fer si canvien els carrers de mapa.js.
-# Font: MDT 5 m de l'Instituto Geográfico Nacional (Espanya), CC BY 4.0 scne.es
+# Ús: LIDAR=lidar.npz python3 relleu.py CARPETA_DEL_JOC   (cal pyproj, numpy, scipy, shapely i node). Es torna a fer si canvien els carrers de mapa.js.
+# Font: model d'elevacions LiDAR d'1 m de l'ICGC, CC BY 4.0
 import json,math,sys,os,subprocess,urllib.request,numpy as np
 from scipy.ndimage import map_coordinates,gaussian_filter
 from scipy.sparse import coo_matrix,diags
@@ -10,31 +10,35 @@ M=json.loads(subprocess.check_output(['node','-e',"process.stdout.write(JSON.str
 LON,LAT,E=2.2950,41.4960,8;K=111320*math.cos(math.radians(41.48)) # iguals que a gen.py
 PAS=160 # unitats entre punts de la graella (20 m)
 nx,ny=M['W']//PAS+2,M['H']//PAS+2
-URL='https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Lat(41.4695,41.4975)&SUBSET=Long(2.2935,2.3385)&FORMAT=application/asc' # amb decimals; el GeoTIFF els arrodoneix a metres
-b=urllib.request.urlopen(URL,timeout=90).read();b=b[b.index(b'ncols'):].split(b'\n--wcs')[0].split(b'\n')
-c={l.split()[0].decode():float(l.split()[1]) for l in b[:5]};n0=6 if b[5].lower().startswith(b'nodata') else 5
-A0=np.array(b' '.join(b[n0:]).split(),float).reshape(int(c['nrows']),int(c['ncols']));A0[(A0<-5)|(A0>2000)]=0
+# LiDAR de l'ICGC a 1 m (lidar.npz, de lid.py), en UTM31N; el 2026-12-26 va substituir el MDT de 5 m de l'IGN
+from pyproj import Transformer
+from scipy.ndimage import distance_transform_edt
+A0=np.load(os.environ.get('LIDAR','lidar.npz'))['t'].astype(float);forat=np.isnan(A0);A0=np.where(forat,0,A0) # sense dada, mar
+A0=gaussian_filter(np.clip(A0,0,None),2.5)[::2,::2] # quadres de 2 m
+_t=Transformer.from_crs(4326,25831,always_xy=True)
 # L'autopista va enfonsada o elevada i els carrers la creuen per ponts i passos: allà el terreny s'interpola amb el dels costats
 from shapely import contains_xy
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from scipy.interpolate import griddata
 F=unary_union([Polygon(np.cumsum(np.array(r).reshape(-1,2),0)).buffer(0) for g in M['auto'] for r in g[:1]]).buffer(130).simplify(10);V=F.buffer(90)
-r,q=np.mgrid[:A0.shape[0],:A0.shape[1]];X=(c['xllcorner']+(q+.5)*c['cellsize']-LON)*K*E;Y=(LAT-c['yllcorner']-(A0.shape[0]-r-.5)*c['cellsize'])*111320*E
+r,q=np.mgrid[:A0.shape[0],:A0.shape[1]];_lo,_la=Transformer.from_crs(25831,4326,always_xy=True).transform(441001+q*2.,4594499-r*2.);X=(_lo-LON)*K*E;Y=(LAT-_la)*111320*E
 i=contains_xy(F,X,Y);o=contains_xy(V,X,Y)&~i;A0[i]=griddata((X[o],Y[o]),A0[o],(X[i],Y[i]),method='linear',fill_value=np.nan);A0=np.where(np.isnan(A0),np.nanmean(A0[o]),A0)
 def Z(x,y):
     lo=LON+np.asarray(x,float).ravel()/(K*E);la=LAT-np.asarray(y,float).ravel()/(111320*E)
-    return np.clip(map_coordinates(A0,[A0.shape[0]-(la-c['yllcorner'])/c['cellsize']-.5,(lo-c['xllcorner'])/c['cellsize']-.5],order=1,mode='nearest'),0,None)
+    e,n=_t.transform(lo,la);return np.clip(map_coordinates(A0,[(4594499-n)/2,(e-441001)/2],order=1,mode='nearest'),0,None)
 gx,gy=np.meshgrid(np.arange(nx)*PAS,np.arange(ny)*PAS)
 G=gaussian_filter(Z(gx,gy).reshape(ny,nx),.5)
 # Carrers: punts cada ~20 m, compartits als encreuaments, i perfil suavitzat al llarg de tota la xarxa
 P=[tuple(p) for p in M['nus']];per=[];tri=[];seg=[]
-for e in M['are']:
-    q=np.cumsum(np.array(e[6]).reshape(-1,2),0);d=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];n=max(1,round(d[-1]/PAS))
+TUN=set(M.get('tun',()))
+for k,e in enumerate(M['are']):
+    q=np.cumsum(np.array(e[6]).reshape(-1,2),0);d=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];n=1 if k in TUN else max(1,round(d[-1]/PAS)) # un túnel va recte de boca a boca
     ids=[e[0]]
     for i in range(1,n):
         u=d[-1]*i/n;ids.append(len(P));P.append((np.interp(u,d,q[:,0]),np.interp(u,d,q[:,1])))
     ids.append(e[1]);per.append(ids);h=d[-1]/n/8
+    if k in TUN:continue
     seg+=[(a,b,max(h,3)) for a,b in zip(ids,ids[1:])];tri+=[(a,b,c) for a,b,c in zip(ids,ids[1:],ids[2:])]
 # continuïtat del pendent també a través dels encreuaments (parells de carrers gairebé en línia)
 P=np.array(P,float);vei={}
@@ -54,7 +58,7 @@ def pend(e,ids):
 if __name__=='__main__':
     dm=lambda a:np.round(np.asarray(a)*10).astype(int)
     o=dict(pas=PAS,nx=nx,ny=ny,g=[int(v) for v in np.diff(dm(G).ravel(),prepend=0)],are=[[int(v) for v in np.diff(dm(z[i]),prepend=0)] for i in per])
-    open(D+'/relleu.js','w').write('// Alçades del Masnou en decímetres (diferències entre punts seguits). Es genera amb mapa/relleu.py. Font: MDT 5 m © Instituto Geográfico Nacional, CC BY 4.0 scne.es\nconst RELLEU='+json.dumps(o,separators=(',',':'))+';\n')
+    open(D+'/relleu.js','w').write('// Alçades del Masnou en decímetres (diferències entre punts seguits). Es genera amb mapa/relleu.py. Font: LiDAR © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0\nconst RELLEU='+json.dumps(o,separators=(',',':'))+';\n')
     print('KB',os.path.getsize(D+'/relleu.js')//1024,'ajust carrers-font (m, desv.)',np.std(z-z0).round(2))
     T=[(e,i,*pend(e,i)) for e,i in zip(M['are'],per)]
     ab=np.array([abs(t[3]) for t in T if t[2]>30]);le=np.array([t[2] for t in T if t[2]>30])

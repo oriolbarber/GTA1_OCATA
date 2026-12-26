@@ -18,9 +18,9 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `missions.js` | Missions de les cabines de telèfon: motor i llista |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
-| `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/get.py` (baixa les dades) i `mapa/gen.py` |
+| `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/fes.sh`: Overture per als noms i els sentits, i el plànol 1:1000, el LiDAR i l'ortofoto de l'ICGC per a la forma de tot |
 | `mapa/comerc.py` | Calcula on hi ha més botigues (constant `COMERC` d'`index.html`), per saber on passeja més gent |
-| `relleu.js` | Alçades reals del terreny (IGN, CC BY 4.0). **Es genera** amb `mapa/relleu.py` |
+| `relleu.js` | Alçades reals del terreny (LiDAR de l'ICGC i MDT de l'IGN, CC BY 4.0). **Es genera** amb `mapa/relleu.py` |
 | `editor/` | Editor de llocs sobre el mapa. `extreu.js` hi copia els llocs que ja té el joc |
 | `android/` | L'app per a Android |
 | `portada-v.jpg`, `portada-h.jpg` | Pantalla de càrrega, vertical i horitzontal |
@@ -42,7 +42,7 @@ Per passar una partida d'un dispositiu a un altre: menú ⋮ > **Passa la partid
 
 ## Fonts
 
-- Mapa: © col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright), amb llicència ODbL, a través d'[Overture Maps Foundation](https://overturemaps.org). Edificis: Instituto Geográfico Nacional i Microsoft. Aquesta atribució s'ha de mantenir sempre que es distribueixi el joc.
+- Mapa: © col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright), amb llicència ODbL, a través d'[Overture Maps Foundation](https://overturemaps.org). Edificis: Instituto Geográfico Nacional i Microsoft. Cartografia 1:1000, ortofoto i LiDAR: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Aquesta atribució s'ha de mantenir sempre que es distribueixi el joc.
 - Lletra: Barlow Condensed, amb llicència SIL OFL (`fonts/OFL.txt`).
 
-Els carrers són els del Masnou. Els noms dels cotxes, els tallers i les benzineres són inventats.
+Els carrers són els del Masnou. Els noms dels cotxes, els tallers, les benzineres i els gimnasos són inventats.

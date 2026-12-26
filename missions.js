@@ -20,7 +20,9 @@ const{P,G,ZONES,ARES,euros,avis,nota}=K,{random,floor,hypot,round,min,max}=Math,
 
 /* ---------- On passen les coses ---------- */
 // El punt és arran de vorera i el que s'hi veu (bx,by), a la vorera
-function aLaVorera(e,t,s){const p=K.punt(e,t),d=e.hw-12,o=e.hw+13,q={x:round(p.x-p.dy*d*s),y:round(p.y+p.dx*d*s),bx:round(p.x-p.dy*o*s),by:round(p.y+p.dx*o*s),n:e.n||'un camí'};return K.topa(q.x,q.y,18)||K.topa(q.bx,q.by,9)?null:q}
+// Als carrers estrets de debò, amb la façana gairebé a la calçada, tot va una mica més endins
+const aLaVorera=(e,t,s)=>arran(e,t,s,12,18,13,9)||arran(e,t,s,15,14,1,2);
+function arran(e,t,s,dins,rc,fora,rf){const p=K.punt(e,t),d=e.hw-dins,o=e.hw+fora,q={x:round(p.x-p.dy*d*s),y:round(p.y+p.dx*d*s),bx:round(p.x-p.dy*o*s),by:round(p.y+p.dx*o*s),n:e.n||'un camí'};return K.topa(q.x,q.y,rc)||K.topa(q.bx,q.by,rf)?null:q}
 const CARRERS=ARES.filter(e=>K.circulable(e)&&e.n&&e.cl!='p'&&e.L>220);
 // Un carrer a l'atzar entre dues distàncies de l'últim punt, lluny dels altres i on s'hi pot arribar
 function puntAtzar(de,a,b,altres=[]){let m=null;for(let i=0;i<500;i++){const e=tria(CARRERS),q=aLaVorera(e,60+random()*(e.L-120),random()<.5?1:-1);if(!q||altres.some(o=>o.n==q.n||lluny(o,q)<900)||ZONES.some(z=>lluny(z,q)<170))continue;const d=lluny(de,q);if((d<a||d>b)&&i<350||!K.arriba(q))continue;m=q;break}return m}
