@@ -6,8 +6,8 @@
 <meta name="description" content="GTO1 Gran Turisme Ocata: joc de cotxes vist des de dalt, ambientat al Masnou.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icones/icona-192.png">
-<link rel="apple-touch-icon" href="icones/icona-apple.png">
+<link rel="icon" href="icones/gto1-192.png">
+<link rel="apple-touch-icon" href="icones/gto1-apple.png">
 <meta name="theme-color" content="#2a1358">
 <style>@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2)}
 @media(display-mode:fullscreen){#jugap,#jugap+br{display:none!important}}</style>
@@ -1165,10 +1165,13 @@ window.joc={VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,
 }
 </script>
 <script>
-// Sense connexió i actualitzacions. Una versió nova només recarrega la pàgina si encara ets a la portada
-if('serviceWorker'in navigator&&!window.AppJoc&&location.protocol!='file:'){const vell=navigator.serviceWorker.controller;let fet=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(vell&&!fet&&!joc.G.on){fet=true;location.reload()}});
- navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
+// Sense connexió i actualitzacions. Register no torna a mirar si hi ha versió nova: es demana amb update() en obrir i en tornar al joc.
+// La versió nova recarrega la pàgina si encara ets a la portada; si ja jugues, quan tornes després de mitja hora fora (la partida es desa en sortir)
+if('serviceWorker'in navigator&&!window.AppJoc&&location.protocol!='file:'){const sw=navigator.serviceWorker,vell=sw.controller;let nova=false,fora=0;
+ const recarrega=()=>{nova=false;location.reload()},mira=()=>sw.getRegistration().then(r=>r?.update()).catch(()=>{});
+ sw.addEventListener('controllerchange',()=>{if(!vell)return;if(joc.G.on)nova=true;else recarrega()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){fora=Date.now();return}if(nova&&Date.now()-fora>18e5)recarrega();else mira()});
+ sw.register('sw.js',{updateViaCache:'none'}).then(mira).catch(()=>{})}
 </script>
 </body>
 </html>

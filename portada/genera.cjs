@@ -8,9 +8,9 @@ const A={W:2000,H:1125,vx:1240,hy:520,f:1400,ch:2.050,zc:6.100,xc:0,zcasa:9,zpal
   const jpg=/jpg$/.test(nom);await p.screenshot({path:path.join(S,nom),type:jpg?'jpeg':'png',...(jpg?{quality:82}:{omitBackground:true})})};
  await foto('portada-v.jpg',V.W,V.H,D.escena(V));await foto('portada-h.jpg',A.W,A.H,D.escena(A));
  const rod=`<clipPath id="q"><rect width="512" height="512" rx="112"/></clipPath><g clip-path="url(#q)">${D.icona()}</g>`;
- await foto('icona-512.png',512,512,rod);await foto('icona-192.png',512,512,rod,{w:192,h:192});await foto('icona-apple.png',512,512,D.icona(),{w:180,h:180});
+ await foto('gto1-512.png',512,512,rod);await foto('gto1-192.png',512,512,rod,{w:192,h:192});await foto('gto1-apple.png',512,512,D.icona(),{w:180,h:180});
  // Icona plena: el sistema la retalla, i el dibuix ha de cabre al cercle central
- const m=`<g transform="translate(256 256) scale(.8) translate(-256 -262)">${D.icona('davant')}</g>`;await foto('icona-plena-512.png',512,512,D.icona('fons')+m);
+ const m=`<g transform="translate(256 256) scale(.8) translate(-256 -262)">${D.icona('davant')}</g>`;await foto('gto1-plena-512.png',512,512,D.icona('fons')+m);
  // Capes de l'app: 432 px, amb el centre visible de 288
  await foto('icona_fons.png',512,512,`<g transform="translate(256 256) scale(.8) translate(-256 -256)"><rect x="-80" y="-80" width="672" height="430" fill="#2a1358"/></g>`+D.icona('fons'),{w:432,h:432});
  await foto('icona_davant.png',512,512,`<g transform="translate(256 256) scale(.62) translate(-256 -262)">${D.icona('davant')}</g>`,{w:432,h:432});
