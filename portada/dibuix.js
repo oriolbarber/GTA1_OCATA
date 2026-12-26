@@ -19,6 +19,12 @@ const DEFS=`<linearGradient id="cel" x2="0" y2="1"><stop offset="0" stop-color="
 <linearGradient id="lcr" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff0d6"/><stop offset="1" stop-color="#ffc79a"/></linearGradient>
 <linearGradient id="lso" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset=".5" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff2f7e"/></linearGradient>
 <linearGradient id="ltu" x2="0" y2="1"><stop offset="0" stop-color="#a8fff2"/><stop offset=".5" stop-color="#26d6cb"/><stop offset="1" stop-color="#0a93a6"/></linearGradient>
+<linearGradient id="jaq" x1="0" x2="1" y2=".35"><stop offset="0" stop-color="#ff9a4a"/><stop offset=".35" stop-color="#ff5f2e"/><stop offset="1" stop-color="#c2352f"/></linearGradient>
+<linearGradient id="jaq2" x1="0" x2="1"><stop offset="0" stop-color="#ff7a38"/><stop offset="1" stop-color="#a82a38"/></linearGradient>
+<linearGradient id="pell" x1="0" x2="1" y2=".25"><stop offset="0" stop-color="#ffc79a"/><stop offset=".5" stop-color="#e9a27e"/><stop offset="1" stop-color="#b96a68"/></linearGradient>
+<linearGradient id="cab" x1="0" x2="1" y2=".5"><stop offset="0" stop-color="#7a3a26"/><stop offset=".4" stop-color="#4a2220"/><stop offset="1" stop-color="#2a1322"/></linearGradient>
+<linearGradient id="tex" x1="0" x2="1"><stop offset="0" stop-color="#5a78b8"/><stop offset=".6" stop-color="#34498a"/><stop offset="1" stop-color="#231f56"/></linearGradient>
+<linearGradient id="ull" x2="0" y2="1"><stop offset="0" stop-color="#2a1150"/><stop offset=".45" stop-color="#d6337f"/><stop offset=".75" stop-color="#ff9a4a"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
 <filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><filter id="b14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>`;
 
 // Cotxe vist del darrere: 200 d'ample, terra a y=0. Model inventat
@@ -41,6 +47,9 @@ function cotxe(){
  <path d="M-26-69H26V-66H-26ZM-26-63.500H26V-60.500H-26Z" fill="#ff2b3d" opacity=".55"/>
  <path d="M-101-48Q0-52 101-48" stroke="#054a63" stroke-width="1.400" fill="none"/>
  <rect x="-29" y="-50" width="58" height="15" rx="2.500" fill="#f7f6ef" stroke="#111021" stroke-width="1.500"/><path d="M-28-49h7v13h-7z" fill="#1550b8"/>
+ <path d="M-14-94.500Q0-96 14-94.500L13-92.500Q0-94-13-92.500Z" fill="#ff4a4a"/><path d="M-40-116L-50-92M-30-119L-36-91" stroke="#ffe2b8" stroke-width=".7" opacity=".5"/>
+ <path d="M-84-83Q0-89 84-83" stroke="#dffcf6" stroke-width="1" fill="none" opacity=".6"/><path d="M-58-87L-64-74M58-87L64-74" stroke="#054a63" stroke-width="1"/><path d="M-98-40Q0-44 98-40" stroke="#5fe3da" stroke-width="1" fill="none" opacity=".55"/>
+ <path d="M-90-33h16v4h-15zM90-33h-16v4h15z" fill="#ff7a3a"/>
  <text x="4" y="-38" font-family="B8" font-size="14.500" text-anchor="middle" fill="#16122b" textLength="44" lengthAdjust="spacingAndGlyphs">OCATA 1</text>
  <path d="M-84-31H84L76-15Q0-11-76-15Z" fill="#120b26"/>${m(`<path d="M12-30v15M27-30v15M42-30v14" stroke="#322a52" stroke-width="2"/><circle cx="59" cy="-20" r="6.500" fill="#d9c6cf"/><circle cx="59" cy="-20" r="4.300" fill="#0a0618"/>`)}
  ${m(`<ellipse cx="66" cy="-65" rx="60" ry="30" fill="url(#verm)" opacity=".6"/>`)}`}
@@ -97,9 +106,11 @@ function escena(o){
  let z=230;const cs=[];while(z>o.zcasa){const p=9+r()*6;z-=p+(r()<.2?4:0);cs.push([z,p])}
  let camp=false;const campanar=()=>{camp=true;{const z=86,x=9.500,y=0;s+=caixa(x+5,z+1,12,14,12,'#ffd9b8',y,0)+caixa(x,z,5,5,21,'#ffe6cf',y,0);s+=pol([P(x+1.500,y+15,z-.1),P(x+3.500,y+15,z-.1),P(x+3.500,y+19,z-.1),P(x+1.500,y+19,z-.1)],boira('#3a1a58',z));s+=pol([P(x-.5,y+21,z),P(x+5.500,y+21,z),P(x+2.500,y+28,z)],boira('#8a3f7c',z))+pol([P(x+2.350,y+28,z),P(x+2.650,y+28,z),P(x+2.650,y+31,z),P(x+2.350,y+31,z)],'#5a2a6a')}};
  for(const[zz,p]of cs){if(!camp&&zz<86)campanar();if(zz>64&&zz<100)continue;s+=caixa(6.500+r()*.4,zz,13,p-.3,6+(zz>28&&zz<86?0:Math.floor(r()*3)*3)+r(),tr(r,PAL))}
+ // Festival a la platja
+ if(o.fest){const[x,z,k,llum]=o.fest,b=P(x,0,z);s+=`<g transform="translate(${F(b[0])} ${F(b[1])}) scale(${F(f/z*k)/100})">${festival(r,llum)}</g>`}
  // Tren de la costa
- {const x=-13.200;for(let k=3;k>=0;k--){const za=62+k*21,zb=za+20;s+=pol([P(x,.9,za),P(x,3.900,za),P(x,3.900,zb),P(x,.9,zb)],boira('#fff0e4',za))+pol([P(x+.02,1.200,za),P(x+.02,1.700,za),P(x+.02,1.700,zb),P(x+.02,1.200,zb)],boira('#e23a5a',za));for(let i=0;i<7;i++)s+=pol([P(x+.03,2.300,za+1.500+i*2.600),P(x+.03,3.300,za+1.500+i*2.600),P(x+.03,3.300,za+3.200+i*2.600),P(x+.03,2.300,za+3.200+i*2.600)],'#ffe08a')}
-  s+=pol([P(x-2.900,.9,62),P(x,.9,62),P(x,3.500,62),P(x-.4,3.950,62),P(x-2.500,3.950,62),P(x-2.900,3.500,62)],'#a8437c')+pol([P(x-2.500,2.200,61.900),P(x-.4,2.200,61.900),P(x-.4,3.400,61.900),P(x-2.500,3.400,61.900)],'#ffe08a')}
+ {const x=-13.200,z0=o.tren||62,z1=z0-.1;for(let k=3;k>=0;k--){const za=z0+k*21,zb=za+20;s+=pol([P(x,.9,za),P(x,3.900,za),P(x,3.900,zb),P(x,.9,zb)],boira('#fff0e4',za))+pol([P(x+.02,1.200,za),P(x+.02,1.700,za),P(x+.02,1.700,zb),P(x+.02,1.200,zb)],boira('#e23a5a',za));for(let i=0;i<7;i++)s+=pol([P(x+.03,2.300,za+1.500+i*2.600),P(x+.03,3.300,za+1.500+i*2.600),P(x+.03,3.300,za+3.200+i*2.600),P(x+.03,2.300,za+3.200+i*2.600)],'#ffe08a')}
+  s+=pol([P(x-2.900,.9,z0),P(x,.9,z0),P(x,3.500,z0),P(x-.4,3.950,z0),P(x-2.500,3.950,z0),P(x-2.900,3.500,z0)],'#a8437c')+pol([P(x-2.500,2.200,z1),P(x-.4,2.200,z1),P(x-.4,3.400,z1),P(x-2.500,3.400,z1)],'#ffe08a')}
  // Barana, fanals i palmeres
  s+=pol([P(-10.500,1,300),P(-10.500,1.120,300),P(-10.500,1.120,zf),P(-10.500,1,zf)],'#ffe0c4');for(let z=200;z>5;z-=2.500)s+=pol([P(-10.550,0,z),P(-10.450,0,z),P(-10.450,1.100,z),P(-10.550,1.100,z)],boira('#d79ab0',z));
  const co=[];for(let z=190;z>o.zpal;z-=13)co.push([-8,z,1]);for(let z=183;z>o.zpal+6;z-=26)co.push([-6.700,z,0]);for(let z=176;z>o.zpal+8;z-=26)co.push([4.300,z,0]);for(const q of o.pal||[])co.push([q[0],q[1],1,q[2]]);co.sort((a,b)=>b[1]-a[1]);
@@ -110,12 +121,72 @@ function escena(o){
  // Helicòpter
  {const[x,y,e]=o.heli;s+=`<g transform="translate(${x} ${y}) scale(${e})"><path d="M-10 14L-190 420H-20Z" fill="#fff3c4" opacity=".17"/><path d="M-46-2Q-44-24-14-26H18Q34-24 40-14L112-20L120-38H128L126-6L44 6Q34 18 8 19H-24Q-44 16-46-2Z" fill="#241046"/><path d="M-42-4Q-38-20-16-21V-4Z" fill="#ff9a7a"/><path d="M-2-26V-36M-88-37H84M-30 28H34M-18 18L-22 28M18 18L22 28" stroke="#241046" stroke-width="4" stroke-linecap="round"/><circle cx="122" cy="-26" r="15" fill="none" stroke="#241046" stroke-width="2"/><circle cx="4" cy="22" r="26" fill="url(#blau)"/></g>`}
  // Cotxe protagonista
- {const b=P(0,0,zc),e=f/zc*.98/100;
+ {const b=P(o.xcot||0,0,zc),e=f/zc*.98/100;
   s+=`<ellipse cx="${F(b[0]-68*e)}" cy="${F(b[1]+16*e)}" rx="${F(52*e)}" ry="${F(16*e)}" fill="url(#verm)"/><ellipse cx="${F(b[0]+68*e)}" cy="${F(b[1]+16*e)}" rx="${F(52*e)}" ry="${F(16*e)}" fill="url(#verm)"/><g transform="translate(${F(b[0])} ${F(b[1])}) scale(${e.toFixed(3)})">${cotxe()}</g>`}
+ // La protagonista, en primer pla
+ if(o.noia){const[x,y,e]=o.noia;s+=`<ellipse cx="${x}" cy="${y+90*e}" rx="${200*e}" ry="${330*e}" fill="url(#halo)" opacity=".28"/><g transform="translate(${x} ${y}) scale(${e})">${noia()}</g>`}
  // Llum blava dels que et persegueixen
- s+=`<ellipse cx="0" cy="${H}" rx="${W*.36}" ry="${H*.2}" fill="url(#blau)" opacity=".42"/><ellipse cx="${W}" cy="${H}" rx="${W*.3}" ry="${H*.16}" fill="url(#blau)" opacity=".3"/>`;
+ s+=`<ellipse cx="${-W*.08}" cy="${H*1.06}" rx="${W*.36}" ry="${H*.2}" fill="url(#blau)" opacity=".42"/><ellipse cx="${W*1.07}" cy="${H*1.06}" rx="${W*.3}" ry="${H*.16}" fill="url(#blau)" opacity=".3"/>`;
  return s}
 const tr=(r,a)=>a[Math.floor(r()*a.length)];
+
+// La protagonista, de mig cos. Barbeta a (0,0), cap de 120 d'alt, vent del mar cap a la dreta
+function noia(){
+ const l=(d,c,w,o=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`,p=(d,f,o=1)=>`<path d="${d}" fill="${f}" opacity="${o}"/>`;
+ let s='';
+ // Cabell de darrere, que vola
+ s+=p('M-6-124C32-130 58-106 62-72C70-44 96-34 128-40C160-46 186-34 214-46C200-22 182-12 164-10C190-4 206 6 236 2C214 22 186 26 164 20C182 32 196 46 220 50C190 64 158 58 138 44C146 62 152 78 170 92C138 92 108 74 92 52C84 66 82 82 88 104C62 88 48 60 44 34L-30 30C-34 50-44 68-62 80C-60 62-62 44-58 24C-62 0-58-24-52-46C-54-92-38-120-6-124Z','url(#cab)');
+ for(const d of['M40-92C62-60 76-28 118-22C152-18 176-26 200-38','M46-70C66-32 92-6 134 2C166 8 196 10 220 6','M46-50C62-14 84 18 124 34C152 46 180 52 204 52','M42-30C56 6 74 40 104 62C124 76 142 84 156 88'])s+=l(d,'#8a4630',2.600,.75)+l(d,'#1c0c1e',1.400,.6).replace('d="','transform="translate(3 7)" d="');
+ s+=l('M62-72C70-44 96-34 128-40C160-46 186-34 212-46','#ff9a5a',2.200,.9);
+ // Cames
+ s+=p('M-68 268C-84 340-86 440-76 640H-6L6 380L22 640H96C104 480 98 350 80 268Z','url(#tex)');
+  s+=l('M6 306V382','#1d1a4c',3)+l('M-22 300Q-40 318-66 316M34 300Q56 318 84 314','#1d1a4c',2.500)+l('M-70 330C-78 420-76 520-70 640','#ffb27a',4,.85)+l('M-54 330C-60 420-58 520-52 640M78 330C86 420 86 520 82 640','#c99a6a',1.500,.6)+p('M10 384C20 440 24 540 22 640H60C56 540 40 440 10 384Z','#1d1a4c',.35);
+ // Samarreta i coll
+ s+=p('M-40 36L46 34L62 292H-54Z','#fbeee6')+p('M22 80C34 60 42 48 46 34L62 292H28C36 220 38 140 22 80Z','#c98aa6',.6)+l('M-28 118Q-6 128 16 120M-26 232Q-4 226 18 238M-30 262Q-10 254 10 262','#d9a6b8',1.600,.8);
+ s+=p('M-17-22C-16 4-18 20-40 36C-28 62 0 72 14 70C34 66 46 50 50 34C34 24 27 6 28-24Z','url(#pell)')+p('M-16-6C-4 6 16 0 28-20L30 8C16 26-6 22-17 8Z','#9c4a5a',.65)+l('M-34 40C-14 48-6 54 2 60M42 38C30 44 20 50 12 58','#b3626a',2,.7);
+ s+=l('M-24 45C-14 70 4 82 12 84C24 78 34 62 40 44','#ffe08a',1.800)+`<circle cx="12" cy="88" r="5" fill="#ffd65c"/>`;
+ // Jaqueta: cos, mànigues i coll
+ s+=p('M-46 30C-72 40-92 50-98 72C-100 150-86 230-78 296C-60 304-44 302-32 298C-30 210-26 120-34 60Z','url(#jaq)');
+ s+=p('M52 28C80 36 104 46 112 70C116 150 102 230 92 298C74 304 58 302 46 298C52 210 52 120 44 60Z','url(#jaq2)');
+ s+=p('M-92 56C-116 66-126 100-130 140C-136 176-140 198-130 216C-116 238-92 254-70 268L-56 240C-72 226-86 212-92 196C-86 160-82 110-80 76Z','url(#jaq)');
+ s+=p('M104 54C128 64 138 98 142 138C150 176 154 196 144 216C130 238 106 254 84 268L70 240C86 226 98 212 104 196C98 160 94 110 92 76Z','url(#jaq2)');
+ s+=p('M-82 92C-86 140-88 176-92 196C-86 212-72 226-60 236C-66 190-70 140-82 92Z','#b8323a',.55)+p('M94 92C98 140 100 176 104 196C98 212 86 226 74 236C80 190 84 140 94 92Z','#7a1c3c',.6);
+ s+=l('M-128 150Q-112 160-94 152M-132 190Q-114 198-96 186M-120 216Q-104 212-92 200M140 150Q124 160 106 152M146 190Q128 198 108 186M134 216Q118 212 106 200','#8a2436',2.200,.6);
+ s+=p('M-128 128L-86 122L-87 132L-130 139ZM139 126L97 120L98 130L141 137Z','#fff0dc')+p('M139 126L97 120L98 130L141 137Z','#7a1c5c',.35);
+ s+=p('M-56 288H64V304H-57Z','#4a2638')+p('M-6 287H18V305H-6Z','#ffd27a')+p('M-1 292H13V300H-1Z','#4a2638');
+ // Mans a les butxaques
+ s+=p('M-70 268L-56 240C-46 244-38 250-34 258L-40 284C-52 282-62 276-70 268Z','url(#pell)')+p('M84 268L70 240C60 244 54 250 50 258L56 284C68 282 76 276 84 268Z','#c47a6c')+p('M-52 250L-30 262L-34 300L-62 300Z','url(#jaq)')+p('M66 250L46 262L50 300L76 300Z','url(#jaq2)')+l('M-53 249L-29 262M67 249L45 262','#ffe0b8',2.500,.8);
+ s+=p('M-79 288C-62 296-46 295-32 291L-32 306C-46 310-64 309-77 303ZM92 290C76 297 60 296 46 291L46 306C60 311 78 309 91 304Z','#8a2436');
+ s+=l('M-33 62C-26 120-30 210-32 298M45 62C52 120 52 210 46 298','#ffe9c8',2.600,.85);
+ s+=p('M-46 30C-54 34-60 44-60 58C-46 66-36 78-28 96C-26 76-32 52-42 36Z','#ffa45c')+p('M52 28C60 32 66 42 66 56C54 64 46 76 40 96C36 76 42 50 48 34Z','#d8452f')+l('M-60 58C-46 66-36 78-28 96','#fff0c8',2)+l('M66 56C54 64 46 76 40 96','#8a2436',2);
+ s+=l('M-92 56C-116 66-126 100-130 140C-136 176-140 198-130 216','#ffe2a0',4)+l('M-60 40C-72 44-84 50-92 56','#ffe2a0',3.500);
+ // Cap
+ s+=p('M-37-98C-41-86-40-76-39-68C-37-62-38-58-39-52C-39-36-34-20-24-8C-18-1-10 1-4 0C10-3 24-14 33-32L42-60C42-92 26-112 0-112C-18-112-32-108-37-98Z','url(#pell)');
+ s+=p('M42-60L33-32C24-14 10-3-4 0C10-12 18-26 18-44C20-58 24-74 28-88Z','#a8565e',.55)+p('M-34-36C-30-30-22-30-18-36C-22-44-30-44-34-36Z','#ff9a7a',.5);
+ s+=l('M-17-58C-20-50-26-44-25-40C-22-37-16-37-12-39','#a8565e',2.200)+p('M-20-50C-24-45-26-42-25-40C-21-42-19-46-18-52Z','#fff0c8',.7);
+ s+=p('M-31-24C-26-28-22-28.500-19-27C-15-29-8-28 0-23C-8-22-22-22-31-24Z','#a82a44')+p('M-31-24C-22-22-8-22 0-23C-6-14-14-12-19-12.500C-25-13-29-18-31-24Z','#d9465a')+p('M-25-19C-20-17-14-17-10-19C-14-15.500-21-15-25-19Z','#ffb8a8',.8)+l('M-32-24C-22-22-10-22 2-24','#6a1a34',1.300)+l('M-22-7C-18-9-12-9-8-7','#b3626a',1.500,.6);
+ // Celles i ulleres de sol, amb la posta reflectida
+ s+=l('M-37-80C-33-85-27-86-21-83','#3a1a1e',3.200)+l('M-6-83C4-89 16-88 25-82','#3a1a1e',3.500);
+ s+=p('M-40-74C-34-77-22-77-16-74C-15-62-19-52-28-51C-37-51-40-62-40-74Z','url(#ull)')+p('M-9-75C2-79 20-79 30-75C31-60 24-50 11-50C-2-50-9-61-9-75Z','url(#ull)');
+ s+=l('M-40-74C-34-77-22-77-16-74C-15-62-19-52-28-51C-37-51-40-62-40-74ZM-9-75C2-79 20-79 30-75C31-60 24-50 11-50C-2-50-9-61-9-75ZM-16-71Q-12-74-9-71M30-73L42-70','#1b0a22',3)+l('M-34-72L-30-56M0-74L6-54M6-75L12-54','#fff',1.800,.5);
+ // Cabell de davant, amb la ratlla al mig
+ s+=p('M-14-116C-34-114-46-98-47-78C-48-56-46-40-52-18C-58 8-70 30-64 62C-60 84-70 98-82 112C-58 108-42 90-42 66C-42 40-34 20-40-6C-45-28-42-52-39-72C-36-90-26-102-10-108Z','url(#cab)');
+ s+=p('M-16-114C6-132 48-124 58-88C64-62 58-44 66-22C74 2 98 14 112 40C122 58 120 80 134 100C104 92 88 70 82 48C74 24 52 12 44-14C36-38 42-62 34-78C24-98 6-104-12-106Z','url(#cab)');
+ s+=l('M-14-112C-34-106-42-92-43-74C-44-50-42-34-47-12C-52 12-62 34-57 60C-54 78-60 92-68 102','#b86a42',2.200,.9)+l('M-47-78C-48-56-46-40-52-18C-58 8-70 30-64 62','#ffc27a',2.600)+l('M-14-116C-32-114-44-100-47-80','#ffc27a',2.600);
+ s+=l('M-10-112C16-118 38-106 46-82C52-56 48-36 58-14C68 8 88 22 98 46C104 62 106 74 114 86','#a8583a',2.400,.85)+l('M-8-109C12-110 32-100 39-78C46-56 42-36 52-14C62 8 80 20 90 48','#1c0c1e',1.600,.7)+l('M0-117C30-120 50-104 55-80','#ffb27a',2.200,.8);
+ s+=l('M-49-20C-60-2-64 10-74 18M58-58C78-46 94-56 112-56','#5a2a22',1);
+ return s}
+
+// OcataDub a la platja: torres d'altaveus, focus i gent ballant. Terra a y=0, 200 d'ample
+function festival(r,nomesLlum){let s='';
+ for(const[x,a,c]of[[-78,-24,'#5effc0'],[-40,-9,'#ffe45c'],[0,7,'#ff5aa8'],[40,17,'#5effc0'],[78,30,'#ffe45c']])s+=`<path d="M${x} -70L${F(x+Math.tan((a-5)*Math.PI/180)*900)} -970L${F(x+Math.tan((a+5)*Math.PI/180)*900)} -970Z" fill="${c}" opacity=".2"/>`;
+ if(nomesLlum)return s;
+ s+='<path d="M-102-78H102V-70H-102Z" fill="#2a1046"/><path d="M-50-66H50V-22H-50Z" fill="#7a2a86"/><path d="M-50-66H50V-22H-50Z" fill="url(#groc)" opacity=".7"/>';
+ for(const x of[-100,54]){s+=`<path d="M${x}-70h46V0h-46z" fill="#1c0d38"/>`;for(const y of[-58,-36,-13])for(const q of[12,34])s+=`<circle cx="${x+q}" cy="${y}" r="9.500" fill="#46306e"/><circle cx="${x+q}" cy="${y}" r="4" fill="#12082a"/>`}
+ s+='<circle cx="0" cy="-43" r="5" fill="#1c0d38"/><path d="M-9-38Q0-42 9-38L16-50L19-48L11-28H-9Z" fill="#1c0d38"/><path d="M-50-28H50V0H-50Z" fill="#1c0d38"/>';
+ s+='<path d="M-102-90H102V-86H-102Z" fill="#e23a3a"/><path d="M-102-86H102V-82H-102Z" fill="#ffd23f"/><path d="M-102-82H102V-78H-102Z" fill="#2fbf6a"/><path d="M-66-118H66V-90H-66Z" fill="#1c0d38"/><text y="-96.500" font-family="B8" font-size="25" text-anchor="middle" fill="#fff6e4">OCATADUB</text>';
+ for(let i=0;i<60;i++){const x=(r()-.5)*250,y=2+r()*13,h=13+r()*3,c=mix('#2a0f4a','#5a2468',r()*.6);s+=`<g transform="translate(${F(x)} ${F(y)})" fill="${c}"><circle cy="${F(-h)}" r="2.700"/><path d="M-3.300${F(-h+3)}H3.300L2.600 0H-2.600Z"/>${r()<.55?`<path d="M-3${F(-h+4)}L-5.500${F(-h-6)}M3${F(-h+4)}L${r()<.5?5.500:7}${F(-h-5)}" stroke="${c}" stroke-width="1.800" stroke-linecap="round"/>`:''}</g>`}
+ return s}
 
 // Logotip: 372 x 122
 function logo(){
