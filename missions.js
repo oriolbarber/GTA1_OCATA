@@ -70,7 +70,7 @@ function completa(z){const m=ara(),f=m.fases[m.f],a=PUNT[f.k];const jun=z.mis.bo
 function pas(dt){const m=ara();if(m!=clau)refes();if(G.cursa)return;
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m){if(G.est)m.net=0;const t=text();if(G.guia?.on!=on||G.guia.txt!=t)K.guiaMissio(on,t);avisat-=dt;
-  if(!(P.terra>0||P.salt>0))for(const z of zones)if((!z.mis.bossa||K.enTanca(P.x,P.y)==K.enTanca(z.x,z.y))&&hypot(z.x-P.x,z.y-P.y)<z.r+(P.car?14:0)&&v<140){if(PUNT[z.k].net&&G.est){if(avisat<=0){avisat=6;avis('Primer despista la policia')}break}completa(z);break}
+  if(!(P.terra>0||P.salt>0||P.aig))for(const z of zones)if((!z.mis.bossa||K.enTanca(P.x,P.y)==K.enTanca(z.x,z.y))&&hypot(z.x-P.x,z.y-P.y)<z.r+(P.car?14:0)&&v<140){if(PUNT[z.k].net&&G.est){if(avisat<=0){avisat=6;avis('Primer despista la policia')}break}completa(z);break}
   return}
  // Una cabina sona tres vegades quan t'hi acostes
  const c=CABINES.find(z=>hypot(z.x-P.x,z.y-P.y)<430);if(!c||G.est){if(!c)ring.z=null;return}
@@ -85,7 +85,8 @@ const text=()=>{const m=ara();return m&&on?LLISTA[m.id].objectiu(m,on):''};
 // Quan t'atrapen: diu quant puja la multa i, si portaves res, la missió s'acaba
 function atrapat(){const m=ara(),L=m&&LLISTA[m.id],n=m?L.porta(m):0;if(!n||!L.multa)return{multa:0,txt:''};deixa();return{multa:n*L.multa,txt:`Portaves ${paquets(n)}: te'ls prenen, la multa és més alta i perds la feina.`}}
 // En saltar una tanca cau tot el que es porta. Es queda a la banda del carrer: si es salta de dins cap a fora, on s'aterra
-function cau(x,y){const m=ara(),L=m&&LLISTA[m.id];if(!L?.cau||!L.porta(m))return;const dins=K.enTanca(x,y),X=round(dins?x+P.sx:x-P.sx/4),Y=round(dins?y+P.sy:y-P.sy/4),v=K.viaProp(X,Y,400),n=v?.e.n||'un camí',k=L.porta(m);
- m.fases[0].punts.forEach(p=>{if(p.fet){delete p.fet;Object.assign(p,{x:X,y:Y,bx:X,by:Y,n,bossa:1})}});m.f=0;refes();K.desa();nota(300,200);avis(k==1?"T'ha caigut la bossa. S'ha quedat al carrer":"T'han caigut les bosses. S'han quedat al carrer")}
+// Amb X0, Y0 (en caure a una piscina), es queda en aquell punt
+function cau(x,y,X0,Y0){const m=ara(),L=m&&LLISTA[m.id];if(!L?.cau||!L.porta(m))return;const dins=K.enTanca(x,y),X=round(X0??(dins?x+P.sx:x-P.sx/4)),Y=round(Y0??(dins?y+P.sy:y-P.sy/4)),v=K.viaProp(X,Y,400),n=v?.e.n||'un camí',k=L.porta(m);
+ m.fases[0].punts.forEach(p=>{if(p.fet){delete p.fet;Object.assign(p,{x:X,y:Y,bx:X,by:Y,n,bossa:1})}});m.f=0;refes();K.desa();nota(300,200);avis((k==1?"T'ha caigut la bossa. S'ha quedat ":"T'han caigut les bosses. S'han quedat ")+(X0==null?'al carrer':'a la vora'))}
 const porta=()=>{const m=ara();return m?LLISTA[m.id].porta(m):0};
 return{cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}

@@ -401,6 +401,11 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  if(G.heli){const h=G.heli;inst(PL.heli,h.x+(cx-h.x)*0,h.y,150,h.a,1,1,1);inst(PL.pales,h.x,h.y,150,CALM?.6:temps*22,1,1,1);if(!h.fora){pt(B2,h.x,h.y,0,200,.55+.5*n,.52+.45*n,.40+.2*n);pt(B3,h.x-20,h.y-14,150,60,h.veu?.7:.1,.06,.05)}}
  // Cabines de telèfon i paquets de les missions
  for(const o of K.ZONES){if(!o.bx||!dins(o,90))continue;const a=atan2(o.y-o.by,o.x-o.bx);if(o.k=='tel'){inst(PL.cabina,o.bx,o.by,0,a,.65,.65,.65);if(n>.05)pt(B2,o.bx,o.by,0,110,.25*n,.50*n,.55*n)}else if(o.mis?.bossa)for(let i=0;i<min(2,o.quants);i++)inst(PL.bossa,o.bx+i*6,o.by+i*7,6.5,a+i*1.9+.4,1,1,1);else if(o.k=='paquet')inst(PL.paquet,o.bx,o.by,0,a+.5,.7,.7,.7)}
+ // Aigua: gotes, el cos que es veu per sota i les petjades molles
+ for(const g of G.gotes||[])if(dins(g,20)){const k=1-n*.3;pt(B1,g.x,g.y,g.z,1.7,.93*k,.99*k,k,1,g.x,1.7,2)}
+ for(const o of G.ones||[])if(o.r>20&&dins(o,30)){const u=o.t/1.3,k=(1-n*.3)*.85*(1-u);pt(B1,o.x,o.y,.8,6+o.r*.5*sqrt(u),.92*k,.98*k,k,.85*(1-u),o.x,6+o.r*.5*sqrt(u),2)}
+ for(const q of G.petges||[]){const A=.34*q.k*max(0,1-(temps-q.t)/9);if(A>.01&&dins(q,10))pt(B4,q.x,q.y,.35,1.7,0,0,0,A,q.a,.9,3)}
+ for(const q of P.car?agents:[P,...agents])if(q.aig&&q.aig.f!='surt'&&dins(q,20)&&(q.aig.f=='neda'||q.aig.t>.36)){const w=min(1,(q.v||0)/20),c=[.10*(1-n*.7),.24*(1-n*.7),.32*(1-n*.7)];pt(B4,q.x-cos(q.a)*2*w,q.y-sin(q.a)*2*w,.3,lerp(3.2,8,w),...c.map(v=>v*.5),.5,q.a,2.6,3)}
  // Fum i roderes
  for(const f of fums){const k=1-f.t/1.4,A=(f.p?.42:f.n?.5:.34)*max(0,k),c=f.p?[.72,.55,.36]:f.n?[.07,.07,.08]:[.86,.86,.88],l=f.n?1:lerp(1,.35,n);pt(B1,f.x+f.t*16,f.y-f.t*20,8+f.t*26,9+f.t*26,c[0]*A*l,c[1]*A*l,c[2]*A*l,A,f.x,9+f.t*26,2)}
  {const m0=max(0,marques.length-420);for(let i=m0;i<marques.length;i++){const m=marques[i],x=(m[0]+m[2])/2,y=(m[1]+m[3])/2;if(dins({x,y},30))pt(B4,x,y,.35,hypot(m[2]-m[0],m[3]-m[1])/2+1.5,0,0,0,.34,atan2(m[3]-m[1],m[2]-m[0]),2.9,3)}}
@@ -427,6 +432,7 @@ function dibuixa(){const{P,G,cam,CFG,S,temps,cotxes,gent,agents,sanis,marques,fu
  for(const s of ESP)if(s.m&&xoc(s.e,v,60)){const e=s.e,w=e.rt||(e.rotul.length>7?290:150),h=min(48,(e.rt||300)*2.3/e.rotul.length);let a=e.ra%(2*PI);if(a>PI)a-=2*PI;if(a<-PI)a+=2*PI;if(abs(a)>PI/2)a+=PI;const t=etiqueta('r'+e.rotul+w,w,h*1.2,(g,W,H)=>{g.fillStyle='#fff';g.font=`800 ${h}px ${FNT}`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#0008';g.shadowBlur=4;g.shadowOffsetY=3;g.fillText(e.rotul,W/2,H/2+h*.05,W*.86)},2);Q(t.t,e.cx,e.cy,altE(e)+6.8+(REL.k?nivEd(e)-alt(e.cx,e.cy):0),t.w*.7,t.h*.7,a,1,n>.3?0:1)}
  const ZN=G.on&&!G.cursa?K.ZONES.filter(o=>dins(o,120)&&o.k!='comi'):[];for(const o of ZN){A(2,o.x,o.y,.8,o.r+(CALM?0:sin(temps*3)*2),mixB(o.col),.95)}
  if(G.cursa){const q=G.cursa.pts[P.car.cp],fi=P.car.cp==G.cursa.pts.length-1;if(q){const r=(G.cursa.d.hw||96)+6;A(2,q.x,q.y,.9,r,fi?'#ffffff':'#ff8a2a',1);A(1,q.x,q.y,.9,r,fi?'#ffffff':'#ff7a1a',.9,1,.08,.93)}}
+ for(const o of G.ones||[]){const u=o.t/1.3;if(dins(o,40))A(1,o.x,o.y,.6,lerp(3,o.r,sqrt(u)),'#eafcff',.6*(1-u),1,.12,.9)}
  if(G.on&&!P.car&&!SB&&!(P.terra>0))A(1,P.x,P.y,.9,17,'#ffffff',.75,1,.10,.9);if(G.heli&&!G.heli.fora)A(1,G.heli.x,G.heli.y,1,170,G.heli.veu?'#ff4a38':'#fff3bf',.55,1,.025,.96);
  /* --- El túnel, si el jugador és a dins --- */
  if(TU.f>0&&TUN.length){const k=TU.k,op=suau(0,1,TU.f);gl.disable(gl.DEPTH_TEST);U(pV);gl.uniform4f(pV.uK,.012*op,.014*op,.02*op,.86*op);gl.bindVertexArray(quad.va);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST);
