@@ -26,6 +26,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
 | `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/fes.sh`: Overture per als noms i els sentits, i el plànol 1:1000, el LiDAR i l'ortofoto de l'ICGC per a la forma de tot |
 | `mapa/comerc.py` | Calcula on hi ha més botigues (constant `COMERC` d'`index.html`), per saber on passeja més gent |
+| `adreces.js` | Carrers i números per triar on es viu en començar (CartoCiudad, © Instituto Geográfico Nacional, CC BY 4.0 scne.es, a través d'OpenAddresses i Overture Maps). **Es genera** amb `mapa/adreces.py` |
 | `relleu.js` | Alçades reals del terreny (LiDAR de l'ICGC i MDT de l'IGN, CC BY 4.0). **Es genera** amb `mapa/relleu.py` |
 | `editor/` | Editor de llocs sobre el mapa. `extreu.js` hi copia els llocs que ja té el joc |
 | `android/` | L'app per a Android |

@@ -3,7 +3,7 @@
 # Cal: python3 amb pyarrow, shapely, pyproj, numpy i pillow. Baixa centenars de MB i tarda uns minuts.
 set -e
 M=$(cd "$(dirname "$0")" && pwd); J=$(cd "$2" && pwd); mkdir -p "$1"; cd "$1"; export PYTHONPATH=$M
-mkdir -p ov; (cd ov; python3 "$M/get.py" transportation/segment transportation/connector buildings/building base/land_use base/land base/water base/infrastructure places/place)   # Overture: noms, sentits i usos
+mkdir -p ov; (cd ov; python3 "$M/get.py" transportation/segment transportation/connector buildings/building base/land_use base/land base/water base/infrastructure places/place addresses/address)   # Overture: noms, sentits i usos
 python3 "$M/baixa.py"      # plànol 1:1000 de l'ICGC (SVG) i ortofoto
 python3 "$M/lid.py"        # alçades LiDAR d'1 m
 python3 "$M/llegeix.py"    # línies, punts i textos del plànol -> ct.pkl
@@ -19,3 +19,4 @@ python3 "$M/nii.py" "$J/mapa.js"   # carrils de la N-II (un sol cop)
 python3 "$M/passatge.py" "$J/mapa.js"   # escales entre Josep Irla i Joan Miró
 python3 "$M/arranja.py" "$J/mapa.js"   # policia, via tancada i fanals fora de la calçada
 python3 "$M/relleu.py" "$J"
+python3 "$M/adreces.py" "$J"   # carrers i números, per triar la casa
