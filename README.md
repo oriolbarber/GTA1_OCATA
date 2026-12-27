@@ -18,6 +18,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix i volta a les boies |
 | `missions.js` | Missions de les cabines de telèfon i dels festivals: motor i llista |
 | `motors.js` | So de motor de cada model: cilindres, règim, marxes, dièsel i turbo |
+| `musica.js` | Música original dels festivals (punk i dub), sintetitzada al navegador |
 | `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `vehicles.js` | Motos, quads, camions, autobús, excavadores i tractor: catàleg, com es condueixen, formes en 3D i el remolc |

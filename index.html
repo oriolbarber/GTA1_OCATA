@@ -271,6 +271,7 @@ body.mando .tac,body.mando #zona{display:none!important}body.mando #acc{bottom:2
 <script src="relleu.js" onload="carrega(0.58)"></script>
 <script src="cotxes.js" onload="carrega(0.62)"></script>
 <script src="motors.js" onload="carrega(0.63)"></script>
+<script src="musica.js"></script>
 <script src="taller3d.js" onload="carrega(0.7)"></script>
 <script src="vehicles.js" onload="carrega(0.72)"></script>
 <script src="persones.js" onload="carrega(0.74)"></script>
@@ -668,7 +669,7 @@ let AC,mot,sir,soroll,mestre;
 function iniciaSo(){if(AC){AC.resume?.();return}try{AC=new(window.AudioContext||webkitAudioContext)();mestre=AC.createGain();mestre.gain.value=CFG.so?.5:0;mestre.connect(AC.destination);
  const osc=(t,f,q)=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=t;o.frequency.value=f;l.type='lowpass';l.frequency.value=q;g.gain.value=0;o.connect(l);l.connect(g);g.connect(mestre);o.start();return{o,g,l}};
  sir=osc('triangle',700,2200);const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;soroll=b;
- const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=3;g.gain.value=0;n.connect(f);f.connect(g);g.connect(mestre);n.start();mot={pat:g,M:Motors(AC,mestre,soroll),t:0}}catch{AC=null}}
+ const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=3;g.gain.value=0;n.connect(f);f.connect(g);g.connect(mestre);n.start();mot={pat:g,M:Motors(AC,mestre,soroll),F:Musica(AC,mestre),t:0}}catch{AC=null}}
 const cop=(v,f=500)=>{if(!AC||!CFG.so)return;const s=AC.createBufferSource(),g=AC.createGain(),l=AC.createBiquadFilter();s.buffer=soroll;l.type='lowpass';l.frequency.value=f;g.gain.setValueAtTime(min(.9,v),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.28);s.connect(l);l.connect(g);g.connect(mestre);s.start(0,random()*.5,.3)};
 // Avís de marxa enrere dels camions i les màquines
 const xiulet=()=>{if(!AC||!CFG.so)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=1150;g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(.05,t+.34);g.gain.linearRampToValueAtTime(0,t+.38);o.connect(g);g.connect(mestre);o.start(t);o.stop(t+.4)};
@@ -677,6 +678,8 @@ function actualitzaSo(viu){if(!AC)return;const t=AC.currentTime,c=viu&&P.car,s=(
  // Motors (motors.js): el que es condueix i els dos que passen més a prop
  const o=P.car||P,l=c?[{c,vol:.34,jo:1}]:[];if(viu)for(const q of cotxes.filter(q=>q!=c&&!q.quiet&&q.hp>0&&mateix(q,o)&&dist(q,o)<420).map(q=>[dist(q,o),q]).sort((a,b)=>a[0]-b[0]).slice(0,c?2:3))l.push({c:q[1],vol:(c?.1:.2)*(1-q[0]/420)**1.6,pan:(q[1].x-o.x)/260});
  mot.M.pas(l,clamp(t-mot.t,0,.1));mot.t=t;
+ // Música dels festivals (musica.js): es prepara a 250 m, se sent a 140 i és plena entre el públic. Dins d'un cotxe, més apagada
+ {const F={};for(const f of Object.values(MIS.FESTIVALS)){if(!f.muntat)continue;const d=dist(f.esc,o);if(d<2000)F[f.id]={vol:viu&&d<1120?.95*clamp((1120-d)/960,0,1)**1.8*(c?.7:1):0,pan:aPant(f.esc.x-o.x,f.esc.y-o.y)[0]/420}}mot.F.pas(F,temps)}
  s(mot.pat.gain,c?clamp((abs(c.lat||0)-70)/500,0,.22):0);
  const d=viu&&G.est?min(9e9,...cotxes.filter(c=>c.cop&&c.cac).map(c=>dist(c,P))):9e9;const e=viu?min(9e9,...AMBS.map(c=>dist(c,P))):9e9,m=min(d,e);s(sir.g.gain,m<1100?.16*(1-m/1100):0);sir.o.frequency.value=e<d?(temps%1.5<.75?440:585):temps%1.1<.55?640:860}
 
@@ -1555,7 +1558,7 @@ requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
 NAVEGA.lliga({P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,tactil:()=>document.body.classList.contains('tactil'),$});
-window.joc={VEH,APARC,cotxeProp,NAVEGA,creuaMur,GIR,aPant,aMon,get MG(){return MG},PASSAHO,LLOCSGUST,alegra,felicitat,gaudeix,FEL,PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
+window.joc={get mot(){return mot},VEH,APARC,cotxeProp,NAVEGA,creuaMur,GIR,aPant,aMon,get MG(){return MG},PASSAHO,LLOCSGUST,alegra,felicitat,gaudeix,FEL,PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
 }
 </script>
 <script>
