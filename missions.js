@@ -371,7 +371,7 @@ function posaCotxe(m){const q=m.fases[0].punts[0],p=K.PLACES.find(p=>p.luxe&&llu
 function pasCotxe(m,dt){
  if(!cot||!m.f&&!K.cotxes().includes(cot))posaCotxe(m);
  if(!K.cotxes().includes(cot)||cot.propi)return deixa('Ja no tens el cotxe: has perdut la feina');
- if(cot.hp<=0)return deixa('El cotxe ha quedat destrossat: has perdut la feina');
+ if(cot.hp<=0)return deixa(cot.enf?"El cotxe s'ha enfonsat: has perdut la feina":'El cotxe ha quedat destrossat: has perdut la feina');
  if(!m.f&&P.car==cot){m.f=1;m.t=m.temps;dit=0;m.fases[0].punts[0].fet=1;K.desa()}
  if((P.car==cot)!=dalt)refes();
  const z=zones[0];if(m.f){if(P.car!=cot&&z){z.x=cot.x;z.y=cot.y}
@@ -523,7 +523,7 @@ function xerres(){const m=ara(),c=m?.id=='crancs',l=[];if(lluny(TRENA,P)<900)l.p
  if(WIM&&lluny(WIM,P)<900){const k=c&&m.f?floor(K.temps()/3)%2:-1,s=K.costat(EVA,PABLO);l.push({q:PABLO,nom:'Pablo',col:'#3d4a5c',cos:-s,t:k==0?WIMPI[0]:null},{q:EVA,nom:'Eva',col:'#2f8f83',cos:s,t:k==1?WIMPI[1]:null})}return l}
 function pas(dt){pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
- if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa('El camió ha quedat destrossat: has perdut la feina');
+ if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa(cam.enf?"El camió s'ha enfonsat: has perdut la feina":'El camió ha quedat destrossat: has perdut la feina');
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
   const z=zones[0];if(!z)return;if(!dalt){carr=0;z.x=cam.x;z.y=cam.y}
   else if(hypot(z.x-cam.x,z.y-cam.y)<z.r&&!cam.sub){if(v>14)carr=0;else if(PUNT[z.k].net&&G.est){carr=0;if((avisat-=dt)<=0){avisat=6;avis('Primer despista la policia')}}else{if(!carr)avis(z.k=='carrega'?'Carregant… No et moguis':'Descarregant… No et moguis');if((carr+=dt)>=TCARR){carr=0;completa(z)}}}else carr=0;
