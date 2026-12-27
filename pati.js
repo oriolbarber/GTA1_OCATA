@@ -863,7 +863,8 @@ function barY(x, hl, hb, hw){
 
 const max0=v=>v>0?v:0,PI=Math.PI,M_PX=3.0867/190,U=8,RITME=2.5; // píxels del simulador a metres; unitats del joc per metre; quant s'accelera el temps al mar
 const VENT={d:215*D2R,kn:12};              // garbí: ve del sud-oest. 0 = nord
-let K,B=null,tr=0,escOpt=.6,estela=[],tVar=0,lloc=null,cop1=0,BOI=null;
+let K,B=null,tr=0,escOpt=.6,estela=[],tVar=0,lloc=null,cop1=0,BOI=null,goig=0;
+const FEL={s:.25,max:25,descans:240,v:.35}; // felicitat: punts per segon, màxim de cada tanda, segons fins que torna a donar-ne (S.gus.nav) i velocitat mínima (2 nusos)
 const sorra=(x,y)=>K.ZT.some(z=>z.t=='s'&&x>z.bb.x&&y>z.bb.y&&x<z.bb.x+z.bb.w&&y<z.bb.y+z.bb.h&&K.dinsPol(z.p[0],x,y)),terra=(x,y)=>K.dinsAn(K.TERRA,x,y);
 const varats=()=>(K.MON()?.FIX||[]).filter(o=>o.p=='pati'&&!o.fora);
 const prop=()=>{const{P}=K;if(P.car||P.pati||P.aig||P.sub||P.rob||P.va||P.terra>0)return null;let m=null,d0=46;for(const o of varats()){const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<d0){d0=d;m=o}}return m};
@@ -902,7 +903,8 @@ function pas(dt){const{P}=K;
   if(S.speed>.95&&Math.random()<dt*9)K.esquitx({x:B.x+c*24,y:B.y+s*24},2,20)}
  // El patró, assegut al buc de barlovent (o on té el pes)
  const c=Math.cos(B.a),s=Math.sin(B.a),l=B.surt<1?-34:S.wf*(S.wf>0?14:18)-5,w=B.surt<1?0:S.wx*7.2+Math.sign(S.wx)*(F.hike||0)*2.5,t=B.tri;t.x=B.x+c*l-s*w;t.y=B.y+s*l+c*w;t.seu=B.surt>=1&&Math.abs(S.wx)>.45&&S.capsized<=0;t.a=t.seu?B.a-Math.sign(S.wx)*PI/2:B.a;
- P.x=B.x;P.y=B.y;P.a=B.a;P.v=0;P.ale=Math.min(1,P.ale+dt/14);if(BOI)pasBoies(dt)}
+ P.x=B.x;P.y=B.y;P.a=B.a;P.v=0;P.ale=Math.min(1,P.ale+dt/14);if(BOI)pasBoies(dt);
+ {const g=K.S().gus;if(B.surt>=1&&S.speed>FEL.v&&S.capsized<=0&&!(g.nav>0)){K.alegra(FEL.s*dt);if((goig+=FEL.s*dt)>=FEL.max){goig=0;g.nav=FEL.descans;K.avis('Quin goig de navegar!')}}}}
 // Volta a tres boies, contra rellotge
 function boies(){const c=B,q=(a,d)=>({x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d}),mar=o=>o.x>200&&o.y>200&&!terra(o.x,o.y)&&!K.topa(o.x,o.y,70);let bas=null;
  for(let k=0;k<24&&!bas;k++)for(const d of[1500,1100,800]){const a=B.a+(k%2?1:-1)*Math.ceil(k/2)*.26,p=[q(a,d*.45),q(a-.42,d),q(a+.42,d)];if(p.every(mar)){bas=p;break}}
