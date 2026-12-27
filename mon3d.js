@@ -398,9 +398,10 @@ function pista(g,p,v,L,F,P){const cs=CIRC.filter(c=>PISTES[c.p]==p),t=p.k=='cros
 let PX2=768,tPX=0,nPX=0,qf=0;const pesT=()=>{let n=0;for(const c of TROS.values())n+=(c.p/512)**2;return n};
 /* Pintar un tros de cop encallava el joc (fins a 40 ms al PC, i més si és lent). Ara la feina avançada es fa a tires, unes quantes per fotograma:
    cada tira es pinta en un llenç petit i s'afegeix a la textura, que no es fa servir fins que és sencera */
-let feina=null,llT=null,gT=null;const TEMPSF=3.5,VIST=K.pc?800:700;
+// Només a l'ordinador: al mòbil, cada tira surt tan cara de pujar a la gràfica que en total és gairebé el doble de feina i es nota a cada fotograma (comprovat el 2026-12-27)
+const TIRES=K.pc;let feina=null,llT=null,gT=null;const TEMPSF=3.5,VIST=800;
 const texBuida=(px,t)=>{t=t||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,px,px,0,gl.RGBA,gl.UNSIGNED_BYTE,null);return t};
-function novaFeina(fi,a,b,px,m){feina={fi,a,b,px,m,i:0,n:px>800?16:K.pc?8:4,t:texBuida(px),ms:0}}
+function novaFeina(fi,a,b,px,m){feina={fi,a,b,px,m,i:0,n:px>800?16:8,t:texBuida(px),ms:0}}
 function deixaFeina(){if(feina){gl.deleteTexture(feina.t);feina=null}}
 function pasFeina(ms=TEMPSF){const f=feina,t0=performance.now(),{fi,a,b,px,n,m}=f,h=px/n,e=(px-4)/m;if(!llT){llT=llenc(px,h);gT=llT.getContext('2d')}if(llT.width!=px||llT.height!=h){llT.width=px;llT.height=h}
  gl.activeTexture(gl.TEXTURE4);do{const y=f.i*h;gT.setTransform(e,0,0,e,2-a*m*e,2-b*m*e-y);TI={x:a*m-3/e,y:b*m+(y-3)/e,w:m+6/e,h:(h+6)/e,i:f.i};FH=fi;pintaTerra(gT,{x:a*m,y:b*m,w:m,h:m});FH=0;TI=null;
@@ -1188,9 +1189,9 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  /* --- Bany de llum --- */
  if(B2.k){banyMida(max(2,round(cw/5)),max(2,round(ch/5)));gl.bindFramebuffer(gl.FRAMEBUFFER,LLB.f);gl.viewport(0,0,LLB.w,LLB.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B2)}
  /* --- Escena --- */
- const TB=[],fiT=cam.z*DPR>2.4&&nivell==1,fiF=cam.z*DPR>2.4&&nivell>1;let nous=0;const millora=[],falten=[];qf++;for(let b=floor(v.y/TR);b<=floor((v.y+v.h)/TR);b++)for(let a=floor(v.x/TR);a<=floor((v.x+v.w)/TR);a++){if(!toca(a*TR,b*TR,TR,TR,0))continue;const c=TROS.get(a+b*200),f=!c?!G.on&&fiT&&!nous:c.p>=PX2;if(c&&fiT&&c.p<PX2)millora.push([a,b,hypot((a+.5)*TR-cx,(b+.5)*TR-cy)]);TB.push([a,b,tros(a,b,f)]);if(!c)nous++}
+ const TB=[],fiT=cam.z*DPR>2.4&&nivell==1,fiF=cam.z*DPR>2.4&&nivell>1;let nous=0;const millora=[],falten=[];qf++;for(let b=floor(v.y/TR);b<=floor((v.y+v.h)/TR);b++)for(let a=floor(v.x/TR);a<=floor((v.x+v.w)/TR);a++){if(!toca(a*TR,b*TR,TR,TR,0))continue;const c=TROS.get(a+b*200),f=!c?(!TIRES||!G.on)&&fiT&&!nous:c.p>=PX2?1:!TIRES&&fiT&&!fets&&!nous&&qf%3==0;if(TIRES&&c&&fiT&&c.p<PX2)millora.push([a,b,hypot((a+.5)*TR-cx,(b+.5)*TR-cy)]);TB.push([a,b,tros(a,b,f)]);if(!c||c.p<PX2&&f)nous++}
  // Trossos fins que falten: primer els del mig de la pantalla. Un per fotograma, i tants com calgui rere la portada
- pendF=0;if(fiF){const f=[];for(let b=floor(v.y/TF);b<=floor((v.y+v.h)/TF);b++)for(let a=floor(v.x/TF);a<=floor((v.x+v.w)/TF);a++)if(toca(a*TF,b*TF,TF,TF,0)&&!vistF(a+b*400))f.push([a,b,hypot((a+.5)*TF-cx,(b+.5)*TF-cy)]);f.sort((p,q)=>p[2]-q[2]);pendF=min(f.length,MF);const n=G.on?0:3;falten.push(...f);for(let i=0;i<min(n,pendF);i++){fi1(f[i][0],f[i][1]);nous++}}
+ pendF=0;if(fiF){const f=[];for(let b=floor(v.y/TF);b<=floor((v.y+v.h)/TF);b++)for(let a=floor(v.x/TF);a<=floor((v.x+v.w)/TF);a++)if(toca(a*TF,b*TF,TF,TF,0)&&!vistF(a+b*400))f.push([a,b,hypot((a+.5)*TF-cx,(b+.5)*TF-cy)]);f.sort((p,q)=>p[2]-q[2]);pendF=min(f.length,MF);const n=G.on?TIRES||nous?0:1:3;falten.push(...f);for(let i=0;i<min(n,pendF);i++){fi1(f[i][0],f[i][1]);nous++}}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cw,ch);gl.clearColor(.03,.12,.17,1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,OM.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B2.k?LLB.t:negre);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,blanc);
  if(nivell>1)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);U(pS);gl.uniform1f(pS.uSpr,0);fixos();mobils(false);if(solts.length){gl.uniform1f(pS.uSpr,1);esSolts(1)}gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);U(PER.pG);PER.pinta(PER.pG,h=>U(h));
@@ -1246,8 +1247,13 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
   for(const g of gent)if(g.ferit&&!g.llit&&dins(g,40)){const c=G.amb,t=c?.f==g&&c.fase=='cura'?lim(c.tc/4,0,1):0;E(etiqueta('creu',30,30,q=>{q.fillStyle='#fff';q.strokeStyle='#10141a';q.lineWidth=2;q.beginPath();q.arc(15,15,13,0,7);q.fill();q.stroke();q.strokeStyle='#1f5fae';q.lineWidth=4;q.beginPath();for(let i=0;i<3;i++){const a=i*PI/3+PI/2;q.moveTo(15-cos(a)*8,15-sin(a)*8);q.lineTo(15+cos(a)*8,15+sin(a)*8)}q.stroke()}),g.x,g.y,36*e);if(t)A(1,...dalt(g.x,g.y,36*e),0,19*e,'#12b886',1,t,.2,.85)}
  }
  gl.depthMask(true);gl.bindVertexArray(null);
- // Feina avançada, a tires i sense passar de TEMPSF: 1, el terra cap on es va; 2, el detall que falta de la pantalla; 3, els edificis cap on es va; 4, el detall de fora
- if(!fets&&!nous){if(feina)pasFeina();else{const[ox,oy]=gir(o.vx||0,o.vy||0).map(q=>lim(q*(K.pc?2:1.6),-VIST,VIST)),R=m=>{const r={x:sv.x+min(ox,0)-m,y:sv.y+min(oy,0)-m,w:sv.w+abs(ox)+2*m,h:sv.h+abs(oy)+2*m};return[r,capsaMon(r)]},[r,q]=R(K.pc?130:60),x0=q.x,x1=q.x+q.w,y0=q.y,y1=q.y+q.h,prop=(l,p,m)=>{const d=hypot((l[0]+.5)*m-cx,(l[1]+.5)*m-cy);return!p||d<p[2]?[l[0],l[1],d]:p};let t=null,cel=null;
+ // Feina avançada al mòbil: un tros de terra o un quadre d'edificis per fotograma, cap on es va
+ if(!TIRES&&!fets&&!nous){const[ox,oy]=gir(o.vx||0,o.vy||0).map(q=>lim(q*1.6,-700,700)),r={x:sv.x+min(ox,0)-60,y:sv.y+min(oy,0)-60,w:sv.w+abs(ox)+120,h:sv.h+abs(oy)+120},q=capsaMon(r),x0=q.x,x1=q.x+q.w,y0=q.y,y1=q.y+q.h;let fet=false;
+  if(pend^=1)a:for(let b=floor(y0/TR);b<=floor(y1/TR);b++)for(let a=floor(x0/TR);a<=floor(x1/TR);a++)if(!TROS.has(a+b*200)&&toca(a*TR,b*TR,TR,TR,0,r)&&pesT()<=100){tros(a,b,fiT);fet=true;break a}
+  if(!fet&&fiF&&TFI.size)c:for(let b=floor(y0/TF);b<=floor(y1/TF);b++)for(let a=floor(x0/TF);a<=floor(x1/TF);a++)if(!TFI.has(a+b*400)&&toca(a*TF,b*TF,TF,TF,0,r)&&nF%2+qf%2){fi1(a,b);fet=true;break c}
+  if(!fet)b:for(let b=floor(y0/QM);b<=floor(y1/QM);b++)for(let a=floor(x0/QM);a<=floor(x1/QM);a++){const c=CEL.get(a+b*100);if(c&&!c.m&&toca(c.b[0],c.b[1],c.b[2]-c.b[0],c.b[3]-c.b[1],50,r)){fesCel(c);break b}}}
+ // Feina avançada a l'ordinador, a tires, un fotograma sí i un no i sense passar de TEMPSF: 1, el terra cap on es va; 2, el detall que falta de la pantalla; 3, els edificis cap on es va; 4, el detall de fora
+ if(TIRES&&qf&1&&!fets&&!nous){if(feina)pasFeina();else{const[ox,oy]=gir(o.vx||0,o.vy||0).map(q=>lim(q*(2),-VIST,VIST)),R=m=>{const r={x:sv.x+min(ox,0)-m,y:sv.y+min(oy,0)-m,w:sv.w+abs(ox)+2*m,h:sv.h+abs(oy)+2*m};return[r,capsaMon(r)]},[r,q]=R(130),x0=q.x,x1=q.x+q.w,y0=q.y,y1=q.y+q.h,prop=(l,p,m)=>{const d=hypot((l[0]+.5)*m-cx,(l[1]+.5)*m-cy);return!p||d<p[2]?[l[0],l[1],d]:p};let t=null,cel=null;
   if(pesT()<=100)for(let b=floor(y0/TR);b<=floor(y1/TR);b++)for(let a=floor(x0/TR);a<=floor(x1/TR);a++)if(!TROS.has(a+b*200)&&toca(a*TR,b*TR,TR,TR,0,r))t=prop([a,b],t,TR);
   for(let b=floor(y0/QM);b<=floor(y1/QM);b++)for(let a=floor(x0/QM);a<=floor(x1/QM);a++){const c=CEL.get(a+b*100);if(c&&!c.m&&toca(c.b[0],c.b[1],c.b[2]-c.b[0],c.b[3]-c.b[1],50,r)){const q=prop([a,b],cel,QM);if(q!=cel){cel=q;cel.c=c}}}
   if(cel&&(!t||(pend^=1)))fesCel(cel.c,TEMPSF);else if(t)novaFeina(0,t[0],t[1],fiT?PX2:PXT,TR);
