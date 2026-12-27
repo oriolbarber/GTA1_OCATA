@@ -154,6 +154,52 @@ LLISTA.noia={nom:'Sense benzina',multa:0,lloc:'noia',porta:()=>0,
  pas(m){const f=K.S.ga==2?1:0;if(m.f!=f){m.f=f;const s=mis().sos;if(s)Object.assign(m.fases[1].punts[0],{x:s.x,y:s.y});refes();K.desa()}else if(f&&zones[0]&&sosC){zones[0].x=sosC.x;zones[0].y=sosC.y}}};
 const benz=()=>K.benzineres().map(z=>({x:z.x,y:z.y,n:z.n}));
 
+/* ---------- Els pebrots picants ---------- */
+// Al Picaña (GUSTOS a index.html) s'han quedat sense pebrots picants: cal anar a l'hort del carrer Agricultura (HORT a index.html), on l'Aleix i l'Az en donen mig cistell cadascun, entre discussió i discussió, i tornar de seguida
+// Només es dona al Picaña. plus: propina si arriben a l'hora · ritme: unitats per segon que cal fer pel camí més curt, i marge: segons per sortir de l'hort · dona: segons que triguen a donar-te'ls
+// tasta: quants en pots tastar pel camí · foc: segons que dura la coïssor, corrent més i sense cansar-te (P.foc, i ALE.foc a index.html) · carta: què serveix el Picaña un cop feta la missió
+// Desat: m.don = qui ja te n'ha donat, m.tasta = quants en pots tastar, m.t = segons que queden per a la propina
+const PICANT={paga:500,plus:200,fel:30,ritme:105,marge:20,tasta:2,foc:12,dona:1.3,carta:{que:'Una hamburguesa amb pebrots picants',fel:22,pica:1}},HORT=K.HORT,PIC=K.picanya;
+// L'Aleix i l'Az: talla mitjana, castanys amb canes i una mica de coronilla (clapa), camisa hawaiana i sempre discutint
+const AMICS=[{nom:'Aleix',diu:'Té! Els meus són els que piquen',roba:'#1f8a9c',pan:'#cdb98c',n:.786},{nom:'Az',diu:'Ni cas! Els bons són aquests',roba:'#d8482f',pan:'#3c5168',n:.929}].map((o,i)=>{const[x,y,a]=HORT.amics[i];return{pell:'#dba981',cab:'#6e5642',clapa:1,flors:1,...o,x,y,a,a0:a,v:0,ph:0,fa:'renya0'}}),MIG={x:(AMICS[0].x+AMICS[1].x)/2,y:(AMICS[0].y+AMICS[1].y)/2};
+// Què es retreuen: comença l'Aleix i contesta l'Az. torn: segons per frase · bafa: {i: qui parla, t: què diu}, que mon3d.js escriu damunt del cap
+const RENYINES=[['Els meus piquen més!','Els teus? Si semblen tomàquets!'],['Has regat massa','I tu no has regat gens!'],['El ninot està tort','És que s\'assembla a tu!'],['La meva camisa és més maca','La teva espanta els ocells!'],['Això és un pebrot','Això és una mongeta, home!'],['Aquí mano jo','Doncs mana les males herbes!'],['Deu graus més i es moren','Deu graus menys i també!'],['Ahir vas dir el contrari','Perquè ahir tenies raó tu!']],TORN=3.2;
+let bafa=null,ren={k:0,t:0};
+let don=null,ditHort=0;const alHort=()=>HORT.dins(P.x,P.y),posaCarta=()=>{if(PIC&&mis().fets.picant)Object.assign(PIC.gust,PICANT.carta)},falta=m=>AMICS.filter((_,i)=>!m.don.includes(i)).sort((a,b)=>lluny(a,P)-lluny(b,P))[0];
+if(PIC)PIC.fest='picant';
+LLISTA.picant={nom:'Els pebrots picants',multa:0,lloc:'picant',porta:()=>0,
+ crea:()=>PIC?{fases:[{k:'hort',punts:[{...HORT.porta}]},{k:'cuina',punts:[{x:PIC.x,y:PIC.y,n:PIC.n}]}],paga:PICANT.paga,plus:PICANT.plus,don:[],tasta:PICANT.tasta}:null,
+ text:()=>`<p>${mis().fets.picant?'«Els pebrots de l\'altre dia han volat! Ens en portes més?':'«Quin desastre: tenim el menjador ple i ni un sol pebrot picant!'} Ves a l'hort del <b>carrer Agricultura</b> i demana'ls a l'<b>Aleix</b> i a l'<b>Az</b>, si és que paren de discutir. I torna corrents!»</p><p>Et paguen <b>${euros(PICANT.paga)}</b> i et conviden a una hamburguesa (<b>+ ${PICANT.fel} de felicitat</b>). Si els pebrots arriben a l'hora de servir, <b>${euros(PICANT.plus)}</b> més de propina.</p><p>Pel camí en pots tastar algun. Tu mateixa.</p>`,
+ repassa:m=>{m.fases[0].punts=[{...HORT.porta}];if(PIC)m.fases[1].punts=[{x:PIC.x,y:PIC.y,n:PIC.n}]},
+ objectiu:m=>m.f?G.est?'Portes els pebrots: despista la policia':`Porta els pebrots al ${PIC.n}`:alHort()?"Demana els pebrots a l'Aleix i a l'Az":`Ves a l'hort · ${HORT.porta.n}`,
+ fet:()=>'',
+ pas(m,dt){const z=zones[0];if(!z)return;
+  if(!m.f){const d=alHort()&&!P.car&&falta(m);
+   // Fora de l'hort, el cercle és a l'entrada; a dins, al voltant de tots dos (sense: no cal pintar-hi la ruta)
+   Object.assign(z,d?{x:MIG.x,y:MIG.y,r:26,n:'Pebrots',sense:1}:{x:HORT.porta.x,y:HORT.porta.y,r:PUNT.hort.r,n:`Hort · ${HORT.porta.n}`,sense:0});
+   if(P.car&&lluny(z,P)<80&&!ditHort&&hypot(P.car.vx,P.car.vy)<60){ditHort=1;avis('Baixa del cotxe i entra a l\'hort')}
+   if(d&&lluny(MIG,P)<30&&!don&&!P.rob&&!P.va&&!(P.terra>0||P.salt>0)){if(G.est){if((avisat-=dt)<=0){avisat=6;avis('Primer despista la policia')}return}
+    don=P.cul={t:0,i:AMICS.indexOf(d)};P.v=0;P.a=atan2(d.y-P.y,d.x-P.x)}return}
+  if(m.t>0){const a=m.t;m.t=max(0,m.t-dt);if(a>30&&m.t<=30){avis('Queden 30 segons per a la propina');nota(880,660)}if(!m.t)avis('Fas tard per a la propina, però encara els volen')}
+  if(!(P.terra>0||P.salt>0||P.aig)&&!P.car?.sub&&lluny(z,P)<z.r+(P.car?14:0)&&(P.car?hypot(P.car.vx,P.car.vy):0)<140){if(G.est){if((avisat-=dt)<=0){avisat=6;avis('Primer despista la policia')}}else serveix(m)}}};
+function serveix(m){const s=mis(),be=m.t>0,e=m.paga+(be?m.plus:0),nou=!s.fets.picant;s.fets.picant=(s.fets.picant||0)+1;s.ara=null;K.S.din+=e;const n=round(K.alegra(PICANT.fel));posaCarta();refes();K.desa();nota(523,659,784,1046);
+ avis(`«Quina olor!» + ${euros(e)}${be?', amb propina':''}${n>0?`, i + ${n} de felicitat`:''}${nou?'. Ara la carta pica!':''}`)}
+// Es crida a cada pas, també sense missió. don: qui t'està donant els pebrots (P.cul mentre dura: no et mous)
+function pasPicant(dt){posaCarta();const m=ara(),hi=m?.id=='picant';if(!hi||lluny(P,HORT.porta)>900)ditHort=0;
+ // Algú del Picaña fa senyals a la porta fins que s'ha fet el primer cop
+ if(PIC){const q=PIC.qui,d=lluny(q,P);q.a0??=q.a;q.fa=d<330&&!mis().fets.picant&&!m&&!G.est?'crida':null;gira(q,q.fa?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}
+ // Discuteixen per torns i només callen per donar els pebrots, i encara
+ if(lluny(P,MIG)<600&&(ren.t+=dt)>TORN){ren.t=0;ren.k=(ren.k+1)%(RENYINES.length*2)}
+ {const p=don?don.i:ren.k%2;bafa=don?{i:p,t:AMICS[p].diu}:ren.t<TORN-.35?{i:p,t:RENYINES[ren.k>>1][p]}:null;AMICS.forEach((q,i)=>{const tu=don?.i==i;q.fa=tu?'dona':bafa?.i==i?'renya1':'renya0';gira(q,tu?atan2(P.y-q.y,P.x-q.x):q.a0,7*dt)})}
+ if(P.foc>K.temps()){P.ale=1;P.cansat=false}
+ if(!don)return;if(!hi||m.f||P.car||P.terra>0){don=P.cul=P.fa=null;return}
+ P.fa='dona';if((don.t+=dt)<PICANT.dona)return;m.don.push(don.i);don=P.cul=P.fa=null;nota(660,880);
+ if(m.don.length>=AMICS.length){m.f=1;m.fases[0].punts[0].fet=1;const D=K.distancia()(PIC);m.t=ceil(((D<1e8?D:9000)/PICANT.ritme+PICANT.marge)/5)*5;refes();nota(784,988);avis(`Ja els tens tots! Porta'ls al ${PIC.n} abans que s'acabi el temps`)}K.desa()}
+// Tastar-ne un: treus foc per la boca, corres més i no et canses
+const potTastar=()=>{const m=ara();return m?.id=='picant'&&m.don.length>0&&m.tasta>0&&!(P.foc>K.temps())&&!P.car&&!P.pati&&!P.cul&&!P.rob&&!P.va&&!P.aig&&!P.balla&&!P.abr&&!P.ab&&!(P.terra>0)};
+function crema(s){P.foc=K.temps()+s;nota(300,500,800,1200)}
+function tasta(){if(!potTastar())return;ara().tasta--;crema(PICANT.foc);K.desa();avis('Aaaah, com pica! Corre!')}
+
 /* ---------- El camió ---------- */
 // cam: el cotxe del joc que fa de camió de la missió en marxa. carr: segons que fa que es carrega o es descarrega
 const TCARR=5;let cam=null,carr=0;const pct=()=>floor(carr/TCARR*10)*10+' %',alCamio=()=>!!cam&&P.car==cam,MENACAMIO='camio';
@@ -191,7 +237,7 @@ function munta(){for(const f of Object.values(FESTIVALS)){f.muntat=!!mis().fest?
 
 /* ---------- Motor ---------- */
 // Aspecte dels punts i què ha de passar per completar-los
-const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},garrafa:{n:'Benzinera',col:'#0b7285',r:50},sos:{n:'Cotxe sense benzina',col:'#d9530f',r:50},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},luxe:{n:'Cotxe',col:'#6a3d9a',r:46},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1}};
+const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},garrafa:{n:'Benzinera',col:'#0b7285',r:50},hort:{n:'Hort',col:'#c92a1c',r:44},cuina:{n:'Entrega',col:'#c92a1c',r:46,net:1},sos:{n:'Cotxe sense benzina',col:'#d9530f',r:50},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},luxe:{n:'Cotxe',col:'#6a3d9a',r:46},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1}};
 let vist0=0,zones=[],on=null,clau=null,avisat=0,dalt=null,ring={z:null,n:0,t:0};
 const mis=()=>K.S.mis||(K.S.mis={fets:{},ara:null}),ara=()=>{const m=K.S.mis?.ara;return m&&LLISTA[m.id]?m:null};
 // Una partida desada amb un mapa anterior: els punts que han quedat dins d'una casa o fora del carrer es mouen al carrer més proper
@@ -257,7 +303,7 @@ function pasNutri(dt){
   // Passeja amunt i avall estirant el carretó
   const q=N.vias[N.i],a=atan2(q[1]-N.y,q[0]-N.x);if(hypot(q[0]-N.x,q[1]-N.y)<8)N.i^=1;else if(gira(N,a,1.3*dt)<.5){N.x+=cos(N.a)*13*dt;N.y+=sin(N.a)*13*dt}
   N.ca=N.a;N.cx=N.x+cos(N.a)*NUT.carro;N.cy=N.y+sin(N.a)*NUT.carro}}
-function pas(dt){pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
+function pas(dt){pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa('El camió ha quedat destrossat: has perdut la feina');
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
@@ -288,4 +334,6 @@ function cau(x,y,X0,Y0){const m=ara(),L=m&&LLISTA[m.id];if(!L?.cau||!L.porta(m))
  m.fases[0].punts.forEach(p=>{if(p.fet){delete p.fet;Object.assign(p,{x:X,y:Y,bx:X,by:Y,n,bossa:1})}});m.f=0;refes();K.desa();nota(300,200);avis((k==1?"T'ha caigut la bossa. S'ha quedat ":"T'han caigut les bosses. S'han quedat ")+(X0==null?'al carrer':'a la vora'))}
 const porta=()=>{const m=ara();return m?LLISTA[m.id].porta(m):0};
 munta();
-return{noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+// Per a mon3d.js: qui t'ha de donar pebrots, i si ja portes el cistell
+const pebrots=()=>{const m=ara();return m?.id=='picant'?{falta:!m.f,cistell:m.don.length>0}:null};
+return{AMICS,bafa:()=>bafa,PICANT,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
