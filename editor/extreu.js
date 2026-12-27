@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('/opt/node22/lib/
   await b.close();
   fs.writeFileSync(path.join(__dirname,'llocs.js'),'// Llocs, preus generals i sentits canviats que ja té el joc (generat per extreu.js)\nconst GENERAL='+JSON.stringify(GEN)+',CARRERS='+JSON.stringify(CAR)+',ZONES_COTXE='+JSON.stringify(ZC)+';\nconst BASE=[\n'+llocs.map(l=>' '+JSON.stringify(l)).join(',\n')+'];\n');
   const M=new Function(fs.readFileSync(joc+'/mapa.js','utf8')+';return MASNOU')();
-  for(const k of['arb','park','llocs','edx','pal','calc','vora','vor','mur','fan','pas','arh','nov','illa','ram','esc','placa'])delete M[k];
+  for(const k of['arb','park','llocs','edx','pal','calc','vora','vor','mur','fan','pas','arh','nov','illa','ram','esc','placa','pont'])delete M[k];
   fs.writeFileSync(path.join(__dirname,'mapa.js'),'// El Masnou. Dades © col·laboradors d’OpenStreetMap (ODbL), Overture Maps Foundation, IGN i Microsoft. Cartografia © Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0)\nconst MASNOU='+JSON.stringify(M)+';\n');
   console.log(llocs.map(l=>[l.id,l.k,l.n,l.x,l.y].join(' ')).join('\n'));
 })();

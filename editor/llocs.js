@@ -8,7 +8,7 @@ const BASE=[
  {"id":"t4","k":"taller","n":"Elèctrica Garbí","x":21579,"y":11450,"col":"#a85a00","ll":"T","serv":"rt"},
  {"id":"t5","k":"taller","n":"Reparacions Xaloc","x":11262,"y":14200,"col":"#a85a00","ll":"T","serv":"pr"},
  {"id":"t6","k":"taller","n":"Taller Tres Pistons","x":2073,"y":7162,"col":"#a85a00","ll":"T","serv":"prm"},
- {"id":"t7","k":"taller","n":"Taller petit","x":18296,"y":13693,"col":"#a85a00","ll":"T","serv":"rmv","preus":{"r":800}},
+ {"id":"t7","k":"taller","n":"Taller petit","x":18208,"y":13699,"col":"#a85a00","ll":"T","serv":"rmv","preus":{"r":800}},
  {"id":"b1","k":"benz","n":"Benzina Blava","x":27561,"y":10836,"col":"#0b7285","ll":"B","preu":40},
  {"id":"b2","k":"benz","n":"Petrolis Ponent","x":25334,"y":12039,"col":"#0b7285","ll":"B","preu":40},
  {"id":"b3","k":"benz","n":"Benzina Verda","x":5140,"y":10797,"col":"#0b7285","ll":"B","preu":40},

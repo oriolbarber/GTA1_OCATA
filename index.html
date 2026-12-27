@@ -492,7 +492,7 @@ const LLOCS=[['casa','casa','Casa','C','#009e73','CASA','#c4562f'],...TALLERS.ma
  const pr=PROPIETATS.find(q=>q[0]==id);if(pr)Object.assign(l,{desc:pr[3],preu:pr[4],llocs:pr[5],obrador:pr[6]});if(k=='garatge')l.r=44;
  Object.assign(l,AJUSTOS[id]);l.preus={...GENERAL,...l.preus};if(k=='benz')l.preu=l.preu||40;
  if(k=='taller'||k=='ferralla'){l.serv=l.serv||(k=='ferralla'?'v':TALLERS.find(q=>q[0]==id)[3]);['pin','tun','mat','rep','compra'].forEach((n,i)=>l[n]=l.serv.includes('ptmrv'[i]))}
- l.ed=edifici(dec(d.ed),2,{rotul:ro,rt:hypot(lot[1][0]-lot[0][0],lot[1][1]-lot[0][1])-12,sos,z:58,par:'#e9e0cf',ra:atan2(lot[1][1]-lot[0][1],lot[1][0]-lot[0][0])});return l});
+ l.ed=edifici(dec(d.ed),2,{rotul:ro,rt:hypot(lot[1][0]-lot[0][0],lot[1][1]-lot[0][1])-12,sos,z:58,par:'#e9e0cf',ra:atan2(lot[1][1]-lot[0][1],lot[1][0]-lot[0][0])});if(d.porta){const[x,y,n,c,dist,w]=d.porta;l.gar=l.ed.gar={x,y,n,c,d:dist,w,ob:0};l.a=c;l.r=36;l.ed.ra=n;l.ed.rt=100;l.ed.sos='#b0906c'}return l});
 const CASA=LLOCS[0],COMI=LLOCS.find(l=>l.k=='comi'),meva=z=>z.id=='casa'?!S.venuda:S.prop.includes(z.id),PREUV=z=>(z.id=='casa'||(z.k=='casa'||z.k=='garatge')&&z.preu)&&!meva(z);
 // Circuits: el cros a les vinyes d'Alella i l'autòdrom per sobre d'Ocata
 const gira=c=>{const a=c.ang*PI/180,C=cos(a),S=sin(a);return([x,y])=>[c.x+(x-c.cx)*C-(y-c.cy)*S,c.y+(x-c.cx)*S+(y-c.cy)*C]};
@@ -1035,18 +1035,33 @@ let atraccio=null;
 // cam.v és la velocitat a peu suavitzada: les parades curtes no fan anar i venir el zoom
 function acosta(dt){cam.v+=((P.v||0)-cam.v)*(1-exp(-1.5*dt));if(G.est)return APEU.fuig;if(calm)return APEU.camina;if(P.rob?.g||P.va||P.abr)return APEU.roba;
  const{passeja:a,corre:c}=ALE.v;return cam.v<a?lerp(APEU.parat,APEU.camina,cam.v/a):lerp(APEU.camina,APEU.corre,min(1,(cam.v-a)/(c-a)))}
-function pas(dt){temps+=dt;pasAle(dt);pasFel(dt);if(S.vc)pujaOferta(dt);
- if(G.on){if(P.car){condueix(P.car,dt);diposit(P.car,dt);P.x=P.car.x;P.y=P.car.y;P.a=P.car.a;P.sub=P.car.sub;P.bo=P.car.bo}else pasPersona(dt);SOTA=P;if(G.cursa)pasCursa(dt)}
+// Taller en una planta baixa (l.gar): el cotxe gira des del carrer, entra per la porta, la persiana es tanca i s'obre el taller. En acabar, surt de cara
+// gar: x,y eix del carrer davant de la porta; n rumb d'entrada; c rumb del carrer; d distància fins a la façana; ob persiana oberta, 0 a 1
+const RGAR=26,puntGar=(g,u,v)=>[g.x+cos(g.n)*u+cos(g.c)*v,g.y+sin(g.n)*u+sin(g.c)*v];
+function entraGar(z){const c=P.car,g=z.gar,s=cos(c.a-g.c)<0?-1:1;G.gar={z,c,f:'entra',s,t:0,ini:[c.x,c.y,c.a]};c.vx=c.vy=c.thr=0;c.zh=c.air=0}
+function pasGar(dt){const o=G.gar,g=o.z.gar,c=o.c,vel=46;if(P.car!=c||c.hp<=0||!cotxes.includes(c)){if(o.f!='entra'&&!P.car){[P.x,P.y]=puntGar(g,g.d-9,0);P.a=g.n+PI;P.sub=0}G.gar=null;return}
+ o.t+=dt;c.vx=c.vy=c.thr=c.st=0;const posa=(p,a)=>{c.x=p[0];c.y=p[1];c.a=norm(a)},
+  arc=(s,k,surt)=>{const b=k*PI/2,R=RGAR,h=s>0?g.c:g.c+PI;if(surt)posa(puntGar(g,R-R*sin(b),s*R*(1-cos(b))),g.n+PI+norm(h-g.n-PI)*k);else posa(puntGar(g,R*(1-cos(b)),-s*(R-R*sin(b))),h+norm(g.n-h)*k)},
+  A=RGAR*PI/2/vel,fons=g.d+44,L=(fons-RGAR)/vel;
+ if(o.f=='entra'){const[x,y,a]=o.ini,q=puntGar(g,0,-o.s*RGAR),h=o.s>0?g.c:g.c+PI,T=max(.25,hypot(q[0]-x,q[1]-y)/vel);let t=o.t;g.ob=min(1,g.ob+dt*1.6);
+  if(t<T){const k=t/T,e=k*k*(3-2*k);posa([lerp(x,q[0],e),lerp(y,q[1],e)],a+norm(h-a)*e);return}if((t-=T)<A)return arc(o.s,t/A);if((t-=A)<L)return posa(puntGar(g,RGAR+vel*t,0),g.n);posa(puntGar(g,fons,0),g.n);o.f='tanca'}
+ else if(o.f=='tanca'){if((g.ob-=dt*1.8)<=0){g.ob=0;o.f='dins';G.tall=o.z;taller()}}
+ else if(o.f=='dins'){o.f='surt';o.t=0;o.esp=0;c.a=norm(g.n+PI)}
+ else{if((g.ob=min(1,g.ob+dt*1.8))<1){o.t=0;return}if(o.t<L*.45&&o.esp<8&&cotxes.some(q=>q!=c&&hypot(q.x-g.x,q.y-g.y)<85&&!q.quiet)){o.esp+=dt;o.t-=dt;return} // deixa passar qui ve pel carrer
+  if(o.t<L)return posa(puntGar(g,fons-vel*o.t,0),g.n+PI);const t=o.t-L;if(t<A)return arc(1,t/A,1);arc(1,1,1);c.vx=cos(c.a)*vel;c.vy=sin(c.a)*vel;c.sf=0;c.su=[1,0];G.gar=null}}
+const GARS=LLOCS.filter(l=>l.gar);
+function pas(dt){temps+=dt;for(const l of GARS)if(l.gar.ob>0&&G.gar?.z!=l)l.gar.ob=max(0,l.gar.ob-dt*1.2);pasAle(dt);pasFel(dt);if(S.vc)pujaOferta(dt);
+ if(G.on){if(G.gar)pasGar(dt);if(P.car){if(!G.gar){condueix(P.car,dt);diposit(P.car,dt)}P.x=P.car.x;P.y=P.car.y;P.a=P.car.a;P.sub=P.car.sub;P.bo=P.car.bo}else pasPersona(dt);SOTA=P;if(G.cursa)pasCursa(dt)}
  for(const c of cotxes){c.ad=1;c.fr=0;if(c==P.car||c.rival||c.cac){if((c.sf=(c.sf||0)+1)%4==1)c.su=c.sub?[1,0]:superf(c.x,c.y);[c.ad,c.fr]=c.su;if(c.m.terra){c.fr*=1-.9*c.m.terra;c.ad+=(1-c.ad)*.6*c.m.terra}const v=hypot(c.vx,c.vy);if(v>185&&!(c.air>0))for(const o of SALTS)if(hypot(o.x-c.x,o.y-c.y)<46&&abs(cos(o.a-atan2(c.vy,c.vx)))>.6&&temps>(c.sal||0)){c.zh=9;c.sg=0;c.vz=min(35,v*.12);c.incl=.12;c.air=1;c.sal=temps+1.5;if(c==P.car)cop(.3,200)}salta4(c,dt);
    if(c.fr>.06&&v>120&&random()<.25)fums.push({x:c.x-cos(c.a)*c.o,y:c.y-sin(c.a)*c.o,t:.5,p:1})}
   if(c.zh&&c!=P.car&&!c.rival&&!c.cac)c.zh=c.air=c.incl=0;
   if(c==P.car);else if(c.quiet)c.thr=c.st=0;else if(c.rival&&G.cursa){if(G.cursa.t<0)c.thr=0;else{const{pts,d}=G.cursa,dif=avanc(c,pts)-avanc(P.car,pts),vb=c.vb*(dif>400?.9:dif<-400?1.12:1);segueixPista(c,d,vb,dt)}}
   else if(c.cop&&G.est&&c.cac)policia(c,dt);else if(c.fase)ambulancia(c,dt);else transit(c,dt);
-  pasCotxe(c,dt)}
- xocs();if(G.tomba)cauMoto();if(P.car?.m.bip&&velF(P.car)<-12&&temps>(G.bip||0)){G.bip=temps+.9;xiulet()}for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);MIS.pas(dt);if(!G.pausa){llei(dt);helicopter(dt)}encarrec(dt)}
+  if(c!=G.gar?.c)pasCotxe(c,dt)}
+ xocs();if(G.tomba)cauMoto();if(P.car?.m.bip&&velF(P.car)<-12&&temps>(G.bip||0)){G.bip=temps+.9;xiulet()}for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);MIS.pas(dt);if(!G.pausa&&!G.gar){llei(dt);helicopter(dt)}encarrec(dt)}
  for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);pasGotes(dt);poblacio(dt);
  let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
- const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!P.car&&!P.pati,b=peu?min(max(5.4,zPeu()),zPeu()*acosta(dt)):zCotxe(b0,v,dt)*(o.m?.zoom||1)*(P.pati?1.3:1),k=1-exp(-4.5*dt);
+ const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!P.car&&!P.pati,b=peu?min(max(5.4,zPeu()),zPeu()*acosta(dt)):(G.gar?max(2.5,zCotxe(b0,v,dt)):zCotxe(b0,v,dt))*(o.m?.zoom||1)*(P.pati?1.3:1),k=1-exp(-4.5*dt);
  // A peu, la càmera s'avança cap on vas: es veu més carrer al davant que al darrere
  {const m=peu&&!P.rob&&!(P.terra>0)?(P.v||0)*.55:0,q=1-exp(-2.4*dt);cam.ox+=(cos(P.a)*m-cam.ox)*q;cam.oy+=(sin(P.a)*m-cam.oy)*q}
  // En cotxe també s'avança, com més corres més, però el cotxe no s'acosta mai gaire a la vora de la pantalla
@@ -1240,7 +1255,7 @@ function hud(dt){const c=P.car;posa($('#din'),euros(S.din));
  if(!c&&!P.rob&&!P.va&&!P.aig&&P.terra<=0){const q=cotxeProp(),g=gentProp();if(q)A.unshift([q.propi||q.meu?'Pujar':'Robar',()=>comencaRobar(q)],...(g||q.t=='camio'?[]:[['Info',()=>fitxa(q)]]));if(g)A.splice(q?1:0,0,[perDarrere(g)?'Pispar':'Atracar',()=>comencaPispar(g)]);if(MIS.potBallar())A.unshift([P.balla?'Parar':'Ballar',()=>MIS.balla()]);const N=MIS.accionsNutri();if(N.length){A.unshift(...N);A.length=min(3,A.length)}if(P.abr)A.length=0}
  $('#bossa').hidden=!S.obj.length;posa($('#bossa'),`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PIC.perista}" fill="currentColor" fill-rule="evenodd"/></svg>${S.obj.length}/${BOSSA}`);
  NAVEGA.accions(A);if(A.length>3){const i=A.findIndex(a=>a[0]=='Info');if(i>=0)A.splice(i,1)}
- ACC=A;posa($('#acc'),A.map((a,i)=>`<button data-i="${i}">${a[0]}<kbd>${mandoAra?MANDO.tecla(i):'EFG'[i]}</kbd></button>`).join(''));
+ if(G.gar)A.length=0;ACC=A;posa($('#acc'),A.map((a,i)=>`<button data-i="${i}">${a[0]}<kbd>${mandoAra?MANDO.tecla(i):'EFG'[i]}</kbd></button>`).join(''));
  if((tMini-=dt)<0){tMini=.08;mini()}}
 $('#acc').onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();ACC[b.dataset.i]?.[1]()}};
 let tA;function avis(t){const a=$('#avis');a.textContent=t;a.classList.add('on');clearTimeout(tA);tA=setTimeout(()=>a.classList.remove('on'),3000)}
@@ -1275,7 +1290,7 @@ function entra(z){
  if(z.k=='cursa'){if(G.est)return avis('Primer despista la policia');if(P.car.hp<=0)return avis('El cotxe no arrenca');if(noCorre())return;const mi=S.millors[z.id];
   return plafo(`<h2>${z.n}</h2><p>${z.voltes>1?z.voltes+' voltes':'Una volta'} contra tres rivals. Passa per tots els cercles.</p><p>Premis: <b>${z.premi.map(euros).join(' · ')}</b>${mi?`<br>El teu millor temps: ${segons(mi)}`:''}</p>`,[['Comença',()=>comencaCursa(z)]])}
  if(G.est&&cotxes.some(c=>c.cop&&dist(c,P)<320))return avis('La policia és massa a prop!');
- if(z.k=='taller'){if(P.car.m.tall===0)return avis('No hi cap: és massa gros per al taller');G.tall=z;return taller()}
+ if(z.k=='taller'){if(P.car.m.tall===0)return avis('No hi cap: és massa gros per al taller');if(z.gar)return entraGar(z);G.tall=z;return taller()}
  if(z.k=='ferralla')return ferralla(z);
  if(z.k=='perista')return perista(z);
  if(z.circ||PISTES.includes(z))return pistes(z);
