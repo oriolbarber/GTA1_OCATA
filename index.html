@@ -945,6 +945,7 @@ function pasGust(dt){const o=P.rob,q=o.gust.porta;P.v=0;
 function pasPersona(dt){
  if(P.pati)return NAVEGA.pas(dt); // navegant, vegeu pati.js
  if(P.rob?.gust)return pasGust(dt);
+ if(P.abr)return; // El Nutri l'abraça, vegeu missions.js
  if(!(P.salt>0)&&!P.rob&&!P.va){let x=IN.r-IN.l,y=IN.b-IN.g;if(IN.j){x=IN.jx;y=IN.jy}const m=hypot(x,y);if(pasAigua(P,dt,norm(atan2(y,x)-GIR.a),m>.15?min(1,m):0))return}
  if(P.terra>0){P.terra-=dt;P.vx*=exp(-4*dt);P.vy*=exp(-4*dt);mouPeu(P,P.vx*dt,P.vy*dt);return}
  if(P.va||P.rob?.g)return pasPispar(dt);
@@ -1032,7 +1033,7 @@ function poblacio(dt,ini){if((tp-=dt)>0&&!ini)return;tp=.25;const f=P.car||cam,R
 /* ========== 15. Un pas de joc ========== */
 let atraccio=null;
 // cam.v és la velocitat a peu suavitzada: les parades curtes no fan anar i venir el zoom
-function acosta(dt){cam.v+=((P.v||0)-cam.v)*(1-exp(-1.5*dt));if(G.est)return APEU.fuig;if(calm)return APEU.camina;if(P.rob?.g||P.va)return APEU.roba;
+function acosta(dt){cam.v+=((P.v||0)-cam.v)*(1-exp(-1.5*dt));if(G.est)return APEU.fuig;if(calm)return APEU.camina;if(P.rob?.g||P.va||P.abr)return APEU.roba;
  const{passeja:a,corre:c}=ALE.v;return cam.v<a?lerp(APEU.parat,APEU.camina,cam.v/a):lerp(APEU.camina,APEU.corre,min(1,(cam.v-a)/(c-a)))}
 function pas(dt){temps+=dt;pasAle(dt);pasFel(dt);if(S.vc)pujaOferta(dt);
  if(G.on){if(P.car){condueix(P.car,dt);diposit(P.car,dt);P.x=P.car.x;P.y=P.car.y;P.a=P.car.a;P.sub=P.car.sub;P.bo=P.car.bo}else pasPersona(dt);SOTA=P;if(G.cursa)pasCursa(dt)}
@@ -1236,7 +1237,7 @@ function hud(dt){const c=P.car;posa($('#din'),euros(S.din));
  NAVEGA.hud();const A=[],v=c?hypot(c.vx,c.vy):0,di=z=>hypot(z.x-P.x,z.y-P.y),z=P.rob?.gust?null:ZONES.reduce((m,z)=>z.k!='comi'&&!z.mis&&di(z)<z.r+(c?22:40)&&(!m||di(z)<di(m))?z:m,null);
  if(z&&G.dest==z||G.dest&&hypot(G.dest.x-P.x,G.dest.y-P.y)<max(95,G.dest.r))G.dest=null;if((tCar-=dt)<0){tCar=.3;const v=viaTunel(P.x,P.y)||viaProp(P.x,P.y,91),e=PISTES.find(p=>dinsPol(p.q,P.x,P.y)),n=e?e.n:v&&v.d<v.e.hw+40?v.e.n:'';if(n!=carN){carN=n;carT=temps}$('#car').hidden=!n||document.body.classList.contains('tactil')&&(G.est||temps-carT>4);if(n)posa($('#car'),n)}
  if(!G.cursa){if(z&&(c?v<140&&z.k!='tel'&&z.k!='entrena'&&z.k!='feina'&&z.k!='obra'&&z.k!='gust':z.k=='gust'||z.k=='tel'||z.k=='obra'||z.k=='feina'||z.k=='entrena'||z.k=='casa'||z.k=='garatge'||z.k=='ferralla'||z.k=='perista'))A.push([PREUV(z)?'En venda':{casa:'Casa',garatge:'Garatge',taller:'Taller',benz:G.omple?`Omplint ${round(c?.ben||0)} %`:'Omplir',ferralla:c?'Vendre':'Ferralla',perista:'Vendre',entrena:'Entrenar',cursa:'Cursa',tel:'Contestar',feina:'Parlar-hi',obra:'Parlar-hi',gust:PLAERS[z.gust?.mena]?.verb}[z.k]||'Circuit',()=>entra(z)]);if(!c&&z?.gust&&z.k!='gust')A.push([PLAERS[z.gust.mena].verb,()=>gaudeix(z)]);if(P.rob?.gust&&P.rob.fase!='surt')A.push(['Marxar',deixaGust]);if(c&&v<70)A.push(['Baixar',baixa])}
- if(!c&&!P.rob&&!P.va&&!P.aig&&P.terra<=0){const q=cotxeProp(),g=gentProp();if(q)A.unshift([q.propi||q.meu?'Pujar':'Robar',()=>comencaRobar(q)],...(g||q.t=='camio'?[]:[['Info',()=>fitxa(q)]]));if(g)A.splice(q?1:0,0,[perDarrere(g)?'Pispar':'Atracar',()=>comencaPispar(g)]);if(MIS.potBallar())A.unshift([P.balla?'Parar':'Ballar',()=>MIS.balla()])}
+ if(!c&&!P.rob&&!P.va&&!P.aig&&P.terra<=0){const q=cotxeProp(),g=gentProp();if(q)A.unshift([q.propi||q.meu?'Pujar':'Robar',()=>comencaRobar(q)],...(g||q.t=='camio'?[]:[['Info',()=>fitxa(q)]]));if(g)A.splice(q?1:0,0,[perDarrere(g)?'Pispar':'Atracar',()=>comencaPispar(g)]);if(MIS.potBallar())A.unshift([P.balla?'Parar':'Ballar',()=>MIS.balla()]);const N=MIS.accionsNutri();if(N.length){A.unshift(...N);A.length=min(3,A.length)}if(P.abr)A.length=0}
  $('#bossa').hidden=!S.obj.length;posa($('#bossa'),`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PIC.perista}" fill="currentColor" fill-rule="evenodd"/></svg>${S.obj.length}/${BOSSA}`);
  NAVEGA.accions(A);if(A.length>3){const i=A.findIndex(a=>a[0]=='Info');if(i>=0)A.splice(i,1)}
  ACC=A;posa($('#acc'),A.map((a,i)=>`<button data-i="${i}">${a[0]}<kbd>${mandoAra?MANDO.tecla(i):'EFG'[i]}</kbd></button>`).join(''));
