@@ -404,6 +404,9 @@ const xocTunel=(o,x,y,r)=>{const k=o.sub||o.bo;if(!k)return;const T=TUN[k-1],{s,
 const topaO=(o,x,y,r)=>{const m=xocTunel(o,x,y,r);return m===undefined?topa(x,y,r):m},topaTancaO=(o,x,y,r)=>o.sub||o.bo&&xocTunel(o,x,y,r)!==undefined?null:pitjor(pitjor(topaTanca(x,y,r),topaGraons(x,y,r)),topaPol(IPL,x,y,r)),pitjor=(a,b)=>a&&(!b||a.f>b.f)?a:b;
 let SOTA=null;const viaTunel=(x,y)=>{if(!SOTA?.sub||hypot(SOTA.x-x,SOTA.y-y)>70)return null;const e=TUN[SOTA.sub-1].e,p=proj(e,x,y);return{d:p.d,e,t:p.t}};
 // Per on no camina ningú (MASNOU.nov: 1 una banda, 2 l'altra, 3 cap de les dues): banda de mar de la N-II, mig de les calçades dobles, rotondes i túnels
+// N-II: carrils mesurats a l'ortofoto. e.nii = {p: pas, c: [carrils en el sentit del tram, carrils en contra]}; cada carril, la distància de l'eix en el sentit de la marxa (primer el de la dreta)
+if(M0.nii)for(const i in M0.nii.k){const[p,...c]=M0.nii.k[i];ARES[i].nii={p,c}}
+const carrilNII=(e,d,t,esq)=>{const c=e.nii.c[d>0?0:1]||e.nii.c[0],l=c[esq?1:0],k=clamp(t/e.nii.p,0,l.length-1),i=min(floor(k),l.length-2);return lerp(l[i],l[i+1],k-i)*(d>0||e.nii.c[1]?1:-1)};
 if(M0.nov)for(let i=0;i<M0.nov.length;i+=2)ARES[M0.nov[i]].nov=M0.nov[i+1];
 const caminable=(e,s)=>!((e.nov||0)&(s>0?1:2)),aPeu=e=>e.nov!=3;
 // Fins on arriba la vorera d'un carrer: la gent gira a la cantonada, sense trepitjar el mig de la cruïlla
@@ -578,7 +581,7 @@ function pintaTerra(g,v){
  for(const p of PISTES)if(vis(caixa(p.acc,80)))L(p.ac,p.k=='cros'?'#8a6539':'#5a5d64',116);
  // Marques viàries
  g.lineCap='butt';for(const e of me){if(e.cl=='s'||e.cl=='l')continue;const a=NODES[e.a],b=NODES[e.b],ma=a.ad.length>2?a.m+8:0,mb=b.ad.length>2?b.m+8:0,pa=ma&&e.L>210&&(e.i*7)%10<5,pb=mb&&e.L>210&&(e.i*3)%10<5,t0=ma+(pa?34:4),t1=e.L-mb-(pb?34:4);
-  if(t1>t0+20&&(!e.o||e.cl=='p')&&(e.hw>=36||e.cl!='r'))L(tram(e,t0,t1),'#ece7da',3,[22,20]);
+  if(!e.nii&&t1>t0+20&&(!e.o||e.cl=='p')&&(e.hw>=36||e.cl!='r'))L(tram(e,t0,t1),'#ece7da',3,[22,20]);
   if(e.o&&e.cl!='p'&&e.L>170){const q=punt(e,e.L*.5);g.save();g.translate(q.x+q.dy*14,q.y-q.dx*14);g.rotate(atan2(q.dy,q.dx));g.fillStyle='#ece7da';g.beginPath();g.moveTo(24,0);g.lineTo(4,-8);g.lineTo(4,-2.5);g.lineTo(-24,-2.5);g.lineTo(-24,2.5);g.lineTo(4,2.5);g.lineTo(4,8);g.fill();g.restore()}
   for(const t of passos(e,pa,pb,ma+15,e.L-mb-15)){const q=punt(e,t);g.save();g.translate(q.x,q.y);g.rotate(atan2(q.dy,q.dx));g.fillStyle='#ece7da';for(let y=-e.hw+6;y<e.hw-8;y+=17)g.fillRect(-11,y,22,9);g.restore()}}
  cerca(IP,{x:v.x-60,y:v.y-60,w:TR+120,h:TR+120},p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle='#55585f';g.fillRect(-25,-10.5,50,20);g.strokeStyle='#d8d3c6';g.lineWidth=2;g.beginPath();g.moveTo(-25,9.5);g.lineTo(-25,-10.5);g.moveTo(25,-10.5);g.lineTo(25,9.5);g.stroke();g.restore()});
@@ -749,12 +752,12 @@ const sortides=(t,lliure)=>{const n=t.d>0?t.e.b:t.e.a,l=NODES[n].ad.filter(s=>s.
 const girAtzar=t=>tria(sortides(t)),girGran=t=>{const l=sortides(t),g=l.filter(s=>s.e.hw>=AMPLE);return tria(g.length?g:l)},AMPLE=20; // els grossos busquen carrers amples
 let DP={D:[],t:-9};const capA=t=>capD(t,DP),capD=(t,DP)=>{let m,b=1e9;for(const s of[...sortides(t,true),{e:t.e,d:-t.d,n:t.d>0?t.e.a:t.e.b,p:260}]){const d=(s.e==DP.v?.e?s.d>0?DP.v.t:s.e.L-DP.v.t:s.e.L+DP.D[s.n])+(s.p||0);if(d<b){b=d;m=s}}return m};
 function enganxa(c,lliure){let m=null;if(c.sub){const e=TUN[c.sub-1].e,q=punt(e,proj(e,c.x,c.y).t);c.q=[{e,d:q.dx*cos(c.a)+q.dy*sin(c.a)>0?1:-1}];return}cerca(IV,{x:c.x-500,y:c.y-500,w:1000,h:1000},s=>{if(!circulable(s.e))return;const[d]=alSeg(s.a,s.b,c.x,c.y),l=hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])||1,q=((s.b[0]-s.a[0])*cos(c.a)+(s.b[1]-s.a[1])*sin(c.a))/l;for(const k of s.e.o&&!lliure?[1]:[1,-1]){const v=d-60*q*k;if(!m||v<m.v)m={v,e:s.e,d:k}}});c.q=m?[{e:m.e,d:m.d}]:null}
-const carril=(c,s)=>c.fase=='ruta'?(s.e.o?0:s.e.hw*.2):c.cedeix>temps?s.e.hw-10:s.e.o?(s.e.cl=='p'?c.car||0:s.e.cl=='t'?0:-min(14,s.e.hw-9)*s.d):max(s.e.hw/2-1,min(9.5,s.e.hw-7.5));
+const carril=(c,s,t)=>s.e.nii?carrilNII(s.e,s.d,t,c.fase=='ruta'||!(c.cedeix>temps)&&(c.passa>temps?(c.car??1)>0:!((c.car??1)>0))):c.fase=='ruta'?(s.e.o?0:s.e.hw*.2):c.cedeix>temps?s.e.hw-10:s.e.o?(s.e.cl=='p'?c.car||0:s.e.cl=='t'?0:-min(14,s.e.hw-9)*s.d):max(s.e.hw/2-1,min(9.5,s.e.hw-7.5));
 function segueix(c,seg,v,vc,lliure,dt){
  if(!c.q?.length)enganxa(c,lliure);if(!c.q){c.thr=0;return}
  let s,t,p;for(let k=0;k<4;k++){s=c.q[0];p=proj(s.e,c.x,c.y);t=s.d>0?p.t:s.e.L-p.t;if(!c.q[1])c.q.push(seg(s));if(t>s.e.L-12||t>s.e.L-70&&proj(c.q[1].e,c.x,c.y).d<p.d&&c.q[1].e!=s.e)c.q.shift();else break}
  if(p.d>230){c.q=null;return}const vf=max(0,velF(c));
- const punta=l=>{let k=0,u=t+l;while(u>c.q[k].e.L&&k<7){u-=c.q[k].e.L;if(!c.q[k+1])c.q.push(seg(c.q[k]));k++}const z=c.q[k],q=punt(z.e,z.d>0?min(u,z.e.L):max(0,z.e.L-u)),dx=q.dx*z.d,dy=q.dy*z.d,o=carril(c,z);return{x:q.x-dy*o,y:q.y+dx*o,a:atan2(dy,dx)}};
+ const punta=l=>{let k=0,u=t+l;while(u>c.q[k].e.L&&k<7){u-=c.q[k].e.L;if(!c.q[k+1])c.q.push(seg(c.q[k]));k++}const z=c.q[k],w=z.d>0?min(u,z.e.L):max(0,z.e.L-u),q=punt(z.e,w),dx=q.dx*z.d,dy=q.dy*z.d,o=carril(c,z,w);return{x:q.x-dy*o,y:q.y+dx*o,a:atan2(dy,dx)}};
  const a=punta(42+vf*.3),b=punta(95+vf*.55),g=abs(norm(b.a-c.a));if(g>.4)v=min(v,lerp(vc*1.5,vc,min(1,(g-.4)/.7)));guia(c,a.x,a.y,v,dt)}
 function transit(c,dt){ // trànsit normal i patrulles
  if(c.esp>0){c.esp-=dt;c.thr=0;c.st=0;c.vx*=.96;c.vy*=.96;return}
@@ -1057,7 +1060,7 @@ function poblacio(dt,ini){if((tp-=dt)>0&&!ini)return;tp=.25;const f=P.car||cam,R
  for(const c of cotxes)if(c.pl?.deco)c.pl.deco.tret=temps+2;
  if(!P.car&&!P.pati&&G.on&&!P.sub&&MON?.motos)for(const o of MON.motos(P.x,P.y,75))if(!(o.tret>temps)&&!cotxes.some(c=>abs(c.x-o.x)<14&&abs(c.y-o.y)<14)){const c=creaCotxe(o.ti,o.x,o.y,o.r,{quiet:true,rl:.13,col:o.col,pl:{deco:o}});o.tret=temps+2;if(topa(c.x,c.y,c.r))c.os=[0]}
  if(!G.cursa)for(const p of APARC){if(p.car||temps<p.cool||abs(p.x-f.x)>lluny||abs(p.y-f.y)>lluny)continue;const d=dist(p,f);if(d>prop&&d<lluny&&!cotxes.some(c=>dist(c,p)<60+TIPUS[p.t].L/2)&&!(p.t=='quad'&&MON?.aprop?.(p.x,p.y,34)))p.car=creaCotxe(p.t,p.x,p.y,p.a,{quiet:true,pl:p})}
- const lloc=ve=>{const gr=ve&&TIPUS[ve].gran;for(let n=0;n<16&&vies.length;n++){const e=tria(vies);if(gr&&(e.hw<AMPLE||e.L<200))continue;const d0=e.o||random()<.5?1:-1,q=punt(e,50+random()*(e.L-100)),dx=q.dx*d0,dy=q.dy*d0,ca=tria([-17,17]),o=carril({car:ca},{e,d:d0}),x=q.x-dy*o,y=q.y+dx*o,d=hypot(x-f.x,y-f.y);if(d>prop&&d<lluny&&!cotxes.some(c=>hypot(c.x-x,c.y-y)<(gr?175:120)+(c.m.mg||0)))return{x,y,a:atan2(dy,dx),q:[{e,d:d0}],car:ca}}};
+ const lloc=ve=>{const gr=ve&&TIPUS[ve].gran;for(let n=0;n<16&&vies.length;n++){const e=tria(vies);if(gr&&(e.hw<AMPLE||e.L<200))continue;const d0=e.o||random()<.5?1:-1,w=50+random()*(e.L-100),q=punt(e,w),dx=q.dx*d0,dy=q.dy*d0,ca=tria([-17,17]),o=carril({car:ca},{e,d:d0},w),x=q.x-dy*o,y=q.y+dx*o,d=hypot(x-f.x,y-f.y);if(d>prop&&d<lluny&&!cotxes.some(c=>hypot(c.x-x,c.y-y)<(gr?175:120)+(c.m.mg||0)))return{x,y,a:atan2(dy,dx),q:[{e,d:d0}],car:ca}}};
  const tr=cotxes.filter(c=>!c.quiet&&!c.cop&&!c.rival&&!c.amb&&c!=P.car).length,vol=G.cursa?4:13;for(let i=tr;i<vol;i++){let ve=VEH.transit();if(ve&&TIPUS[ve].gran&&cotxes.filter(c=>c.m.gran&&!c.quiet).length>1)ve=null;const l=lloc(ve);if(l){const c=creaCotxe(ve||modelAtzar(),l.x,l.y,l.a,{q:l.q,car:l.car});c.vx=cos(l.a)*100;c.vy=sin(l.a)*100}if(!ini)break}
  // Quan puja el cos que et busca, les patrulles del cos anterior que no et veuen es retiren
  const cs=cosDe(G.est),po=cotxes.filter(c=>c.cop);if(G.est>2)for(const c of po)if((c.cos||'mun')!=cs&&!c.veu&&!c.ag&&dist(c,f)>R+60)cotxes.splice(cotxes.indexOf(c),1);
@@ -1177,7 +1180,7 @@ function dibuixa(){
 let MON=null;const cv3=$('#joc3');
 // Detall alt per defecte en un ordinador: ratolí i prou processador. Als mòbils i tauletes, el normal
 const esPC=()=>!matchMedia('(pointer:coarse)').matches&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&(navigator.hardwareConcurrency||4)>=4;
-function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{grafics:CFG.grafics,pc:esPC(),comerc,topa,topaMob,PLACA,GRAONS,IGR,llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,alcada,graella:RLL&&{nx:RLL.nx,ny:RLL.ny,pas:RLL.pas,z:ALTG},NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,PONT,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TERRA,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,VEH,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,gentProp,VENDES:[...VENDES,...ENTRENA,...PASSAHO],
+function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{grafics:CFG.grafics,NII:M0.nii,carrilNII,pc:esPC(),comerc,topa,topaMob,PLACA,GRAONS,IGR,llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,alcada,graella:RLL&&{nx:RLL.nx,ny:RLL.ny,pas:RLL.pas,z:ALTG},NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,PONT,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TERRA,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,VEH,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,gentProp,VENDES:[...VENDES,...ENTRENA,...PASSAHO],
  estat:()=>({P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marques,fums,W,H,DPR}),sprCotxe:c=>sprCotxe(c.t,c.col,c.tun),bosses:()=>MIS.porta(),garrafa:()=>S.ga==2?1:0,noia:()=>MIS.noia(),HORT,pebrots:()=>MIS.pebrots(),AMICS:()=>MIS.AMICS,bafa:()=>MIS.bafa(),SENSEPARA:geo(2.3196629,41.478568)/* lloc de l'festival de dub: sense para-sols */,escenaris:()=>ESCEN,carrega:()=>MIS.carrega(),
  icona:z=>{const w=ampleZ(z,12)+3;return{w:2*w,h:30,f:g=>pintaIco(g,z,w,15,12)}},
  ruta:()=>G.on?rutaTrossos():[],TUN,ILLA,RAM:(M0.ram||[]).map(dec),
@@ -1193,15 +1196,17 @@ const EM=.1,MAPA=(()=>{const c=llenc(WW*EM,WH*EM),g=c.getContext('2d');g.scale(E
  for(const[k,q]of[['#8f8878',34],['#54585f',6]]){g.strokeStyle=k;for(const e of ARES)if(!e.tun){g.lineWidth=e.hw*2+q;g.stroke(e.cami)}}g.save();g.translate(16,13);g.fillStyle='#2a303a70';for(const e of EDIF)g.fill(traca([e.pts],1));g.restore();for(const e of EDIF){g.fillStyle=e.gran?'#c9ccca':to(e.sos,1.08);g.fill(traca([e.pts],1))}for(const p of PISTES){g.lineWidth=110;g.stroke(p.ac)}for(const c of CIRC){g.strokeStyle=c.terra?'#7a4f20':'#3b3f47';g.lineWidth=120;g.stroke(c.path)}g.lineCap='butt';for(const T of TUN)for(const[c,w,d]of[['#8f8878',104,[]],['#4a4f58',78,[]],['#f2efe6',78,[24,60]]]){g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d);g.globalAlpha=w<80?1:.9;g.stroke(T.e.cami);g.setLineDash([]);g.globalAlpha=1}return c})();
 // Ruta fins al destí pels carrers
 const trosVia=(e,a,b)=>{const q=[],A=punt(e,a),B=punt(e,b);e.pts.forEach((p,i)=>{if(e.ac[i]>min(a,b)+1&&e.ac[i]<max(a,b)-1)q.push(p)});if(a>b)q.reverse();return[[A.x,A.y],...q,[B.x,B.y]]};
+// A la N-II la ruta va pel carril de la dreta; a la resta de carrers, pel mig
+const perCarril=(e,p,d)=>e.nii?p.map(([x,y])=>{const t=proj(e,x,y).t,q=punt(e,t),o=carrilNII(e,d,t)*d;return[q.x-q.dy*o,q.y+q.dx*o]}):p;
 let RU={k:null,t:-9,p:[]};function ruta(d){const lg=!!P.car;if(RU.k!=d||RU.lg!=lg)RU={k:d,lg,t:-9,p:[],...distancies(d.x,d.y,lg)};if(temps>RU.t+.4||temps<RU.t){RU.t=temps;
  // Mentre es va per la ruta, només s'escurça: així no canvia als encreuaments ni on hi ha dues calçades juntes
  {const q=RU.p;let b=55,k=0,x,y;for(let i=1,l=0;i<q.length-1&&l<900;i++){const[X,Y]=q[i],u=q[i+1][0]-X,v=q[i+1][1]-Y,L=u*u+v*v||1,t=clamp(((P.x-X)*u+(P.y-Y)*v)/L,0,1),D=hypot(X+u*t-P.x,Y+v*t-P.y);l+=Math.sqrt(L);if(D<b){b=D;k=i;x=X+u*t;y=Y+v*t}}if(k){RU.p=[[P.x,P.y],[x,y],...q.slice(k+1)];RU.s=null;return RU.p}}
  const v=viaTunel(P.x,P.y)||viaProp(P.x,P.y,2500,circulable),w=RU.v,D=RU.D,p=[[P.x,P.y]],aprop=hypot(P.x-d.x,P.y-d.y)<(d.r||60)+150,K=(e,s)=>lg&&!aprop?contra(e,s):0;
  if(v&&w){const e=v.e,f=pesV(e),ka=v.t*f+D[e.a]+(v.t>NODES[e.a].m+40?K(e,-1):0),kb=(e.L-v.t)*f+D[e.b],kd=e==w.e?abs(w.t-v.t)*f+(w.t<v.t?K(e,-1):0):1/0;
-  if(kd<=min(ka,kb))p.push(...trosVia(e,v.t,w.t));
-  else{let n=ka<kb?e.a:e.b;p.push(...trosVia(e,v.t,n==e.a?0:e.L));const fw=pesV(w.e),fi=n=>n==w.e.a?w.t*fw:n==w.e.b?(w.e.L-w.t)*fw+(lg?contra(w.e,-1):0):1/0;
-   for(let k=0;k<300&&fi(n)>D[n]+.01;k++){let m=null,b=1e9;for(const s of NODES[n].ad)if(circulable(s.e)){const q=s.e.L*pesV(s.e)+(lg?contra(s.e,s.d):0)+D[s.n];if(q<b){b=q;m=s}}if(!m)break;p.push(...(m.d>0?m.e.pts:[...m.e.pts].reverse()).slice(1));n=m.n}
-   if(fi(n)<1/0)p.push(...trosVia(w.e,n==w.e.a?0:w.e.L,w.t).slice(1))}}
+  if(kd<=min(ka,kb))p.push(...perCarril(e,trosVia(e,v.t,w.t),w.t<v.t?-1:1));
+  else{let n=ka<kb?e.a:e.b;p.push(...perCarril(e,trosVia(e,v.t,n==e.a?0:e.L),n==e.a?-1:1));const fw=pesV(w.e),fi=n=>n==w.e.a?w.t*fw:n==w.e.b?(w.e.L-w.t)*fw+(lg?contra(w.e,-1):0):1/0;
+   for(let k=0;k<300&&fi(n)>D[n]+.01;k++){let m=null,b=1e9;for(const s of NODES[n].ad)if(circulable(s.e)){const q=s.e.L*pesV(s.e)+(lg?contra(s.e,s.d):0)+D[s.n];if(q<b){b=q;m=s}}if(!m)break;p.push(...perCarril(m.e,m.d>0?m.e.pts:[...m.e.pts].reverse(),m.d).slice(1));n=m.n}
+   if(fi(n)<1/0)p.push(...perCarril(w.e,trosVia(w.e,n==w.e.a?0:w.e.L,w.t),n==w.e.a?1:-1).slice(1))}}
  p.push([d.x,d.y]);RU.tun=TUN.filter(T=>{const h=q=>p.some(o=>o[0]==q[0]&&o[1]==q[1]),a=h(T.e.pts[0]),b=h(T.e.pts.at(-1));return a&&b||(a||b)&&(P.sub==T.k||w?.e==T.e)});RU.p=p;RU.s=null}else RU.p[0]=[P.x,P.y];return RU.p}
 // La línia que es pinta a terra: [x,y,distància fins al final], des del cotxe i fins a LLINIA unitats endavant, amb els revolts arrodonits
 const LLINIA=2600;function suavitza(p){p=p.filter((q,i)=>!i||hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>2);for(let k=0;k<3;k++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],f=min(.25,[46,20,9][k]/hypot(b[0]-a[0],b[1]-a[1]));if(i)q.push([lerp(a[0],b[0],f),lerp(a[1],b[1],f)]);if(i<p.length-2)q.push([lerp(b[0],a[0],f),lerp(b[1],a[1],f)])}q.push(p.at(-1));p=q}let s=0;for(let i=p.length-1;i>=0;i--){if(i<p.length-1)s+=hypot(p[i][0]-p[i+1][0],p[i][1]-p[i+1][1]);p[i]=[p[i][0],p[i][1],s]}return p}
