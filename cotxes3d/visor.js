@@ -127,14 +127,14 @@ void main(){int k=int(K.w+.5);vec3 V=normalize(cam-P),N=normalize(Nn);bool rev=d
  if(k<4&&rev&&!vidre){float s=.02+.03*max(0.,N.y);o=vec4(to(vec3(s)*vec3(1.,1.02,1.08)),1.);return;}
  if(rev)N=-N;
  float yy=P.y*mir;float oc=mix(.45,1.,smoothstep(.0,.55,yy))*mix(1.,.55,smoothstep(.1,-.9,N.y*mir));
- if(vidre||k==8){float nv=max(dot(N,V),0.);float f=.045+.955*pow(1.-nv,5.);vec3 R=reflect(-V,N);R.y*=mir;vec3 e=env(R,.0);float t=k==8?.22:tc.r;vec3 tint=vec3(.012,.020,.022);if(t>.915&&k!=8){f=max(f,.42);tint=vec3(.05,.07,.09);}vec3 s=tint*t+e*f*.9;float aa=clamp(t+f*.85,0.,1.);o=vec4(to(s/max(aa,.05)),aa);return;}
+ if(vidre||k==8){float nv=max(dot(N,V),0.);float f=.045+.955*pow(1.-nv,5.);vec3 R=reflect(-V,N);R.y*=mir;vec3 e=env(R,.0);bool cl=k==8&&K.r>.7;float t=cl?.10:k==8?(T.y>1.5?.10:.22):tc.r;vec3 tint=cl?vec3(.75,.8,.86):vec3(.012,.020,.022);if(t>.915&&k!=8){f=max(f,.42);tint=vec3(.05,.07,.09);}vec3 s=tint*t+e*f*.9;float aa=clamp(t+f*.85,0.,1.);o=vec4(to(s/max(aa,.05)),aa);return;}
  if(k<4)N=bony(N,V,.016);
  float nv=max(dot(N,V),0.001);vec3 R=reflect(-V,N),Rm=R,Nm=N;Rm.y*=mir;Nm.y*=mir;float F=.04+.96*pow(1.-nv,5.);
  vec3 irr=env(normalize(Nm+vec3(0.,.15,0.)),1.)*1.05+vec3(.07);
  vec3 kl=normalize(vec3(.45,.75,.48));float dl=max(dot(Nm,kl),0.);irr=irr*.60+vec3(.36,.35,.33)*dl*dl;
- float pt=k<4?m.g:(k==6?1.:0.);float ao=(k<4&&pt>.5?m.b:1.)*oc;
+ float pt=k<4?m.g:(k==6?1.:0.);float ba=k>3&&k!=7&&T.y>1.5?T.x*T.x:1.;oc*=ba;float ao=(k<4&&pt>.5?m.b:1.)*oc;
  vec3 cp=vec3(0.),cq=vec3(0.);
- if(pt>.01){vec3 b=pint;float br=1.;if(acab>1.5&&acab<2.5){vec3 b2=mix(pint.gbr,vec3(dot(pint,vec3(.33))),.35)+.03;b=mix(pint,b2,.55*pow(1.-nv,1.4));}
+ if(pt>.01){vec3 b=k==6?pint*K.rgb:pint;if(acab>1.5&&acab<2.5){vec3 b2=mix(pint.gbr,vec3(dot(pint,vec3(.33))),.35)+.03;b=mix(pint,b2,.55*pow(1.-nv,1.4));}
   vec3 d=b*irr;if(acab>.5&&acab<2.5){d=b*irr*.45+b*env(normalize(mix(Rm,Nm,.35)),.42)*1.05;}
   if(acab>2.5){cp=b*irr*.95+env(Rm,.75)*.035;}else cp=d+env(Rm,0.)*(F*.95+.012);cp*=mix(.62,1.,ao);}
  if(pt<.99){if(k<4||k==7){vec3 col=pow(tc,vec3(2.2));float g=m.b;if(g>.93&&k!=7){cq=col*(irr*.8+env(normalize(Rm+Nm*.25),.35)*.55)+env(Rm,.02)*(F+.02);}
@@ -149,9 +149,9 @@ void main(){int k=int(K.w+.5);vec3 V=normalize(cam-P),N=normalize(Nn);bool rev=d
 const VF=`#version 300 es
 layout(location=0)in vec3 p;uniform mat4 VP;out vec3 P;void main(){P=p;gl_Position=VP*vec4(p,1.);}`;
 const FF=`#version 300 es
-precision highp float;in vec3 P;out vec4 o;uniform vec2 mida,res;uniform vec3 neo,cam;uniform vec4 rx;uniform float rz;${COMU}
+precision highp float;in vec3 P;out vec4 o;uniform vec2 mida,res;uniform vec3 neo,cam;uniform vec4 rx;uniform float rz;uniform sampler2D S;uniform vec3 so;${COMU}
 float cq(vec2 p,vec2 b,float r,float s){vec2 q=abs(p)-b+r;return smoothstep(s,-s,length(max(q,0.))+min(max(q.x,q.y),0.)-r);}
-void main(){vec2 q=P.xz;float d=length(q);float a=.80*cq(q,mida*.5-.10,.35,.16)+.42*cq(q,mida*.5+.06,.6,.55);for(int i=0;i<4;i++){vec2 w=vec2(i<2?rx.x:rx.y,(i%2==0?1.:-1.)*rz);a+=.5*cq(q-w,vec2(.17,.12),.05,.10);}a=min(a,.95);
+void main(){vec2 q=P.xz;float d=length(q);float a=.80*cq(q,mida*.5-.10,.35,.16)+.42*cq(q,mida*.5+.06,.6,.55);for(int i=0;i<4;i++){vec2 w=vec2(i<2?rx.x:rx.y,(i%2==0?1.:-1.)*rz);a+=.5*cq(q-w,vec2(.17,.12),.05,.10);}if(so.z>.5){vec2 u=q/so.xy*.5+.5;a=all(lessThan(abs(u-.5),vec2(.5)))?texture(S,u).r:0.;}a=min(a,.95);
  vec3 f=fons(gl_FragCoord.xy/res);vec3 t=vec3(.165,.172,.188)*mix(1.5,.5,smoothstep(.0,5.5,d));
  vec3 V=normalize(cam-P);float fr=.04+.96*pow(1.-V.y,5.);
  t=mix(pow(t,vec3(1.)),f,smoothstep(2.6,7.5,d));t*=1.-a*.92;
@@ -169,14 +169,14 @@ const V=function(cv,op={}){
  const A=prog(VS,FS),Fl=prog(VF,FF),Bg=prog(VF,F0);
  const vao=(d,k)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);const at=k==3?[[0,3,0]]:[[0,3,0],[1,3,12],[2,2,24],[3,4,32]];for(const[l,n,o]of at){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,k*4,o)}gl.bindVertexArray(null);return{v,b,n:d.length/k,mor(){gl.deleteBuffer(b);gl.deleteVertexArray(v)}}};
  const terra=vao(new Float32Array([-14,0,-14,14,0,-14,14,0,14,-14,0,-14,14,0,14,-14,0,14]),3),ple=vao(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3);
- const an=gl.getExtension('EXT_texture_filter_anisotropic'),tx=[0,1].map(()=>gl.createTexture()),esc=op.mida||(max(screen?.width||0,screen?.height||0)*(devicePixelRatio||1)<1400?.5:1),cA=document.createElement('canvas'),cM=document.createElement('canvas');cA.width=cA.height=cM.width=cM.height=Pell.N;const cm=esc<1?document.createElement('canvas'):null;if(cm)cm.width=cm.height=Pell.N*esc;
+ const an=gl.getExtension('EXT_texture_filter_anisotropic'),tO=gl.createTexture(),tx=[0,1].map(()=>gl.createTexture()),esc=op.mida||(max(screen?.width||0,screen?.height||0)*(devicePixelRatio||1)<1400?.5:1),cA=document.createElement('canvas'),cM=document.createElement('canvas');cA.width=cA.height=cM.width=cM.height=Pell.N;const cm=esc<1?document.createElement('canvas'):null;if(cm)cm.width=cm.height=Pell.N*esc;
  const puja=(i,c)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tx[i]);if(cm){cm.getContext('2d').drawImage(c,0,0,cm.width,cm.height);c=cm}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8)};
  let car=null,f=null,B=null,Gl=null,R=null,k1='',k2='',k3='',ray=0,viu=true,cam={a:.70,e:.15,d:1},meta={...cam},gir=!op.quiet,brut=true;
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm)gir=false;
  // Motos, camions i màquines (vehicles.js): una sola malla, sense rodes a part ni textures
- function posaVe(c){const[l,w,h]=c.m.mm.map(v=>v/10),d=VEH.malla(c.m.id),n=d.length/10,o=new Float32Array(n*12),K=[6,4,10,10,9,10];for(let i=0;i<n;i++){const s=i*10,q=i*12,p=v=>v**2.2;o[q]=d[s]/10;o[q+1]=d[s+2]/10;o[q+2]=d[s+1]/10;o[q+3]=d[s+3];o[q+4]=d[s+5];o[q+5]=d[s+4];o[q+8]=p(d[s+6]);o[q+9]=p(d[s+7]);o[q+10]=p(d[s+8]);o[q+11]=K[d[s+9]]}
-  B?.mor();Gl?.mor();R?.mor();Gl=null;B=vao(o,12);R={v:null,n:0,am:0,mor(){}};f={L:l,W:w,H:h,xf:l/2,xr:l/2,r:1,ra:0,F:{pas:0},w:()=>0,costat:()=>0};k1=c.m.id;k2=k3='';brut=true}
- function posa(c){car={...c,tun:{...c.tun}};if(c.m.ve){if(k1!=c.m.id)posaVe(c);brut=true;return}if(car.col=='#taxi')car.col='#23262c';const t=car.tun,a=[c.m.id,t.al,t.fa,t.es].join();
+ function posaVe(c){let om=null;const D=typeof Detall!='undefined'&&Detall.te(c.m.id)?Detall.munta(c.m.id):null;const[l,w,h]=c.m.mm.map(v=>v/10),d=D?[]:VEH.malla(c.m.id),n=d.length/10,o=new Float32Array(n*12),K=[6,4,10,10,9,10];for(let i=0;i<n;i++){const s=i*10,q=i*12,p=v=>v**2.2;o[q]=d[s]/10;o[q+1]=d[s+2]/10;o[q+2]=d[s+1]/10;o[q+3]=d[s+3];o[q+4]=d[s+5];o[q+5]=d[s+4];o[q+8]=p(d[s+6]);o[q+9]=p(d[s+7]);o[q+10]=p(d[s+8]);o[q+11]=K[d[s+9]]}
+  B?.mor();Gl?.mor();R?.mor();Gl=null;B=vao(D?D.dades:o,12);om=D?.ombra;if(om){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tO);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,om.n,om.n,0,gl.RED,gl.UNSIGNED_BYTE,om.d);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)}R={v:null,n:0,am:0,mor(){}};f={L:l,W:w,H:h,xf:l/2,xr:l/2,r:1,ra:0,om,F:{pas:0},w:()=>0,costat:()=>0};k1=c.m.id;k2=k3='';brut=true}
+ function posa(c){car={...c,tun:{...c.tun}};if(c.m.ve){if(k1!=c.m.id)posaVe(c);const e=[c.m.id,car.placa,car.col].join();if(f.om&&e!=k3){k3=e;Detall.pinta(cA,cM,car);puja(0,cA);puja(1,cM)}brut=true;return}if(car.col=='#taxi')car.col='#23262c';const t=car.tun,a=[c.m.id,t.al,t.fa,t.es].join();
   if(a!=k1){k1=a;const q=munta(c.m,t);f=q.f;B?.mor();Gl?.mor();B=vao(q.M.dades(),12);Gl=q.G.T.length?vao(q.G.dades(),12):null}
   const b=[c.m.id,t.ll,t.fa].join();if(b!=k2){k2=b;R?.mor();const w=roda(c.m,t,f.F);R=vao(w.dades(),12);R.am=w.am}
   const e=[c.m.id,t.ba,t.vi,car.placa,t.ba?car.col:''].join();if(e!=k3){k3=e;Pell.pinta(cA,cM,car,f);puja(0,cA);puja(1,cM)}brut=true}
@@ -193,7 +193,7 @@ const V=function(cv,op={}){
    const MM=new Float32Array([1,0,0,0,0,mir,0,0,0,0,1,0,0,-baix*mir,0,1]);gl.uniformMatrix4fv(U.M,false,MM);gl.bindVertexArray(B.v);gl.drawArrays(gl.TRIANGLES,0,B.n);
    gl.uniform1f(U.pas,1);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthMask(false);gl.enable(gl.CULL_FACE);for(const c of mir>0?[gl.FRONT,gl.BACK]:[gl.BACK]){gl.cullFace(c);gl.bindVertexArray(B.v);gl.drawArrays(gl.TRIANGLES,0,B.n)}gl.disable(gl.CULL_FACE);if(Gl){gl.bindVertexArray(Gl.v);gl.drawArrays(gl.TRIANGLES,0,Gl.n)}gl.depthMask(true);gl.disable(gl.BLEND)};
   if(!op.pla){escena(-1);gl.clear(gl.DEPTH_BUFFER_BIT)}
-  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.useProgram(Fl.p);const U=Fl.U;gl.uniformMatrix4fv(U.VP,false,VP);gl.uniform2f(U.mida,l,w);gl.uniform2f(U.res,W,H);gl.uniform3fv(U.neo,neo);gl.uniform3fv(U.cam,C);gl.uniform4f(U.rx,xf,xr,0,0);gl.uniform1f(U.rz,w/2-.12);gl.bindVertexArray(terra.v);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.useProgram(Fl.p);const U=Fl.U;gl.uniformMatrix4fv(U.VP,false,VP);gl.uniform2f(U.mida,l,w);gl.uniform2f(U.res,W,H);gl.uniform3fv(U.neo,neo);gl.uniform3fv(U.cam,C);gl.uniform4f(U.rx,xf,xr,0,0);gl.uniform1f(U.rz,w/2-.12);gl.uniform1i(U.S,2);gl.uniform3f(U.so,f.om?.mx||1,f.om?.mz||1,f.om?1:0);gl.bindVertexArray(terra.v);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);
   escena(1);gl.bindVertexArray(null)}
  let ant=0;const dits=new Map();function bucle(t){if(!viu)return;ray=requestAnimationFrame(bucle);if(!cv.isConnected)return atura();const dt=min(.05,(t-ant)/1000);ant=t;if(gir&&!dits.size)meta.a+=dt*.28;let q=0;const k=calm?1:1-Math.exp(-9*dt);for(const e of['a','e','d']){const d=meta[e]-cam[e];if(abs(d)>1e-4){cam[e]+=d*k;q=1}}if(q||brut||abs(cv.clientWidth*min(devicePixelRatio||1,2)-cv.width)>1){brut=false;pinta()}}
  cv.style.touchAction='none';let d0=0;

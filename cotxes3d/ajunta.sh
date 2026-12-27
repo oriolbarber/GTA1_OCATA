@@ -1,1 +1,1 @@
-{ echo "/* Cotxes en 3D: forma de cada model, generador de carrosseries, textures, visor del taller i malla lleugera per al carrer. */"; cat formes.js carro.js pell.js visor.js; } > taller3d.js; node --check taller3d.js && wc -c taller3d.js
+{ echo "/* Cotxes en 3D: forma de cada model, generador de carrosseries, textures, visor del taller i malla lleugera per al carrer. */"; cat formes.js carro.js pell.js detall.js visor.js; } > taller3d.js; node --check taller3d.js && wc -c taller3d.js
