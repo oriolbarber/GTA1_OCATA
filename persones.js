@@ -215,7 +215,7 @@ const ap=(d,m,x,y,z)=>[d[m]*x+d[m+1]*y+d[m+2]*z+d[m+3],d[m+4]*x+d[m+5]*y+d[m+6]*
 const fora=(d,m,s2,p,cx,cy,cz,a,b,c)=>{const x=p[0]-d[m+3],y=p[1]-d[m+7],z=p[2]-d[m+11],u=(d[m]*x+d[m+4]*y+d[m+8]*z)/s2-cx,v=(d[m+1]*x+d[m+5]*y+d[m+9]*z)/s2-cy,w=(d[m+2]*x+d[m+6]*y+d[m+10]*z)/s2-cz,k=u*u/a/a+v*v/b/b+w*w/c/c;if(k>=1||k<1e-6)return false;const f=1/sqrt(k)-1,U=u*f,V=v*f,Z=w*f;p[0]+=d[m]*U+d[m+1]*V+d[m+2]*Z;p[1]+=d[m+4]*U+d[m+5]*V+d[m+6]*Z;p[2]+=d[m+8]*U+d[m+9]*V+d[m+10]*Z;return true};
 // d: matrius de la persona, b: on comencen. Els punts es guarden al món (x, y) i z damunt del terra
 function cabell(o,q,e,d,b){const s=e.mida,s2=s*s,mc=b+24,mp=b+12,moll=o.aig&&(o.aig.f!='cau'||o.aig.t>.36)?1:o.moll>T?min(1,(o.moll-T)/9):0,aig=o.aig&&o.aig.f!='surt',N=NB+1;
- const arrel=BLE.map(l=>{const p=ap(d,mc,...l.p);return[p[0]+o.x,p[1]+o.y,p[2]]});let c=e.cb;
+ const arrel=BLE.map(l=>{const p=ap(d,mc,...l.p);return[p[0]+o.x,p[1]+o.y,p[2]]});let c=e.cb;if(c&&hypot(o.x-c.x,o.y-c.y)>60)c=null;// canvi de lloc sobtat: el cabell torna a començar
  if(!c){c=e.cb={r:arrel,p:BLE.map((l,j)=>Array.from({length:N},(_,i)=>{const k=ap(d,mc,l.p[0]+l.sx*min(i,1)*.7,l.p[1]+l.sy*min(i,1)*.7,l.p[2]-l.l*i);return[k[0]+o.x,k[1]+o.y,k[2],0,0,0]}))}}
  const passos=dt>0?lim(Math.ceil(dt*100),1,7):0,h=passos?dt/passos:0,VX=dt?(o.x-(c.x??o.x))/dt:0,VY=dt?(o.y-(c.y??o.y))/dt:0;
  for(let n=1;n<=passos;n++){const f=n/passos;
