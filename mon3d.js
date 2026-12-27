@@ -804,15 +804,18 @@ const lliure=(x,y,m)=>{let ok=!Nits.dins(x,y,m);if(ok)cerca(IE,{x:x-m,y:y-m,w:2*
 const GR0=K.GRAONS||[],CMOTO=['#c22f26','#1f1f24','#f2f2ee','#2a5fa8','#e0a020','#3a7a56'];
 // Contenidors: en pocs carrers, un sol grup per carrer i mai a prop d'una casa
 const CASA0=LLOCS.find(l=>l.id=='casa')||{x:-1e6,y:0};// davant de casa, la vorera queda neta
+// Bancs i aparcaments de bici: al Masnou gairebé només n'hi ha davant dels edificis municipals.
+// Centre de cada edifici, segons Overture Maps, i fins a quina distància se n'hi posen
+const MUNI=[[16099,14992],[16266,14566],[14125,12101],[17032,14795],[13820,11740],[15400,10020],[20985,9586],[20789,8941],[5886,14006],[11368,8587],[11014,13424],[5185,16574],[6217,15009],[22326,10608],[22427,10792],[17699,14584],[8212,9644],[14244,15157],[14759,12366],[18855,1964],[16213,986],[20413,2675],...LLOCS.filter(l=>l.k=='comi').map(l=>[l.x,l.y])],municipal=(x,y)=>MUNI.some(m=>hypot(m[0]-x,m[1]-y)<320);
 function moblaCarrer(e){e._mb=1;let fetCont=0;const ambCont=e.L>150&&azar(e.i,9)<.22;const ps=passos(e,1,1,20,e.L-20),posa=(p,x,y,r,o={})=>{const q={p,x,y,r,x0:x,y0:y,r0:r,s:1,z:0,...o};al(GMOB,clau(x,y)).push(q);return q};
  for(const s of[-1,1]){if(e.nii&&(!e.nii.c[1]||e.nov!=null)&&punt(e,e.L/2).dx*s>0)continue;let salt=0;for(let t=34,i=0;t<e.L-34;t+=23,i++){if(t<salt||ps.some(q=>abs(q-t)<26))continue;const h=azar(e.i*3+s,i),h2=azar(i,e.i*3+s);if(h>.5)continue;const q=punt(e,t);if(hypot(CASA0.x-q.x,CASA0.y-q.y)<190)continue;const nx=-q.dy*s,ny=q.dx*s,X=d=>q.x+nx*d,Y=d=>q.y+ny*d;let a=max(4,e.hw-9),b;while(a<e.hw+14&&(enCalc(X(a),Y(a))||!enVor(X(a),Y(a))))a+=1.5;b=a;while(b<a+34&&enVor(X(b+2),Y(b+2))&&!enCalc(X(b+2),Y(b+2)))b+=2;const w=b-a;if(w<6||enCalc(X(a+w/2),Y(a+w/2)))continue;
    const an=atan2(q.dy,q.dx),din=atan2(-ny,-nx),c=K.comerc?K.comerc(X(a),Y(a)):.4,V=(d,m)=>lliure(X(d),Y(d),m),F=(u,d)=>[q.x+q.dx*u+nx*d,q.y+q.dy*u+ny*d];
    if(w>=26&&c>.3&&h<.24){for(const[u,k]of[[-13,0],[13,1]]){const[x,y]=F(u,a+w*.55);if(!lliure(x,y,9))continue;const cc=[[190,44,48],[60,62,66],[238,232,214],[52,110,86]][floor(h2*4)];posa('taula',x,y,h2*6+k,{c:cc});posa('tendal',x+1,y+1,h2*3+k,{c:cc})}salt=t+50}
    else if(h<.085){if(w<13||!ambCont||fetCont||LLOCS.some(l=>l.k=='casa'&&hypot(l.x-q.x,l.y-q.y)<(l.id=='casa'?700:300)))continue;fetCont=1;const cs=[[232,186,20],[34,96,176],[46,132,78],[122,82,50]];let n=0;for(let k=0;k<4;k++){const[x,y]=F(k*15.5-23,a+7);if(enVor(x,y)&&!enCalc(...F(k*15.5-23,a+1))&&lliure(x,y,6))posa('contenidor',x,y,an+(s<0?PI:0)+(azar(i,k)-.5)*.1,{c:cs[k]}),n++}salt=t+60}
    else if(w>=12&&h<.17&&V(b-5,4))posa('moto',X(a+5.4),Y(a+5.4),an+(h2-.5)*.5+(h2<.5?PI:0),(ti=>{const col=ti?K.TIPUS[ti].cols[floor(h2*97)%K.TIPUS[ti].cols.length]:CMOTO[floor(h2*6)];return{c:rgb(col),col,ti,s:1}})(K.VEH?.tria(K.VEH.MOTOS,azar(i*7,e.i))));
-   else if(w>=13&&h<.25&&V(a+5,5))posa('banc',X(a+4.5),Y(a+4.5),din+PI);
+   else if(w>=13&&h<.25&&V(a+5,5)){if(municipal(q.x,q.y))posa('banc',X(a+4.5),Y(a+4.5),din+PI)}
    else if(w>=16&&h<.29&&V(a+8,7)){const f=lerp(4.4,5.4,h2);const de=posa('jardinera',X(a+8),Y(a+8),an);posa('f_mata',X(a+8),Y(a+8),h2*6,{s:f*1.3,z:8,fx:1,de,c:[214,230,200]});posa('f_flor',X(a+8),Y(a+8),h2*5,{s:f,z:10,fx:1,de,c:[[236,96,120],[250,206,70],[214,120,220],[255,255,255]][floor(h2*4)]})}
-   else if(w>=18&&h<.32&&V(a+9,7))posa('bicis',X(a+8.5),Y(a+8.5),din+PI);
+   else if(w>=18&&h<.32&&V(a+9,7)){if(municipal(q.x,q.y))posa('bicis',X(a+8.5),Y(a+8.5),din+PI)}
    else if(h<.40&&V(a+4,2))posa('paperera',X(a+3.6),Y(a+3.6),din);
    else if(w>=8&&h<.415&&c>.3&&V(a+4,3))posa('bustia',X(a+4.4),Y(a+4.4),din);
    else if(w>=11&&h<.44&&V(b-4,2))posa('armari',X(b-1.5),Y(b-1.5),din);
