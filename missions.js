@@ -411,21 +411,23 @@ function informa(z){const f=FESTIVALS[z.fest];K.plafo(`<h2>${f.nom}</h2><p>«Enc
 // FEL: punts per segon, màxim de cada festival i segons de joc fins que torna a donar-ne (es desen a S.gus i index.html els descompta)
 const FEL={s:2,max:80,descans:240};// RB: a quina distància de cadascú pot passar ella
 const RB=f=>f.id=='punk'?2.6:4.1;let bal=null,cercle=[];
+// On es pot ballar: els festivals i, de nit, les terrasses del port, que hi afegeix index.html (nits.js). estil: com s'hi balla · s i fel: els seus punts per segon i el seu màxim
+const PISTES=Object.values(FESTIVALS);
 const local=(e,q)=>{const x=q.x-e.x,y=q.y-e.y,c=cos(e.a),s=sin(e.a);return[x*c+y*s,y*c-x*s]};
-function potBallar(){if(P.abr||P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)return null;for(const f of Object.values(FESTIVALS))if(f.muntat){const[u,v]=local(f.esc,P),[a,b,w]=f.zonaBall;if(u>a&&u<b&&abs(v)<w)return f}return null}
+function potBallar(){if(P.abr||P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)return null;for(const f of PISTES)if(f.muntat){const[u,v]=local(f.esc,P),[a,b,w]=f.zonaBall;if(u>a&&u<b&&abs(v)<w)return f}return null}
 // La gent no s'aparta: és ella qui passa entremig
-function esquiva(){if(bal)return;for(const f of Object.values(FESTIVALS))if(f.muntat&&lluny(f.esc,P)<340){const rb=RB(f);[...f.public,...f.parro].forEach((o,i)=>{if(o.mv==null&&i%(f.pocs||1)&&!o.cer)return;const x=P.x-o.x,y=P.y-o.y,d=hypot(x,y);if(d<rb){const k=(rb-d)/(d||1);P.x+=d?x*k:rb;P.y+=y*k}});const N=f.nutri;for(const[X,Y,r]of[[N.x,N.y,4.5],[N.cx,N.cy,4]]){const x=P.x-X,y=P.y-Y,d=hypot(x,y);if(d<r&&d){P.x+=x*(r-d)/d;P.y+=y*(r-d)/d}}}}
-function balla(){if(bal)return para();const f=potBallar();if(!f)return;bal={f,t:0,s:0,x:P.x,y:P.y};P.balla={estil:f.id,mv:0};P.v=0;for(const o of cercle)o.cer=0;cercle=[];
+function esquiva(){if(bal)return;for(const f of PISTES)if(f.muntat&&lluny(f.esc,P)<340){const rb=RB(f);[...f.public,...f.parro].forEach((o,i)=>{if(o.mv==null&&i%(f.pocs||1)&&!o.cer)return;const x=P.x-o.x,y=P.y-o.y,d=hypot(x,y);if(d<rb){const k=(rb-d)/(d||1);P.x+=d?x*k:rb;P.y+=y*k}});const N=f.nutri;if(N)for(const[X,Y,r]of[[N.x,N.y,4.5],[N.cx,N.cy,4]]){const x=P.x-X,y=P.y-Y,d=hypot(x,y);if(d<r&&d){P.x+=x*(r-d)/d;P.y+=y*(r-d)/d}}}}
+function balla(){if(bal)return para();const f=potBallar();if(!f)return;bal={f,t:0,s:0,x:P.x,y:P.y};P.balla={estil:f.estil||f.id,mv:0};P.v=0;for(const o of cercle)o.cer=0;cercle=[];
  // Qui ja és a tocar s'hi queda; si són pocs, n'hi venen dels més propers fins a set
  const l=f.public.filter((o,i)=>i%(f.pocs||1)==0).map(o=>({o,d:lluny(o,P)})).sort((a,b)=>a.d-b.d).slice(0,40),lloc=[],prop=f.id=='punk'?7:9;
  for(const{o,d}of l){if(lloc.length>=7||d>110)break;const a0=atan2(o.y-P.y,o.x-P.x),r=d<19?max(prop,d):13+lloc.length%2*3;let t=null;for(let k=0;k<(d<19?1:13)&&!t;k++){const a=a0+(k%2?1:-1)*ceil(k/2)*.42,q={x:P.x+cos(a)*r,y:P.y+sin(a)*r};if(d<19||!K.topa(q.x,q.y,5)&&!lloc.some(z=>lluny(z,q)<8.5)&&!l.some(z=>z.o!=o&&z.d<26&&lluny(z.o,q)<7))t=q}
   if(t){lloc.push(t);o.cer={...t};cercle.push(o)}}}
 function para(){if(!bal)return;if(bal.s>=6)K.alegra(0,'Has ballat amb tothom');P.balla=null;bal=null;for(const o of cercle)o.cer={x:o.x0,y:o.y0,fi:1}}
 function pasBall(dt){
- if(bal){const f=bal.f;if(potBallar()!=f||hypot(P.x-bal.x,P.y-bal.y)>12)para();else{bal.t+=dt;P.balla.mv=floor(bal.t/(f.id=='punk'?2.963:6.84))%(f.id=='punk'?6:4);const g=K.S.gus||(K.S.gus={}),b='ball_'+f.id;if(!(g[b]>0)){const n=FEL.s*dt;bal.s+=dt;f.fart=(f.fart||0)+n;K.alegra(n);if(f.fart>=FEL.max){f.fart=0;g[b]=FEL.descans;avis('Quin fart de ballar! Descansa una mica i torna-hi')}}}}
- cercle=cercle.filter(o=>{const q=o.cer,x=q.x-o.x,y=q.y-o.y,d=hypot(x,y);if(d>1.2){const v=min(24*dt,d);o.x+=x/d*v;o.y+=y/d*v;o.balla=null;o.a=atan2(y,x);return true}if(q.fi){o.cer=o.balla=null;return false}o.balla={estil:bal.f.id,mv:bal.f.id=='punk'?(P.balla.mv+o.ph)%6:P.balla.mv};return true});
+ if(bal){const f=bal.f;if(potBallar()!=f||hypot(P.x-bal.x,P.y-bal.y)>12)para();else{bal.t+=dt;P.balla.mv=floor(bal.t/(f.id=='punk'?2.963:6.84))%(f.id=='punk'?6:4);const g=K.S.gus||(K.S.gus={}),b='ball_'+f.id;if(!(g[b]>0)){const n=(f.s||FEL.s)*dt;bal.s+=dt;f.fart=(f.fart||0)+n;K.alegra(n);if(f.fart>=(f.fel||FEL.max)){f.fart=0;g[b]=FEL.descans;avis('Quin fart de ballar! Descansa una mica i torna-hi')}}}}
+ cercle=cercle.filter(o=>{const q=o.cer,x=q.x-o.x,y=q.y-o.y,d=hypot(x,y);if(d>1.2){const v=min(24*dt,d);o.x+=x/d*v;o.y+=y/d*v;o.balla=null;o.a=atan2(y,x);return true}if(q.fi){o.cer=o.balla=null;return false}o.balla={estil:bal.f.estil||bal.f.id,mv:bal.f.id=='punk'?(P.balla.mv+o.ph)%6:P.balla.mv};return true});
  // Els que són a prop es giren cap a ella; quan plega, tornen a mirar l'escenari
- for(const f of Object.values(FESTIVALS))if(f.muntat&&(bal?.f==f||f.girat>0)){f.girat=bal?.f==f?3:f.girat-dt;for(const o of f.public){if(o.cer&&!o.balla)continue;const a=bal&&lluny(o,P)<62?atan2(P.y-o.y,P.x-o.x):o.a0;let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=g*(1-Math.exp(-4*dt))}}}
+ for(const f of PISTES)if(f.muntat&&(bal?.f==f||f.girat>0)){f.girat=bal?.f==f?3:f.girat-dt;for(const o of f.public){if(o.cer&&!o.balla)continue;const a=bal&&lluny(o,P)<62?atan2(P.y-o.y,P.x-o.x):o.a0;let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=g*(1-Math.exp(-4*dt))}}}
 /* ---------- El Nutri ---------- */
 // Un punky de cresta taronja que estira un carretó de la compra ple de cerveses pels festivals muntats. Si t'hi atures a la vora (o amb el botó) et fa una abraçada forta que deixa la felicitat al màxim, compris o no
 // carro: on va el carretó respecte d'ell (negatiu, al darrere) · preu: euros d'una cervesa · T: segons d'abraçada · beu: segons bevent · descans: segons fins que torna a abraçar sense demanar-l'hi
@@ -551,4 +553,4 @@ munta();posaMur();
 const pebrots=()=>{const m=ara();return m?.id=='picant'?{falta:!m.f,cistell:m.don.length>0}:null};
 // Per a mon3d.js: el local, la porta i la colla, mentre hi ha partit
 const futbol=()=>hiHaFutbol()?{z:CARA,porta:CARA.porta,colla:colla||[],gol:mirant()&&par?.cel>0&&par.ce==0}:null;
-return{haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+return{PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}

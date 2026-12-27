@@ -1,4 +1,4 @@
-/* La música dels festivals, punk a l'OcataPunk i dub a l'OcataDub, i la cançó del Trenatroman, que passeja pel port amb la guitarra. Totes tres són originals, fetes per a aquest joc.
+/* La música dels festivals, punk a l'OcataPunk i dub a l'OcataDub, la cançó del Trenatroman, que passeja pel port amb la guitarra, i la de les terrasses del port de nit, pop de sintetitzadors i rumba. Totes són originals, fetes per a aquest joc.
    No hi ha cap gravació: el navegador les toca un sol cop (OfflineAudioContext, fora del fil del joc), quan t'acostes a un festival muntat, i després es repeteixen.
    const F=Musica(AC,sortida);   un cop per fotograma: F.pas({punk:{vol,pan},dub:{vol,pan},trena:{vol,pan}},temps)
      vol: 0-1, com més a prop de l'escenari més fort i més clar; de lluny només n'arriben els greus · pan: -1 esquerra, 1 dreta · amb vol 0 la prepara però no sona
@@ -114,8 +114,62 @@ function trena(A,O,neg){
    g.gain.setTargetAtTime(v,t,.016);g.gain.setTargetAtTime(v*.75,t+.09,.1);g.gain.setTargetAtTime(0,t+s,.022);vi.gain.setTargetAtTime(0,t,.02);if(d>=1)vi.gain.setTargetAtTime(24,t+.18,.12);B.soroll(t-.012<0?0:t-.012,v*.05,.03,3800,.9,'bandpass',mix)})})};
  veu(0,1,.12);veu(-5,.32,.4)}
 
+/* ---------- Terrasses del port, pop: 24 compassos a 126 per minut, a la manera dels vuitanta ---------- */
+// Acords: fa, sol, la menor, do; a la tornada, la menor, fa, do, sol
+const PA=[[[53,57,60],41],[[55,59,62],43],[[57,60,64],45],[[55,60,64],36]],PB=[[[57,60,64],45],[[57,60,65],41],[[55,60,64],36],[[55,59,62],43]],
+ // Melodia del sintetitzador: compàs, temps, durada en temps, nota
+ PM=[[0,0,.75,76],[0,.75,.75,72],[0,1.5,.5,74],[0,2,1.5,76],[1,0,.75,77],[1,.75,.75,76],[1,1.5,.5,72],[1,2,1.5,69],[2,0,.75,67],[2,.75,.75,72],[2,1.5,.5,76],[2,2,1,79],[2,3,1,76],[3,0,1.5,74],[3,1.5,.5,71],[3,2,1.5,67],[4,0,.75,76],[4,.75,.75,72],[4,1.5,.5,74],[4,2,1.5,81],[5,0,.75,79],[5,.75,.75,77],[5,1.5,.5,76],[5,2,1.5,72],[6,0,1,76],[6,1,.5,74],[6,1.5,1,72],[6,2.5,1.5,67],[7,0,1,71],[7,1,1,74],[7,2,1.7,79]];
+function pop(A,O,neg){
+ const B=banda(A,O),{guany,filtre,pan,sala,osc,cau,r}=B,bar=neg*4,s16=neg/4,mix=guany(1,O),sal=sala(1.1,mix,.22),bat=guany(.9,mix);bat.connect(guany(.35,sal));
+ const eco=guany(1),ret=A.createDelay(1),torna=guany(.36);ret.delayTime.value=neg*.75;eco.connect(ret);ret.connect(torna);torna.connect(ret);ret.connect(pan(.4,guany(.5,mix)));
+ const tornada=b=>b>7&&b<16||b>19,ac=b=>(tornada(b)?PB:PA)[b%4];
+ for(let b=0;b<24;b++){const t0=b*bar,T=i=>t0+i*s16,[no,ba]=ac(b),fort=tornada(b),pont=b>15&&b<20;
+  // Bateria de caixa de ritmes: bombo a cada temps, caixa ampla al segon i al quart, plats a contratemps
+  for(let q=0;q<4;q++){if(!pont||q%2==0)B.bombo(T(q*4),.92,bat,50,.18);if(q%2){B.caixa(T(q*4),pont?.45:.72,bat,.2);if(fort)B.soroll(T(q*4)+.012,.35,.1,1500,1.2,'bandpass',bat)}B.plat(T(q*4+2),.26,.12,bat,6800)}
+  for(let i=0;i<16;i++)if(i%4!=2)B.plat(T(i),i%2?.05:.09,.035,bat,8200);
+  if(b%8==7)[[12,190],[13,160],[14,130],[15,100]].forEach(([i,f])=>B.tom(T(i),f,.6,bat));if(b%8==0)B.xoc(T(0),.26,bat);
+  // Baix a octaves
+  {const V=B.un(mix,'baix',()=>{const g=guany(0,filtre('lowpass',900,2,guany(.42,mix)));return{g:g.gain,o:[osc('sawtooth',55,guany(.6,g)),osc('square',55,guany(.3,g),5)]}});for(let i=0;i<16;i+=2){if(pont&&i%8>2)continue;const n=ba+(i%4?12:0);for(const o of V.o)o.frequency.setValueAtTime(hz(n),max(0,T(i)-.003));cau(V.g,T(i),.8,s16*1.7,.004)}}
+  // Coixí de corda, a banda i banda
+  for(const x of[-.6,.6]){const V=B.un(mix,'coixi'+x,()=>{const g=guany(.0,pan(x,mix)),l=filtre('lowpass',fort?1900:1500,.7,g);g.connect(guany(.5,sal));return{g:g.gain,o:[0,1,2].map(j=>osc('sawtooth',220,guany(.33,l),x*14+j*3))}});V.o.forEach((o,j)=>o.frequency.setTargetAtTime(hz(no[j]+(x>0?12:0)),t0,.012));V.g.setTargetAtTime(fort?.15:.11,t0,.05);if(b==23)V.g.setTargetAtTime(0,t0+bar-.08,.02)}
+  // Arpegi
+  {const V=B.un(mix,'arpegi',()=>{const g=guany(0,pan(-.3,mix));g.connect(guany(.8,eco));return{g:g.gain,o:osc('square',440,filtre('lowpass',2600,2,g))}}),N=[...no,no[0]+12,no[2],no[1]];for(let i=0;i<16;i++){V.o.frequency.setValueAtTime(hz(N[i%6]+12),max(0,T(i)-.002));cau(V.g,T(i),pont?.11:.07,s16*1.1,.003)}}}
+ // Melodia: a l'estrofa la fa un so de campana i a la tornada, tots dos
+ {const g=guany(0,mix),l=filtre('lowpass',3400,1,g),v=guany(9),os=[osc('sawtooth',440,guany(.5,l),-6),osc('sawtooth',440,guany(.5,l),7)];osc('sine',5.6,v);for(const o of os)v.connect(o.detune);g.connect(guany(.7,eco));g.connect(guany(.5,sal));
+  const c=guany(0,pan(.25,mix)),co=[osc('sine',880,guany(.7,c)),osc('sine',2640,guany(.16,c))];c.connect(guany(.8,eco));
+  for(const s of[8,20])for(const[b,q,d,n]of PM){if(s==20&&b>3)continue;const t=(s+b)*bar+q*neg;for(const o of os)o.frequency.setTargetAtTime(hz(n),max(0,t-.004),.007);g.gain.setTargetAtTime(.17,t,.01);g.gain.setTargetAtTime(0,t+d*neg*.88,.03)}
+  for(const s of[4,16])for(const[b,q,,n]of PM){if(b>3||q%1)continue;const t=(s+b)*bar+q*neg,m=ac(s+b)[0].reduce((a,x)=>abs(x+24-n)<abs(a-n)?x+24:a,99);co[0].frequency.setValueAtTime(hz(m),max(0,t-.002));co[1].frequency.setValueAtTime(hz(m)*3,max(0,t-.002));cau(c.gain,t,.2,.5,.002)}}}
+
+/* ---------- Terrasses del port, rumba: 20 compassos a 108 per minut ---------- */
+// Acords: la menor, sol, fa, mi; al mig, re menor, sol, do, mi
+const RA=[[[57,60,64,69],45],[[55,59,62,67],43],[[57,60,65,69],41],[[56,59,64,68],40]],RB=[[[57,62,65,69],38],[[55,59,65,67],43],[[55,60,64,67],36],[[56,59,62,68],40]],
+ // Trompeta: compàs, temps, durada en temps, nota
+ TROMPA=[[0,.5,.5,76],[0,1,.5,76],[0,1.5,1,77],[0,2.5,1.2,76],[1,.5,.5,74],[1,1,.5,74],[1,1.5,1,76],[1,2.5,1.2,74],[2,.5,.5,72],[2,1,.5,72],[2,1.5,1,74],[2,2.5,.5,72],[2,3,.8,69],[3,0,1.5,71],[3,1.5,.5,68],[3,2,1.6,64],[4,.5,.5,81],[4,1,.5,81],[4,1.5,1,79],[4,2.5,1.2,77],[5,.5,.5,79],[5,1,.5,79],[5,1.5,1,77],[5,2.5,1.2,74],[6,.5,.5,76],[6,1,.5,79],[6,1.5,1,76],[6,2.5,1.2,72],[7,0,1,71],[7,1,1,74],[7,2,1.6,76]];
+function llati(A,O,neg){
+ const B=banda(A,O),{guany,filtre,pan,sala,osc,cau,r}=B,bar=neg*4,s16=neg/4,mix=guany(1,O),sal=sala(.8,mix,.2),bat=guany(.9,mix);bat.connect(guany(.3,sal));
+ const ac=b=>(b>7&&b<12||b>15?RB:RA)[b%4],conga=(t,f,v,s)=>{const c=B.un(bat,'conga'+f,()=>{const g=guany(0,bat);return{g:g.gain,o:osc('sine',f,g)}});cau(c.g,t,v,s);c.o.frequency.setValueAtTime(f*1.35,t);c.o.frequency.setTargetAtTime(f,t,.012);B.soroll(t,v*.3,.02,1700,1,'bandpass',bat)},palma=(t,v)=>{for(const k of[0,.011,.019])B.soroll(t+k+r()*.004,v,.035,1350,1.4,'bandpass',bat);B.soroll(t+.02,v*.5,.08,2100,.9,'bandpass',sal)};
+ for(let b=0;b<20;b++){const t0=b*bar,T=i=>t0+i*s16+(i%2?s16*.08:0),[no,ba]=ac(b),ple=b>3;
+  // Caixó, congues, maraques i palmes
+  for(const[i,v]of[[0,.9],[6,.55],[8,.75],[14,.5]])B.bombo(T(i),v,bat,62,.16);for(const i of[4,12])B.caixa(T(i),.42,bat,.07);
+  for(const[i,f,v]of[[2,290,.35],[3,290,.3],[6,220,.5],[7,220,.45],[10,290,.35],[11,290,.3],[14,220,.55],[15,220,.4]])if(ple)conga(T(i),f,v,.14);
+  for(let i=0;i<16;i++)B.plat(T(i),i%4==0?.10:i%4==2?.14:.06,.04,bat,6200);
+  for(const i of ple?[2,4,7,10,12,15]:[4,12])palma(T(i),.34);if(b%8==0)B.xoc(T(0),.15,bat);
+  if(b%4==3)for(const[i,f]of[[12,330],[13,330],[14,290],[15,220]])conga(T(i)+s16*.5,f,.4,.1);
+  // Guitarres de rumba: el cop de mà amunt i avall, amb el ventilador
+  for(const x of[-.55,.55]){const V=B.un(mix,'gui'+x,()=>{const g=guany(1,pan(x,mix)),p=filtre('peaking',2400,1,filtre('highpass',170,.7,g),5);g.connect(guany(.35,sal));return[0,1,2,3].map(j=>{const e=guany(0,p);return{g:e.gain,o:[osc('triangle',220,guany(.6,e),x*6),osc('sawtooth',220,guany(.16,e),x*9)]}})});
+   V.forEach((c,j)=>{for(const o of c.o)o.frequency.setValueAtTime(hz(no[j]),max(0,t0-.002))});
+   for(const[i,v,k]of[[0,.9,1],[2,.5,-1],[3,.75,1],[5,.5,-1],[6,.85,1],[8,.5,1],[10,.8,-1],[11,.6,1],[13,.5,-1],[14,.8,1]])V.forEach((c,j)=>cau(c.g,T(i)+(k>0?j:3-j)*.007+(x>0?.008:0),v*.17,i%8==0?.34:.17,.002));if(x<0)for(const i of[4,12])B.soroll(T(i),.22,.03,900,1.2,'bandpass',mix)}
+  // Baix que s'avança a l'acord següent
+  {const V=B.un(mix,'baix',()=>{const g=guany(0,filtre('lowpass',700,.8,guany(.5,mix)));return{g:g.gain,o:[osc('triangle',55,guany(.8,g)),osc('sine',55,guany(.6,g)),osc('sawtooth',55,guany(.08,g))]}}),se=ac((b+1)%20)[1];for(const[i,n,d]of[[0,ba,5],[6,ba+7,5],[12,b<19?se:ba,3.500]]){for(const o of V.o)o.frequency.setValueAtTime(hz(n<40?n+12:n),max(0,T(i)-.003));V.g.setTargetAtTime(.8,T(i),.006);V.g.setTargetAtTime(0,T(i)+d*s16*.8,.03)}}
+  // Piano a contratemps
+  if(b>3){const V=B.un(mix,'piano',()=>{const g=guany(0,pan(.2,mix));g.connect(guany(.4,sal));return{g:g.gain,o:[osc('triangle',440,guany(.6,g)),osc('triangle',880,guany(.4,g)),osc('square',880,guany(.05,g))]}}),N=[no[0],no[2],no[1],no[3],no[2],no[1],no[3],no[2],no[1],no[2]];[0,2,3,5,7,8,10,11,13,15].forEach((i,k)=>{const f=hz(N[k]+12);V.o[0].frequency.setValueAtTime(f,max(0,T(i)-.002));V.o[1].frequency.setValueAtTime(2*f,max(0,T(i)-.002));V.o[2].frequency.setValueAtTime(2*f,max(0,T(i)-.002));cau(V.g,T(i),.2,.16,.002)})}}
+ // Dues trompetes: la segona només hi és al final
+ {const f=(dt,v,x,q0)=>{const g=guany(0,pan(x,mix)),l=filtre('lowpass',2900,1,filtre('peaking',1300,1.1,g,6)),os=[osc('sawtooth',440,guany(.6,l),dt),osc('square',440,guany(.14,l),dt)],vb=guany(0);osc('sine',5.4,vb);for(const o of os)vb.connect(o.detune);g.connect(guany(.6,sal));
+   for(const s of[4,12])for(const[b,q,d,n]of TROMPA){if(s+b<q0)continue;const t=(s+b)*bar+q*neg,m=n;for(const o of os){o.frequency.setValueAtTime(hz(m-.5),max(0,t-.004));o.frequency.setTargetAtTime(hz(m),t,.02)}g.gain.setTargetAtTime(v,t,.012);g.gain.setTargetAtTime(v*.7,t+.06,.08);g.gain.setTargetAtTime(0,t+d*neg*.85,.022);vb.gain.setValueAtTime(0,t);vb.gain.setTargetAtTime(d>1?22:0,t+.15,.1)}};f(-5,.17,-.15,0);f(6,.10,.35,12)}}
+
+
 /* ---------- Tocar-les ---------- */
-const PECES={punk:{f:punk,temps:2.7,bars:32,sr:32000,rms:.19},dub:{f:dub,temps:1.17,bars:16,sr:24000,rms:.21},trena:{f:trena,temps:2,bars:16,sr:24000,rms:.16}},CUA=4;
+const PECES={punk:{f:punk,temps:2.7,bars:32,sr:32000,rms:.19},dub:{f:dub,temps:1.17,bars:16,sr:24000,rms:.21},trena:{f:trena,temps:2,bars:16,sr:24000,rms:.16},pop:{f:pop,temps:2.1,bars:24,sr:24000,rms:.19},llati:{f:llati,temps:1.8,bars:20,sr:24000,rms:.19}},CUA=4;
 // La peça sencera; la cua d'ecos del final se suma al principi perquè la volta no es noti
 function toca(id){const{f,temps,bars,sr,rms}=PECES[id],L=bars*4/temps,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let A;try{A=new OC(2,floor((L+CUA)*sr),sr)}catch{A=new OC(2,floor((L+CUA)*44100),44100)}
  const S=A.sampleRate,n=round(L*S),tall=A.createBiquadFilter();tall.type='highpass';tall.frequency.value=32;tall.connect(A.destination);f(A,tall,1/temps);

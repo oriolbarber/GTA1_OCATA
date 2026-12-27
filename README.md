@@ -18,7 +18,8 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix i volta a les boies |
 | `missions.js` | Missions de les cabines de telèfon, dels festivals, de la noia sense benzina, dels pebrots picants, dels crancs del Wimpi, del Barça al Caravel i del mur del Casino: motor i llista |
 | `motors.js` | So de motor de cada model: cilindres, règim, marxes, dièsel i turbo |
-| `musica.js` | Música original dels festivals (punk i dub) i cançó del Trenatroman, sintetitzades al navegador |
+| `musica.js` | Música original dels festivals (punk i dub) i dels locals del port (pop i rumba) i cançó del Trenatroman, sintetitzades al navegador |
+| `nits.js` | Terrasses dels locals del port: qui hi ha de dia i de nit, on es balla i quina música hi sona |
 | `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `vehicles.js` | Motos, quads, camions, autobús, excavadores i tractor: catàleg, com es condueixen, formes en 3D i el remolc |
@@ -50,4 +51,4 @@ Per passar una partida d'un dispositiu a un altre: menú ⋮ > **Passa la partid
 - Mapa: © col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright), amb llicència ODbL, a través d'[Overture Maps Foundation](https://overturemaps.org). Edificis: Instituto Geográfico Nacional i Microsoft. Cartografia 1:1000, ortofoto i LiDAR: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Aquesta atribució s'ha de mantenir sempre que es distribueixi el joc.
 - Lletra: Barlow Condensed, amb llicència SIL OFL (`fonts/OFL.txt`).
 
-Els carrers són els del Masnou. Els noms dels cotxes, els tallers, les benzineres i els gimnasos són inventats. Els restaurants, el cinema, la llibreria i els locals dels festivals són reals, sense cap relació amb el joc.
+Els carrers són els del Masnou. Els noms dels cotxes, els tallers, les benzineres i els gimnasos són inventats. Els restaurants, els locals del port, el cinema, la llibreria i els locals dels festivals són reals, sense cap relació amb el joc.

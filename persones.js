@@ -152,8 +152,9 @@ const cura=t=>{const a=max(0,sin(t*11));return nova({caps:8,ti:32+a*7,cx:8,cf0:8
 
 // Ballar. u: 0-1, quatre temps de la música · mv: quin pas · retorna la posta i, a vol, quant s'aixeca de terra
 // Punk: pogo, cops de cap, puny enlaire, trepitjades, empentes i molinets amb els braços. Dub: balanceig, un braç enlaire, passos alternant els genolls i els dos braços enlaire
+// Pop i llati (terrasses del port): 0 pas de costat, 1 braços enlaire, 2 cintura, 3 genolls amunt, 4 amb la copa a la mà, 5 en parella, cara a cara. seu: asseguda a la terrassa
 // Bar (gent que no balla): colzes al taulell, beure, xerrar i servir
-const NBALL={punk:6,dub:4,bar:4},ORDRE=[0,4,2,0,1,5,0,3],TEMPS={punk:2.7,dub:1.17,bar:.55};let vol=0;
+const NBALL={punk:6,dub:4,bar:4,pop:5,llati:6,seu:3},ORDRE=[0,4,2,0,1,5,0,3],TEMPS={punk:2.7,dub:1.17,bar:.55,pop:2.1,llati:1.8,seu:.4};let vol=0;
 function ball(estil,mv,u){const b=u*8*PI,x=sin(b),k=.5-.5*cos(b),s=sin(u*4*PI);vol=0;
  if(estil=='punk'){const j=max(0,x),t=max(0,-x);
   if(mv==1)return nova({ti:20+16*x,cx:14+24*x,ts:4*s,cf0:24,g0:34+8*k,cf1:-4,g1:16+8*k,co0:9,co1:9,bf0:48+8*x,bc0:62,bg0:34,bo0:6,bf1:16,bc1:88+10*x,bg1:46,bo1:20});
@@ -164,6 +165,16 @@ function ball(estil,mv,u){const b=u*8*PI,x=sin(b),k=.5-.5*cos(b),s=sin(u*4*PI);v
  if(estil=='bar'){const y=sin(u*2*PI),z=sin(u*4*PI),g=suau(.25,.4,u)*suau(.75,.6,u);if(mv==3)return nova({ti:16+3*z,cx:8,tg:26*y,cg:-10*y,cf0:4,g0:6,cf1:2,g1:4,bf0:46+14*z,bf1:46-14*z,bc0:52-20*z,bc1:52+20*z,bg0:18,bg1:18});
   if(mv==1)return nova({ti:-2*g,cx:2-14*g,ts:2*y,lm:2*y,cf0:5,g0:8,cf1:-2,g1:3,bf0:10,bc0:26,bf1:36+34*g,bc1:74+40*g,bg1:24,bo1:8});if(mv==2)return nova({ti:4,cg:24*y,ts:3*y,lm:-2*y,g0:6,g1:4,bf0:30+16*z,bc0:62-22*z,bo0:16,bf1:34,bc1:78,bg1:18});
   return nova({ti:20,cx:-10+4*z,cg:22*y,cf0:16,g0:10,cf1:-4,g1:8,bf0:48,bc0:58,bg0:36,bf1:50,bc1:62+10*g,bg1:36,lm:3*y})}
+ if(estil=='seu'){const y=sin(u*2*PI),z=sin(u*4*PI),g=suau(.25,.4,u)*suau(.75,.6,u),r={ti:mv==2?-8:4,cx:-4,cg:20*y,ts:2*y,cf0:86,g0:84,cf1:82,g1:88,co0:6,co1:6,bf0:44,bc0:48,bg0:30,bf1:44,bc1:50,bg1:30};
+  if(mv==0)Object.assign(r,{bf1:44+26*g,bc1:50+62*g,cx:-4-12*g});else if(mv==1)Object.assign(r,{bf0:50+16*z,bc0:60-24*z,bf1:46-12*z,bc1:62+20*z,bg0:10,bg1:10});else Object.assign(r,{bf0:20,bc0:30,bg0:50,cg:-24*y});return nova(r)}
+ if(estil=='pop'||estil=='llati'){const q=max(0,s),r=max(0,-s),L=estil=='llati'?1.5:1;vol=.7*max(0,x);
+  if(mv==5)return nova({ti:3,cx:-5,cg:9*s,lm:9*s,ts:-11*s,tg:9*s,cf0:8+34*q-10*r,g0:12+36*q,cf1:8+34*r-10*q,g1:12+36*r,co0:4,co1:4,bf0:62+8*s,bc0:44-10*s,bg0:14,bo0:12,bf1:74+8*s,bc1:52,bg1:22,bo1:20});
+  if(mv==3)return nova({ti:4+4*k,cx:-6+8*k,ts:4*s,tg:-18*s,cf0:6+48*q,g0:12+60*q,cf1:6+48*r,g1:12+60*r,co0:6,co1:6,bf0:26-46*s,bf1:26+46*s,bc0:84,bc1:84,bo0:15,bo1:15});
+  const N={ti:3+3*k,cx:-5+7*k,lm:9*L*s,ts:-11*L*s,tg:12*s,cg:-12*s,cf0:7+20*q,g0:12+30*q,cf1:7+20*r,g1:12+30*r,co0:6+9*q,co1:6+9*r,bf0:36+22*s,bf1:36-22*s,bc0:80+10*k,bc1:80+10*k,bo0:20+8*q,bo1:20+8*r};
+  if(mv==1)Object.assign(N,{bf0:154+8*s,bf1:154-8*s,bc0:16+18*k,bc1:16+18*k,bo0:15+16*s,bo1:15-16*s,cx:-14});
+  if(mv==2)Object.assign(N,{lm:14*L*s,tg:20*s,ts:-16*L*s,bf0:18,bc0:96,bo0:34,bf1:118+18*x,bc1:44,bo1:26,cf0:14+8*q,g0:28,cf1:14+8*r,g1:28});
+  if(mv==4)Object.assign(N,{bf1:52+4*s,bc1:78,bg1:16,bf0:140*suau(.5,.62,u)*suau(1,.9,u)+24,bc0:40,bo0:22});
+  return nova(N)}
  const P={ti:5+4*k,cf0:7+10*k,g0:12+21*k,cf1:7+10*k,g1:12+21*k,co0:7,co1:7,lm:7*s,ts:-12*s,tg:10*s,cg:-10*s,cx:-3+7*k};
  if(mv==2){const a=max(0,s),c=max(0,-s);Object.assign(P,{lm:-4*s,ts:5*s,tg:-16*s,cf0:6+46*a,g0:12+58*a,cf1:6+46*c,g1:12+58*c,bf0:22-34*s,bf1:22+34*s,bc0:80,bc1:80,bo0:17,bo1:17})}
  else if(mv==3)Object.assign(P,{bf0:150,bf1:150,bc0:22+10*k,bc1:22+10*k,bo0:17+15*s,bo1:17-15*s});
@@ -260,12 +271,12 @@ const VIU=new WeakMap(),PANTS=['#2c364e','#3a3430','#6a5c48','#24262c','#46587a'
 const nou=(t,segona)=>{if(!segona)dt=lim(t-T,0,.1);T=t;for(const k in LL)LL[k].length=0;for(const k in MU)MU[k].length=0};
 // On són les mans, en repòs: la bossa que s'hi porta penja d'aquí
 const MA=CANELL+1.6,mans=(b,o)=>[0,1].map(i=>{const e=i?1:-1,m=b+(5+i)*12,y=e*(ESP[0]+BS*MA),z=ESP[1]-BC*MA,f=k=>dades[m+k+1]*y+dades[m+k+2]*z+dades[m+k+3];return[o.x+f(0),o.y+f(4),f(8)]});
-// o.balla: {estil:'punk'|'dub',mv} si balla · o.n: número de 0 a 1 que decideix com és (si no, a l'atzar)
+// o.balla: {estil: 'punk', 'dub', 'pop' o 'llati',mv} si balla · o.n: número de 0 a 1 que decideix com és (si no, a l'atzar)
 // o.fa: gest sencer (FA) · q.cresta: puja() deixa a CAPS on són el cap i les espatlles · q.afro: el mateix, i mon3d.js hi posa el cabell afro · q.clapa i q.flors: coronilla amb canes i camisa de flors · q.ratlles: samarreta blaugrana · q.gran: vegades més gros · q.guitarra: camina tocant-la · q.tatu: braços i coll tatuats · q.man: on s'acaba la màniga (1,2: sense mànigues) · q.extres: peces de mon3d.js que porta, al cap o al pit: {cap:[noms],pit:[noms]}
 // o: {x,y,a,e,terra,salt,salt0,llit,rob} · q: {roba,pell,cab,gorra,mena:'policia'|'sanitari'|'prota',cura,porta,estira,agafa,bosses: quantes en porta, 0-2}. Amb bosses, puja() retorna on són les mans
 function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){const n=e?e.n:o.n??nk++*.618%1,m=q.mena;e={...e,cb:null,x:o.x,y:o.y,a:o.a,v:0,ph:n,gir:0,ac:0,vol:0,n,k:n*20,es:'',p:null,p0:null,tb:1,t:T};
   if(!e.cos){Object.assign(e,aspecte(n,m,q));if(q.gran)e.mida*=q.gran}VIU.set(o,e)}
- const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,aig=o.aig,es=o.munta?'munta':o.llit?'llit':aig?aig.f:cau?'terra':o.salt>0?'salt':o.rob?'rob':q.cura?'cura':o.fa?'fa_'+o.fa:o.balla?'balla'+o.balla.mv:'va';
+ const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,aig=o.aig,es=o.munta?'munta':o.llit?'llit':aig?aig.f:cau?'terra':o.salt>0?'salt':o.rob&&!o.rob.fora?'rob':q.cura?'cura':o.fa?'fa_'+o.fa:o.balla?'balla'+o.balla.mv:'va';
  if(dt>0){const v0=e.v;e.v+=((es=='va'||es=='neda'?d/h/PAS:0)-e.v)*(1-exp(-11*h));if(e.v<.8)e.v=0;e.ac+=(lim((e.v-v0)/h/260,-1,1)-e.ac)*(1-exp(-7*h));if(es=='va'&&e.v)e.ph=(e.ph+d/(passa(e.v)*.8))%1;
   let g=o.a-e.a;g-=2*PI*Math.round(g/2/PI);const k=g*(1-exp(-(es=='va'?13:20)*h));e.a+=k;e.gir+=(lim(k/h/7*min(1,e.v/60),-1,1)-e.gir)*(1-exp(-8*h))}
  if(es=='munta'){e.a=o.a;e.gir=0}
