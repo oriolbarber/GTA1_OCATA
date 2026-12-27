@@ -206,19 +206,20 @@ function tasta(){if(!potTastar())return;ara().tasta--;crema(PICANT.foc);K.desa()
 // Després de menjar-hi un cop, al Caravel (GUSTOS a index.html) et conviden a veure el Barça un vespre. La cita queda pendent, no caduca i no atura cap altra missió: es compleix quan hi passes una nit, a partir de la següent, i et quedes a veure el partit sencer. Després hi ha futbol cada nit
 // El partit el porta P.rob, com als altres llocs per passar-s'ho bé, amb FUT (una zona que no és a ZONES). La tele es dibuixa aquí (pintaTele)
 // T: segons de partit · fel: felicitat repartida durant el partit, el primer cop i els altres · gol: per cantar-ne un · guanya: si guanya el Barça · canta: segons que tens per cantar-lo · menu: preu del menú un cop ets de la colla
-// Desat: mis().barca.c = 0 hi ha menjat, 1 cita pendent, 2 ja hi has vist un partit
+// Desat: mis().barca.c = 0 hi ha menjat i encara no ha contestat la invitació (torna a sortir fins que ho fa), 1 cita pendent, 2 ja hi has vist un partit
 const BAR={T:44,fel:[30,18],gol:5,guanya:10,canta:3,menu:4,granes:'#a50044',blau:'#1b3f94'},CARA=K.caravel;
 // Les nits segueixen el rellotge del joc (nit() a index.html: un dia dura CICLE segons). Amb l'hora fixada de dia o de nit, també n'hi ha
 const CICLE=420,VESPRE=[.5436,.9564],part=()=>K.temps()/CICLE+.06,nitN=()=>floor(part()),vespre=()=>{const f=part()%1;return f>VESPRE[0]&&f<VESPRE[1]||K.hora()=='nit'},faltaNit=()=>(((VESPRE[0]-part())%1+1)%1)*CICLE;
 // nit: la nit que ja no hi ha partit per a tu (el dia que et conviden o si ja l'has vist) · p: el partit d'avui · dit: l'última nit que s'ha avisat
-let futNit=-1,futDit=-1,par=null,conv=0,tele=null;
+let futNit=-1,futDit=-1,par=null,recorda=0,tele=null;
 const barca=()=>mis().barca,pendent=()=>!!CARA&&barca()?.c==1,hiHaFutbol=()=>!!CARA&&barca()?.c>0&&vespre()&&nitN()!=futNit,mirant=()=>P.rob?.gust==FUT;
 const FUT=CARA&&{id:'futbol',k:'gust',n:CARA.n,x:CARA.x,y:CARA.y,r:CARA.r,col:BAR.granes,get porta(){return CARA.porta},gust:{id:'futbol',mena:'futbol',que:'El partit del Barça',preu:0,fel:BAR.fel[0],fi:fiFutbol}};
 // Quan és el partit, dit de manera que es pugui planificar
 const quan=()=>hiHaFutbol()?'Avui, ara mateix':`${vespre()?'Demà':'Avui'}, quan es faci fosc (d'aquí a ${min_(faltaNit())})`;
-function haMenjat(z){if(z!=CARA||barca())return;mis().barca={c:0};conv=1.4}
-function convida(){barca().c=1;if(vespre())futNit=nitN();K.desa();nota(660,880);
- K.plafo(`<h2>El Barça al Caravel</h2><p>«T'ha agradat el menú? Doncs vine un vespre, que fem el <b>Barça</b> a la tele i s'hi ajunta tota la colla. Et guardo una cadira!»</p><p>Hi pots passar <b>qualsevol nit</b>, no hi ha pressa. Pròxim partit: <b>${quan().toLowerCase()}</b>.</p><p>La cita queda apuntada al menú ⋮.</p>`,[['Hi vindré!',K.tanca]])}
+// Compta des del primer mos, encara que es marxi abans d'acabar
+function haMenjat(z){if(z!=CARA)return;if(!barca())mis().barca={c:0};else if(pendent())recorda=1}
+function convida(){const t0=performance.now();nota(660,880,988);
+ K.plafo(`<h2>El Barça al Caravel</h2><p>«T'ha agradat el menú? Doncs vine un vespre, que fem el <b>Barça</b> a la tele i s'hi ajunta tota la colla. Et guardo una cadira!»</p><p>Hi pots passar <b>qualsevol nit</b>, no hi ha pressa. Pròxim partit: <b>${quan().toLowerCase()}</b>.</p><p>La cita queda apuntada al menú ⋮.</p>`,[['Hi vindré!',()=>{if(performance.now()-t0<600)return;/* un toc que ja venia d'abans no la tanca */barca().c=1;if(vespre())futNit=nitN();K.tanca();avis('Cita apuntada: el Barça al Caravel')}]],false)}
 function mostraCita(){K.plafo(`<h2>El Barça al Caravel</h2><p>Has quedat al Caravel per veure el futbol. Hi pots anar qualsevol nit.</p><p>Pròxim partit: <b>${quan().toLowerCase()}</b>.</p>`,[['Marca-hi la ruta',()=>{K.tanca();G.dest=CARA;avis('Ruta cap a: '+CARA.n)}]])}
 const cita=()=>pendent()&&!mirant()?hiHaFutbol()?'Avui juga el Barça: ves al Caravel':`Cita: el Barça al Caravel, de nit · ${min_(faltaNit())}`:'';
 // Un partit nou: gols = [{t, e: 0 Barça o 1 visitants}], ben separats. El primer que veus sempre es guanya al final
@@ -234,8 +235,12 @@ function fiFutbol(fet){if(!par)return;if(!fet){if(par.t>1)avis(pendent()?'El par
 const posaMenu=()=>{if(CARA&&barca()?.c>1)CARA.gust.preu=BAR.menu};
 // La colla, amb la samarreta blaugrana, a la porta mentre hi ha partit
 let colla=null;function fesColla(){const q=CARA.porta;colla=[];if(q)for(const[s,d,c,p]of[[-15,9,'#2a1c14','#e5b48c'],[-22,15,'#c79a4b','#f0c9a4'],[17,9,'#111111','#8a5a3a'],[24,14,'#6a4526','#e0ac7e'],[31,8,'#2a1c14','#c98f62']]){const x=q.x+q.nx*d-q.ny*s,y=q.y+q.ny*d+q.nx*s;if(!K.topa(x,y,4))colla.push({x,y,a:0,a0:atan2(q.y+q.ny*6-y,q.x+q.nx*6-x),v:0,ph:0,n:(colla.length*.618+.2)%1,roba:BAR.granes,ratlles:1,pan:'#24304f',pell:p,cab:c})}for(const o of colla)o.a=o.a0}
-function pasFutbol(dt){if(!CARA)return;posaMenu();const b=barca();
- if(b?.c==0&&!P.rob&&!P.car&&!G.est&&!G.cursa&&lluny(CARA,P)<400&&(conv-=dt)<=0)return convida();
+function pasFutbol(dt){if(!CARA)return;posaMenu();
+ // Partides que hi havien menjat sense que sortís la invitació: en tornar-hi a passar a prop
+ if(!barca()&&lluny(CARA,P)<400&&(K.S.menjat?.gu2||K.S.gus?.gu2>0)&&P.rob?.gust!=CARA)haMenjat(CARA);
+ if(barca()?.c==0&&(!P.rob||P.rob.fase=='surt')&&!G.est&&!G.cursa&&!G.gar)return convida();
+ // Si hi torna a menjar amb la cita pendent, li ho recorden
+ if(recorda&&(!P.rob||P.rob.fase=='surt')&&!G.est){recorda=0;if(pendent())return mostraCita()}
  if(pendent()&&hiHaFutbol()&&futDit!=nitN()&&!mirant()){futDit=nitN();nota(660,784,988);avis('Es fa fosc: avui juga el Barça al Caravel')}
  const hi=hiHaFutbol();if(hi&&!colla)fesColla();
  if(hi){const q=CARA.qui,d=lluny(q,P);q.a0??=q.a;q.fa=d<330&&pendent()&&!mirant()&&!G.est?'crida':null;gira(q,q.fa?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}else if(CARA.qui.fa)CARA.qui.fa=null;

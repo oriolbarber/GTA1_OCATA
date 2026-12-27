@@ -977,9 +977,10 @@ function pasFel(dt){for(const k in S.gus)if((S.gus[k]-=dt)<=0)delete S.gus[k];if
 // Menjar, veure una pel·lícula... P.rob és l'acció en marxa. dins: no es veu, perquè és dins del local. Moure's, la policia o un cop ho tallen, i et quedes la part feta
 function comencaGust(z){const g=z.gust,T=PLAERS[g.mena].T;P.v=0;if(g.fora)P.fa='beu';P.rob={gust:z,t:T,T,dins:g.mena!='estar'&&!g.fora,fora:g.fora,net:!(IN.l||IN.r||IN.g||IN.b||IN.j),s0:S.fel};if(z.porta)Object.assign(P.rob,{fase:'entra',dins:false,pas:0,tt:0});if(g.mena=='estar'||g.mena=='futbol')avis('Mou-te quan en vulguis marxar')}
 function deixaGust(){const o=P.rob;if(!o)return;if(o.fora)P.fa=null;const z=o.gust,f=1-max(0,o.t)/o.T;if(o.fase=='surt')return;const q=z.porta;
+ if(o.fase=='entra'&&z.gust.preu){S.din+=z.gust.preu;avis('No hi has arribat a entrar: et tornen els diners')}
  if(o.fase&&(o.dins||o.pas)&&!(P.terra>0)){o.fase='surt';o.dins=false;o.pas=0;P.x=q.dx;P.y=q.dy;if(!o.t0)return;}else P.rob=null;
  if(z.gust.fi){z.gust.fi(f>=1);return desa()}
- S.gus[z.gust.id]=FEL.descans*f;if(f>=1)MIS.haMenjat(z);const n=round(S.fel-o.s0);if(f>=1){P.ale=1;P.cansat=false;if(z.gust.pica)MIS.crema(8);alegra(0,PLAERS[z.gust.mena].fet+(n>0?` + ${n} de felicitat`:' Ja estàs feliç del tot'))}else if(n>0)avis(`+ ${n} de felicitat`);
+ S.gus[z.gust.id]=FEL.descans*f;if(o.t0)MIS.haMenjat(z);const n=round(S.fel-o.s0);if(f>=1){P.ale=1;P.cansat=false;if(z.gust.pica)MIS.crema(8);alegra(0,PLAERS[z.gust.mena].fet+(n>0?` + ${n} de felicitat`:' Ja estàs feliç del tot'))}else if(n>0)avis(`+ ${n} de felicitat`);
  // S.menjat: quantes vegades s'ha acabat un àpat (o una pel·lícula...) a cada lloc. Hi ha missions que surten després del primer
  if(f>=1){(S.menjat||(S.menjat={}))[z.gust.id]=(S.menjat[z.gust.id]||0)+1;MIS.menjat(z)}desa()}
 // Camina en línia recta fins a un punt; diu si ja hi és. xoca: amb parets i cotxes
@@ -987,7 +988,7 @@ function vesA(x,y,dt,xoca){const d=hypot(x-P.x,y-P.y),v=ALE.v.passeja,p=min(d,v*
 function pasGust(dt){const o=P.rob,q=o.gust.porta;P.v=0;
  if(o.fase=='surt'){if(P.terra>0||vesA(q.fx,q.fy,dt))P.rob=null;return}
  const m=IN.l||IN.r||IN.g||IN.b||IN.j&&hypot(IN.jx,IN.jy)>.3;if(!m)o.net=1;if(m&&o.net||G.est||P.terra>0)return deixaGust();
- if(o.fase=='entra'){if(o.pas){if(vesA(q.dx,q.dy,dt)){o.fase='dins';o.dins=true;P.v=0}}else if(vesA(q.fx,q.fy,dt,1)||hypot(q.fx-P.x,q.fy-P.y)<3)o.pas=1;else if((o.tt+=dt)>6){P.rob=null;avis('No pots arribar a la porta')}return}
+ if(o.fase=='entra'){if(o.pas){if(vesA(q.dx,q.dy,dt)){o.fase='dins';o.dins=true;P.v=0}}else if(vesA(q.fx,q.fy,dt,1)||hypot(q.fx-P.x,q.fy-P.y)<3)o.pas=1;else if((o.tt+=dt)>3)o.pas=1;/* si alguna cosa li barra el pas, hi entra de dret */return}
  o.t0=1;const d=min(dt,o.t);o.t-=d;alegra(o.gust.gust.fel*d/o.T);if(o.t<=1e-6){o.t=0;deixaGust()}}
 function pasPersona(dt){
  if(P.pati)return NAVEGA.pas(dt); // navegant, vegeu pati.js
