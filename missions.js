@@ -100,7 +100,7 @@ const LLISTA={
 
 /* ---------- El camió ---------- */
 // cam: el cotxe del joc que fa de camió de la missió en marxa. carr: segons que fa que es carrega o es descarrega
-const TCARR=5;let cam=null,carr=0;const pct=()=>floor(carr/TCARR*10)*10+' %',alCamio=()=>!!cam&&P.car==cam,MENACAMIO='camio';
+const TCARR=5;let cam=null,carr=0,eixut=0;const pct=()=>floor(carr/TCARR*10)*10+' %',alCamio=()=>!!cam&&P.car==cam,MENACAMIO='camio';
 // El torna a posar al carrer si no hi és (en començar, en carregar la partida o si el joc l'ha tret) i en desa la posició
 function pasCamio(m){const L=LLISTA[m.id];if(!L.camio){cam=null;return}if(!cam||!K.cotxes().includes(cam)){const c=m.cam||(m.cam={...m.fases[0].punts[0],hp:100,ben:95});cam=K.creaCotxe(MENACAMIO,c.x,c.y,c.a,{quiet:true,meu:true,feina:1,col:L.camio,hp:c.hp,ben:c.ben,retol:L.nom})}
  const c=m.cam;c.x=round(cam.x);c.y=round(cam.y);c.a=cam.a;c.hp=cam.hp;c.ben=cam.ben;cam.lim=m.f>1?.85:1}
@@ -179,6 +179,8 @@ function pasNutri(dt){
 function pas(dt){pasNutri(dt);pasBall(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa('El camió ha quedat destrossat: has perdut la feina');
+  // Sense gasolina i aturat: es perd la feina, tret que sigui on ha de carregar o descarregar, o en una benzinera i es pugui pagar
+  if(cam.ben<=0&&hypot(cam.vx,cam.vy)<6&&!(alCamio()&&m.f&&hypot(zones[0].x-cam.x,zones[0].y-cam.y)<zones[0].r&&!cam.sub)&&!(K.S.din>=1&&K.benzinera(cam))){if((eixut+=dt)>3){eixut=0;return deixa('El camió s\'ha quedat sense gasolina: has perdut la feina')}}else eixut=0;
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
   const z=zones[0];if(!z)return;if(!dalt){carr=0;z.x=cam.x;z.y=cam.y}
   else if(hypot(z.x-cam.x,z.y-cam.y)<z.r&&!cam.sub){if(v>14)carr=0;else if(PUNT[z.k].net&&G.est){carr=0;if((avisat-=dt)<=0){avisat=6;avis('Primer despista la policia')}}else{if(!carr)avis(z.k=='carrega'?'Carregant… No et moguis':'Descarregant… No et moguis');if((carr+=dt)>=TCARR){carr=0;completa(z)}}}else carr=0;

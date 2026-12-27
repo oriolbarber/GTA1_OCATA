@@ -42,13 +42,13 @@ function Motors(AC,out,soroll){
   v.f.frequency.value=lim(250-24*m.l,95,235);v.f.Q.value=1.1;v.f.gain.value=m.l>2.9?9:6;v.h.frequency.value=m.d?1500:lim(880-70*m.l+(m.s?160:0),420,1050);v.h.Q.value=1.3;v.h.gain.value=m.s?7:m.d?5:3;v.w.curve=m.s||es>1?FORT:SUAU;
   v.mar=1;v.tc=0;v.bo=0;v.q0=0;v.rpm=m.max*.42;s.playbackRate.value=v.rpm/RB;s.connect(v.f);s.start(0,Math.random()*.2)}
  // Revolucions i marxa a partir de la velocitat: el joc no en té, de caixa de canvis
- function caixa(v,c,dt){const m=v.m,vel=abs(c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a)),top=k=>c.m.max*1.04*(.2+.8*Math.pow((k-1)/(m.n-1),1.12)),q=c.hp>0?abs(c.thr||0):0,ral=m.d?820:m.max>7e3?1050:900;v.tc-=dt;
+ function caixa(v,c,dt){const m=v.m,vel=abs(c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a)),top=k=>c.m.max*1.04*(.2+.8*Math.pow((k-1)/(m.n-1),1.12)),q=c.hp>0&&c.ben>0?abs(c.thr||0):0,ral=m.d?820:m.max>7e3?1050:900;v.tc-=dt;
   let r=vel/top(v.mar)*m.max;if(v.tc<=0){if(v.mar<m.n&&r>m.max*(q>.5?.93:.62)){v.mar++;v.tc=.32}else if(v.mar>1&&vel/top(v.mar-1)<(q>.5?.7:.42)){v.mar--;v.tc=.25}r=vel/top(v.mar)*m.max}
   r=max(r,ral+(v.mar==1?q*m.max*.3:0));v.rpm+=(min(r,m.max)-v.rpm)*(1-exp(-dt*(v.tc>0?17:11)));return q}
  function pas(l,dt){const t=AC.currentTime,s=(p,x,k=.05)=>p.setTargetAtTime(x,t,k);l=l.slice(0,3);
   for(const v of V)if(v.c&&!l.some(o=>o.c==v.c)){s(v.g.gain,0,.04);s(v.xg.gain,0,.04);if((v.fi=(v.fi||0)+dt)>.3){v.src.stop();v.src.disconnect();v.src=v.c=null}}else v.fi=0;
   for(const o of l){const c=o.c;let v=V.find(v=>v.c==c);if(!v){v=V.find(v=>!v.c);if(!v)continue;munta(v,c);v.fi=0}else if(v.es!=(c.tun?.es||0))munta(v,c);
-   const m=v.m,q=caixa(v,c,dt),u=v.rpm/m.max,canvi=v.tc>.2?.45:1,vol=c.hp>0?o.vol:0;
+   const m=v.m,q=caixa(v,c,dt),u=v.rpm/m.max,canvi=v.tc>.2?.45:1,vol=c.hp>0&&c.ben>0?o.vol:0;
    s(v.src.playbackRate,v.rpm/RB*(1+(Math.random()-.5)*.006),.03);s(v.l.frequency,(m.d?1300:750)+(m.s?3400:1900)*u*(.45+.55*q)*(1+.3*v.es)+500*q,.05);
    s(v.g.gain,vol*(.5+.3*q+.25*u)*canvi*(1+.17*v.es)*(m.s?1.08:1),.04);if(v.p.pan)s(v.p.pan,lim(o.pan||0,-.8,.8),.08);
    // Turbo: xiula quan carrega i bufa quan deixes anar el gas
