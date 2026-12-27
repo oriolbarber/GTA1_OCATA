@@ -1,7 +1,7 @@
 // Llocs, preus generals i sentits canviats que ja té el joc (generat per extreu.js)
 const GENERAL={"p":600,"m":400,"t":1800,"r":1800,"v":50},CARRERS={},ZONES_COTXE=[];
 const BASE=[
- {"id":"casa","k":"casa","n":"Casa","x":18824,"y":11432,"col":"#009e73","ll":"C"},
+ {"id":"casa","k":"casa","n":"Casa","x":18846,"y":11411,"col":"#009e73","ll":"C"},
  {"id":"t1","k":"taller","n":"First Stop Masnou","x":15650,"y":11684,"col":"#a85a00","ll":"T","serv":"rt"},
  {"id":"t2","k":"taller","n":"Automoció Sant Miquel","x":16100,"y":12988,"col":"#a85a00","ll":"T","serv":"pr"},
  {"id":"t3","k":"taller","n":"MotorServices","x":16543,"y":7138,"col":"#a85a00","ll":"T","serv":"rtm"},

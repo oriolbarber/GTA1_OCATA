@@ -342,7 +342,7 @@ function pintaTerra(g,v){
  const me=ARES.filter(e=>!e.tun&&vis(e.bb));
  for(const p of PLACA)if(vis(p.bb,60))placa(g,p,P);
  // Voreres, vorada, rigola i calçada
- for(const l of LLOCS)if(vis(l.bb,20)){const c=LOTS.get(l);F(c,P(l.k=='casa'||l.k=='garatge'?'llosa':'formigo'));L(c,'#0002',8)}
+ for(const l of LLOCS)if(l.id!='casa'&&vis(l.bb,20)){const c=LOTS.get(l);F(c,P(l.k=='casa'||l.k=='garatge'?'llosa':'formigo'));L(c,'#0002',8)}
  const rl=CALCA.length>0,vo=rl?VORAC.filter(p=>vis(p.bb)):[];if(rl){for(const p of VORER)if(vis(p.bb,6))L(p.cami,'#6d675c',4);for(const p of VORER)if(vis(p.bb,4))F(p.cami,P('panot'))}
  else{for(const e of me)L(e.cami,'#4a443a55',e.hw*2+36);for(const e of me)L(e.cami,'#8f8675',e.hw*2+29);for(const e of me)L(e.cami,P('panot'),e.hw*2+25)}
  if(rl){for(const p of vo)L(p.cami,'#4b474050',8);for(const p of vo)L(p.cami,'#5f5a51',6.2);for(const p of vo)L(p.cami,'#c3beb2',5.4);for(const p of vo)L(p.cami,'#5f5a51a0',5.4,[.45,7.55],'butt');g.lineCap='round';for(const p of vo)L(p.cami,'#ddd9ce',1.6);for(const p of CALCA)if(vis(p.bb,4))F(p.cami,P('asfalt'));for(const p of vo)L(p.cami,'#1d1f2370',1.7);for(const p of vo)L(p.cami,'#25272b1c',5);for(const p of vo)L(p.cami,'#25272b18',9)}
@@ -372,7 +372,7 @@ function pintaTerra(g,v){
   for(const t of passos(e,pA,pBb,ma+15,e.L-mb-15)){const q=punt(e,t);if(repe(e,q))continue;g.save();g.translate(q.x,q.y);g.rotate(atan2(q.dy,q.dx));g.fillStyle=BL;const nb=max(2,round((2*e.hw-5)/8)),pb=(2*e.hw-5)/nb;for(let i=0;i<nb;i++){const y=-e.hw+2.5+(i+.24)*pb;g.globalAlpha=.80+.2*azar(e.i+i,t);g.fillRect(-13,y,26,pb*.52)}g.globalAlpha=1;g.fillStyle='#4a4b4d70';for(let i=0;i<110;i++)g.fillRect(-13+azar(i,e.i)*25,(azar(e.i,i+t)*2-1)*(e.hw-3),.2+azar(i,t)**3*2.6,.2+azar(t,i)*.6);g.restore()}}
  cerca(IP,{x:v.x-60,y:v.y-60,w:S+120,h:S+120},p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle='#1d1f2430';g.fillRect(-25,-10.5,50,20);g.strokeStyle='#e4dfd2b0';g.lineWidth=2;g.beginPath();g.moveTo(-25,9.5);g.lineTo(-25,-10.5);g.moveTo(25,-10.5);g.lineTo(25,9.5);g.stroke();const G=g.createRadialGradient(6,0,1,6,0,8);G.addColorStop(0,'#0a0b0d60');G.addColorStop(1,'#0a0b0d00');g.fillStyle=G;g.fillRect(-3,-9,18,18);g.restore()});
  for(const c of CURSES)if(vis({x:c.x-90,y:c.y-90,w:180,h:180}))quadres(g,c,38,5);
- for(const l of LLOCS)if(l.gar&&vis(l.bb,20)){const[a,b,c,d]=l.lot,c0=LOTS.get(l);F(c0,P('formigo'));F(c0,'#5a4a3a30');for(const[p,q]of[[a,d],[b,c]]){g.strokeStyle='#e8b92e';g.lineWidth=2.6;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}}
+ for(const l of LLOCS)if(l.gar&&l.id!='casa'&&vis(l.bb,20)){const[a,b,c,d]=l.lot,c0=LOTS.get(l);F(c0,P('formigo'));F(c0,'#5a4a3a30');for(const[p,q]of[[a,d],[b,c]]){g.strokeStyle='#e8b92e';g.lineWidth=2.6;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}}
  for(const l of LLOCS)if(vis(l.bb,20)&&l.k!='casa'&&!l.gar)L(LOTS.get(l),l.k=='benz'?'#e8c33a':'#e9e4d8c0',2.6,[12,10]);
  // Foscor de contacte: edificis, tanques i peu dels arbres
  g.lineJoin='round';if(!TI||!TI.i){gAO.setTransform(1,0,0,1,0,0);gAO.clearRect(0,0,136,136);const ka=136/(S+16);gAO.setTransform(ka,0,0,ka,(8-v.x)*ka,(8-v.y)*ka);gAO.lineJoin='round';gAO.strokeStyle='#0b0d1412';cerca(IE,{x:v.x-30,y:v.y-30,w:S+60,h:S+60},e=>{const c=camiE(e);for(const w of[46,38,31,25,19,14,9,5]){gAO.lineWidth=w;gAO.stroke(c)}})}g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';g.drawImage(llAO,v.x-8,v.y-8,S+16,S+16);

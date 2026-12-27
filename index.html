@@ -626,7 +626,7 @@ function pintaTerra(g,v){
  for(const p of PISC)if(vis(p.bb)){L(p.cami,'#f0ebdf',9);g.fillStyle='#35b0cf';g.fill(p.cami)}
  for(const p of PISTES)if(vis(p.bb,300))pintaPista(g,p,v,L);
  const me=ARES.filter(e=>!e.tun&&vis(e.bb)),F=(l,c)=>{g.fillStyle=c;for(const p of l)if(vis(p.bb,4))g.fill(p.cami)};F(VORER,'#c4bcad');
- if(!M0.calc){for(const e of me)L(e.cami,'#8f887b',e.hw*2+30);for(const e of me)L(e.cami,'#c4bcad',e.hw*2+24)}for(const l of LLOCS)if(vis(l.bb,20)){g.fillStyle='#7c7a76';g.fill(traca([l.lot],1))}
+ if(!M0.calc){for(const e of me)L(e.cami,'#8f887b',e.hw*2+30);for(const e of me)L(e.cami,'#c4bcad',e.hw*2+24)}for(const l of LLOCS)if(l.id!='casa'&&vis(l.bb,20)){g.fillStyle='#7c7a76';g.fill(traca([l.lot],1))}
  for(const p of VORAC)if(vis(p.bb))L(p.cami,'#8b8478',5);F(CALCA,'#4b4e55');for(const p of PLACA)if(vis(p.bb)){g.fillStyle='#e0d3bb';g.fill(p.cami);for(const l of p.llits){g.fillStyle='#5f8a48';g.fill(traca([p.quad(...l)],1))}}for(const z of PASSATGE?.terra||[])if(vis(z.bb)){g.fillStyle=z.k=='rajola'?'#c08a70':'#c9b48c';g.fill(z.cami)}for(const z of GRAONS)if(vis(z.bb)){g.fillStyle=z.r?'#ddc9b8':'#d8ccb4';g.fill(z.cami);g.strokeStyle='#75695a';g.lineWidth=1;g.beginPath();for(const[a,b]of z.gr){g.moveTo(...a);g.lineTo(...b)}g.stroke()}if(!M0.calc)for(const e of me)L(e.cami,'#8b8478',e.hw*2+4);for(const e of me)if(e.cl=='s')L(e.cami,'#6a6b6e',e.hw*2);for(const e of me)if(e.cl=='l')L(e.cami,'#8d8177',e.hw*2);if(!M0.calc)for(const e of me)if(e.cl!='s'&&e.cl!='l')L(e.cami,'#4b4e55',e.hw*2);
  for(const p of PISTES)if(vis(caixa(p.acc,80)))L(p.ac,p.k=='cros'?'#8a6539':'#5a5d64',116);
  // Marques viàries
@@ -636,7 +636,7 @@ function pintaTerra(g,v){
   for(const t of passos(e,pa,pb,ma+15,e.L-mb-15)){const q=punt(e,t);g.save();g.translate(q.x,q.y);g.rotate(atan2(q.dy,q.dx));g.fillStyle='#ece7da';for(let y=-e.hw+6;y<e.hw-8;y+=17)g.fillRect(-11,y,22,9);g.restore()}}
  cerca(IP,{x:v.x-60,y:v.y-60,w:TR+120,h:TR+120},p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle='#55585f';g.fillRect(-25,-10.5,50,20);g.strokeStyle='#d8d3c6';g.lineWidth=2;g.beginPath();g.moveTo(-25,9.5);g.lineTo(-25,-10.5);g.moveTo(25,-10.5);g.lineTo(25,9.5);g.stroke();g.restore()});
  for(const c of CURSES)if(vis({x:c.x-90,y:c.y-90,w:180,h:180}))quadres(g,c,38,5);
- for(const l of LLOCS)if(vis(l.bb,20))L(traca([l.lot],1),'#e9e4d8',3,[12,10]);
+ for(const l of LLOCS)if(l.id!='casa'&&vis(l.bb,20))L(traca([l.lot],1),'#e9e4d8',3,[12,10]);
  for(const t of MURP||TANCA)if(vis(t.bb,12)){g.save();g.translate(3,4);L(t.cami,'#10182a40',7);g.restore();L(t.cami,'#7d6f58',6.5);L(t.cami,'#e6dcc6',3.5)}
  g.lineJoin='round';for(const c of[ACAMI,RCAMI]){L(c,'#4a4d52',9);L(c,c==ACAMI?'#d5d8da':'#a39a88',5)}
  // Ombres: es pinten juntes perquè no se sumin
