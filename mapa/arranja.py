@@ -53,6 +53,7 @@ if 'mossos' not in D['llocs']:
 t0=[poli([r]) for g in D['tren'] for r in ([g] if not isinstance(g[0],list) else g)];T=unary_union(t0).buffer(18,join_style=2).buffer(-18,join_style=2)
 if len(t0)>1:D['tren']=[[fl(o.coords[:-1]) for o in [g.exterior]] for g in ps(T)]
 print('via',len(t0),'->',len(D['tren']))
+VI=T.buffer(-5);D['mur']=[q for q in D['mur'] if len(q)<4 or not (g:=LineString(dec(q))).intersects(VI) or g.intersection(VI).length<.7*g.length] # cap bardissa damunt dels rails
 W=T.buffer(5);n=[]
 for q in D['peu']:
     g=LineString(dec(q))

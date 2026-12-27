@@ -199,7 +199,7 @@ function ball(estil,mv,u){const b=u*8*PI,x=sin(b),k=.5-.5*cos(b),s=sin(u*4*PI);v
  else{Object.assign(P,{bf0:34+16*s,bf1:34-16*s,bc0:76+10*k,bc1:76+10*k,bo0:18,bo1:18});if(mv)Object.assign(P,{bf1:158,bc1:16+16*k,bo1:12-20*s,lm:5*s})}
  return nova(P)}
 
-// Gestos sencers (o.fa): abra0 és qui rep l'abraçada forta i abra1 qui la fa; beu, fer un glop; aboca, buidar una garrafa al dipòsit; crida, fer senyals amb el braç; contenta, saltironar; renya1, discutir, i renya0, escoltar amb els braços a la cintura; dona, donar o agafar una cosa amb les dues mans; toca, tocar la guitarra dret
+// Gestos sencers (o.fa): foto, fer-se una selfie amb el braç estirat; abra0 és qui rep l'abraçada forta i abra1 qui la fa; beu, fer un glop; aboca, buidar una garrafa al dipòsit; crida, fer senyals amb el braç; contenta, saltironar; renya1, discutir, i renya0, escoltar amb els braços a la cintura; dona, donar o agafar una cosa amb les dues mans; toca, tocar la guitarra dret
 // Els braços de qui toca la guitarra, també mentre camina: 0 rasca les cordes i 1 aguanta el mànec
 const guitarra=(p,t)=>{const s=sin(t*4*PI);Object.assign(p,{[Q.bf0]:34+5*s,[Q.bc0]:78+13*s,[Q.bo0]:16,[Q.bg0]:46,[Q.bf1]:38,[Q.bc1]:74,[Q.bo1]:34,[Q.bg1]:4+5*sin(t*PI)});p[Q.cg]+=7*sin(t*PI);p[Q.cx]-=5;return p};
 const FA={toca:t=>guitarra(nova({ti:-2,ts:3*sin(t*2*PI),cf0:5,g0:6+5*sin(t*2*PI),cf1:-3,g1:6-5*sin(t*2*PI)}),t),aboca:t=>nova({ti:24+1.5*sin(t*5),cx:12,cf0:16,g0:14,cf1:-4,g1:10,bf0:58,bc0:34,bf1:66+3*sin(t*5),bc1:22,bo0:4,bo1:4}),
@@ -210,6 +210,7 @@ const FA={toca:t=>guitarra(nova({ti:-2,ts:3*sin(t*2*PI),cf0:5,g0:6+5*sin(t*2*PI)
  contenta:t=>{const s=sin(t*11),k=abs(s);return nova({ti:-4,cx:-10,cf0:4+16*k,g0:8+34*k,cf1:4+16*k,g1:8+34*k,bf0:150,bf1:150,bc0:22+14*k,bc1:22+14*k,bo0:18,bo1:18})},
  abra0:t=>nova({ti:5,cx:-8,cg:24,cf0:4,g0:38+6*sin(t*5),cf1:-4,g1:56-6*sin(t*5),p0:-34,p1:-34,bf0:98,bf1:92,bo0:4,bo1:6,bc0:58,bc1:62,bg0:58,bg1:58}),
  abra1:t=>nova({ti:-5+2*sin(t*6),cx:8,cg:-22,ts:3*sin(t*3),cf0:14,g0:20,cf1:2,g1:12,co0:7,co1:7,bf0:72,bf1:64,bo0:5,bo1:5,bc0:58,bc1:62,bg0:62,bg1:62}),
+ foto:t=>nova({ti:-3,cx:-8+2*sin(t*3),cf0:5,g0:6,cf1:-3,g1:6,bf0:8,bc0:16,bf1:96+2*sin(t*2),bc1:12,bo1:8}),
  beu:t=>{const g=.5+.5*sin(t*4);return nova({ti:-4,cx:-14-10*g,cf0:4,g0:6,bf0:6,bc0:18,bf1:64+10*g,bc1:112+8*g,bg1:26,bo1:10})}},CAPS=[];
 
 /* ========== 4. Esquelet: de la posta a les matrius ========== */

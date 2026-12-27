@@ -159,9 +159,9 @@ const benz=()=>K.benzineres().map(z=>({x:z.x,y:z.y,n:z.n}));
 /* ---------- Els pebrots picants ---------- */
 // Al Picaña (GUSTOS a index.html) s'han quedat sense pebrots picants: cal anar a l'hort del carrer Agricultura (HORT a index.html), on l'Aleix i l'Az en donen mig cistell cadascun, entre discussió i discussió, i tornar de seguida
 // Només es dona al Picaña. plus: propina si arriben a l'hora · ritme: unitats per segon que cal fer pel camí més curt, i marge: segons per sortir de l'hort · dona: segons que triguen a donar-te'ls
-// tasta: quants en pots tastar pel camí · foc: segons que dura la coïssor, corrent més i sense cansar-te (P.foc, i ALE.foc a index.html) · carta: què serveix el Picaña un cop feta la missió
+// tasta: quants en pots tastar pel camí · mata: quants de seguits, sense esperar que passi la coïssor, et maten (P.pic els compta) · foc: segons que dura la coïssor, corrent més i sense cansar-te (P.foc, i ALE.foc a index.html) · carta: què serveix el Picaña un cop feta la missió
 // Desat: m.don = qui ja te n'ha donat, m.tasta = quants en pots tastar, m.t = segons que queden per a la propina
-const PICANT={paga:500,plus:200,fel:30,ritme:105,marge:20,tasta:2,foc:20,dona:1.3,carta:{que:'Una hamburguesa amb pebrots picants',fel:22,pica:1}},HORT=K.HORT,PIC=K.picanya;
+const PICANT={paga:500,plus:200,fel:30,ritme:105,marge:20,tasta:4,mata:3,foc:20,dona:1.3,carta:{que:'Una hamburguesa amb pebrots picants',fel:22,pica:1}},HORT=K.HORT,PIC=K.picanya;
 // L'Aleix i l'Az: talla mitjana, castanys amb canes i una mica de coronilla (clapa), camisa hawaiana i sempre discutint
 const AMICS=[{nom:'Aleix',diu:'Té! Els meus són els que piquen',roba:'#1f8a9c',pan:'#cdb98c',n:.786},{nom:'Az',diu:'Ni cas! Els bons són aquests',roba:'#d8482f',pan:'#3c5168',n:.929}].map((o,i)=>{const[x,y,a]=HORT.amics[i];return{pell:'#dba981',cab:'#6e5642',clapa:1,flors:1,...o,x,y,a,a0:a,v:0,ph:0,fa:'renya0'}}),MIG={x:(AMICS[0].x+AMICS[1].x)/2,y:(AMICS[0].y+AMICS[1].y)/2};
 // Què es retreuen: comença l'Aleix i contesta l'Az. torn: segons per frase · bafa: {i: qui parla, t: què diu}, que mon3d.js escriu damunt del cap
@@ -198,9 +198,9 @@ function pasPicant(dt){posaCarta();const m=ara(),hi=m?.id=='picant';if(!hi||llun
  P.fa='dona';if((don.t+=dt)<PICANT.dona)return;m.don.push(don.i);don=P.cul=P.fa=null;nota(660,880);
  if(m.don.length>=AMICS.length){m.f=1;m.fases[0].punts[0].fet=1;const D=K.distancia()(PIC);m.t=ceil(((D<1e8?D:9000)/PICANT.ritme+PICANT.marge)/5)*5;refes();nota(784,988);avis(`Ja els tens tots! Porta'ls al ${PIC.n} abans que s'acabi el temps`)}K.desa()}
 // Tastar-ne un: treus foc per la boca, corres més i no et canses
-const potTastar=()=>{const m=ara();return m?.id=='picant'&&m.don.length>0&&m.tasta>0&&!(P.foc>K.temps())&&!P.car&&!P.pati&&!P.cul&&!P.rob&&!P.va&&!P.aig&&!P.balla&&!P.abr&&!P.ab&&!(P.terra>0)};
+const potTastar=()=>{const m=ara();return m?.id=='picant'&&m.don.length>0&&m.tasta>0&&!P.car&&!P.pati&&!P.cul&&!P.rob&&!P.va&&!P.aig&&!P.balla&&!P.abr&&!P.ab&&!(P.terra>0)};
 function crema(s=PICANT.foc){P.foc=K.temps()+s;nota(300,500,800,1200)}
-function tasta(){if(!potTastar())return;ara().tasta--;crema();K.desa();avis('Aaaah, com pica! Corre!')}
+function tasta(){if(!potTastar())return;ara().tasta--;P.pic=P.foc>K.temps()?(P.pic||1)+1:1;if(P.pic>=PICANT.mata)return K.mor('pebrot');crema();K.desa();avis(P.pic>1?'Et surt fum per les orelles. Un altre i no ho expliques!':'Aaaah, com pica! Corre!')}
 
 /* ---------- El Barça al Caravel ---------- */
 // Després de menjar-hi un cop, al Caravel (GUSTOS a index.html) et conviden a veure el Barça un vespre. La cita queda pendent, no caduca i no atura cap altra missió: es compleix quan hi passes una nit, a partir de la següent, i et quedes a veure el partit sencer. Després hi ha futbol cada nit
