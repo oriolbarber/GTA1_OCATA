@@ -255,7 +255,7 @@ const nou=(t,segona)=>{if(!segona)dt=lim(t-T,0,.1);T=t;for(const k in LL)LL[k].l
 const MA=CANELL+1.6,mans=(b,o)=>[0,1].map(i=>{const e=i?1:-1,m=b+(5+i)*12,y=e*(ESP[0]+BS*MA),z=ESP[1]-BC*MA,f=k=>dades[m+k+1]*y+dades[m+k+2]*z+dades[m+k+3];return[o.x+f(0),o.y+f(4),f(8)]});
 // o.balla: {estil:'punk'|'dub',mv} si balla · o.n: número de 0 a 1 que decideix com és (si no, a l'atzar)
 // o.fa: gest sencer (FA) · q.cresta: puja() deixa a CAPS on són el cap i les espatlles · q.afro: el mateix, i mon3d.js hi posa el cabell afro · q.gran: vegades més gros
-// o: {x,y,a,e,terra,salt,salt0,llit,rob} · q: {roba,pell,cab,gorra,mena:'policia'|'sanitari'|'prota',cura,porta,agafa,bosses: quantes en porta, 0-2}. Amb bosses, puja() retorna on són les mans
+// o: {x,y,a,e,terra,salt,salt0,llit,rob} · q: {roba,pell,cab,gorra,mena:'policia'|'sanitari'|'prota',cura,porta,estira,agafa,bosses: quantes en porta, 0-2}. Amb bosses, puja() retorna on són les mans
 function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){const n=e?e.n:o.n??nk++*.618%1,m=q.mena;e={...e,cb:null,x:o.x,y:o.y,a:o.a,v:0,ph:n,gir:0,ac:0,vol:0,n,k:n*20,es:'',p:null,p0:null,tb:1,t:T};
   if(!e.cos){Object.assign(e,aspecte(n,m,q));if(q.gran)e.mida*=q.gran}VIU.set(o,e)}
  const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,aig=o.aig,es=o.munta?'munta':o.llit?'llit':aig?aig.f:cau?'terra':o.salt>0?'salt':o.rob?'rob':q.cura?'cura':o.fa?'fa_'+o.fa:o.balla?'balla'+o.balla.mv:'va';
@@ -269,7 +269,7 @@ function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){
  if(o.seu){p[Q.ti]=-16;for(const i of[0,1]){p[Q['cf'+i]]=80;p[Q['g'+i]]=50;p[Q['p'+i]]=0;p[Q['bf'+i]]=62;p[Q['bc'+i]]=30;p[Q['bo'+i]]=8}}
  // Cansat: parat, es doblega amb les mans als genolls i esbufega; caminant, va una mica ajupit
  e.can=(e.can||0)+((o.cansat&&es=='va'?1:0)-(e.can||0))*(1-exp(-5*h));if(es=='va'&&e.can>.01){const A=e.can*(1-min(1,e.v/20)),B=e.can-A,s=sin(T*6);p[Q.ti]+=A*(40+s*4)+B*(12+s*2);p[Q.cx]+=A*-14+B*4;for(const i of[0,1]){p[Q['cf'+i]]+=A*24;p[Q['g'+i]]+=A*30;p[Q['p'+i]]+=A*6;p[Q['bf'+i]]+=A*(64+s*3);p[Q['bc'+i]]+=A*8;p[Q['bo'+i]]+=A*3}}
- if(es=='va'&&q.porta){p[Q.bf0]=p[Q.bf1]=20;p[Q.bc0]=p[Q.bc1]=18;p[Q.bo0]=p[Q.bo1]=10}if(es=='va'&&q.bosses)for(let i=2-q.bosses;i<2;i++){p[Q.bf0+i]*=.3;p[Q.bc0+i]=7;p[Q.bo0+i]=11;p[Q.bg0+i]=0}if(es=='va'&&q.agafa){p[Q.bf1]=78;p[Q.bc1]=14;p[Q.bg1]=0;p[Q.bo1]=6}
+ if(es=='va'&&q.porta){p[Q.bf0]=p[Q.bf1]=20;p[Q.bc0]=p[Q.bc1]=18;p[Q.bo0]=p[Q.bo1]=10}if(es=='va'&&q.estira){p[Q.bf1]=-36+p[Q.bf1]*.08;p[Q.bc1]=4;p[Q.bo1]=9;p[Q.bg1]=0}if(es=='va'&&q.bosses)for(let i=2-q.bosses;i<2;i++){p[Q.bf0+i]*=.3;p[Q.bc0+i]=7;p[Q.bo0+i]=11;p[Q.bg0+i]=0}if(es=='va'&&q.agafa){p[Q.bf1]=78;p[Q.bc1]=14;p[Q.bg1]=0;p[Q.bo1]=6}
  if(e.tb<1){e.tb=min(1,e.tb+dt/e.dur);const k=suau(0,1,e.tb),a=e.p0;p=p.map((v,i)=>lerp(a[i],v,k))}e.p=p;LL[e.cos].push([o,q,e])}
 // Omple la textura. Cal cridar-la un cop per fotograma, abans de pintar
 const CASCS=[];// cascos de moto, els pinta mon3d.js

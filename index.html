@@ -447,12 +447,12 @@ const EDIF=[],ARBRES=[],FANALS=[];
 const PARETS=['#f1e3c8','#e9cfa6','#f4ece0','#d9c3a0','#e2b48a','#d8dcd9','#c98f6b','#f0d9b8'],TEULES=['#c4562f','#b34a2a','#cf6a3c','#bb5a36'],TERRATS=['#b9694c','#cbbfae','#ad7a5e','#b5aea4','#c7a88c','#a5644a'];
 function edifici(pts,n,ex={}){const b=caixa(pts);let area=0;for(let i=0,j=pts.length-1;i<pts.length;j=i++)area+=(pts[j][0]*pts[i][1]-pts[i][0]*pts[j][1])/2;const gran=area>42000&&n<3,e={pts,...b,n,z:ex.z||(gran?46:22+n*17),area,gran,ll:floor(R0()*1e6),par:tria(PARETS,R0),sos:gran?tria(['#8d979b','#a39a8c','#7f8c93'],R0):n<4&&R0()<.62?tria(TEULES,R0):tria(TERRATS,R0),cx:b.x+b.w/2,cy:b.y+b.h/2,...ex};
  // tj: del mapa real, 1 si la teulada és inclinada; an, cap on baixa
- e.teula=!e.rotul&&!gran&&pts.length==4&&(ex.tj!=null?!!ex.tj:n<4&&area<30000&&TEULES.includes(e.sos));e.mur=pts.map((p,i)=>{const q=pts[(i+1)%pts.length],l=hypot(q[0]-p[0],q[1]-p[1])||1,nx=(q[1]-p[1])/l,ny=-(q[0]-p[0])/l,f=nx*-.78+ny*-.62;return{a:p,b:q,l,nx,ny,f:round((.74+.2*f)*20)/20,g:round((.92+.24*f)*20)/20}});
+ e.teula=(!e.rotul||e.casa)&&!gran&&pts.length==4&&(ex.tj!=null?!!ex.tj:n<4&&area<30000&&TEULES.includes(e.sos));e.mur=pts.map((p,i)=>{const q=pts[(i+1)%pts.length],l=hypot(q[0]-p[0],q[1]-p[1])||1,nx=(q[1]-p[1])/l,ny=-(q[0]-p[0])/l,f=nx*-.78+ny*-.62;return{a:p,b:q,l,nx,ny,f:round((.74+.2*f)*20)/20,g:round((.92+.24*f)*20)/20}});
  if(e.teula){const m=e.mur,cv=i=>abs((pts[i+1][0]-pts[i][0])*cos(e.an)+(pts[i+1][1]-pts[i][1])*sin(e.an))/m[i].l,k=(e.an!=null?cv(0)<cv(1):m[0].l+m[2].l>m[1].l+m[3].l)?0:1,p=i=>pts[(i+k)%4],mig=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],A=mig(p(1),p(2)),B=mig(p(3),p(0)),L=hypot(A[0]-B[0],A[1]-B[1])||1,s=min(.45,(m[1-k].l+m[3-k].l)*.24*(e.tj!=null?e.ll%6?.02:1:e.ll%3?1:.02)/L),N1=[lerp(A[0],B[0],s),lerp(A[1],B[1],s)],N3=[lerp(B[0],A[0],s),lerp(B[1],A[1],s)],g=i=>m[(i+k)%4].g;e.cares=[[g(0),p(0),p(1),N1,N3],[g(2),p(2),p(3),N3,N1],[g(1),p(1),p(2),N1],[g(3),p(3),p(0),N3]];e.car=[N1,N3]}
- else if(!e.rotul){e.coses=[];const r=llavor(e.ll);for(let i=0;i<min(gran?14:4,area/7000+1);i++){const x=b.x+r()*b.w,y=b.y+r()*b.h;if([[-14,-14],[16,-14],[16,14],[-14,14]].every(q=>dinsPol(pts,x+q[0],y+q[1])))e.coses.push([x,y,r()<.6])}}
+ else if(!e.rotul||e.casa){e.coses=[];const r=llavor(e.ll);for(let i=0;i<min(gran?14:4,area/7000+1);i++){const x=b.x+r()*b.w,y=b.y+r()*b.h;if([[-14,-14],[16,-14],[16,14],[-14,14]].every(q=>dinsPol(pts,x+q[0],y+q[1])))e.coses.push([x,y,r()<.6])}}
  EDIF.push(e);posaC(IE,b,e);return e}
 // edx: alçada (dm), color de la teulada a la paleta (+32 si és inclinada) i direcció del pendent, mesurats al Masnou de debò
-M0.edif.forEach((q,i)=>{const x=M0.edx,h=x&&x[i*3]*.8;edifici(dec(q.slice(1)),q[0],x?{z:h,alt:h,sos:M0.pal[x[i*3+1]%32],tj:x[i*3+1]>31?1:0,an:x[i*3+2]/100}:{})});
+const MAO=new Set(M0.mao||[]);M0.edif.forEach((q,i)=>{const x=M0.edx,h=x&&x[i*3]*.8;edifici(dec(q.slice(1)),q[0],x?{z:h,alt:h,sos:M0.pal[x[i*3+1]%32],tj:x[i*3+1]>31?1:0,an:x[i*3+2]/100,...(MAO.has(i)&&{par:'#b0593f'})}:{})});
 // Murs: autopista, via del tren, riba del mar i límit del mapa
 const segs=(ps,k)=>{for(const p of ps)for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];posaC(IS,caixa([a,b],8),{a,b,k})}};
 // Murs de les trinxeres dels túnels, i la boca tancada per a qui no hi ve pel carrer
@@ -469,6 +469,11 @@ const topaTanca=(x,y,r)=>{let d0=r+34,q=null;cerca(IT,{x:x-d0,y:y-d0,w:2*d0,h:2*
 const creuaTanca=(a,b)=>{const n=Math.ceil(hypot(b.x-a.x,b.y-a.y)/28);let k=0;for(let i=1;i<=n;i++)if(enTanca(lerp(a.x,b.x,i/n),lerp(a.y,b.y,i/n))&&(++k>2||i==n))return true;return false};
 // Del plànol: calçada i voreres a trossos per pintar-les, la vora de la calçada, murs de parcel·la i passos de vianants (a cada carrer, e.ps)
 const trossos=l=>(l||[]).map(r=>{const p=r.map(dec);return{bb:caixa(p[0]),cami:traca(p,1)}}),CALCA=trossos(M0.calc),VORER=trossos(M0.vor),VORAC=linies(M0.vora||[]),MURP=M0.mur&&linies(M0.mur);
+const IMU=graella();for(const m of MURP||[])m.pts.forEach((b,i)=>{if(!i)return;const a=m.pts[i-1],g={a,b,x:min(a[0],b[0]),y:min(a[1],b[1]),w:abs(a[0]-b[0]),h:abs(a[1]-b[1])};posaC(IMU,g,g)});
+// Els murs que es veuen aturen els vehicles. Es mira tot el pas, de (x0,y0) a (x,y): així no els travessa ni la moto més ràpida
+const topaMur=(x0,y0,x,y,r)=>{r+=2;let m=null;cerca(IMU,{x:min(x0,x)-r,y:min(y0,y)-r,w:abs(x-x0)+2*r,h:abs(y-y0)+2*r},g=>{const[ax,ay]=g.a,dx=g.b[0]-ax,dy=g.b[1]-ay,l=hypot(dx,dy);if(!l)return;const u=((x0-ax)*dy-(y0-ay)*dx)/l,v=((x-ax)*dy-(y-ay)*dx)/l;let q=null;
+ if(u*v<0){const k=u/(u-v),t=((lerp(x0,x,k)-ax)*dx+(lerp(y0,y,k)-ay)*dy)/l;if(t>=0&&t<=l){const s=u<0?-1:1;q={nx:s*dy/l,ny:-s*dx/l,f:r+abs(v)}}}
+ if(!q){const[d,f]=alSeg(g.a,g.b,x,y);if(d<r&&d>.01)q={nx:(x-lerp(ax,g.b[0],f))/d,ny:(y-lerp(ay,g.b[1],f))/d,f:r-d}}if(q&&(!m||q.f>m.f))m=q});return m};
 if(M0.pas)for(let i=0;i<M0.pas.length;i+=2)(ARES[M0.pas[i]].ps??=[]).push(M0.pas[i+1]);
 // A quins punts del carrer hi ha pas de vianants
 // Escales, amb els graons del plànol: s'hi passa a peu i aturen els cotxes. gr: extrems de cada graó, de baix a dalt; so: els dos costats i els dos caps
@@ -493,7 +498,9 @@ const LLOCS=[['casa','casa','Casa','C','#009e73','CASA','#c4562f'],...TALLERS.ma
  const pr=PROPIETATS.find(q=>q[0]==id);if(pr)Object.assign(l,{desc:pr[3],preu:pr[4],llocs:pr[5],obrador:pr[6]});if(k=='garatge')l.r=44;
  Object.assign(l,AJUSTOS[id]);l.preus={...GENERAL,...l.preus};if(k=='benz')l.preu=l.preu||40;
  if(k=='taller'||k=='ferralla'){l.serv=l.serv||(k=='ferralla'?'v':TALLERS.find(q=>q[0]==id)[3]);['pin','tun','mat','rep','compra'].forEach((n,i)=>l[n]=l.serv.includes('ptmrv'[i]))}
- l.ed=edifici(dec(d.ed),2,{rotul:ro,rt:hypot(lot[1][0]-lot[0][0],lot[1][1]-lot[0][1])-12,sos,z:58,par:'#e9e0cf',ra:atan2(lot[1][1]-lot[0][1],lot[1][0]-lot[0][0])});if(d.porta){const[x,y,n,c,dist,w]=d.porta;l.gar=l.ed.gar={x,y,n,c,d:dist,w,ob:0};l.a=c;l.r=36;l.ed.ra=n;l.ed.rt=100;l.ed.sos='#b0906c'}return l});
+ l.ed=edifici(dec(d.ed),d.cos?1:2,{...d.cos&&{casa:1,tj:1,an:d.porta[2]},rotul:ro,rt:hypot(lot[1][0]-lot[0][0],lot[1][1]-lot[0][1])-12,sos,z:58,par:'#e9e0cf',ra:atan2(lot[1][1]-lot[0][1],lot[1][0]-lot[0][0])});if(d.porta){const[x,y,n,c,dist,w,fons=44]=d.porta;l.gar=l.ed.gar={x,y,n,c,d:dist,w,fons,ob:0};l.a=c;l.r=36;l.ed.ra=n;l.ed.rt=100;l.ed.sos='#b0906c'}return l});
+// Lloc amb la casa a part del garatge (cos): teulada de debò, sense rètol al terrat
+for(const l of LLOCS){const d=M0.llocs[l.id];if(d.cos){l.ed.z=32;l.ed.par='#b0593f';l.cos=edifici(dec(d.cos),3,{casa:1,tj:1,an:d.porta[2],rotul:l.ed.rotul,z:66,sos:'#c4562f',par:l.ed.par})}}
 const CASA=LLOCS[0],COMI=LLOCS.find(l=>l.k=='comi'),meva=z=>z.id=='casa'?!S.venuda:S.prop.includes(z.id),PREUV=z=>(z.id=='casa'||(z.k=='casa'||z.k=='garatge')&&z.preu)&&!meva(z);
 // Circuits: el cros a les vinyes d'Alella i l'autòdrom per sobre d'Ocata
 const gira=c=>{const a=c.ang*PI/180,C=cos(a),S=sin(a);return([x,y])=>[c.x+(x-c.cx)*C-(y-c.cy)*S,c.y+(x-c.cx)*S+(y-c.cy)*C]};
@@ -632,7 +639,7 @@ const posaAPeu=(lo,la,lluny)=>{const[x,y]=geo(lo,la),lliure=(x,y,r)=>!topa(x,y,r
 // sep: el cinema i la llibreria són de costat, i poden quedar més junts que la resta
 const PASSAHO=[];for(const[id,n,ro,lo,la,carrer,mena,que,preu,fel,roba]of GUSTOS){const l=[...LLOCS,...VENDES,...ENTRENA,...PASSAHO],q=carrer?posaVora(lo,la,carrer,l):posaAPeu(lo,la,l);if(q){q.qui.roba=roba;PASSAHO.push({...q,id,k:'gust',n,ro,sep:84,col:PLAERS[mena].col,gust:{id,mena,que,preu,fel}})}}
 let W=0,H=0,DPR=1,cotxes=[],gent=[],agents=[],marques=[],fums=[],temps=0;
-const inici=()=>{const z=LLOCS.find(z=>z.id==S.viu&&meva(z))||CASA;return{x:z.x+cos(z.a)*64,y:z.y+sin(z.a)*64}};
+const inici=()=>{const z=LLOCS.find(z=>z.id==S.viu&&meva(z))||CASA;if(z.gar){const g=z.gar;return{x:g.x+cos(g.n)*(g.d-11)-cos(g.c)*30,y:g.y+sin(g.n)*(g.d-11)-sin(g.c)*30}}return{x:z.x+cos(z.a)*64,y:z.y+sin(z.a)*64}};
 const P={...inici(),a:PI/2,v:0,car:null,terra:0,vx:0,vy:0,rob:null,ph:0,ale:1,cansat:false};
 const G={on:false,pausa:false,est:0,cacera:0,perd:0,atr:0,cursa:null,dest:null,guia:null,refred:0,den:null};
 // Vista girada: amb CFG.orient 'costa', la costa queda horitzontal i el mar a baix. Només gira el que es veu; al codi i a les dades el nord és sempre cap a -y.
@@ -651,7 +658,7 @@ const modelLuxe=()=>S.enc?.t&&TIPUS[S.enc.t].luxe&&random()<.3?S.enc.t:CATALEG.a
 const modelAtzar=()=>{if(S.enc?.t&&!TIPUS[S.enc.t].luxe&&!TIPUS[S.enc.t].ve&&random()<.1)return S.enc.t;const r=random();return r<.05?'taxi':r<.065?modelLuxe():CATALEG.atzar(NORMALS)};
 // Vehicles que no són cotxes (vehicles.js): on n'hi ha d'aparcats, sempre als mateixos llocs. Quads a la platja, camions i màquines als polígons i tractors a les vinyes
 const APARC=(()=>{const r=llavor(41),l=[],SP=geo(2.3196629,41.478568),lluny=(x,y,d)=>!l.some(p=>hypot(p.x-x,p.y-y)<d)&&!PLACES.some(p=>hypot(p.x-x,p.y-y)<95)&&!LLOCS.some(p=>hypot(p.x-x,p.y-y)<110),
- cap=(x,y,a,b,c,m)=>{for(let k=b;k<=c;k+=16){const u=x+cos(a)*k,v=y+sin(a)*k;if(topa(u,v,m)||enTanca(u,v)||viaProp(u,v,91)?.d<20+m)return false}return true},
+ cap=(x,y,a,b,c,m)=>{for(let k=b;k<=c;k+=16){const u=x+cos(a)*k,v=y+sin(a)*k;if(topa(u,v,m)||enTanca(u,v)||topaMur(u,v,u,v,m)||viaProp(u,v,91)?.d<20+m)return false}return true},
  // S'hi ha de poder arribar des del carrer sense travessar res
  surt=(x,y,m)=>{const v=viaProp(x,y,420,circulable);if(!v)return null;const q=punt(v.e,v.t),d=hypot(q.x-x,q.y-y);for(let k=20;k<d;k+=14)if(topa(x+(q.x-x)*k/d,y+(q.y-y)*k/d,m)||enTanca(x+(q.x-x)*k/d,y+(q.y-y)*k/d))return null;return{a:atan2(q.dy,q.dx),d}};
  for(const z of ZT){const P0=z.t=='s'?{n:26,sep:430,ids:['quad'],m:9,b:-10,c:10}:z.t=='i'?{n:4,sep:210,ids:['euro','aboc','bros','retr','exca','euro','trai','aboc'],m:15}:z.t=='v'?{n:2,sep:500,ids:['trac'],m:10,b:-22,c:22}:null;if(!P0)continue;
@@ -695,8 +702,8 @@ function pasCotxe(c,dt){
   if(!(c.air>0)){if(th<0&&vf<-120)vf+=min(260*dt,-120-vf);else if(th)vf-=clamp(PES*c.pd*(th>0?.5:1),th>0?-70*clamp((1.15*mx-vf)/(.3*mx),0,1):-70,th>0?.4*ac*th:150)*dt;else if(c==P.car&&abs(vf)>15)vf-=clamp(PES*c.pd,-45,45)*dt}}
  const vola=c.air>0;if(vola){c.av*=exp(-1.5*dt);}else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
  const d1=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1),d=c.m.pivot?viu*c.st*c.m.pivot:d1*(c.m.gir||1);if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);
- c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
- for(const o of c.os){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topaO(c,c.x+rx,c.y+ry,c.r),h1=topaTancaO(c,c.x+rx,c.y+ry,c.r),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
+ const X0=c.x,Y0=c.y,C0=cos(c.a),S0=sin(c.a);c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
+ for(const o of c.os){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topaO(c,c.x+rx,c.y+ry,c.r),h1=pitjor(topaTancaO(c,c.x+rx,c.y+ry,c.r),c.sub||c.bo?null:topaMur(X0+C0*o,Y0+S0*o,c.x+rx,c.y+ry,c.r)),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
   c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0018*min(1,20/c.o);impacte(c,-vn)}}
  if(c.m.rem&&(!c.quiet||c.gx==null||abs(vf)>2)){const f=VEH.arrossega(c,dt,(x,y,r)=>pitjor(topaO(c,x,y,r),topaTancaO(c,x,y,r)));if(f>60)impacte(c,f)}
  // Les motos s'inclinen als revolts; aparcades, reposen al cavallet
@@ -806,7 +813,6 @@ const creaGent=(x,y,ex)=>{const g={x,y,a:random()*6,v:27+random()*18,ph:random()
 const salta=(o,dt)=>{if(!(o.salt>0))return false;o.salt-=dt;const u=1-max(0,o.salt)/o.salt0,A=max(0,o.sd-3),B=o.sd+4,k=(u<.24?A*u/.24:u<.6?lerp(A,B,(u-.24)/.36):lerp(B,30,(u-.6)/.4))/30;o.x=o.x0+o.sx*k;o.y=o.y0+o.sy*k;return true};
 // La tanca es comença a saltar una passa abans de tocar-la, i es cau a l'altra banda. Si no hi ha lloc per caure, atura
 // Tanques entre parcel·les: a quina distància en talla una qui va de (x,y) en direcció (c,s), fins a l; 0 si cap
-const IMU=graella();for(const m of MURP||[])m.pts.forEach((b,i)=>{if(!i)return;const a=m.pts[i-1],g={a,b,x:min(a[0],b[0]),y:min(a[1],b[1]),w:abs(a[0]-b[0]),h:abs(a[1]-b[1])};posaC(IMU,g,g)});
 const creuaMur=(x,y,c,s,l)=>{let m=0;cerca(IMU,{x:min(x,x+c*l),y:min(y,y+s*l),w:abs(c*l),h:abs(s*l)},g=>{const dx=g.b[0]-g.a[0],dy=g.b[1]-g.a[1],k=c*dy-s*dx;if(abs(k)<1e-6)return;const ax=g.a[0]-x,ay=g.a[1]-y,t=(ax*dy-ay*dx)/k,u=(ax*s-ay*c)/k;if(t>0&&t<=l&&u>=0&&u<=1&&(!m||t<m))m=t});return m};
 const saltaMur=(o,x0,y0,a,t)=>{const c=cos(a),s=sin(a),q=creuaMur(x0,y0,c,s,9);if(!q)return false;for(const l of[30,22,38]){const x=x0+c*l,y=y0+s*l;if(topa(x,y,6))continue;o.sd=q;o.salt=o.salt0=t;o.x=o.x0=x0;o.y=o.y0=y0;o.sx=x-x0;o.sy=y-y0;return true}return false};
 // Tanques i murs per als objectes atropellats (mon3d.js): el segment més proper
@@ -977,7 +983,7 @@ function ajuda(c,dir,dt){const vf=velF(c);if(!CFG.ajuda||c.m.pivot||c.ma||IN.b||
   // Camí de davant: el cotxe parat o aparcat i tot el que és fix. El trànsit que circula és cosa del jugador
   const davant=max(...c.os),llarg=max(0,c.m.L-60),fins=clamp(vf*.6,45,190)+llarg,pas=13,gir=(c.m.gir||1)*min(2.6,3*vf/115)*(1-.38*min(1,vf/520)),prop=cotxes.filter(o=>o!=c&&(o.quiet||hypot(o.vx,o.vy)<40)&&dist(o,c)<fins+130&&mateix(o,c)).flatMap(o=>VEH.punts(o).map(p=>[p[0],p[1],o.r])),
    lliure=T=>{let x=c.x,y=c.y,h=c.a;for(let s=pas;s<=fins;s+=pas){h+=clamp(norm(T-h)*7,-gir,gir)*pas/vf;x+=cos(h)*pas;y+=sin(h)*pas;const nx=x+cos(h)*davant,ny=y+sin(h)*davant,r=c.r+(s<30?0:3);
-    for(const o of prop)if(hypot(o[0]-nx,o[1]-ny)<r+o[2])return false;if(topaO(c,nx,ny,r)||topaTancaO(c,nx,ny,r))return false}return true};
+    for(const o of prop)if(hypot(o[0]-nx,o[1]-ny)<r+o[2])return false;if(topaO(c,nx,ny,r)||topaTancaO(c,nx,ny,r)||!c.sub&&!c.bo&&topaMur(nx,ny,nx,ny,r))return false}return true};
   let d=0;if(!lliure(dir+e)){const g=A.d<0?-1:1;cerca2:for(const q of AJ.desvia)for(const k of[g,-g])if(lliure(dir+e+q*k)){d=q*k;break cerca2}}A.e=e;A.d=d}
  A.s+=clamp(A.e+A.d-A.s,-2.5*dt,2.5*dt);return A.s*clamp((vf-40)/40,0,1)}
 function condueix(c,dt){c.ma=IN.h;const mode=mandoAra?CFG.volantM:CFG.volant;
@@ -1052,17 +1058,17 @@ let atraccio=null;
 // cam.v és la velocitat a peu suavitzada: les parades curtes no fan anar i venir el zoom
 function acosta(dt){cam.v+=((P.v||0)-cam.v)*(1-exp(-1.5*dt));if(G.est)return APEU.fuig;if(calm)return APEU.camina;if(P.rob?.g||P.va||P.abr||P.ab)return APEU.roba;
  const{passeja:a,corre:c}=ALE.v;return cam.v<a?lerp(APEU.parat,APEU.camina,cam.v/a):lerp(APEU.camina,APEU.corre,min(1,(cam.v-a)/(c-a)))}
-// Taller en una planta baixa (l.gar): el cotxe gira des del carrer, entra per la porta, la persiana es tanca i s'obre el taller. En acabar, surt de cara
+// Garatge en una planta baixa (l.gar): el cotxe gira des del carrer, entra per la porta i la persiana es tanca. Al taller s'obre el menú i en acabar surt de cara; a casa, es queda desat (fet: què passa un cop tancat)
 // gar: x,y eix del carrer davant de la porta; n rumb d'entrada; c rumb del carrer; d distància fins a la façana; ob persiana oberta, 0 a 1
 const RGAR=26,puntGar=(g,u,v)=>[g.x+cos(g.n)*u+cos(g.c)*v,g.y+sin(g.n)*u+sin(g.c)*v];
-function entraGar(z){const c=P.car,g=z.gar,s=cos(c.a-g.c)<0?-1:1;G.gar={z,c,f:'entra',s,t:0,ini:[c.x,c.y,c.a]};c.vx=c.vy=c.thr=0;c.zh=c.air=0}
+function entraGar(z,fet){const c=P.car,g=z.gar,s=cos(c.a-g.c)<0?-1:1;G.gar={z,c,fet,f:'entra',s,t:0,ini:[c.x,c.y,c.a]};c.vx=c.vy=c.thr=0;c.zh=c.air=0}
 function pasGar(dt){const o=G.gar,g=o.z.gar,c=o.c,vel=46;if(P.car!=c||c.hp<=0||!cotxes.includes(c)){if(o.f!='entra'&&!P.car){[P.x,P.y]=puntGar(g,g.d-9,0);P.a=g.n+PI;P.sub=0}G.gar=null;return}
  o.t+=dt;c.vx=c.vy=c.thr=c.st=0;const posa=(p,a)=>{c.x=p[0];c.y=p[1];c.a=norm(a)},
   arc=(s,k,surt)=>{const b=k*PI/2,R=RGAR,h=s>0?g.c:g.c+PI;if(surt)posa(puntGar(g,R-R*sin(b),s*R*(1-cos(b))),g.n+PI+norm(h-g.n-PI)*k);else posa(puntGar(g,R*(1-cos(b)),-s*(R-R*sin(b))),h+norm(g.n-h)*k)},
-  A=RGAR*PI/2/vel,fons=g.d+44,L=(fons-RGAR)/vel;
+  A=RGAR*PI/2/vel,fons=g.d+g.fons,L=(fons-RGAR)/vel;
  if(o.f=='entra'){const[x,y,a]=o.ini,q=puntGar(g,0,-o.s*RGAR),h=o.s>0?g.c:g.c+PI,T=max(.25,hypot(q[0]-x,q[1]-y)/vel);let t=o.t;g.ob=min(1,g.ob+dt*1.6);
   if(t<T){const k=t/T,e=k*k*(3-2*k);posa([lerp(x,q[0],e),lerp(y,q[1],e)],a+norm(h-a)*e);return}if((t-=T)<A)return arc(o.s,t/A);if((t-=A)<L)return posa(puntGar(g,RGAR+vel*t,0),g.n);posa(puntGar(g,fons,0),g.n);o.f='tanca'}
- else if(o.f=='tanca'){if((g.ob-=dt*1.8)<=0){g.ob=0;o.f='dins';G.tall=o.z;taller()}}
+ else if(o.f=='tanca'){if((g.ob-=dt*1.8)<=0){g.ob=0;o.f='dins';if(o.fet)o.fet();else{G.tall=o.z;taller()}}}
  else if(o.f=='dins'){o.f='surt';o.t=0;o.esp=0;c.a=norm(g.n+PI)}
  else{if((g.ob=min(1,g.ob+dt*1.8))<1){o.t=0;return}if(o.t<L*.45&&o.esp<8&&cotxes.some(q=>q!=c&&hypot(q.x-g.x,q.y-g.y)<85&&!q.quiet)){o.esp+=dt;o.t-=dt;return} // deixa passar qui ve pel carrer
   if(o.t<L)return posa(puntGar(g,fons-vel*o.t,0),g.n+PI);const t=o.t-L;if(t<A)return arc(1,t/A,1);arc(1,1,1);c.vx=cos(c.a)*vel;c.vy=sin(c.a)*vel;c.sf=0;c.su=[1,0];G.gar=null}}
@@ -1096,7 +1102,7 @@ function dibEdif(e,C){
  if(e.teula){const t=ALT/(ALT-e.z-16);for(const c of e.cares){X.fillStyle=T1('sos',c[0]);X.beginPath();for(let i=1;i<c.length;i++){const q=P2(c[i],i>2?t:s);i>1?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])}X.closePath();X.fill()}const a=P2(e.car[0],t),b=P2(e.car[1],t);X.strokeStyle=T1('sos',1.3);X.lineWidth=2;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.stroke();return}
  pol(e.sos,s,e.pts);X.strokeStyle=T1('par',.95);X.lineWidth=5;X.lineJoin='miter';X.stroke();
  if(e.coses)for(const[x,y,a]of e.coses){const[u,v]=P2([x,y],s);X.fillStyle='#0003';X.fillRect(u-8,v-6,22,18);X.fillStyle=a?'#d5d8da':'#e4d8c4';X.fillRect(u-11,v-9,22,18);if(a){X.fillStyle='#5b646c';X.beginPath();X.arc(u,v,5.5,0,7);X.fill()}}
- if(e.rotul){const q=P2([e.cx,e.cy],s);let a=norm(e.ra+GIR.a);if(abs(a)>PI/2)a=norm(a+PI);X.save();X.translate(q[0],q[1]);X.rotate(a-GIR.a);X.fillStyle='#fff';X.font=`800 ${min(48,(e.rt||300)*2.3/e.rotul.length)*s}px "Barlow Condensed","Arial Narrow",Arial`;X.textAlign='center';X.textBaseline='middle';X.fillText(e.rotul,0,3,(e.rt||(e.rotul.length>7?290:150))*s);X.restore()}}
+ if(e.rotul&&!e.casa){const q=P2([e.cx,e.cy],s);let a=norm(e.ra+GIR.a);if(abs(a)>PI/2)a=norm(a+PI);X.save();X.translate(q[0],q[1]);X.rotate(a-GIR.a);X.fillStyle='#fff';X.font=`800 ${min(48,(e.rt||300)*2.3/e.rotul.length)*s}px "Barlow Condensed","Arial Narrow",Arial`;X.textAlign='center';X.textBaseline='middle';X.fillText(e.rotul,0,3,(e.rt||(e.rotul.length>7?290:150))*s);X.restore()}}
 // Trens i trànsit de l'autopista: només decorat
 const llarga=q=>{const p=dec(q),ac=[0];for(let i=1;i<p.length;i++)ac.push(ac[i-1]+hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{pts:p,ac,L:ac.at(-1)}},AUTM=M0.autom.map(llarga),PONT=M0.pont||null,cotaA=(j,s)=>{const c=PONT&&PONT.cot[j];if(!c)return 0;const u=s/40,i=min(floor(u),c.length-2);return lerp(c[i],c[i+1],min(1,u-i))}, // cota de l'autopista: s'aixeca o s'enfonsa a cada pont (mapa/ponts.py)
 TRM=M0.trenl.map(llarga).filter(l=>l.L>9000);
@@ -1399,7 +1405,7 @@ const treuCotxe=c=>cotxes.splice(cotxes.indexOf(c),1);
 // Quantes places ocupa: una moto o un quad, mitja; un camió o una màquina, dues, i només a les naus; els més grossos no caben enlloc
 const ocupa=t=>TIPUS[t].oc??1,nPl=n=>String(n).replace('.',',');
 function casa(z=CASA){const c=P.car,base=z.id=='casa',aqui=S.gar.filter(g=>(g.on||'casa')==z.id&&g.id!=c?.gid),lloc=base?LLOC[S.casa]:z.llocs,n=aqui.reduce((a,g)=>a+ocupa(g.t),0),oc=c?ocupa(c.t):0,nau=z.k=='garatge'&&lloc>2,gros=c&&(!oc||oc>1&&!nau),mill=base&&S.casa<CASES.length?`<button class="op" data-m><span>Millorar la casa<small>Següent: ${CASES[S.casa][0]}</small></span><b>${euros(CASES[S.casa][2])}</b></button>`:'',ven=base?`<button class="op" data-v><span>Vendre la casa<small>${S.vc?'En venda. Oferta d’ara':'Val '+euros(valorCasa())}</small></span><b>${S.vc?euros(oferta()):'›'}</b></button>`:'';let txt='',cos='';const ops=[];
- const surt=(t,m)=>{baixa();treuCotxe(c);if(G.est)fiCacera();tanca();avis(m)};
+ const surt=(t,m)=>{if(z.gar){if(G.est)fiCacera();tanca();return entraGar(z,()=>{P.car=null;treuCotxe(c);desa();avis(m)})}baixa();treuCotxe(c);if(G.est)fiCacera();tanca();avis(m)};
  if(z.k=='casa'){S.viu=z.id;desa()}if(G.est){fiCacera();txt="T'has amagat. La policia et deixa de buscar."}
  if(c){if(gros)txt+=oc?' Aquest vehicle és massa gros: només cap a les naus dels polígons.':' Aquest vehicle és massa gros: no cap a cap garatge. El pots vendre a la ferralla.';
   else if(c.propi&&n+oc<=lloc)ops.push(['Desar el cotxe',()=>{c.on=z.id;guardaPropi(c);surt(c,'Cotxe desat')}]);
@@ -1411,11 +1417,11 @@ function casa(z=CASA){const c=P.car,base=z.id=='casa',aqui=S.gar.filter(g=>(g.on
   cos+=aqui.map((g,i)=>{const f=cotxes.some(o=>o.gid==g.id);return`<button class="op" data-g="${i}" ${f&&S.din<PREUS.grua?'disabled':''}><span>${f?'Portar amb grua':'Treure'} el ${TIPUS[g.t].n}<small>${g.placa} · estat ${round(g.hp)} %</small></span><b>${f?euros(PREUS.grua):'›'}</b></button>`}).join('')}
  const q=plafo(`<h2>${base||z.k=='garatge'?z.n:'Casa · '+z.n}</h2><div class="fila"><span>Garatge: ${nPl(n)} de ${lloc}</span><b>${euros(S.din)}</b></div>${txt?`<p>${txt}</p>`:''}${cos}${mill}${ven}`,ops);
  q.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=aqui[b.dataset.g],f=cotxes.find(o=>o.gid==g.id);if(f){if(!paga(PREUS.grua))return;treuCotxe(f);guardaPropi(f)}
-  cotxes=cotxes.filter(o=>o.propi||dist(o,z)>75);for(const o of cotxes)if(dist(o,z)<=75){o.x=z.x-sin(z.a)*58;o.y=z.y+Math.cos(z.a)*58;o.a=z.a}const{id,...d}=S.gar.find(o=>o.id==g.id);d.ben=max(d.ben??100,RESERVA+5);creaCotxe(g.t,z.x,z.y,z.a,{...d,gid:id,propi:true,meu:true,net:1,quiet:true});tanca();P.x=z.x+sin(z.a)*36;P.y=z.y-Math.cos(z.a)*36});
- const t=q.querySelector('[data-t]'),m=q.querySelector('[data-m]');if(t)t.onclick=()=>taller(true);if(m)m.onclick=millora;const w=q.querySelector('[data-v]');if(w)w.onclick=vendreCasa}
+  if(!z.gar)cotxes=cotxes.filter(o=>o.propi||dist(o,z)>75);for(const o of cotxes)if(!z.gar&&dist(o,z)<=75){o.x=z.x-sin(z.a)*58;o.y=z.y+Math.cos(z.a)*58;o.a=z.a}const{id,...d}=S.gar.find(o=>o.id==g.id);d.ben=max(d.ben??100,RESERVA+5);const com={...d,gid:id,propi:true,meu:true,net:1,quiet:true};if(z.gar){const q=z.gar,[x,y]=puntGar(q,q.d+q.fons,0),c=creaCotxe(g.t,x,y,norm(q.n+PI),com);tanca();puja(c);P.x=x;P.y=y;G.gar={z,c,f:'surt',s:1,t:0,esp:0};return}creaCotxe(g.t,z.x,z.y,z.a,com);tanca();P.x=z.x+sin(z.a)*36;P.y=z.y-Math.cos(z.a)*36});
+ const t=q.querySelector('[data-t]'),m=q.querySelector('[data-m]');if(t)t.onclick=()=>{if(!z.gar)return taller(true);tanca();entraGar(z,()=>taller(true))};if(m)m.onclick=millora;const w=q.querySelector('[data-v]');if(w)w.onclick=vendreCasa}
 function millora(){const q=plafo(`<h2>Millorar la casa</h2><div class="fila"><span>Tens</span><b>${euros(S.din)}</b></div>${CASES.map(([n,d,p],i)=>`<button class="op" ${i==S.casa&&S.din>=p?'data-m':'disabled'}><span>${n}<small>${d}</small></span><b>${i<S.casa?'✓ Fet':euros(p)}</b></button>`).join('')}`,[['Enrere',()=>casa()]]);
  const b=q.querySelector('[data-m]');if(b)b.onclick=()=>{if(paga(CASES[S.casa][2])){S.casa++;desa();aspecteCasa();millora()}}}
-const aspecteCasa=()=>{const e=CASA.ed;e.z=46+S.casa*14;e.n=2+S.casa;e.sos=['#c4562f','#b34a2a','#2f7f6d','#1f5f8f','#7c3f8f'][S.casa];e.rotul=S.venuda?'EN VENDA':'CASA';if(S.venuda)e.sos='#8b8f94'},aspectes=()=>{aspecteCasa();for(const z of LLOCS)if(z.preu&&z.k!='benz'){const m=meva(z);z.ed.rotul=m?z.k=='casa'?'CASA':'GARATGE':'EN VENDA';z.ed.sos=m?(z.k=='casa'?'#2f7f6d':'#3f5f73'):'#8b8f94';delete z.ed['sos1'];}};aspectes();
+const aspecteCasa=()=>{const e=CASA.cos||CASA.ed;e.z=CASA.cos?66+S.casa*6:46+S.casa*14;e.n=CASA.cos?3:2+S.casa;e.sos=['#c4562f','#b34a2a','#2f7f6d','#1f5f8f','#7c3f8f'][S.casa];e.rotul=S.venuda?'EN VENDA':'CASA';if(S.venuda)e.sos='#8b8f94';CASA.ed.sos=e.sos},aspectes=()=>{aspecteCasa();for(const z of LLOCS)if(z.preu&&z.k!='benz'){const m=meva(z);z.ed.rotul=m?z.k=='casa'?'CASA':'GARATGE':'EN VENDA';z.ed.sos=m?(z.k=='casa'?'#2f7f6d':'#3f5f73'):'#8b8f94';delete z.ed['sos1'];}};aspectes();
 
 /* ========== 18b. Puntuació i top 10 ========== */
 // Un punt per euro. La casa inicial és un regal: no compta, però sí les millores i el que s'hi guanya o s'hi perd en vendre-la
@@ -1573,7 +1579,7 @@ requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
 NAVEGA.lliga({P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,tactil:()=>document.body.classList.contains('tactil'),$});
-window.joc={potAbocar,aboca,ompleGarrafa,get mot(){return mot},VEH,APARC,cotxeProp,NAVEGA,creuaMur,GIR,aPant,aMon,get MG(){return MG},PASSAHO,LLOCSGUST,alegra,felicitat,gaudeix,FEL,PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
+window.joc={potAbocar,aboca,ompleGarrafa,get mot(){return mot},VEH,APARC,cotxeProp,NAVEGA,creuaMur,GIR,aPant,aMon,get MG(){return MG},PASSAHO,LLOCSGUST,alegra,felicitat,gaudeix,FEL,PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,topaMur,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
 }
 </script>
 <script>

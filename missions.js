@@ -218,7 +218,7 @@ const RB=f=>f.id=='punk'?2.6:4.1;let bal=null,cercle=[];
 const local=(e,q)=>{const x=q.x-e.x,y=q.y-e.y,c=cos(e.a),s=sin(e.a);return[x*c+y*s,y*c-x*s]};
 function potBallar(){if(P.abr||P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)return null;for(const f of Object.values(FESTIVALS))if(f.muntat){const[u,v]=local(f.esc,P),[a,b,w]=f.zonaBall;if(u>a&&u<b&&abs(v)<w)return f}return null}
 // La gent no s'aparta: és ella qui passa entremig
-function esquiva(){if(bal)return;for(const f of Object.values(FESTIVALS))if(f.muntat&&lluny(f.esc,P)<340){const rb=RB(f);[...f.public,...f.parro].forEach((o,i)=>{if(o.mv==null&&i%(f.pocs||1)&&!o.cer)return;const x=P.x-o.x,y=P.y-o.y,d=hypot(x,y);if(d<rb){const k=(rb-d)/(d||1);P.x+=d?x*k:rb;P.y+=y*k}});const N=f.nutri;for(const[X,Y,r]of[[N.x,N.y,4.5],[N.cx,N.cy,9]]){const x=P.x-X,y=P.y-Y,d=hypot(x,y);if(d<r&&d){P.x+=x*(r-d)/d;P.y+=y*(r-d)/d}}}}
+function esquiva(){if(bal)return;for(const f of Object.values(FESTIVALS))if(f.muntat&&lluny(f.esc,P)<340){const rb=RB(f);[...f.public,...f.parro].forEach((o,i)=>{if(o.mv==null&&i%(f.pocs||1)&&!o.cer)return;const x=P.x-o.x,y=P.y-o.y,d=hypot(x,y);if(d<rb){const k=(rb-d)/(d||1);P.x+=d?x*k:rb;P.y+=y*k}});const N=f.nutri;for(const[X,Y,r]of[[N.x,N.y,4.5],[N.cx,N.cy,4]]){const x=P.x-X,y=P.y-Y,d=hypot(x,y);if(d<r&&d){P.x+=x*(r-d)/d;P.y+=y*(r-d)/d}}}}
 function balla(){if(bal)return para();const f=potBallar();if(!f)return;bal={f,t:0,s:0,x:P.x,y:P.y};P.balla={estil:f.id,mv:0};P.v=0;for(const o of cercle)o.cer=0;cercle=[];
  // Qui ja és a tocar s'hi queda; si són pocs, n'hi venen dels més propers fins a set
  const l=f.public.filter((o,i)=>i%(f.pocs||1)==0).map(o=>({o,d:lluny(o,P)})).sort((a,b)=>a.d-b.d).slice(0,40),lloc=[],prop=f.id=='punk'?7:9;
@@ -231,9 +231,9 @@ function pasBall(dt){
  // Els que són a prop es giren cap a ella; quan plega, tornen a mirar l'escenari
  for(const f of Object.values(FESTIVALS))if(f.muntat&&(bal?.f==f||f.girat>0)){f.girat=bal?.f==f?3:f.girat-dt;for(const o of f.public){if(o.cer&&!o.balla)continue;const a=bal&&lluny(o,P)<62?atan2(P.y-o.y,P.x-o.x):o.a0;let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=g*(1-Math.exp(-4*dt))}}}
 /* ---------- El Nutri ---------- */
-// Un punky que passeja un carro de cerveses pels festivals muntats. Si t'hi atures a la vora (o amb el botó) et fa una abraçada forta que deixa la felicitat al màxim, compris o no
-// preu: euros d'una cervesa · T: segons d'abraçada · beu: segons bevent · descans: segons fins que torna a abraçar sense demanar-l'hi
-const NUT={preu:2,T:3.6,beu:2.2,prop:32,descans:90,carro:13};let abr=null;
+// Un punky de cresta taronja que estira un carretó de la compra ple de cerveses pels festivals muntats. Si t'hi atures a la vora (o amb el botó) et fa una abraçada forta que deixa la felicitat al màxim, compris o no
+// carro: on va el carretó respecte d'ell (negatiu, al darrere) · preu: euros d'una cervesa · T: segons d'abraçada · beu: segons bevent · descans: segons fins que torna a abraçar sense demanar-l'hi
+const NUT={preu:2,T:3.6,beu:2.2,prop:32,descans:90,carro:-10};let abr=null;
 const gira=(o,a,k)=>{let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=max(-k,min(k,g));return abs(g)},esglao=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const potNutri=()=>!(abr||P.car||P.pati||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)&&Object.values(FESTIVALS).find(f=>f.muntat&&lluny(f.nutri,P)<NUT.prop+8)||null;
 function abraca(f,cervesa){para();abr=P.abr={f,t:0,z:0,cervesa};P.v=0;nota(523,659);avis(cervesa?'«Fresqueta! I ara, una abraçada!»':'«Vine aquí, una abraçada ben forta!»')}
@@ -249,12 +249,12 @@ function pasNutri(dt){
    abr.t+=dt;const t=abr.t;if(t<NUT.T){const a=abr.a+2*PI*esglao(.7,3,t);abr.z=3*esglao(.45,.9,t)*(1-esglao(2.9,3.4,t));P.x=N.x+cos(a)*3.7;P.y=N.y+sin(a)*3.7;P.a=a+PI;N.a=a;if(t>.8)K.alegra(55*dt)}
    else{if(N.fa){N.fa=null;abr.z=0;K.alegra(100);K.alegra(0,"El Nutri t'ha deixat feliç del tot!");K.desa();N.desc=NUT.descans;P.x+=cos(N.a)*4;P.y+=sin(N.a)*4;P.fa=abr.cervesa?'beu':null}if(!abr.cervesa||t>NUT.T+NUT.beu)deixaAbr()}
    continue}
-  // Si l'abraçada l'ha separat del carro, hi torna
+  // Si l'abraçada l'ha separat del carretó, hi torna
   const hx=N.cx-cos(N.ca)*NUT.carro,hy=N.cy-sin(N.ca)*NUT.carro,D=hypot(hx-N.x,hy-N.y),d=lluny(N,P);
   if(!N.empeny&&D>1.5&&D<60){if(d>9||D>14){N.a=atan2(hy-N.y,hx-N.x);const v=min(20*dt,D);N.x+=cos(N.a)*v;N.y+=sin(N.a)*v}continue}
   if(potNutri()==f){if(d<NUT.prop){N.empeny=0;gira(N,atan2(P.y-N.y,P.x-N.x),5*dt);if(P.v<8&&!P.balla&&N.desc<=0)abraca(f);continue}}
   if(!N.empeny){if(gira(N,N.ca,4*dt)>.05)continue;N.empeny=1}
-  // Passeja amunt i avall empenyent el carro
+  // Passeja amunt i avall estirant el carretó
   const q=N.vias[N.i],a=atan2(q[1]-N.y,q[0]-N.x);if(hypot(q[0]-N.x,q[1]-N.y)<8)N.i^=1;else if(gira(N,a,1.3*dt)<.5){N.x+=cos(N.a)*13*dt;N.y+=sin(N.a)*13*dt}
   N.ca=N.a;N.cx=N.x+cos(N.a)*NUT.carro;N.cy=N.y+sin(N.a)*NUT.carro}}
 function pas(dt){pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();

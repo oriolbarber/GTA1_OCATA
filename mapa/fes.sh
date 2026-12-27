@@ -11,6 +11,7 @@ python3 "$M/planol.py"     # cares del plànol i què és cadascuna -> cares.pkl
 python3 "$M/edificis.py"   # cases -> cases.pkl
 python3 "$M/gen.py" "$J/mapa.js"
 python3 "$M/garatge.py" "$J/mapa.js"   # taller petit en una planta baixa
+python3 "$M/casa.py" "$J/mapa.js"   # casa inicial amb el garatge a peu de carrer
 python3 "$M/placa.py" "$J/mapa.js"   # places fetes a mà
 python3 "$M/ponts.py" "$J/mapa.js"   # ponts de la C-32
 python3 "$M/relleu.py" "$J"
