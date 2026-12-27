@@ -15,6 +15,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `index.html` | El joc: regles, controls, menús i pantalla |
 | `mon3d.js` | Dibuix de la ciutat en 3D |
 | `persones.js` | Les persones: cos, esquelet i moviments |
+| `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix i volta a les boies |
 | `missions.js` | Missions de les cabines de telèfon i dels festivals: motor i llista |
 | `motors.js` | So de motor de cada model: cilindres, règim, marxes, dièsel i turbo |
 | `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions |

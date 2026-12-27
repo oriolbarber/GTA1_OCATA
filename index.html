@@ -275,6 +275,7 @@ body.mando .tac,body.mando #zona{display:none!important}body.mando #acc{bottom:2
 <script src="persones.js" onload="carrega(0.74)"></script>
 <script src="mon3d.js" onload="carrega(0.82)"></script>
 <script src="missions.js" onload="carrega(0.86)"></script>
+<script src="pati.js"></script>
 <script src="top10.js" onload="carrega(0.88)"></script>
 <script>
 {
@@ -771,7 +772,7 @@ function atrapat(){const mi=MIS.atrapat(),c=P.car;let txt='';
  S.din-=multa;
  if(c){if(c.propi){txt='El teu cotxe torna al garatge.'}else txt=`T'han confiscat el ${c.m.n}.`;cotxes.splice(cotxes.indexOf(c),1)}
  if(S.obj.length){txt+=" Et prenen tot el que havies robat.";S.obj=[]}
- if(G.cursa)acabaCursa();P.car=null;P.terra=0;P.aig=null;P.rob=P.va=null;fiCacera();P.x=COMI.x+cos(COMI.a)*50;P.y=COMI.y+sin(COMI.a)*50;cam.x=P.x;cam.y=P.y;cotxes=cotxes.filter(c=>c.propi||dist(c,P)>110);desa();nota(330,262,196);
+ if(G.cursa)acabaCursa();P.car=null;NAVEGA.surt();P.terra=0;P.aig=null;P.rob=P.va=null;fiCacera();P.x=COMI.x+cos(COMI.a)*50;P.y=COMI.y+sin(COMI.a)*50;cam.x=P.x;cam.y=P.y;cotxes=cotxes.filter(c=>c.propi||dist(c,P)>110);desa();nota(330,262,196);
  plafo(`<h2>T'han atrapat</h2><p>${txt} ${mi.txt} Pagues ${euros(multa)} de multa.</p><p>Et queden <b>${euros(S.din)}</b>.</p>`,[['Surt al carrer',tanca]],false)}
 
 /* ========== 12. Vianants i personatge ========== */
@@ -878,7 +879,7 @@ let LLA;const LLUMA=()=>{if(LLA)return LLA;LLA=llenc(80,80);const g=LLA.getConte
 const cotxeProp=()=>{let m=null,d0=38;for(const c of cotxes){if(c.cop||c.rival||c.amb||!mateix(c,P))continue;let d=1e9;for(const p of[-c.o,0,c.o])d=min(d,hypot(c.x+cos(c.a)*p-P.x,c.y+sin(c.a)*p-P.y)-c.r+8);if(d<d0){d0=d;m=c}}return m};
 // Robar a la gent. Per darrere (pispar) gairebé mai no se n'adonen; de cara (atracar) sempre, i avisen la policia al cap d'uns segons si encara ets a prop
 const AVIS=8,LLUNY=600,perDarrere=g=>abs(norm(atan2(P.y-g.y,P.x-g.x)-g.a))>PI*.55;
-const gentProp=()=>{if(P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa)return null;let m=null,d0=48;for(const g of gent){if(g.robat||g.ferit||g.e!='va')continue;const d=dist(g,P);if(d<d0&&enTanca(g.x,g.y)==enTanca(P.x,P.y)){d0=d;m=g}}return m};
+const gentProp=()=>{if(P.pati||P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa)return null;let m=null,d0=48;for(const g of gent){if(g.robat||g.ferit||g.e!='va')continue;const d=dist(g,P);if(d<d0&&enTanca(g.x,g.y)==enTanca(P.x,P.y)){d0=d;m=g}}return m};
 function comencaPispar(g){P.va={g,dar:perDarrere(g),t:1.5};g.para=temps+3}
 function pasPispar(dt){const o=P.rob||P.va,g=o.g,d=dist(g,P);
  if(!gent.includes(g)||g.e!='va'||d>75||P.va&&(o.t-=dt)<0){P.rob=P.va=null;g.para=0;return}
@@ -913,6 +914,7 @@ function deixaGust(){const o=P.rob,z=o.gust,f=1-max(0,o.t)/o.T;P.rob=null;S.gus[
 function pasGust(dt){const o=P.rob,m=IN.l||IN.r||IN.g||IN.b||IN.j&&hypot(IN.jx,IN.jy)>.3;P.v=0;if(!m)o.net=1;if(m&&o.net||G.est||P.terra>0)return deixaGust();
  const d=min(dt,o.t);o.t-=d;alegra(o.gust.gust.fel*d/o.T);if(o.t<=1e-6){o.t=0;deixaGust()}}
 function pasPersona(dt){
+ if(P.pati)return NAVEGA.pas(dt); // navegant, vegeu pati.js
  if(P.rob?.gust)return pasGust(dt);
  if(!(P.salt>0)&&!P.rob&&!P.va){let x=IN.r-IN.l,y=IN.b-IN.g;if(IN.j){x=IN.jx;y=IN.jy}const m=hypot(x,y);if(pasAigua(P,dt,norm(atan2(y,x)-GIR.a),m>.15?min(1,m):0))return}
  if(P.terra>0){P.terra-=dt;P.vx*=exp(-4*dt);P.vy*=exp(-4*dt);mouPeu(P,P.vx*dt,P.vy*dt);return}
@@ -990,7 +992,7 @@ function pas(dt){temps+=dt;pasAle(dt);pasFel(dt);if(S.vc)pujaOferta(dt);
  xocs();for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);MIS.pas(dt);if(!G.pausa){llei(dt);helicopter(dt)}encarrec(dt)}
  for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);pasGotes(dt);poblacio(dt);
  let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
- const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!P.car,b=peu?min(max(5.4,zPeu()),zPeu()*acosta(dt)):zCotxe(b0,v,dt),k=1-exp(-4.5*dt);
+ const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!P.car&&!P.pati,b=peu?min(max(5.4,zPeu()),zPeu()*acosta(dt)):zCotxe(b0,v,dt)*(P.pati?1.3:1),k=1-exp(-4.5*dt);
  // A peu, la càmera s'avança cap on vas: es veu més carrer al davant que al darrere
  {const m=peu&&!P.rob&&!(P.terra>0)?(P.v||0)*.55:0,q=1-exp(-2.4*dt);cam.ox+=(cos(P.a)*m-cam.ox)*q;cam.oy+=(sin(P.a)*m-cam.oy)*q}
  // En cotxe també s'avança, com més corres més, però el cotxe no s'acosta mai gaire a la vora de la pantalla
@@ -1096,7 +1098,7 @@ let RU={k:null,t:-9,p:[]};function ruta(d){const lg=!!P.car;if(RU.k!=d||RU.lg!=l
  p.push([d.x,d.y]);RU.tun=TUN.filter(T=>{const h=q=>p.some(o=>o[0]==q[0]&&o[1]==q[1]),a=h(T.e.pts[0]),b=h(T.e.pts.at(-1));return a&&b||(a||b)&&(P.sub==T.k||w?.e==T.e)});RU.p=p;RU.s=null}else RU.p[0]=[P.x,P.y];return RU.p}
 // La línia que es pinta a terra: [x,y,distància fins al final], des del cotxe i fins a LLINIA unitats endavant, amb els revolts arrodonits
 const LLINIA=2600;function suavitza(p){p=p.filter((q,i)=>!i||hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>2);for(let k=0;k<3;k++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],f=min(.25,[46,20,9][k]/hypot(b[0]-a[0],b[1]-a[1]));if(i)q.push([lerp(a[0],b[0],f),lerp(a[1],b[1],f)]);if(i<p.length-2)q.push([lerp(b[0],a[0],f),lerp(b[1],a[1],f)])}q.push(p.at(-1));p=q}let s=0;for(let i=p.length-1;i>=0;i--){if(i<p.length-1)s+=hypot(p[i][0]-p[i+1][0],p[i][1]-p[i+1][1]);p[i]=[p[i][0],p[i][1],s]}return p}
-function rutaTerra(){let p;if(G.cursa){const c=G.cursa,s=c.d.s,N=s.length,q=c.pts[P.car.cp];if(!q)return null;const a=s.indexOf(c.pts[P.car.cp-1]),n=(s.indexOf(q)-a+N)%N||N,fi=P.car.cp==c.pts.length-1;p=[];for(let i=0;i<=(fi?n:n+110);i++){const k=a+i;if(!c.d.tancat&&k>=N)break;const o=s[k%N];p.push([o.x,o.y,-k*22])}}
+function rutaTerra(){if(P.pati)return null;let p;if(G.cursa){const c=G.cursa,s=c.d.s,N=s.length,q=c.pts[P.car.cp];if(!q)return null;const a=s.indexOf(c.pts[P.car.cp-1]),n=(s.indexOf(q)-a+N)%N||N,fi=P.car.cp==c.pts.length-1;p=[];for(let i=0;i<=(fi?n:n+110);i++){const k=a+i;if(!c.d.tancat&&k>=N)break;const o=s[k%N];p.push([o.x,o.y,-k*22])}}
  else{const d=desti();if(!d||hypot(d.x-P.x,d.y-P.y)<(d.r||60)+30)return null;const r=ruta(d);if(r.length<3)return null;if(!RU.s){const l=r.slice(1),[u,v]=l.at(-2)||r[0],L=hypot(d.x-u,d.y-v),R=d.r||0;if(L>R)l[l.length-1]=[lerp(d.x,u,R/L),lerp(d.y,v,R/L)];RU.s=suavitza(l)}if((p=RU.s).length<2)return null}
  // Es talla on és el jugador; el començament surt del cotxe i va a buscar el mig del carrer
  let b=1e9,k=0,x=0,y=0,s=0;for(let i=0,l=0;i<p.length-1&&(G.cursa||l<900);i++){const A=p[i],B=p[i+1],L=(B[0]-A[0])**2+(B[1]-A[1])**2||1,t=clamp(((P.x-A[0])*(B[0]-A[0])+(P.y-A[1])*(B[1]-A[1]))/L,0,1),X=lerp(A[0],B[0],t),Y=lerp(A[1],B[1],t),D=hypot(X-P.x,Y-P.y);l+=Math.sqrt(L);if(D<b-.01){b=D;k=i;x=X;y=Y;s=lerp(A[2],B[2],t)}}
@@ -1155,7 +1157,7 @@ const sec=()=>P.car&&P.car.ben<=RESERVA&&!G.cursa;
 // Missions: guiaMissio(on) la posa i guiaMissio(null) la treu. on = un lloc de ZONES o {x,y,r,n,col}; txt = missatge de dalt.
 // Un destí que marqui el jugador passa al davant; quan hi arriba o el treu, torna la ruta de la missió. L'arribada la comprova la missió
 const guiaMissio=(on,txt)=>{G.guia=on?{on,txt:txt||'Vas cap a: '+on.n}:null},desti=()=>G.dest||G.guia?.on||null;
-const objectiu=()=>{const c=P.car;if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p=1+k.riv.filter(r=>r.fi||avanc(r,k.pts)>m).length;return`Posició ${p} de 4 · ${k.d.voltes>1?`volta ${min(k.d.voltes,1+floor((c.cp-1)/(k.pts.length-1)*k.d.voltes))} de ${k.d.voltes}`:`punt ${c.cp} de ${k.pts.length-1}`} · ${segons(max(0,k.t))}`}
+const objectiu=()=>{const c=P.car;if(P.pati)return'';if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p=1+k.riv.filter(r=>r.fi||avanc(r,k.pts)>m).length;return`Posició ${p} de 4 · ${k.d.voltes>1?`volta ${min(k.d.voltes,1+floor((c.cp-1)/(k.pts.length-1)*k.d.voltes))} de ${k.d.voltes}`:`punt ${c.cp} de ${k.pts.length-1}`} · ${segons(max(0,k.t))}`}
  if(G.dest)return'Vas cap a: '+G.dest.n;if(sec())return'Queda poca gasolina: ves a una benzinera';if(G.guia)return G.guia.txt;if(S.pas>=4)return S.enc?.t?`Encàrrec: ${TIPUS[S.enc.t].n} · ${euros(S.enc.paga)}`:'';if(!c)return S.pas==0?"Acosta't a un cotxe i roba'l":S.pas==3&&S.gar.length?'Agafa un cotxe i guanya una cursa':'Busca un cotxe';
  return S.pas==1||calent(c)?c.pnet?'Ara, matrícula nova en un altre taller':"Porta'l a un taller que pinti":S.pas==2?"Desa'l al garatge de casa":'Guanya una cursa'};
 const posa=(el,t)=>{if(el._t!==t){el._t=t;el.innerHTML=t}},ESTREL=v=>`<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.7 7.3.9-5.4 5 1.4 7.2-6.4-3.6-6.4 3.6L7 14.4l-5.4-5 7.3-.9z" fill="${v?'#fff':'none'}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" ${v?'':'opacity=".45"'}/></svg>`;
@@ -1176,12 +1178,12 @@ function hud(dt){const c=P.car;posa($('#din'),euros(S.din));
  // Al mòbil dret, l'avís va just a sota dels marcadors de l'esquerra
  {const a=$('#avis');if(a.classList.contains('on'))a.style.top=H>W&&document.body.classList.contains('tactil')?max(228,18+$('#esq').offsetHeight)+'px':''}
  // Accions disponibles
- const A=[],v=c?hypot(c.vx,c.vy):0,di=z=>hypot(z.x-P.x,z.y-P.y),z=P.rob?.gust?null:ZONES.reduce((m,z)=>z.k!='comi'&&!z.mis&&di(z)<z.r+(c?22:40)&&(!m||di(z)<di(m))?z:m,null);
+ NAVEGA.hud();const A=[],v=c?hypot(c.vx,c.vy):0,di=z=>hypot(z.x-P.x,z.y-P.y),z=P.rob?.gust?null:ZONES.reduce((m,z)=>z.k!='comi'&&!z.mis&&di(z)<z.r+(c?22:40)&&(!m||di(z)<di(m))?z:m,null);
  if(z&&G.dest==z||G.dest&&hypot(G.dest.x-P.x,G.dest.y-P.y)<max(95,G.dest.r))G.dest=null;if((tCar-=dt)<0){tCar=.3;const v=viaTunel(P.x,P.y)||viaProp(P.x,P.y,91),e=PISTES.find(p=>dinsPol(p.q,P.x,P.y)),n=e?e.n:v&&v.d<v.e.hw+40?v.e.n:'';if(n!=carN){carN=n;carT=temps}$('#car').hidden=!n||document.body.classList.contains('tactil')&&(G.est||temps-carT>4);if(n)posa($('#car'),n)}
  if(!G.cursa){if(z&&(c?v<140&&z.k!='tel'&&z.k!='entrena'&&z.k!='feina'&&z.k!='obra'&&z.k!='gust':z.k=='gust'||z.k=='tel'||z.k=='obra'||z.k=='feina'||z.k=='entrena'||z.k=='casa'||z.k=='garatge'||z.k=='ferralla'||z.k=='perista'))A.push([PREUV(z)?'En venda':{casa:'Casa',garatge:'Garatge',taller:'Taller',benz:G.omple?`Omplint ${round(c?.ben||0)} %`:'Omplir',ferralla:c?'Vendre':'Ferralla',perista:'Vendre',entrena:'Entrenar',cursa:'Cursa',tel:'Contestar',feina:'Parlar-hi',obra:'Parlar-hi',gust:PLAERS[z.gust?.mena]?.verb}[z.k]||'Circuit',()=>entra(z)]);if(!c&&z?.gust&&z.k!='gust')A.push([PLAERS[z.gust.mena].verb,()=>gaudeix(z)]);if(P.rob?.gust)A.push(['Marxar',deixaGust]);if(c&&v<70)A.push(['Baixar',baixa])}
  if(!c&&!P.rob&&!P.va&&!P.aig&&P.terra<=0){const q=cotxeProp(),g=gentProp();if(q)A.unshift([q.propi||q.meu?'Pujar':'Robar',()=>comencaRobar(q)],...(g||q.t=='camio'?[]:[['Info',()=>fitxa(q)]]));if(g)A.splice(q?1:0,0,[perDarrere(g)?'Pispar':'Atracar',()=>comencaPispar(g)]);if(MIS.potBallar())A.unshift([P.balla?'Parar':'Ballar',()=>MIS.balla()])}
  $('#bossa').hidden=!S.obj.length;posa($('#bossa'),`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PIC.perista}" fill="currentColor" fill-rule="evenodd"/></svg>${S.obj.length}/${BOSSA}`);
- if(A.length>3){const i=A.findIndex(a=>a[0]=='Info');if(i>=0)A.splice(i,1)}
+ NAVEGA.accions(A);if(A.length>3){const i=A.findIndex(a=>a[0]=='Info');if(i>=0)A.splice(i,1)}
  ACC=A;posa($('#acc'),A.map((a,i)=>`<button data-i="${i}">${a[0]}<kbd>${mandoAra?MANDO.tecla(i):'EFG'[i]}</kbd></button>`).join(''));
  if((tMini-=dt)<0){tMini=.08;mini()}}
 $('#acc').onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();ACC[b.dataset.i]?.[1]()}};
@@ -1350,7 +1352,7 @@ function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa
  if(IPHONE&&!navigator.standalone&&self==top)entrada(m,'Pantalla completa','Al teu iPhone',()=>pagina('Pantalla completa',`<p>A l'iPhone, el joc es veu sencer si l'obres des d'una icona:</p><p>1. A Safari, toca <b>Comparteix</b>.<br>2. Tria <b>Afegeix a la pantalla d'inici</b>.<br>3. Obre el joc des de la icona nova.</p><p>Allà la partida pot començar de zero. Per portar-hi la d'ara, copia'n abans el codi a <b>Passa la partida</b>.</p>`));
  if(document.fullscreenEnabled)entrada(m,'Pantalla completa','Entra o surt',()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>avis('Aquí no es pot'))});
  entrada(m,'Passa la partida','A un altre mòbil, ordinador o a l\'app',()=>pagina('Passa la partida',passaPartida));
- entrada(m,'Partida nova','Esborra diners, casa i garatge',()=>pagina('Partida nova',m=>{m.innerHTML='<p>Perdràs els diners, la casa, els cotxes del garatge i els teus millors temps.</p>';m.append(lliscador('Llisca per esborrar',()=>{TOP.acomiada();S=nova();aspectes();if(G.cursa)acabaCursa();P.car=null;P.terra=0;P.aig=null;P.rob=P.va=null;P.ale=1;P.cansat=false;G.dest=G.den=G.denP=G.guia=null;fiCacera();G.heli=null;cotxes=[];gent=[];for(const p of PLACES){p.car=null;p.cool=0}Object.assign(P,inici());cam.x=P.x;cam.y=P.y;desa();M.hidden=true;G.pausa=false;poblacio(0,true);avis('Partida nova')}))}));
+ entrada(m,'Partida nova','Esborra diners, casa i garatge',()=>pagina('Partida nova',m=>{m.innerHTML='<p>Perdràs els diners, la casa, els cotxes del garatge i els teus millors temps.</p>';m.append(lliscador('Llisca per esborrar',()=>{TOP.acomiada();S=nova();aspectes();if(G.cursa)acabaCursa();P.car=null;NAVEGA.surt();P.terra=0;P.aig=null;P.rob=P.va=null;P.ale=1;P.cansat=false;G.dest=G.den=G.denP=G.guia=null;fiCacera();G.heli=null;cotxes=[];gent=[];for(const p of PLACES){p.car=null;p.cool=0}Object.assign(P,inici());cam.x=P.x;cam.y=P.y;desa();M.hidden=true;G.pausa=false;poblacio(0,true);avis('Partida nova')}))}));
  entrada(m,'Sobre el mapa','El Masnou i les fonts',()=>pagina('Sobre el mapa',`<p>Els carrers i les voreres, els edificis amb la seva alçada i el color de la teulada, els murs, les piscines, els arbres i els fanals són els del Masnou de debò, segons el plànol 1:1000. Alguns carrers estrets són una mica més amples perquè s'hi pugui conduir. Els restaurants, el cinema i la llibreria són negocis reals situats a prop del seu lloc, sense cap relació amb el joc. Els tallers, les benzineres, els llocs per entrenar, la casa, la ferralla, la comissaria, els circuits, les cases i els garatges en venda són inventats. Els preus de les cases i dels cotxes són orientatius, com els de l'any 2000.</p><h3>Cotxes</h3><p>Les xifres de les fitxes són orientatives. Els models en 3D són una interpretació pròpia. El joc no té cap relació amb les marques.</p><h3>Fonts</h3><p>© Col·laboradors d'OpenStreetMap, amb llicència ODbL (openstreetmap.org/copyright). Overture Maps Foundation. Plànol 1:1000, ortofoto i alçades LiDAR: © Institut Cartogràfic i Geològic de Catalunya (icgc.cat), CC BY 4.0, adaptats. Edificis de fora del poble: Instituto Geográfico Nacional i Microsoft. Pendents dels carrers: a partir del MDT de 5 m © Instituto Geográfico Nacional, CC BY 4.0 scne.es, adaptat.</p>`));
  m.insertAdjacentHTML('beforeend','<p>La partida es desa sola en aquest dispositiu.</p>')},true)}
 $('#bmenu').onclick=obreMenu;
@@ -1473,7 +1475,8 @@ function volta(t){const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250)mi
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
-window.joc={creuaMur,GIR,aPant,aMon,get MG(){return MG},PASSAHO,LLOCSGUST,alegra,felicitat,gaudeix,FEL,PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
+NAVEGA.lliga({P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,MON:()=>MON,tactil:()=>document.body.classList.contains('tactil'),$});
+window.joc={NAVEGA,creuaMur,GIR,aPant,aMon,get MG(){return MG},PASSAHO,LLOCSGUST,alegra,felicitat,gaudeix,FEL,PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
 }
 </script>
 <script>
