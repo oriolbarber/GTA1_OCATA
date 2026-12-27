@@ -2,6 +2,7 @@
    No hi ha cap gravació: es calcula un tros de cicle amb una explosió per cilindre i es repeteix més o menys de pressa segons les revolucions.
    const M=Motors(AC,sortida,soroll);  un cop per fotograma: M.pas([{c,vol,pan,jo}],dt)
      c: cotxe del joc · vol: 0-1 · pan: -1 esquerra, 1 dreta · jo: 1 si és el que es condueix
+   Cilindres: m1 i m2 són motors de moto de dos temps, que peten a cada volta.
    Per afegir un model, una línia a MOTOR. Les dades són orientatives. */
 const Motors=(()=>{
 'use strict';
@@ -13,11 +14,13 @@ esco i4 2 6700 5 ts|delt i4 2 6600 5 ts|impr b4 2 7000 5 ts|lanc i4 2 7200 5 ts|
 vect i4 1.8 6300 5|lagu i4 1.8 6200 5|xant i4 2 6100 5|mond i4 1.8 6300 5|v850 i5 2.3 6400 5 ts|p406 v6 3 6500 5|cali i4 2 6700 5 s|mx5 i4 1.6 7200 5 s|z3 i4 1.9 6500 5|audt i4 1.8 6800 6 ts|supr i6 3 6900 6 ts
 espa i4 2 5800 5|sceni i4 1.6 6000 5|kang i4 1.9 4800 5 d|berl i4 1.9 4800 5 d|vita i4 1.6 5900 5|defe i4 2.5 4200 5 dt|hilu i4 2.4 4400 5 dt
 f355 v8p 3.5 8600 6 s|p911 b6 3.6 6800 6 s|boxs b6 2.5 6800 5 s|diab v12 5.7 7300 5 s|nsx v6 3 8100 5 s|xk8 v8 4 6200 5|sl50 v8 5 6000 5|s500 v8 5 6000 5|db7 i6 3.2 6200 5 s|vipr v10 8 5500 6 s|mcf1 v12 6.1 7700 6 s
-pop i4 1.1 5900 5|ber i4 1.8 6100 5|taxi i4 1.9 4700 5 d|fur i4 2.5 4300 5 d|pick i4 2.5 4300 5 dt|gt v6 3 6800 5 s|sup v8p 3.5 8200 6 s|poli i4 2 6600 5|amb i5 2.7 4400 5 dt|camio i4 3.9 3200 5 dt`
+pop i4 1.1 5900 5|ber i4 1.8 6100 5|taxi i4 1.9 4700 5 d|fur i4 2.5 4300 5 d|pick i4 2.5 4300 5 dt|gt v6 3 6800 5 s|sup v8p 3.5 8200 6 s|poli i4 2 6600 5|amb i5 2.7 4400 5 dt|camio i4 3.9 3200 5 dt
+vesp m1 .2 6000 4|aero m1 .05 8500 2|endu m1 .25 9500 6 s|mons v2 .6 8800 5 s|fire i4 .9 11000 6 s|quad m2 .35 9000 6 s
+euro i4 3.9 2900 5 dt|aboc i6 9.5 2200 8 dt|trai i6 12 2100 10 dt|bros i6 6.2 2600 6 dt|busu i6 11.4 2200 4 d|retr i4 4 2300 4 dt|exca i4 4 2100 2 dt|trac i3 2.9 2500 4 d`
 .trim().split(/[|\n]/).forEach(l=>{const[id,k,l2,max,n,x='']=l.split(' ');MOTOR[id]={k,l:+l2,max:+max,n:+n,d:x.includes('d'),t:x.includes('t'),s:x.includes('s')}});
 // Quan peta cada cilindre dins del cicle (0-1) i amb quina força se sent. El que fa diferent un V8 americà d'un d'italià és la força desigual; el bòxer, que van coixos
 const ig=(n,f=()=>1,d=()=>0)=>Array.from({length:n},(_,i)=>[(i+d(i))/n,f(i)]);
-const CIL={i4:ig(4,i=>[1,.9,.96,.86][i]),i5:ig(5,i=>[1,.72,.95,.8,.88][i]),i6:ig(6,i=>[1,.94,.97,.92,.98,.93][i]),vr6:ig(6,i=>i%2?.68:1),v6:ig(6,i=>i%2?.8:1),
+const CIL={m1:ig(2,i=>[1,.9][i]),m2:ig(4,i=>[1,.78,.94,.82][i]),v2:ig(2,i=>[1,.82][i],i=>i?-.25:0),i3:ig(3,i=>[1,.85,.93][i]),i4:ig(4,i=>[1,.9,.96,.86][i]),i5:ig(5,i=>[1,.72,.95,.8,.88][i]),i6:ig(6,i=>[1,.94,.97,.92,.98,.93][i]),vr6:ig(6,i=>i%2?.68:1),v6:ig(6,i=>i%2?.8:1),
  b4:ig(4,i=>[1,.55,.95,.5][i],i=>i%2?.3:0),b6:ig(6,i=>[1,.7,.9,.74,.96,.66][i],i=>i%2?.1:0),v8:ig(8,i=>[1,.42,.95,1,.4,.92,.45,.4][i]),v8p:ig(8,i=>i%2?.86:1),v10:ig(10,i=>[1,.55,.9,.6,.95,.5,1,.62,.88,.55][i],i=>i%2?.28:0),v12:ig(12,i=>[1,.92,.97][i%3])};
 const RB=3000,VOLTES=10,lim=(v,a,b)=>v<a?a:v>b?b:v,{exp,sin,abs,max,min,floor,PI}=Math;
 // Un tros de motor a 3.000 rpm: cap cicle és igual que l'anterior, perquè no soni a orgue

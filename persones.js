@@ -144,6 +144,8 @@ const neda=(u,w,t)=>{const s=sin(t*2.6),z=nova({caps:8,cx:-10+s*2,cg:sin(t*.6)*2
 const TERRA=nova({caps:88,volta:6,aire:1,z:1.55,cg:62,cx:-8,cf0:2,cf1:34,g0:8,g1:62,co0:12,co1:24,p0:-55,p1:-40,bf0:150,bf1:28,bo0:30,bo1:38,bc0:52,bc1:70}),
  LLIT=nova({caps:-90,volta:180,aire:1,z:9.4,cx:8,co0:3,co1:3,g0:3,g1:3,p0:-14,p1:-14,bo0:9,bo1:9,bf0:6,bf1:6,bc0:34,bc1:34,bg0:50,bg1:50});
 const roba=t=>{const a=sin(t*19),b=sin(t*13+1);return nova({caps:10,ti:20,ts:4,cx:12,cg:sin(t*3.1)>.55?55:-6+b*3,cf0:14,g0:22,p0:6,cf1:-6,g1:12,p1:14,co0:6,co1:6,bf0:62+b*2,bc0:26,bo0:16,bf1:44+a*5,bc1:52+b*7,bo1:6,bg1:16+a*7})};
+// Dalt d'una moto. s: seient, de vehicles.js · r: com s'inclina
+const munta=(s,r=0)=>nova({ti:s[2],cx:-s[2]*.7,cf0:s[3],cf1:s[3],g0:s[4],g1:s[4],p0:6,p1:6,co0:s[7],co1:s[7],bf0:s[5],bf1:s[5],bc0:s[6],bc1:s[6],bo0:14,bo1:14,bolca:Math.atan(r)*57.3,aire:1,z:(s[1]+.6)/MIDA});
 const cura=t=>{const a=max(0,sin(t*11));return nova({caps:8,ti:32+a*7,cx:8,cf0:86,g0:96,p0:8,cf1:0,g1:98,p1:-48,bf0:62-a*4,bf1:62-a*4,bc0:16-a*8,bc1:16-a*8,bg0:22,bg1:22,bo0:2,bo1:2})};
 
 // Ballar. u: 0-1, quatre temps de la música · mv: quin pas · retorna la posta i, a vol, quant s'aixeca de terra
@@ -247,12 +249,13 @@ const MA=CANELL+1.6,mans=(b,o)=>[0,1].map(i=>{const e=i?1:-1,m=b+(5+i)*12,y=e*(E
 // o: {x,y,a,e,terra,salt,salt0,llit,rob} · q: {roba,pell,cab,gorra,mena:'policia'|'sanitari'|'prota',cura,porta,agafa,bosses: quantes en porta, 0-2}. Amb bosses, puja() retorna on són les mans
 function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){const n=e?e.n:o.n??nk++*.618%1,m=q.mena;e={...e,cb:null,x:o.x,y:o.y,a:o.a,v:0,ph:n,gir:0,ac:0,vol:0,n,k:n*20,es:'',p:null,p0:null,tb:1,t:T};
   if(!e.cos)Object.assign(e,aspecte(n,m,q));VIU.set(o,e)}
- const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,aig=o.aig,es=o.llit?'llit':aig?aig.f:cau?'terra':o.salt>0?'salt':o.rob?'rob':q.cura?'cura':o.balla?'balla'+o.balla.mv:'va';
+ const d=hypot(o.x-e.x,o.y-e.y),h=dt>0?dt:1/60,cau=o.llit?0:o.e=='terra'||o.terra>0,aig=o.aig,es=o.munta?'munta':o.llit?'llit':aig?aig.f:cau?'terra':o.salt>0?'salt':o.rob?'rob':q.cura?'cura':o.balla?'balla'+o.balla.mv:'va';
  if(dt>0){const v0=e.v;e.v+=((es=='va'||es=='neda'?d/h/PAS:0)-e.v)*(1-exp(-11*h));if(e.v<.8)e.v=0;e.ac+=(lim((e.v-v0)/h/260,-1,1)-e.ac)*(1-exp(-7*h));if(es=='va'&&e.v)e.ph=(e.ph+d/(passa(e.v)*.8))%1;
   let g=o.a-e.a;g-=2*PI*Math.round(g/2/PI);const k=g*(1-exp(-(es=='va'?13:20)*h));e.a+=k;e.gir+=(lim(k/h/7*min(1,e.v/60),-1,1)-e.gir)*(1-exp(-8*h))}
+ if(es=='munta'){e.a=o.a;e.gir=0}
  e.x=o.x;e.y=o.y;e.t=T;
  if(es!=e.es){if(e.p)e.p0=e.p;e.tb=e.p&&!(es=='llit'||e.es=='llit')?0:1;e.dur=es=='neda'||es=='surt'?.22:es=='terra'?.3:e.es=='terra'?.45:es=='salt'?.1:o.balla?.32:.17;e.es=es}
- let p=o.balla&&es=='balla'+o.balla.mv?ball(o.balla.estil,o.balla.mv,(T*TEMPS[o.balla.estil]/4+(q.mena?0:o.balla.estil=='punk'?e.k%1:(e.k%1-.5)*.05)+1)%1):es=='llit'?LLIT:es=='terra'?TERRA:es=='salt'?salta(1-o.salt/o.salt0):es=='cau'?clau(CAU,aig.t/.95):es=='surt'?clau(SURT,aig.t/1.05):es=='neda'?neda(e.br=((e.br||0)+dt*.95*min(1,e.v/22))%1,suau(5,20,e.v),T+e.k):es=='rob'?roba(T):es=='cura'?cura(T+e.k):camina(e,T);if(es!='va')e.vol=es[0]=='b'?vol:0;
+ let p=o.balla&&es=='balla'+o.balla.mv?ball(o.balla.estil,o.balla.mv,(T*TEMPS[o.balla.estil]/4+(q.mena?0:o.balla.estil=='punk'?e.k%1:(e.k%1-.5)*.05)+1)%1):es=='munta'?munta(o.munta,o.incl):es=='llit'?LLIT:es=='terra'?TERRA:es=='salt'?salta(1-o.salt/o.salt0):es=='cau'?clau(CAU,aig.t/.95):es=='surt'?clau(SURT,aig.t/1.05):es=='neda'?neda(e.br=((e.br||0)+dt*.95*min(1,e.v/22))%1,suau(5,20,e.v),T+e.k):es=='rob'?roba(T):es=='cura'?cura(T+e.k):camina(e,T);if(es!='va')e.vol=es[0]=='b'?vol:0;
  // Asseguda al patí de vela
  if(o.seu){p[Q.ti]=-16;for(const i of[0,1]){p[Q['cf'+i]]=80;p[Q['g'+i]]=50;p[Q['p'+i]]=0;p[Q['bf'+i]]=62;p[Q['bc'+i]]=30;p[Q['bo'+i]]=8}}
  // Cansat: parat, es doblega amb les mans als genolls i esbufega; caminant, va una mica ajupit
@@ -260,12 +263,13 @@ function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){
  if(es=='va'&&q.porta){p[Q.bf0]=p[Q.bf1]=20;p[Q.bc0]=p[Q.bc1]=18;p[Q.bo0]=p[Q.bo1]=10}if(es=='va'&&q.bosses)for(let i=2-q.bosses;i<2;i++){p[Q.bf0+i]*=.3;p[Q.bc0+i]=7;p[Q.bo0+i]=11;p[Q.bg0+i]=0}if(es=='va'&&q.agafa){p[Q.bf1]=78;p[Q.bc1]=14;p[Q.bg1]=0;p[Q.bo1]=6}
  if(e.tb<1){e.tb=min(1,e.tb+dt/e.dur);const k=suau(0,1,e.tb),a=e.p0;p=p.map((v,i)=>lerp(a[i],v,k))}e.p=p;LL[e.cos].push([o,q,e])}
 // Omple la textura. Cal cridar-la un cop per fotograma, abans de pintar
+const CASCS=[];// cascos de moto, els pinta mon3d.js
 function puja(){let M=null;files=0;CB.n=0;for(const L of[LL,MU])for(const k in L)files+=L[k].length;if(!files)return M;if(dades.length<files*FILA*4)dades=new Float32Array(files*FILA*8);let r=0;
- for(const k in LL)for(const[o,q,e]of LL[k]){const b=r++*FILA*4,c=b+NO*12,m=q.mena,C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;dades[c+i*4]=s[0]/255;dades[c+i*4+1]=s[1]/255;dades[c+i*4+2]=s[2]/255;dades[c+i*4+3]=w};
-  esquelet(e.p,e.a,e.vol,e.mida,dades,b);if(q.bosses)M={p:mans(b,o).slice(2-q.bosses),a:e.a};dades[c]=o.x;dades[c+1]=o.y;dades[c+2]=.1+(q.z||0);dades[c+3]=0;{const w=o.aig&&o.aig.f!='cau'?.62:o.moll>T?lerp(1,.62,min(1,(o.moll-T)/8)):1,D=s=>w<1?(typeof s=='string'?rgb(s):s).map(v=>v*w):s;C(1,D(q.roba),e.man);C(2,D(e.pan),e.baix)}C(3,q.pell,m=='policia'?1:m=='sanitari'?2:m=='prota'?3:0);C(4,q.gorra||q.cab,k=='gorra'?2:esDona(k)?1:0);if(k=='prota')cabell(o,q,e,dades,b)}
+ CASCS.length=0;for(const k in LL)for(const[o,q,e]of LL[k]){const b=r++*FILA*4,c=b+NO*12,m=q.mena,C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;dades[c+i*4]=s[0]/255;dades[c+i*4+1]=s[1]/255;dades[c+i*4+2]=s[2]/255;dades[c+i*4+3]=w};
+  esquelet(e.p,e.a,e.vol,e.mida,dades,b);if(q.bosses)M={p:mans(b,o).slice(2-q.bosses),a:e.a};dades[c]=o.x;dades[c+1]=o.y;dades[c+2]=.1+(q.z||0);if(q.casc){const m=dades,h=b+24,z=COLL+2.2;CASCS.push([o.x+m[h+2]*z+m[h]*.25+m[h+3],o.y+m[h+6]*z+m[h+4]*.25+m[h+7],.1+(q.z||0)+m[h+10]*z+m[h+8]*.25+m[h+11],e.a,q.casc])}dades[c+3]=0;{const w=o.aig&&o.aig.f!='cau'?.62:o.moll>T?lerp(1,.62,min(1,(o.moll-T)/8)):1,D=s=>w<1?(typeof s=='string'?rgb(s):s).map(v=>v*w):s;C(1,D(q.roba),e.man);C(2,D(e.pan),e.baix)}C(3,q.pell,m=='policia'?1:m=='sanitari'?2:m=='prota'?3:0);C(4,q.gorra||q.cab,k=='gorra'?2:esDona(k)?1:0);if(k=='prota')cabell(o,q,e,dades,b)}
  for(const k in MU)for(const o of MU[k])posaMassa(o,r++*FILA*4);
  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,FILA,files,0,gl.RGBA,gl.FLOAT,dades.subarray(0,files*FILA*4));for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);return M}
 // Amb el programa (pG o pO) ja triat i els seus uniformes posats
 function pinta(p,uni){if(uni)CB.uni=uni;if(!files)return;let b=0;for(const[L,V]of[[LL,MALLES],[MU,p==pO?OMBRES:MASSA]])for(const k in L){const n=L[k].length;if(!n)continue;gl.uniform1i(p.uBase,b);gl.bindVertexArray(V[k].va);gl.drawElementsInstanced(gl.TRIANGLES,V[k].n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null);if(CB.n){const h=p==pG?CB.pG:CB.pO;gl.useProgram(h.p);CB.uni(h);gl.uniform4f(h.uOn,CB.x,CB.y,.1,CB.moll);gl.uniform3f(h.uCb,...CB.c);gl.bindVertexArray(CB.va);gl.drawElements(gl.TRIANGLES,CB.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null)}}
-return{pG,pO,nou,posa,massa,TEMPS,puja,pinta,MALLES,MASSA,VIU};
+return{CASCS,pG,pO,nou,posa,massa,TEMPS,puja,pinta,MALLES,MASSA,VIU};
 };
