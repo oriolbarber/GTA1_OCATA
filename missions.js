@@ -15,6 +15,7 @@
      lloc      si hi és, la missió només es dona allà i no des de les cabines
      camio     color del camió, si es fa amb camió: el punt de la fase 'camio' és on és aparcat, i les fases 'carrega' i 'descarrega'
                es completen quan hi estàs aturat uns segons amb el camió. La posició del camió es desa a m.cam
+     pas(m,dt) si hi és, porta ella mateixa el fil de la missió (quan passa de fase i quan s'acaba) en lloc de fer-ho els cercles
      plusCamio el plus es cobra si el camió arriba sencer, i no per discreció
    Un tipus de punt nou (k) necessita un aspecte a PUNT i una icona a PIC, a index.html.
    La missió en marxa és a S.mis.ara i la ruta la posa guiaMissio(). */
@@ -82,7 +83,7 @@ const festival=(id,paga,plus)=>{const F=FESTIVALS[id];return{nom:F.nom,multa:0,l
  text:m=>`<p>«${F.crida} Tens un camió aparcat ${enCarrer(m.fases[0].punts[0].n)}. Agafa'l, carrega el material a la sortida del poble, ${enCarrer(m.fases[1].punts[0].n)}, i porta'l ${al(F.lloc)}.»</p><p>Et paguen <b>${euros(paga)}</b>, i <b>${euros(plus)}</b> més si el camió arriba sense gaires cops.</p><p>Si el camió queda destrossat, perds la feina.</p>`,
  porta:()=>0,
  repassa:m=>{m.fases[2].punts=[{x:F.x,y:F.y,n:F.n}]},
- objectiu:(m,z)=>z.k=='camio'?m.f?'Torna al camió':`Agafa el camió · ${z.lloc}`:z.k=='carrega'?carr>0?`Carregant ${pct()}`:`Carrega el material · ${z.lloc}`:carr>0?`Descarregant ${pct()}`:G.est?'Portes el material: despista la policia':`Porta el material ${al(F.lloc)}`,
+ objectiu:(m,z)=>cam&&cam.ben<=0&&!alCamio()?`Camió sense gasolina: ${K.S.ga==2?'posa-hi la garrafa':'porta-hi una garrafa'}`:z.k=='camio'?m.f?'Torna al camió':`Agafa el camió · ${z.lloc}`:z.k=='carrega'?carr>0?`Carregant ${pct()}`:`Carrega el material · ${z.lloc}`:carr>0?`Descarregant ${pct()}`:G.est?'Portes el material: despista la policia':`Porta el material ${al(F.lloc)}`,
  fet:m=>m.f==1?`Ara, a buscar el material: ${m.fases[1].punts[0].n}`:`Tot carregat. Porta'l ${al(F.lloc)}`}};
 
 /* ---------- Llista de missions ---------- */
@@ -98,9 +99,46 @@ const LLISTA={
   fet:(m,f,p)=>{const q=m.fases[0].punts.filter(p=>!p.fet).length;return q?`Paquet recollit. ${q==1?'En queda un':'En queden '+NUM[q]}`:`Ja els tens tots. Porta'ls ${al(m.fases[1].punts[0].n)}`}},
  punk:festival('punk',2500,800),dub:festival('dub',2500,800)};
 
+/* ---------- La noia que s'ha quedat sense benzina ---------- */
+// Una noia amb el cotxe aturat arran de vorera, cada cop en un carrer diferent. Se li porta una garrafa plena (index.html, GARRAFA), el cotxe engega i se'n va
+// paga i fel: euros i felicitat · torna: segons de joc fins que torna a sortir · prop: a quina distància surt del jugador, com a mínim i com a màxim
+// Desat: mis().sos = on és {x,y,a,n,vx,vy (ella, a la vorera),hp} i mis().sosT = segons que falten perquè surti. adeu: {t,f} mentre se'n va, ja ajudada
+const SOS={paga:400,fel:35,torna:420,prop:[1000,3400],cotxe:'twin',col:'#8cc63f'};
+const NOIA={v:0,ph:0,n:.1,roba:'#1f9e97',pan:'#33305c',pell:'#f8dcc8',cab:'#e4641a',afro:1};
+let sosC=null,sosZ=null,adeu=null,sosE=0,sosA=0;
+const noia=()=>(mis().sos||adeu)&&!adeu?.dins?NOIA:null;
+function puntSos(){for(let i=0;i<1500;i++){const e=tria(CARRERS);if(e.hw<28||e.L<260||e.o)continue;const s=random()<.5?1:-1,t=90+random()*(e.L-180),p=K.punt(e,t),en=(o,l=0)=>[round(p.x-p.dy*o*s+p.dx*l),round(p.y+p.dx*o*s+p.dy*l)],[x,y]=en(e.hw-2),[vx,vy]=en(e.hw+10,10*s),d=lluny(P,{x,y});
+  if((d<SOS.prop[0]||d>SOS.prop[1])&&i<1200||[-15,0,15].some(k=>K.topa(x+p.dx*k,y+p.dy*k,9))||K.topa(vx,vy,6)||K.enTanca(x,y)||K.enTanca(vx,vy)||K.PLACES.some(q=>hypot(q.x-x,q.y-y)<70)||ZONES.some(z=>lluny(z,{x,y})<190)||i<900&&K.arbres.some(q=>hypot(q.x-x,q.y-y)<q.r+18)||!K.arriba({x,y}))continue;
+  return{x,y,a:atan2(p.dy,p.dx)+(s<0?PI:0),n:e.n,vx,vy,hp:100}}return null}
+function treuSos(T){mis().sos=null;mis().sosT=T;if(sosC){sosC.feina=sosC.sos=0;sosC=null}zonaSos()}
+// El cercle per parlar-hi, mentre no s'ha acceptat
+function zonaSos(){const s=mis().sos,hi=s&&ara()?.id!='noia',i=ZONES.indexOf(sosZ);if(i>=0&&(!hi||sosZ.s!=s)){ZONES.splice(i,1);if(G.dest==sosZ)G.dest=null}
+ if(hi&&!ZONES.includes(sosZ))ZONES.push(sosZ={s,x:s.vx,y:s.vy,r:40,k:'ajuda',fest:'noia',id:'noia',n:'Noia sense benzina',col:'#d9530f'})}
+function pasSos(dt){const M=mis(),s=M.sos;
+ if(adeu){adeu.t+=dt;const c=sosC,N=NOIA;if(!adeu.dins){N.fa=adeu.t<2.6?'contenta':null;if(adeu.t>=2.6){const d=lluny(N,c),v=min(30*dt,d);N.a=atan2(c.y-N.y,c.x-N.x);if(d<c.r+5||adeu.t>8){adeu.dins=1;adeu.t=0}else{N.x+=cos(N.a)*v;N.y+=sin(N.a)*v}}}
+  else if(adeu.t>.9){nota(620,0,620);Object.assign(c,{sos:0,feina:0,quiet:false,pl:null,q:null,esp:.4,ben:60});sosC=adeu=null}return}
+ if(!s){zonaSos();if(G.cursa||(M.sosT=(M.sosT||0)-dt)>0)return;M.sos=puntSos();if(!M.sos)M.sosT=15;return zonaSos()}
+ // Partida desada amb un mapa anterior: si ara hi ha una paret, surt en un altre lloc
+ if(!sosC){if(K.topa(s.x,s.y,7)||K.topa(s.vx,s.vy,4)){const q=puntSos();if(!q)return;Object.assign(s,q);refes()}}
+ if(!sosC||!K.cotxes().includes(sosC)){sosC=K.creaCotxe(SOS.cotxe,s.x,s.y,s.a,{quiet:true,feina:1,sos:1,pl:{},ben:0,buit:1,hp:s.hp,col:SOS.col,tun:null});Object.assign(NOIA,{x:s.vx,y:s.vy})}
+ zonaSos();s.x=round(sosC.x);s.y=round(sosC.y);s.a=sosC.a;s.hp=sosC.hp;
+ if(sosC.hp<=0){const j=ara()?.id=='noia';K.creaGent(NOIA.x,NOIA.y,{...NOIA,e:'fuig',t:6,fa:null});treuSos(SOS.torna);if(j)deixa('El seu cotxe ha quedat destrossat: has perdut la feina');return}
+ // Fa senyals quan hi ets a prop; si no, espera
+ const d=lluny(NOIA,P);NOIA.fa=d<420?'crida':null;let g=atan2(P.y-NOIA.y,P.x-NOIA.x)-NOIA.a||0;if(NOIA.a==null)NOIA.a=0;g-=2*PI*round(g/2/PI);if(d<420)NOIA.a+=g*(1-Math.exp(-5*dt));
+ if(d>700)sosA=0;else if(d<330&&!sosA&&!G.est&&!G.cursa&&ara()?.id!='noia'){sosA=1;avis(P.car?'Una noia et fa senyals. Baixa a parlar-hi':'Una noia et fa senyals')}}
+// Quan se li acaba d'abocar la garrafa. També val si no s'hi havia parlat abans
+function ajudada(){const M=mis();if(!M.sos)return;if(ara()?.id=='noia'){M.ara=null;refes()}M.fets.noia=(M.fets.noia||0)+1;M.sos=null;M.sosT=SOS.torna;adeu={t:0};zonaSos();K.S.din+=SOS.paga;const n=round(K.alegra(SOS.fel));NOIA.a=atan2(P.y-NOIA.y,P.x-NOIA.x);K.desa();nota(523,659,784,1046);avis(`«Ets un sol!» + ${euros(SOS.paga)}${n>0?` i + ${n} de felicitat`:''}`)}
+LLISTA.noia={nom:'Sense benzina',multa:0,lloc:'noia',porta:()=>0,
+ crea(){const s=mis().sos;return s?{fases:[{k:'garrafa',punts:benz()},{k:'sos',punts:[{x:s.x,y:s.y,n:s.n}]}],paga:SOS.paga}:null},
+ text:()=>`<p>${mis().fets.noia?'«Tu altra vegada! Ja ho sé, ja ho sé: hauria de mirar més l\'agulla del dipòsit.':'«Ei! Em pots donar un cop de mà? El cotxe m\'ha deixat tirada, no hi queda ni una gota de benzina.'} Si em portes una garrafa plena, t'ho pago bé.»</p><p>Omple una garrafa en una benzinera${K.S.ga==2?' (ja en portes una de plena)':` (${euros(K.garrafa())})`} i porta-la-hi. Et dona <b>${euros(SOS.paga)}</b> i <b>${SOS.fel} de felicitat</b>.</p>`,
+ repassa:m=>{const s=mis().sos;m.fases[0].punts=benz();if(s)Object.assign(m.fases[1].punts[0],{x:s.x,y:s.y,n:s.n});else mis().ara=null},
+ objectiu:(m,z)=>m.f?G.est?'Portes la garrafa: despista la policia':`Porta la garrafa a la noia · ${z.lloc}`:`Omple una garrafa · ${z.lloc}`,fet:()=>'',
+ pas(m){const f=K.S.ga==2?1:0;if(m.f!=f){m.f=f;const s=mis().sos;if(s)Object.assign(m.fases[1].punts[0],{x:s.x,y:s.y});refes();K.desa()}else if(f&&zones[0]&&sosC){zones[0].x=sosC.x;zones[0].y=sosC.y}}};
+const benz=()=>K.benzineres().map(z=>({x:z.x,y:z.y,n:z.n}));
+
 /* ---------- El camió ---------- */
 // cam: el cotxe del joc que fa de camió de la missió en marxa. carr: segons que fa que es carrega o es descarrega
-const TCARR=5;let cam=null,carr=0,eixut=0;const pct=()=>floor(carr/TCARR*10)*10+' %',alCamio=()=>!!cam&&P.car==cam,MENACAMIO='camio';
+const TCARR=5;let cam=null,carr=0;const pct=()=>floor(carr/TCARR*10)*10+' %',alCamio=()=>!!cam&&P.car==cam,MENACAMIO='camio';
 // El torna a posar al carrer si no hi és (en començar, en carregar la partida o si el joc l'ha tret) i en desa la posició
 function pasCamio(m){const L=LLISTA[m.id];if(!L.camio){cam=null;return}if(!cam||!K.cotxes().includes(cam)){const c=m.cam||(m.cam={...m.fases[0].punts[0],hp:100,ben:95});cam=K.creaCotxe(MENACAMIO,c.x,c.y,c.a,{quiet:true,meu:true,feina:1,col:L.camio,hp:c.hp,ben:c.ben,retol:L.nom})}
  const c=m.cam;c.x=round(cam.x);c.y=round(cam.y);c.a=cam.a;c.hp=cam.hp;c.ben=cam.ben;cam.lim=m.f>1?.85:1}
@@ -110,7 +148,7 @@ function munta(){for(const f of Object.values(FESTIVALS)){f.muntat=!!mis().fest?
 
 /* ---------- Motor ---------- */
 // Aspecte dels punts i què ha de passar per completar-los
-const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1}};
+const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},garrafa:{n:'Benzinera',col:'#0b7285',r:50},sos:{n:'Cotxe sense benzina',col:'#d9530f',r:50},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1}};
 let vist0=0,zones=[],on=null,clau=null,avisat=0,dalt=null,ring={z:null,n:0,t:0};
 const mis=()=>K.S.mis||(K.S.mis={fets:{},ara:null}),ara=()=>{const m=K.S.mis?.ara;return m&&LLISTA[m.id]?m:null};
 // Una partida desada amb un mapa anterior: els punts que han quedat dins d'una casa o fora del carrer es mouen al carrer més proper
@@ -176,15 +214,14 @@ function pasNutri(dt){
   // Passeja amunt i avall empenyent el carro
   const q=N.vias[N.i],a=atan2(q[1]-N.y,q[0]-N.x);if(hypot(q[0]-N.x,q[1]-N.y)<8)N.i^=1;else if(gira(N,a,1.3*dt)<.5){N.x+=cos(N.a)*13*dt;N.y+=sin(N.a)*13*dt}
   N.ca=N.a;N.cx=N.x+cos(N.a)*NUT.carro;N.cy=N.y+sin(N.a)*NUT.carro}}
-function pas(dt){pasNutri(dt);pasBall(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(G.cursa)return;avisaObra();
+function pas(dt){pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa('El camió ha quedat destrossat: has perdut la feina');
-  // Sense gasolina i aturat: es perd la feina, tret que sigui on ha de carregar o descarregar, o en una benzinera i es pugui pagar
-  if(cam.ben<=0&&hypot(cam.vx,cam.vy)<6&&!(alCamio()&&m.f&&hypot(zones[0].x-cam.x,zones[0].y-cam.y)<zones[0].r&&!cam.sub)&&!(K.S.din>=1&&K.benzinera(cam))){if((eixut+=dt)>3){eixut=0;return deixa('El camió s\'ha quedat sense gasolina: has perdut la feina')}}else eixut=0;
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
   const z=zones[0];if(!z)return;if(!dalt){carr=0;z.x=cam.x;z.y=cam.y}
   else if(hypot(z.x-cam.x,z.y-cam.y)<z.r&&!cam.sub){if(v>14)carr=0;else if(PUNT[z.k].net&&G.est){carr=0;if((avisat-=dt)<=0){avisat=6;avis('Primer despista la policia')}}else{if(!carr)avis(z.k=='carrega'?'Carregant… No et moguis':'Descarregant… No et moguis');if((carr+=dt)>=TCARR){carr=0;completa(z)}}}else carr=0;
   if(ara()==m){const t=text();if(G.guia?.on!=on||G.guia.txt!=t)K.guiaMissio(on,t)}return}
+ if(m&&LLISTA[m.id].pas){LLISTA[m.id].pas(m,dt);if(ara()==m){const t=text();if(G.guia?.on!=on||G.guia.txt!=t)K.guiaMissio(on,t)}return}
  if(m){if(G.est)m.net=0;const t=text();if(G.guia?.on!=on||G.guia.txt!=t)K.guiaMissio(on,t);avisat-=dt;
   if(!(P.terra>0||P.salt>0||P.aig))for(const z of zones)if((!z.mis.bossa||K.enTanca(P.x,P.y)==K.enTanca(z.x,z.y))&&hypot(z.x-P.x,z.y-P.y)<z.r+(P.car?14:0)&&v<140){if(PUNT[z.k].net&&G.est){if(avisat<=0){avisat=6;avis('Primer despista la policia')}break}completa(z);break}
   return}
@@ -207,4 +244,4 @@ function cau(x,y,X0,Y0){const m=ara(),L=m&&LLISTA[m.id];if(!L?.cau||!L.porta(m))
  m.fases[0].punts.forEach(p=>{if(p.fet){delete p.fet;Object.assign(p,{x:X,y:Y,bx:X,by:Y,n,bossa:1})}});m.f=0;refes();K.desa();nota(300,200);avis((k==1?"T'ha caigut la bossa. S'ha quedat ":"T'han caigut les bosses. S'han quedat ")+(X0==null?'al carrer':'a la vora'))}
 const porta=()=>{const m=ara();return m?LLISTA[m.id].porta(m):0};
 munta();
-return{accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+return{noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
