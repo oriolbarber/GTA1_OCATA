@@ -1,5 +1,5 @@
 // Guarda el joc sencer per jugar sense connexió. Quan hi ha versió nova la baixa tota de cop i la posa al proper inici.
-const VERSIO='0930bbbb38c4',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
+const VERSIO='6163828ffae8',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
 const FITXERS=["index.html", "mapa.js", "cotxes.js", "missions.js", "vehicles.js", "taller3d.js", "persones.js", "mon3d.js", "motors.js", "musica.js", "nits.js", "pati.js", "top10.js", "relleu.js", "portada-v.jpg", "portada-h.jpg", "manifest.webmanifest", "icones/gto1-192.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2"];
 addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CAU);
@@ -14,6 +14,8 @@ addEventListener('fetch',e=>{
  const u=new URL(e.request.url),arrel=new URL('./',location);
  if(e.request.method!='GET'||!u.href.startsWith(arrel.href))return;
  const f=u.pathname.slice(arrel.pathname.length)||'index.html';
+ // Cançons: la versió de la xarxa i, sense connexió, l'última que s'ha sentit
+ if(/^so-\w+\.js$/.test(f))return e.respondWith((async()=>{const c=await caches.open('gto1-so');try{const r=await fetch(e.request);if(r.ok)await c.put(f,r.clone());return r}catch(x){const r=await c.match(f);if(r)return r;throw x}})());
  if(!FITXERS.includes(f))return;
  e.respondWith((async()=>await(await caches.open(CAU)).match(f)||fetch(e.request))());
 });

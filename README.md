@@ -18,8 +18,8 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix, volta a les boies i el Club Ocata Vent, d'on se surt |
 | `missions.js` | Missions de les cabines de telèfon, dels festivals, de la noia sense benzina, dels pebrots picants, dels crancs del Wimpi, del Barça al Caravel i del mur del Casino: motor i llista |
 | `motors.js` | So de motor de cada model: cilindres, règim, marxes, dièsel i turbo |
-| `musica.js` | Música original dels festivals (punk i dub) i dels locals del port (pop i rumba) i cançó del Trenatroman, sintetitzades al navegador |
-| `nits.js` | Terrasses dels locals del port: qui hi ha de dia i de nit, on es balla i quina música hi sona |
+| `musica.js`, `so-*.js` | Reprodueix les cançons originals dels festivals i del port; es graven amb `musica/compon.py` |
+| `nits.js` | Terrasses dels locals del port: qui hi ha de dia i de nit, on es balla i quina música hi sona. També l'Ali, que hi ven roses i barrets |
 | `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `vehicles.js` | Motos, quads, camions, autobús, excavadores i tractor: catàleg, com es condueixen, formes en 3D i el remolc |
@@ -45,6 +45,8 @@ Funciona amb Android 8 o posterior, també sense connexió. Només demana el per
 La clau de signatura no és al repositori. `munta.py` la busca a la carpeta que digui la variable `CLAU_DIR` (`joc.p12` i `contrasenya.txt`). Guarda'n una còpia: sense la mateixa clau no es pot actualitzar l'app, i desinstal·lar-la esborra la partida.
 
 Per passar una partida d'un dispositiu a un altre: menú ⋮ > **Passa la partida**.
+
+Per guardar unes quantes partides al mateix dispositiu, amb nom i data: menú ⋮ > **Partides desades**.
 
 ## Fonts
 

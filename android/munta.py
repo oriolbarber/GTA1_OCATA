@@ -36,6 +36,8 @@ def main():
     f['index.html'] = re.sub(r'(?m)^\s*//.*\n', '', f['index.html'])
     for n, s in f.items():
         (joc / n).write_text(s)
+    for q in JOC.glob('so-*.js'):
+        shutil.copy(q, joc)
     shutil.copytree(JOC / 'fonts', joc / 'fonts')
 
     for n in ('portada-v.jpg', 'portada-h.jpg'):

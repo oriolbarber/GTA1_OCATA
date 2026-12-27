@@ -366,7 +366,7 @@ function pasCamio(m){const L=LLISTA[m.id];if(!L.camio){cam=null;return}if(!cam||
 let cot=null,dit=0;
 function posaCotxe(m){const q=m.fases[0].punts[0],p=K.PLACES.find(p=>p.luxe&&lluny(p,q)<4),l=K.cotxes();
  // Si a la plaça n'hi ha un altre, deixa el lloc
- for(let i=l.length;i--;)if(l[i]!=P.car&&!l[i].propi&&lluny(l[i],q)<50){if(l[i].pl)l[i].pl.car=null;l.splice(i,1)}
+ for(let i=l.length;i--;)if(l[i]!=P.car&&!l[i].propi&&!(l[i].net&&l[i].meu)&&lluny(l[i],q)<50){if(l[i].pl)l[i].pl.car=null;l.splice(i,1)}
  cot=K.creaCotxe(m.cot.t,p?p.x:q.x,p?p.y:q.y,p?p.a:0,{quiet:true,feina:1,ben:100,tun:null,pl:p||null,...(m.cot.col?{col:m.cot.col}:{})});m.cot.col=cot.col;if(p)p.car=cot}
 function pasCotxe(m,dt){
  if(!cot||!m.f&&!K.cotxes().includes(cot))posaCotxe(m);
@@ -422,6 +422,8 @@ const local=(e,q)=>{const x=q.x-e.x,y=q.y-e.y,c=cos(e.a),s=sin(e.a);return[x*c+y
 function potBallar(){if(P.abr||P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)return null;for(const f of PISTES)if(f.muntat){const[u,v]=local(f.esc,P),[a,b,w]=f.zonaBall;if(u>a&&u<b&&abs(v)<w)return f}return null}
 // La gent no s'aparta: és ella qui passa entremig
 function esquiva(){if(bal)return;for(const f of PISTES)if(f.muntat&&lluny(f.esc,P)<340){const rb=RB(f);[...f.public,...f.parro].forEach((o,i)=>{if(o.mv==null&&i%(f.pocs||1)&&!o.cer)return;const x=P.x-o.x,y=P.y-o.y,d=hypot(x,y);if(d<rb){const k=(rb-d)/(d||1);P.x+=d?x*k:rb;P.y+=y*k}});const N=f.nutri;if(N)for(const[X,Y,r]of[[N.x,N.y,4.5],[N.cx,N.cy,4]]){const x=P.x-X,y=P.y-Y,d=hypot(x,y);if(d<r&&d){P.x+=x*(r-d)/d;P.y+=y*(r-d)/d}}}}
+// Els passos més vistosos de cada festival (persones.js), que són els que fa ella; els del costat en fan d'altres
+const PASSOS={punk:[0,4,2,6,1,8,5,7,3,10],dub:[0,4,1,13,7,2,11,3,5,12,8]};
 function balla(){if(bal)return para();const f=potBallar();if(!f)return;bal={f,t:0,s:0,x:P.x,y:P.y};P.balla={estil:f.estil||f.id,mv:0};P.v=0;for(const o of cercle)o.cer=0;cercle=[];
  // Qui ja és a tocar s'hi queda; si són pocs, n'hi venen dels més propers fins a set
  const l=f.public.filter((o,i)=>i%(f.pocs||1)==0).map(o=>({o,d:lluny(o,P)})).sort((a,b)=>a.d-b.d).slice(0,40),lloc=[],prop=f.id=='punk'?7:9;
@@ -429,8 +431,8 @@ function balla(){if(bal)return para();const f=potBallar();if(!f)return;bal={f,t:
   if(t){lloc.push(t);o.cer={...t};cercle.push(o)}}}
 function para(){if(!bal)return;if(bal.s>=6)K.alegra(0,'Has ballat amb tothom');P.balla=null;bal=null;for(const o of cercle)o.cer={x:o.x0,y:o.y0,fi:1}}
 function pasBall(dt){
- if(bal){const f=bal.f;if(potBallar()!=f||hypot(P.x-bal.x,P.y-bal.y)>12)para();else{bal.t+=dt;P.balla.mv=floor(bal.t/(f.id=='punk'?2.963:6.84))%(f.id=='punk'?6:4);const g=K.S.gus||(K.S.gus={}),b='ball_'+f.id;if(!(g[b]>0)){const n=(f.s||FEL.s)*dt;bal.s+=dt;f.fart=(f.fart||0)+n;K.alegra(n);if(f.fart>=(f.fel||FEL.max)){f.fart=0;g[b]=FEL.descans;avis('Quin fart de ballar! Descansa una mica i torna-hi')}}}}
- cercle=cercle.filter(o=>{const q=o.cer,x=q.x-o.x,y=q.y-o.y,d=hypot(x,y);if(d>1.2){const v=min(24*dt,d);o.x+=x/d*v;o.y+=y/d*v;o.balla=null;o.a=atan2(y,x);return true}if(q.fi){o.cer=o.balla=null;return false}o.balla={estil:bal.f.estil||bal.f.id,mv:bal.f.id=='punk'?(P.balla.mv+o.ph)%6:P.balla.mv};return true});
+ if(bal){const f=bal.f;if(potBallar()!=f||hypot(P.x-bal.x,P.y-bal.y)>12)para();else{bal.t+=dt;{const l=PASSOS[f.id],k=floor(bal.t/(f.id=='punk'?2.963:6.84));P.balla.mv=l?l[k%l.length]:k%4}const g=K.S.gus||(K.S.gus={}),b='ball_'+f.id;if(!(g[b]>0)){const n=(f.s||FEL.s)*dt;bal.s+=dt;f.fart=(f.fart||0)+n;K.alegra(n);if(f.fart>=(f.fel||FEL.max)){f.fart=0;g[b]=FEL.descans;avis('Quin fart de ballar! Descansa una mica i torna-hi')}}}}
+ cercle=cercle.filter(o=>{const q=o.cer,x=q.x-o.x,y=q.y-o.y,d=hypot(x,y);if(d>1.2){const v=min(24*dt,d);o.x+=x/d*v;o.y+=y/d*v;o.balla=null;o.a=atan2(y,x);return true}if(q.fi){o.cer=o.balla=null;return false}o.balla={estil:bal.f.estil||bal.f.id,mv:(l=>l?l[(l.indexOf(P.balla.mv)+1+o.ph%(l.length-1))%l.length]:P.balla.mv)(PASSOS[bal.f.id])};return true});
  // Els que són a prop es giren cap a ella; quan plega, tornen a mirar l'escenari
  for(const f of PISTES)if(f.muntat&&(bal?.f==f||f.girat>0)){f.girat=bal?.f==f?3:f.girat-dt;for(const o of f.public){if(o.cer&&!o.balla)continue;const a=bal&&lluny(o,P)<62?atan2(P.y-o.y,P.x-o.x):o.a0;let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=g*(1-Math.exp(-4*dt))}}}
 /* ---------- El Nutri ---------- */
