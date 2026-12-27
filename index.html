@@ -339,7 +339,7 @@ const OBJ={ull:['Ulleres de sol',90,'r',0],wal:['Casset amb auriculars',70,'e',0
 // Qui compra objectes robats: id, nom (inventats tots), posició i la mena que paga millor. Paguen PAGUEN.n % del valor, i PAGUEN.b % de la seva mena
 /* var: extreu.js de l'editor ho llegeix des de fora */var PAGUEN={n:35,b:50},PERISTES=[['v1','El Drapaire',10654,16624,'r'],['v2','La Garsa',16580,13372,'j'],['v3','El Manetes',16755,7583,'e'],['v4','El Mariner',11752,17413,'j']];
 // Llocs per entrenar: id, nom, rètol, longitud, latitud, carrer, preu d'una sessió, com en diuen i roba de qui hi treballa
-const GIMNASOS=[["e1","Pilates Lluna","PILATES LLUNA",2.32765,41.48158,'Kennedy',15,'Classe de pilates','#7a4fa3'],["e2","Gimnàs Ponent","GIMNÀS PONENT",2.317031,41.481432,'Roger de Flor',8,'Sessió de gimnàs','#1f7a5c']];
+const GIMNASOS=[["e1","Pilates Lluna","PILATES LLUNA",2.327723,41.481485,'Kennedy',15,'Classe de pilates','#7a4fa3'],["e2","Gimnàs Ponent","GIMNÀS PONENT",2.317951,41.481867,'Flos i Calcat',8,'Sessió de gimnàs','#1f7a5c']];
 // Llocs per passar-s'ho bé: id, nom, rètol, longitud, latitud, carrer (buit si hi ha un pas de vianants a la porta), mena (PLAERS), què hi fas, preu de l'any 2000, felicitat que dona i roba de qui hi treballa
 const GUSTOS=[['gu1','Picanya','PICANYA',2.322069,41.479742,'Prat de la Riba','menja','Una hamburguesa',6,12,'#8c2f1f'],['gu2','Caravel','CARAVEL',2.319734,41.479264,'Prat de la Riba','menja','El menú del dia',8,14,'#24527a'],['gu3','Wimpi','WIMPI',2.322252,41.481334,"Ocata",'menja','Unes tapes a la plaça',9,15,'#b3261e'],['gu4','El Mesón Aragonés','MESÓN',2.317000,41.481662,'Flos i Calcat','menja','Un bon àpat aragonès',14,20,'#a3262a'],['gu5','Cinema La Calàndria','CINEMA',2.320155,41.479958,'','cine','Una pel·lícula',5,24,'#3a2a5c'],['gu6','Llibreria QuatreCincU','LLIBRES',2.320120,41.480075,'','llibre','Un llibre nou',12,16,'#2f6b4f']];
 // Els dos llocs que donen la feina dels festivals també en donen: id del festival, mena, què hi fas, preu i felicitat
@@ -618,11 +618,12 @@ const ARB=[0,1,2,3].map(v=>{const c=llenc(140,140),g=c.getContext('2d'),r=llavor
 /* ========== 7. Estat ========== */
 const cv=$('#joc'),X=cv.getContext('2d',{alpha:false});
 // Es col·loquen a la vorera del seu carrer, al punt lliure més proper: així no depenen de com sigui el mapa
-const posaVora=(lo,la,carrer,lluny)=>{const[x,y]=geo(lo,la),v=viaProp(x,y,1500,e=>circulable(e)&&e.n.includes(carrer))||viaProp(x,y,1500,circulable);let m=null;
+const posaVora=(lo,la,carrer,lluny,cos)=>{const[x,y]=geo(lo,la),v=viaProp(x,y,1500,e=>circulable(e)&&e.n.includes(carrer))||viaProp(x,y,1500,circulable);let m=null;
  // Si la vorera és estreta, qui hi treballa s'espera cada cop més a tocar del carrer
- for(const f of[13,7,1])for(let k=0;v&&k<60&&!m;k++){const t=v.t+(k%4<2?1:-1)*floor(k/4)*20;if(t<30||t>v.e.L-30)continue;const p=punt(v.e,t),s=((x-p.x)*-p.dy+(y-p.y)*p.dx>0?1:-1)*(k%2?-1:1),q=d=>[p.x-p.dy*d*s,p.y+p.dx*d*s],a=q(v.e.hw-10),b=q(v.e.hw+f);if(!topa(...a,16)&&!topa(...b,f>7?9:5)&&!enTanca(...b)&&!lluny.some(o=>hypot(o.x-a[0],o.y-a[1])<(o.sep||100)))m={a,b}}
+ // Amb cos, primer es prova només la vorera del costat de l'edifici, fins a una dotzena de metres
+ for(const[f,un]of[...(cos?[[13,1],[7,1],[1,1]]:[]),[13],[7],[1]])for(let k=0;v&&k<(un?28:60)&&!m;k+=un?2:1){const t=v.t+(k%4<2?1:-1)*floor(k/4)*20;if(t<30||t>v.e.L-30)continue;const p=punt(v.e,t),s=((x-p.x)*-p.dy+(y-p.y)*p.dx>0?1:-1)*(k%2?-1:1),q=d=>[p.x-p.dy*d*s,p.y+p.dx*d*s],a=q(v.e.hw-10),b=q(v.e.hw+f);if(!topa(...a,16)&&!topa(...b,f>7?9:5)&&!enTanca(...b)&&!lluny.some(o=>hypot(o.x-a[0],o.y-a[1])<(o.sep||100)))m={a,b}}
  return m&&{x:m.a[0],y:m.a[1],r:42,qui:{x:m.b[0],y:m.b[1],a:atan2(m.a[1]-m.b[1],m.a[0]-m.b[0]),v:0,ph:0,pell:'#e0ac7e',cab:'#2a1c14'}}};
-const ENTRENA=GIMNASOS.map(([id,n,,lo,la,carrer,preu,que,roba])=>{const q=posaVora(lo,la,carrer,[...LLOCS,...VENDES]);if(q)q.qui.roba=roba;return q&&{...q,id,k:'entrena',n,preu,que,col:'#4a3fb0',ll:'E'}}).filter(Boolean);
+const ENTRENA=GIMNASOS.map(([id,n,,lo,la,carrer,preu,que,roba])=>{const q=posaVora(lo,la,carrer,[...LLOCS,...VENDES],1);if(q)q.qui.roba=roba;return q&&{...q,id,k:'entrena',n,preu,que,col:'#4a3fb0',ll:'E'}}).filter(Boolean);
 ZONES.push(...ENTRENA);
 // Per als llocs d'un pas de vianants: el punt lliure més proper, i qui hi treballa al costat
 const posaAPeu=(lo,la,lluny)=>{const[x,y]=geo(lo,la),lliure=(x,y,r)=>!topa(x,y,r)&&!enTanca(x,y),volta=(x,y,r0,r1,f)=>{for(let r=r0;r<r1;r+=5)for(let k=0;k<24;k++){const a=k*PI/12,X=x+cos(a)*r,Y=y+sin(a)*r;if(f(X,Y))return[X,Y]}},a=volta(x,y,0,200,(X,Y)=>lliure(X,Y,8)&&viaProp(X,Y,260,circulable)&&!lluny.some(o=>hypot(o.x-X,o.y-Y)<(o.sep||100))),b=a&&(volta(...a,18,34,(X,Y)=>lliure(X,Y,6))||a);
