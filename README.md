@@ -15,7 +15,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `index.html` | El joc: regles, controls, menús i pantalla |
 | `mon3d.js` | Dibuix de la ciutat en 3D |
 | `persones.js` | Les persones: cos, esquelet i moviments |
-| `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix i volta a les boies |
+| `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix, volta a les boies i el Club Ocata Vent, d'on se surt |
 | `missions.js` | Missions de les cabines de telèfon, dels festivals, de la noia sense benzina, dels pebrots picants, dels crancs del Wimpi, del Barça al Caravel i del mur del Casino: motor i llista |
 | `motors.js` | So de motor de cada model: cilindres, règim, marxes, dièsel i turbo |
 | `musica.js` | Música original dels festivals (punk i dub) i dels locals del port (pop i rumba) i cançó del Trenatroman, sintetitzades al navegador |

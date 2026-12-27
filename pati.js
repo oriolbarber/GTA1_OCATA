@@ -1,6 +1,8 @@
-/* Navegar en patí de vela català. Se'n treu un de la platja amb el botó Navegar i el joystick diu cap on vas.
+/* Navegar en patí de vela català. Un de prestat surt del Club Ocata Vent: vegeu la secció del club. El joystick diu cap on vas.
    La física és la del simulador de patí català (oriolbarber/paticatala, v34), sense canvis: és entre les dues marques. La resta l'enllaça amb el joc:
    mode fàcil (el pes i l'escota es posen sols), dibuix en 3D, marcador i volta a les boies. index.html li passa el que necessita amb lliga(). */
+// On és el Club Ocata Vent. (x,y): l'origen; (c,s): direcció de la costa; u i v, els límits; carril: mitja amplada del pas fins a l'aigua. També ho llegeix mon3d.js
+const CLUBV={x:19442,y:14496,c:.9511,s:-.309,u0:-150,u1:170,v0:-100,v1:245,carril:70,r:260};
 const NAVEGA=(()=>{
 'use strict';
 const L=344,CH={len:0},LIMIT_MAR=5556,FRENA_MAR=100,REG={fase:'off'},shoreFn=()=>1e9,handleLanding=()=>{},banner=()=>{};
@@ -873,10 +875,10 @@ function puja(o){const{P}=K,a=o.r;let d=40;while(d<420&&(terra(o.x+Math.cos(a)*d
  if(d>=420)return K.avis('Aquí no hi ha sortida al mar');o.fora=1;
  Object.assign(S,{mode:'mar',px:0,py:0,heading:a+PI/2,windFrom:VENT.d,windKn:VENT.kn,speed:0,vLat:0,angVel:0,heel:0,roll:0,rollV:0,wx:0,wxT:0,wf:0,wfT:0,sheet:.3,capsized:0,everInWater:true,beyondMouth:true,tacking:0,tackDir:0,postVir:0,rake:0,rakeT:0,board:1});
  const t=normA(S.heading-S.windFrom);S.sailSide=t<0?-1:1;S.pulley=S.sailSide;S.pulleyV=0;
- B={o,x:o.x,y:o.y,a,c:o.c,surt:0,x0:o.x,y0:o.y,d,tri:{x:o.x,y:o.y,a}};P.pati=B;P.salt=0;P.v=0;estela=[];K.cop(.3,300);K.avis(K.tactil()?'Apunta el joystick cap on vols anar. Vent de garbí':'Fletxes cap on vols anar. Vent de garbí')}
+ B={o,x:o.x,y:o.y,a,c:o.c,surt:0,x0:o.x,y0:o.y,d,tri:{x:o.x,y:o.y,a}};P.pati=B;P.salt=0;P.v=0;estela=[];K.cop(.3,300);K.avis(K.tactil()?'Apunta el joystick cap on vols anar. Vent de garbí':'Fletxes cap on vols anar. Vent de garbí');return true}
 // Deixar de navegar sense tornar a la platja: detinguda o partida nova. El patí torna on era
-function surt(){if(!B)return;B.o.fora=0;K.P.pati=null;B=BOI=lloc=null;estela=[]}
-function baixa(){if(!lloc)return;const{P}=K,q=lloc;P.pati=null;P.x=q.px;P.y=q.py;P.vx=P.vy=0;P.v=0;P.a=q.a+PI;K.MON().posaF({p:'pati',x:q.x,y:q.y,r:q.a,s:1,c:B.c});B=null;BOI=null;K.cop(.3,300);K.avis('Patí varat a la sorra')}
+function surt(){if(C.fase)deixa();treuVarat();if(!B)return;B.o.fora=0;K.P.pati=null;B=BOI=lloc=null;estela=[]}
+function baixa(){if(!lloc)return;const{P}=K,q=lloc;P.pati=null;P.x=q.px;P.y=q.py;P.vx=P.vy=0;P.v=0;P.a=q.a+PI;K.MON().posaF({p:'pati',x:q.x,y:q.y,r:q.a,s:1,c:B.c,nostre:1});B=null;BOI=null;K.cop(.3,300);K.avis(aprop(ZCLUB,620)?'Patí tornat al club. Gràcies!':'Patí varat. Hi pots tornar a sortir quan vulguis')}
 // Prou a prop d'una platja per varar-hi: on aniria el patí (proa al mar) i on quedes tu
 function buscaLloc(){lloc=null;for(let r=50;r<=150;r+=20)for(let k=0;k<16;k++){const a=k*PI/8,c=Math.cos(a),s=Math.sin(a),x=B.x+c*r,y=B.y+s*r;if(!sorra(x,y)||!sorra(x+c*42,y+s*42)||terra(x-c*r,y-s*r)&&r>60)continue;lloc={x:x+c*34,y:y+s*34,px:x+c*78,py:y+s*78,a:a+PI};if(K.topa(lloc.px,lloc.py,6)){lloc=null;continue}return}}
 
@@ -912,31 +914,119 @@ function boies(){const c=B,q=(a,d)=>({x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d}),
 function pasBoies(dt){const o=BOI.p[BOI.i];if(BOI.i)BOI.t+=dt;if(Math.hypot(o.x-B.x,o.y-B.y)<62){BOI.i++;K.nota(660,880);if(BOI.i==BOI.p.length){const t=Math.round(BOI.t);BOI=null;const S0=K.S(),r=S0.patiRec,mil=!r||t<r;if(mil){S0.patiRec=t;K.desa()}K.avis(`Volta feta en ${t} segons${mil?'. Rècord!':`. El teu rècord: ${r}`}`)}else K.avis(BOI.i==1?'Comença el temps!':`Boia ${BOI.i} de ${BOI.p.length}`)}}
 
 /* ---- Dibuix ---- */
-function pinta3D(g){const{inst,pt,B1,PL,Malla,gl,LLUENT,MAT,PER,n}=g,roll=S.roll*1.15,cr=Math.cos(roll),sr=Math.sin(roll),pv=(Math.sign(roll)||1)*6.6,blanc=[248,248,244];
- if(!PL.boia)g.nova('boia',M=>{M.tub(0,0,0,16,5.5,3.6,[255,255,255],LLUENT,255,12);M.bola(0,0,16,3.6,3.6,2,[255,255,255],LLUENT,255,12,4,0);M.tub(0,0,17,9,.5,.4,[60,60,64],MAT,0,6)});
+// pr: mentre es prepara a la sorra. pal i vela, de 0 (a terra) a 1 (posats)
+function dibuixa(g,B,pr){const{inst,PL,Malla,gl,LLUENT,MAT}=g,roll=pr?0:S.roll*1.15,cr=Math.cos(roll),sr=Math.sin(roll),pv=(Math.sign(roll)||1)*6.6,blanc=[248,248,244];
  const malla=PL.patiViu||(g.nova('patiViu',M=>M.capsa(0,0,0,1,1,1,0,blanc)),PL.patiViu);
  // Escora: gira al voltant del buc que queda a l'aigua
- const R=(x,y,z)=>{const u=y-pv;return[x,pv+u*cr-z*sr,u*sr*1+z*cr]},Rn=(x,y,z)=>[x,y*cr-z*sr,y*sr+z*cr],M=new Malla(3000),TOMBA=.42*(B.surt<1?0:B.incl=lerp(B.incl||0,clamp(S.boomDir*3,-1,1),.12)),quad=(p,nr,c,l=LLUENT)=>M.q(p.map(q=>R(q[0],q[1]+max0(q[2]-9)*TOMBA,q[2])),Array.isArray(nr[0])?nr.map(q=>Rn(...q)):Rn(...nr),null,c,l);
+ const R=(x,y,z)=>{const u=y-pv;return[x,pv+u*cr-z*sr,u*sr*1+z*cr]},Rn=(x,y,z)=>[x,y*cr-z*sr,y*sr+z*cr],M=new Malla(3000),TOMBA=.42*(pr||B.surt<1?0:B.incl=lerp(B.incl||0,clamp(S.boomDir*3,-1,1),.12)),quad=(p,nr,c,l=LLUENT)=>M.q(p.map(q=>R(q[0],q[1]+max0(q[2]-9)*TOMBA,q[2])),Array.isArray(nr[0])?nr.map(q=>Rn(...q)):Rn(...nr),null,c,l);
  const f=t=>2.7*(t<.16?.25+.75*Math.sqrt(t/.16):t>.8?Math.max(.08,1-((t-.8)/.2)**1.7):1),X=t=>-28+56*t,col=B.c||[47,111,176];
  for(const s of[-1,1]){const y=s*6.6;for(let i=0;i<12;i++){const a=i/12,b=(i+1)/12,A=f(a),D=f(b);for(const k of[-1,1]){quad([[X(a),y+k*A*.5,-1.5],[X(b),y+k*D*.5,-1.5],[X(b),y+k*D,3.6],[X(a),y+k*A,3.6]],[0,k*.98,.2],blanc);quad([[X(a),y,4.6],[X(b),y,4.6],[X(b),y+k*D,3.6],[X(a),y+k*A,3.6]],[0,k*.33,.94],col)}}}
  for(const x of[-17,-8,1,10,18])quad([[x-1.3,-7.3,5.2],[x+1.3,-7.3,5.2],[x+1.3,7.3,5.2],[x-1.3,7.3,5.2]],[0,0,1],[176,122,70],MAT);
  // Pal, amb una mica de caiguda, i la vela: lligada al pal, gira amb boomDir, fa bossa cap a sotavent i flameja
- const PAL=[9,0],CIM=62,pal=z=>[PAL[0]-7*z/CIM,0,z];for(let i=0;i<6;i++){const a=i*PI/3,b=(i+1)*PI/3,q=(a,z,r)=>{const p=pal(z);return[p[0]+Math.cos(a)*r,Math.sin(a)*r,p[2]]};quad([q(a,5,.65),q(b,5,.65),q(b,CIM,.35),q(a,CIM,.35)],[Math.cos(a),Math.sin(a),0],[206,210,212],MAT)}
- const dins=B.surt<1?0:1,sd=Math.sign(S.boomDir)||S.sailSide,fl=S.capsized>0?0:(F.flapV??(F.flap?1:0)),lu=F.luffV??F.luff??0,cl=Math.min(1,F.clV??F.cl??0),tw=F.twistV??F.twist??.1,NU=9,NV=9,T=S.time,pun=[];
- for(let j=0;j<=NV;j++){const v=j/NV,z=9+v*(CIM-10),p=pal(z),c=32*(1-v)**.92+.4,b=Math.abs(S.boomDir)+tw*v*.8,cb=Math.cos(b),sb=Math.sin(b),bossa=c*(.05+.10*cl)*(1-.75*fl),r=[];
+ const PAL=[9,0],CIM=62,CAU=pr?(1-pr.pal)*1.5:0,pal=z=>[PAL[0]-7*z/CIM*Math.cos(CAU)-Math.sin(CAU)*(z-5),0,5+(z-5)*Math.cos(CAU)];for(let i=0;i<6;i++){const a=i*PI/3,b=(i+1)*PI/3,q=(a,z,r)=>{const p=pal(z);return[p[0]+Math.cos(a)*r,Math.sin(a)*r,p[2]]};quad([q(a,5,.65),q(b,5,.65),q(b,CIM,.35),q(a,CIM,.35)],[Math.cos(a),Math.sin(a),0],[206,210,212],MAT)}
+ const dins=pr||B.surt<1?0:1,sd=pr?1:Math.sign(S.boomDir)||S.sailSide,fl=pr?1:S.capsized>0?0:(F.flapV??(F.flap?1:0)),lu=pr?0:F.luffV??F.luff??0,cl=pr?.2:Math.min(1,F.clV??F.cl??0),boom=pr?.35:S.boomDir,hv=pr?pr.vela:1,tw=F.twistV??F.twist??.1,NU=9,NV=9,T=pr?performance.now()/1e3*.7:S.time,pun=[];
+ if(hv>.02){
+ for(let j=0;j<=NV;j++){const v=j/NV,z=9+v*(CIM-10)*hv,p=pal(z),c=32*(1-v)**.92+.4,b=Math.abs(boom)+tw*v*.8,cb=Math.cos(b),sb=Math.sin(b),bossa=c*(.05+.10*cl)*(1-.75*fl),r=[];
   for(let i=0;i<=NU;i++){const u=i/NU,q=c*u,e=bossa*4*u*(1-u)**.8+(fl*.09*u+lu*.03*(1-u)*u*4)*c*Math.sin(u*7-T*15+v*4);r.push([p[0]-q*cb+e*sb,sd*(q*sb+e*cb),z+(1-v)*u*(u*2.2)-(.5*u)])}pun.push(r)}
  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=pun[j][i],b=pun[j][i+1],c=pun[j+1][i+1],d=pun[j+1][i],p=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],q=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];let m=[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];const l=Math.hypot(...m)||1,w=m[2]<0?-1:1;m=m.map(k=>k/l*w);m[2]=Math.abs(m[2])*.6+.45;quad([a,b,c,d],m,j==3?col:j%3==2?[226,228,226]:[250,250,247],MAT)}
  // Escota
- {const e=pun[0][NU],o=[-26,S.pulley*6,5];quad([[e[0],e[1]-.35,e[2]],[e[0],e[1]+.35,e[2]],[o[0],o[1]+.35,o[2]],[o[0],o[1]-.35,o[2]]],[0,0,1],[210,60,50],MAT)}
+ {const e=pun[0][NU],o=[-26,(pr?3:S.pulley*6),5];quad([[e[0],e[1]-.35,e[2]],[e[0],e[1]+.35,e[2]],[o[0],o[1]+.35,o[2]],[o[0],o[1]-.35,o[2]]],[0,0,1],[210,60,50],MAT)}}
  gl.bindBuffer(gl.ARRAY_BUFFER,malla.vb);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(M.b,0,M.n*28),gl.DYNAMIC_DRAW);malla.n=M.n;gl.bindBuffer(gl.ARRAY_BUFFER,null);
- const bal=Math.sin(S.time*1.7)*.5;inst(malla,B.x,B.y,.8+bal*dins,B.a+Math.sin(S.time*1.1)*.012,1,1,1);
+ const bal=Math.sin(S.time*1.7)*.5;inst(malla,B.x,B.y,pr?1.6:.8+bal*dins,B.a+(pr?0:Math.sin(S.time*1.1)*.012),1,1,1);return{pv,sr}}
+function pinta3D(g){const{inst,pt,B1,PL,LLUENT,MAT,PER,n}=g,{pv,sr}=dibuixa(g,B);
+ if(!PL.boia)g.nova('boia',M=>{M.tub(0,0,0,16,5.5,3.6,[255,255,255],LLUENT,255,12);M.bola(0,0,16,3.6,3.6,2,[255,255,255],LLUENT,255,12,4,0);M.tub(0,0,17,9,.5,.4,[60,60,64],MAT,0,6)});
  {const t=B.tri,y=-Math.sin(B.a)*(t.x-B.x)+Math.cos(B.a)*(t.y-B.y),alt=B.surt<1?0:Math.max(0,(y-pv)*sr);PER.posa(t,{roba:'#ff5a36',pell:'#e5b48c',cab:'#38201a',mena:'prota',z:B.surt<1?0:t.seu?alt+.5:alt+5.2})}
  for(const e of estela){const u=(S.time-e.t)/5;if(u<1){const A=.34*e.k*(1-u)**1.5*(1-n*.4);pt(B1,e.x,e.y,.6,4.5+u*9,.9*A,.97*A,A,A,e.x,4.5+u*9,2)}}estela=estela.filter(e=>S.time-e.t<5);
  if(BOI)BOI.p.forEach((o,i)=>{if(i<3&&g.dins(o,60))inst(PL.boia,o.x,o.y,Math.sin(S.time*1.6+i)*1.2,0,1.5,1.5,1.5,(BOI.i%3==i)?[240,110,30]:[245,205,40])})}
 
+/* ===== El Club Ocata Vent =====
+   Per navegar cal anar-hi de dia: en Jordi et deixa un patí, agafes una vela, el prepares i l'arrossegues fins a l'aigua.
+   Posicions mesurades a l'ortofoto de l'ICGC. u: al llarg de la costa, cap a llevant; v: cap al mar. Tot en unitats del joc */
+const cl=(u,v)=>[CLUBV.x+u*CLUBV.c-v*CLUBV.s,CLUBV.y+u*CLUBV.s+v*CLUBV.c],AU=Math.atan2(CLUBV.s,CLUBV.c),MAR=AU+PI/2;
+const CASETES=[{u:-56,v:-22,w:44,d:124,h:27},{u:63,v:-18,w:49,d:140,h:30}],LLOC={jordi:[4,4],parla:[4,24],vela:[63,64],pati:[10,236]};
+const persona=(p,a,o)=>{const[x,y]=cl(...p);return{x,y,a,a0:a,v:0,ph:0,...o}};
+const JORDI=persona(LLOC.jordi,MAR,{n:.37,roba:'#1f62b0',pan:'#e4dcc8',pell:'#cf9a6c',cab:'#5b4a3a',man:7.3});
+const ZCLUB=(([x,y])=>({k:'club',id:'club',n:'Club Ocata Vent',x,y,per:[16421,15267],r:28,col:'#0b62ad'}))(cl(...LLOC.parla));
+const T_PREP=7,VPES=32; // segons que cal per preparar el patí i velocitat arrossegant-lo
+// fase: 0 cal parlar amb en Jordi · 1 agafar la vela · 2 portar-la al patí · 3 preparar-lo · 4 arrossegar-lo · 5 navegant o amb el patí varat en una platja
+let C={fase:0,t:0,tira:false},zp=null;
+const patiClub=()=>{const[x,y]=cl(...LLOC.pati);return{x,y,r:MAR,a:MAR,c:[196,34,26],nostre:1}};let PC=patiClub();
+const aprop=(o,d)=>Math.hypot(o.x-K.P.x,o.y-K.P.y)<d,popa=()=>({x:PC.x-Math.cos(PC.r)*37,y:PC.y-Math.sin(PC.r)*37}),obert=()=>K.nit()<.45;
+function marca(q,n,r=20){const Z=K.ZONES,i=Z.indexOf(zp);if(i>=0)Z.splice(i,1);if(K.G.dest==zp)K.G.dest=null;zp=q?{k:'club',mis:1,id:'pasclub',n,x:q.x,y:q.y,r,col:'#ff8a1f'}:null;if(zp)Z.push(zp)}
+function fase(f){C={fase:f,t:0,tira:false};if(K.P.fa=='dona')K.P.fa=null;
+ if(f==1){const[x,y]=cl(...LLOC.vela);marca({x,y},'La vela')}else if(f==2)marca(popa(),'El teu patí');else marca(null)}
+// Es deixa a mitges: detinguda, partida nova, amb un cotxe o massa lluny
+function deixa(txt){fase(0);PC=patiClub();if(txt)K.avis(txt)}
+function treuVarat(){for(const o of K.MON()?.FIX||[])if(o.nostre)o.fora=1}
+function parla(){const{G}=K;if(G.est)return K.avis('Primer despista la policia');
+ if(!obert())return K.avis(K.CFG.hora=='nit'?"El club obre de dia. Canvia l'hora a ⋮ > Aspecte":'El club està tancat. En Jordi hi és de dia');
+ if(!K.MON())return K.avis('Aquest dispositiu no pot mostrar el patí');
+ K.plafo(`<h2>En Jordi, del Club Ocata Vent</h2><p>Bon dia! Vols sortir a navegar? Fa garbí, un dia perfecte. Et deixo un patí català, però te l'has de preparar tu:</p><p><b>1.</b> Agafa una vela, davant de la caseta gran.<br><b>2.</b> Porta-la al patí vermell i prepara'l.<br><b>3.</b> Arrossega'l fins a l'aigua i ja navegues.</p>`,[['Som-hi!',()=>{K.tanca();treuVarat();PC=patiClub();fase(1);K.nota(660,880);K.avis('Agafa una vela: és al cercle taronja')}]])}
+const agafaVela=()=>{fase(2);K.nota(520,660);K.avis('Porta la vela al patí vermell, davant del mar')};
+const prepara=()=>{const{P}=K;fase(3);const[u,v]=[LLOC.pati[0]-19,LLOC.pati[1]+4];[P.x,P.y]=cl(u,v);P.a=AU;P.v=0;P.vx=P.vy=0;P.fa='dona'};
+const agafaPati=()=>{const{P}=K,q=popa();C.tira=true;P.x=q.x;P.y=q.y;P.a=PC.r;P.v=0;marca(null);K.avis(K.tactil()?"Porta el joystick cap al mar per arrossegar-lo":'Fletxes cap al mar per arrossegar-lo')};
+// Com pasPersona mentre es prepara o s'arrossega el patí. Retorna fals si la protagonista va lliure
+function aTerra(dt){const{P,IN,GIR}=K;if(C.fase==3){C.t+=dt;P.v=0;if(C.t>=T_PREP){fase(4);const q=popa();marca(q,'Arrossega\'l');K.nota(660,784,988);K.avis("Patí a punt! Arrossega'l fins a l'aigua")}return true}
+ if(C.fase!=4||!C.tira)return false;
+ let x=IN.r-IN.l,y=IN.b-IN.g;if(IN.j){x=IN.jx;y=IN.jy}const m=Math.min(1,Math.hypot(x,y));P.v=0;
+ if(m>.15){const e=normA(Math.atan2(y,x)-GIR.a-PC.r);PC.r=normA(PC.r+clamp(e*2,-1,1)*m*dt);const v=VPES*m*max0(Math.cos(e))*dt,c=Math.cos(PC.r),s=Math.sin(PC.r);PC.x+=c*v;PC.y+=s*v;
+  let toc=null;for(const q of[22,0,-22]){const o=K.topa(PC.x+c*q,PC.y+s*q,8);if(o&&(!toc||o.f>toc.f))toc=o}if(toc){PC.x+=toc.nx*toc.f;PC.y+=toc.ny*toc.f}
+  C.t+=v;if(C.t>16){C.t=0;K.cop(.07,500)}P.v=v/dt}
+ const q=popa();P.x=q.x;P.y=q.y;P.a=PC.r;PC.a=PC.r;
+ if(!terra(PC.x+Math.cos(PC.r)*36,PC.y+Math.sin(PC.r)*36)&&puja({...PC}))fase(5);return true}
+// Un cop per marcador: si se'n va, deixa el patí
+function vigila(){const{P,G}=K;if(!C.fase||C.fase==5)return;if(P.car)return deixa('Has deixat el patí. Torna a parlar amb en Jordi');
+ if(!aprop(PC,1100))return deixa('Ets massa lluny: en Jordi ha desat el patí')}
+// La línia de dalt: què toca fer ara
+const text=()=>K.G.cursa||K.P.car||K.P.pati?'':['','Patí: agafa la vela, davant de la caseta gran','Patí: porta la vela al patí vermell','Preparant el patí…',"Patí: arrossega'l fins a l'aigua",''][C.fase];
+// Botons a peu. Retorna cert si no n'hi ha d'haver cap més
+function botonsClub(A){const{P}=K,lliure=!P.aig&&!P.rob&&!P.va&&!(P.terra>0)&&!(P.salt>0);if(C.fase==3){A.length=0;return true}
+ if(C.fase==4&&C.tira){A.length=0;A.push(['Deixar-lo anar',()=>{C.tira=false;marca(popa(),"Arrossega'l")}]);return true}
+ if(!lliure)return false;
+ if(C.fase==1&&zp&&aprop(zp,44))A.unshift(['Agafar la vela',agafaVela]);
+ else if(C.fase==2&&(aprop(PC,62)))A.unshift(['Preparar el patí',prepara]);
+ else if(C.fase==4&&aprop(PC,62))A.unshift(['Arrossegar',agafaPati]);
+ else if((C.fase==0||C.fase==5)&&aprop(ZCLUB,46))A.unshift(['Parlar amb en Jordi',parla]);return false}
+const capAlClub=()=>{K.G.dest=ZCLUB;K.avis('Ruta cap a: Club Ocata Vent')};
+const xerres=()=>obert()&&aprop(JORDI,260)?[{q:JORDI,nom:'Jordi',col:'#0b62ad',t:!aprop(JORDI,130)||K.P.pati?'':['Vols navegar?','La vela, allà!','Bona vela!','','Bon vent!','Com ha anat?'][C.fase]}]:[];
+
+/* Dibuix del club. Les peces, amb x = u i y = v */
+function peces(g){const{nova,LLUENT,MAT}=g,bl=[244,245,243],bv=[28,98,172],gr=[168,176,184],fu=[166,122,78];
+ nova('club',M=>{for(const[i,q]of CASETES.entries()){const{u,v,w,d,h}=q,t=i?gr:[240,242,242];M.capsa(u,v,0,w,d,h,0,bl,MAT,0,1,t);
+   // Franja blava, portes i juntes dels mòduls; la coberta, amb plecs
+   M.capsa(u,v,0,w+.6,d+.6,7,0,bv);const N=i?4:3;for(let k=0;k<N;k++){const y=v-d/2+d*(k+.5)/N;for(const s of[-1,1]){M.capsa(u+s*w/2,y,0,1.2,d/N*.5,h-6,0,k%2^i?bv:[226,230,232]);M.capsa(u+s*w/2,y,h-5,1.4,d/N*.5,1.4,0,[70,76,84])}if(k)M.capsa(u,v-d/2+d*k/N,h,w+1,1.4,.8,0,[150,158,166])}
+   for(let y=v-d/2+4;y<v+d/2-2;y+=i?5:8)M.capsa(u,y,h,w-2,.9,.5,0,i?[142,150,160]:[214,219,222]);for(const s of[-1,1]){M.capsa(u+s*(w/2-.6),v,h,1.2,d,1.6,0,i?[120,130,142]:bv);M.capsa(u,v+s*(d/2-.6),h,w,1.2,1.6,0,i?[120,130,142]:bv)}
+   M.capsa(u,v+d/2,0,w*.55,1.2,h-7,0,i?bv:[206,212,216])}
+  // Terra de lloses entre les dues casetes i el pal amb la bandera
+  M.capsa(2,-22,0,69,96,.35,0,[186,182,172]);for(let y=-66;y<26;y+=12)M.capsa(2,y,.36,69,.5,.05,0,[158,154,146]);
+  // Penjador de les veles
+  for(const s of[-1,1]){M.capsa(63+s*21,57.5,0,1.6,6,13,0,fu)}M.capsa(63,57.5,11,44,1.4,1.4,0,fu);M.capsa(63,57.5,5,44,1.4,1.4,0,fu)});
+ nova('vela_enr',M=>{M.tub(-22,0,0,.01,2,2,bl,MAT,0,8);for(let i=0;i<8;i++){const a=i*PI/4,b=(i+1)*PI/4,P=(x,t,r)=>[x,Math.cos(t)*r,2.2+Math.sin(t)*r];for(const[x0,x1,r0,r1,c]of[[-22,-8,1.4,2.2,bl],[-8,-5,2.3,2.3,bv],[-5,8,2.2,2,bl],[8,11,2.1,2.1,bv],[11,24,2,1,bl]])M.q([P(x0,a,r0),P(x1,a,r1),P(x1,b,r1),P(x0,b,r0)],[0,Math.cos(a+PI/8),Math.sin(a+PI/8)],null,c,MAT)}});
+ nova('caiac',M=>{M.bola(0,0,2,2.9,18,2.6,[255,255,255],LLUENT,255,8,5,-.8);M.bola(0,1,3.6,1.7,4.4,1.3,[34,36,40],MAT,0,8,4,0)});
+ nova('barca_club',M=>{// barca de vela lleugera, tapada amb la lona, sobre el carretó
+  M.capsa(-2,0,0,30,9,2,0,[92,96,102]);for(const s of[-1,1])M.tub(-6,s*7,0,.01,2,2,[30,30,32],MAT,0,8);M.capsa(-4,0,2,34,12.5,4.4,0,[255,255,255],LLUENT,255,1.03);for(const s of[-1,1])M.q([[13,s*6.3,2],[23,0,3],[23,0,6.4],[13,s*6.4,6.4]],[.5,s*.8,.2],null,[255,255,255],LLUENT,255);
+  M.q([[13,-6.4,6.4],[23,0,6.4],[23,0,6.4],[13,6.4,6.4]],[0,0,1],null,[255,255,255],MAT,255);M.q([[-21,-6.4,6.4],[13,-6.4,6.4],[13,0,8.6],[-21,0,8.2]],[0,-.35,.94],null,[255,255,255],MAT,255);M.q([[-21,0,8.2],[13,0,8.6],[13,6.4,6.4],[-21,6.4,6.4]],[0,.35,.94],null,[255,255,255],MAT,255);M.capsa(-2,0,8.4,46,1,1,0,[176,182,188],LLUENT)});
+ nova('cata_club',M=>{for(const s of[-1,1]){M.bola(0,s*8,2.6,23,2.3,2.8,bl,LLUENT,0,12,5,-.9)}for(const x of[-13,9])M.capsa(x,0,4.6,1.6,17,1.2,0,[150,156,162],LLUENT);M.capsa(-2,0,4.9,21,13.6,.5,0,[255,255,255],MAT,255);M.tub(9,0,5.4,66,.55,.3,[196,200,204],MAT,0,6,-5);M.capsa(-5,1.5,6,27,1.2,1.2,.05,[214,218,220])});
+ nova('bandera_club',M=>{M.tub(0,0,0,44,.7,.5,[222,224,226],MAT,0,6);for(let i=0;i<6;i++){const x=i*4,y=t=>Math.sin(t*.55)*1.5;M.q([[x,y(i),31],[x+4,y(i+1),31],[x+4,y(i+1),43],[x,y(i),43]],[.2,-.6,.75],null,i<2?bl:i<4?bv:bl,MAT)}})}
+// Es crida a cada fotograma, abans de PER.puja()
+const TONS=[[250,250,247],[238,235,226],[246,246,246],[226,228,230],[250,250,247],[214,206,190],[246,246,246],[96,98,104],[250,250,247],[238,235,226]],TELES=[[206,204,196],[70,62,60],[214,214,210],[52,54,60],[196,52,46],[224,222,214],[84,76,70]];
+function club3D(g){const{inst,PL,PER}=g,{P}=K,FIX=K.MON()?.FIX;if(FIX&&!FIX.club){FIX.club=1;for(const o of FIX)if(!o.nostre&&!'pati veler llanxa'.includes(o.p)){const x=o.x-CLUBV.x,y=o.y-CLUBV.y,u=x*CLUBV.c+y*CLUBV.s,v=y*CLUBV.c-x*CLUBV.s;if(u>CLUBV.u0-14&&u<CLUBV.u1+14&&v>CLUBV.v0-14&&v<CLUBV.v1+14||Math.abs(u)<CLUBV.carril&&v>0&&v<520)o.fora=1}}
+ if(!g.dins({x:CLUBV.x+22,y:CLUBV.y+70},330)&&!g.dins(PC,90))return;if(!PL.club)peces(g);
+ inst(PL.club,CLUBV.x,CLUBV.y,0,AU,1,1,1);{const[x,y]=cl(-22,-82);inst(PL.bandera_club,x,y,0,AU,1,1,1)}
+ [[238,196,32],[36,96,176],[226,74,40],[244,150,30],[60,160,90],[238,196,32],[200,44,60],[240,240,236]].forEach((c,i)=>{const[x,y]=cl(-22+i*7.2,-64+i%3);inst(PL.caiac,x,y,.4,AU+(i%2?.05:-.04),1,1,1,c)});
+ for(let i=0;i<10;i++)for(const k of[0,1]){if(k&&i==9)continue;const[x,y]=cl(k?-42:-90,60+i*16.2+k*3),q=(i*7+k*3)%10;inst(PL.barca_club,x,y,0,AU+PI*(k?0:1)+(q-4.5)*.012,1,1,1,TONS[q])}
+ for(let i=0;i<7;i++)for(const k of[0,1]){if(k&&i>5)continue;const[x,y]=cl(k?111:62,88+i*21+k*6),q=(i*3+k*2)%7;inst(PL.cata_club,x,y,0,AU+(q-3)*.02,1,1,1,TELES[q])}
+ const pres=C.fase>=2;for(let i=0;i<4;i++){if(i==1&&pres&&C.fase<6)continue;const[x,y]=cl(63+i%2,57.5+(i>1?4:-3)+(i%2)*1.5);inst(PL.vela_enr,x,y,i%2?12.4:6,AU,.9,.9,.9)}
+ if(obert())PER.posa(JORDI,JORDI);
+ // La vela a l'espatlla, i el patí que et deixen
+ if(C.fase==2&&!P.car){const c=Math.cos(P.a),s=Math.sin(P.a);inst(PL.vela_enr,P.x-s*3.2-c*2,P.y+c*3.2-s*2,13.5,P.a,.9,.9,.9)}
+ if(C.fase<5&&!P.pati){const k=C.fase==3?C.t/T_PREP:C.fase>3?1:0;dibuixa(g,PC,{pal:clamp(k/.42,0,1),vela:clamp((k-.45)/.5,0,1)})}}
+// Els noms de les cobertes: [text, x, y, z, amplada, angle]
+const retols=()=>['CLUB','OCATA','VENT'].map((t,i)=>[t,...cl(-56,-22-124/3+i*124/3),28.6,40,AU]);
+
 /* ---- Marcadors ---- */
 let el=null;const NUS=v=>(v*6).toFixed(1).replace('.',',');
-function hud(){const{$,P,GIR,IN}=K;if(!el){el=document.createElement('div');el.id='nav';el.innerHTML='<svg viewBox="-20 -20 40 40" aria-hidden="true"><g><path d="M0 15V-9M-7-3 0-14 7-3" fill="none" stroke="#7fd4ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b></b><small></small></div><div id="fle"></div>';$('#hud').append(el);
+function hud(){vigila();const{$,P,GIR,IN}=K;if(!el){el=document.createElement('div');el.id='nav';el.innerHTML='<svg viewBox="-20 -20 40 40" aria-hidden="true"><g><path d="M0 15V-9M-7-3 0-14 7-3" fill="none" stroke="#7fd4ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b></b><small></small></div><div id="fle"></div>';$('#hud').append(el);
   const e=document.createElement('style');e.textContent='#nav{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--vidre,#111418c8);border:1px solid var(--vora,#fff3);border-radius:14px;padding:6px 12px;color:#fff;white-space:nowrap}#nav[hidden]{display:none}#nav svg{width:34px;height:34px}#nav b{display:block;font-size:1.25rem;line-height:1.1}#nav small{font-size:.9rem}#fle[hidden]{display:none}#fle{font-weight:700;font-size:1.1rem}body.tactil #nav{top:auto;bottom:calc(var(--t,1)*175px + 24px)}@media(orientation:portrait){body.tactil.cotxe #nav{bottom:calc(var(--t,1)*175px + 150px)}}@media(orientation:landscape){body.tactil #nav{top:12px;bottom:auto}}';document.head.append(e)}
  el.hidden=!P.pati;if(!P.pati)return;const flux=VENT.d+PI;el.querySelector('g').setAttribute('transform',`rotate(${((flux+GIR.a)*R2D).toFixed(0)})`);
  const t=Math.abs(normA(S.heading-S.windFrom))*R2D,est=S.capsized>0?'Bolcada!':B.surt<1?'A l\'aigua':B.contra?'Contra el vent: fes ziga-zaga':F.flap?'Vela sense vent':Math.abs(S.roll)>.12?'Buc en l\'aire!':t<60?'Cenyida':t<110?'De través':t<150?'Llarg':'Empopada';
@@ -944,5 +1034,10 @@ function hud(){const{$,P,GIR,IN}=K;if(!el){el=document.createElement('div');el.i
  const f=$('#fle');f.hidden=!BOI;if(BOI){const o=BOI.p[BOI.i],d=Math.hypot(o.x-B.x,o.y-B.y);f.innerHTML=`<span style="display:inline-block;transform:rotate(${(Math.atan2(o.y-B.y,o.x-B.x)+GIR.a)*R2D}deg)">➤</span> ${Math.round(d/U)} m`}
  $('#zona').hidden=$('#joy').hidden=false;$('#pedals').hidden=true;document.body.classList.remove('cotxe','joy')}
 function accions(A){const{P}=K;if(P.pati){A.length=0;if(B.surt<1)return;if(lloc&&S.speed<1.3)A.push(['Varar',baixa]);A.push([BOI?'Deixar les boies':'Boies',()=>BOI?BOI=null:boies()])}
- else{const o=prop();if(o)A.unshift(['Navegar',()=>puja(o)])}}
-return{lliga:k=>K=k,pas,pinta3D,hud,accions,puja,surt,prop,varats,boies,S,F,VENT,get B(){return B},get lloc(){return lloc},get BOI(){return BOI}}})();
+ else if(!P.car&&!botonsClub(A)){const o=prop();if(o)A.unshift(o.nostre?['Navegar',()=>{if(C.fase&&C.fase<5)deixa();puja(o);fase(5)}]:['Navegar',()=>{K.avis("Aquest patí té amo. Al Club Ocata Vent, en Jordi te'n deixa un");K.G.dest=ZCLUB}])}}
+// Un cop hi ha el joc: la marca al mapa, i les casetes i les barques, que no es travessen
+function lliga(k){K=k;K.ZONES.push(ZCLUB);const R=(u0,u1,v0,v1)=>[cl(u0,v0),cl(u1,v0),cl(u1,v1),cl(u0,v1)];K.segs([...CASETES.map(q=>R(q.u-q.w/2,q.u+q.w/2,q.v-q.d/2,q.v+q.d/2)),R(-24,32,-82,-46),R(-112,-20,54,212),R(37,136,79,222)],2)}
+const esClub=p=>{let x=0,y=0;for(const q of p){x+=q[0]/p.length;y+=q[1]/p.length}x-=CLUBV.x;y-=CLUBV.y;const u=x*CLUBV.c+y*CLUBV.s,v=y*CLUBV.c-x*CLUBV.s;return u>-100&&u<100&&v>-100&&v<70};
+// La via del tren separa la platja del poble: s'hi va pel túnel de baixada al port. Un cop a la sorra, la ruta hi va de dret
+const platja=()=>{const o=K.P.car||K.P,x=o.x-CLUBV.x,y=o.y-CLUBV.y;return!o.sub&&o.x>16440&&y*CLUBV.c-x*CLUBV.s>-190};
+return{lliga,esClub,platja,aTerra,text,xerres,retols,club3D,capAlClub,parla,ZCLUB,JORDI,arrossega:()=>C.fase==4&&C.tira,carrega:()=>C.fase==2,get C(){return C},get PC(){return PC},obert,pas,pinta3D,hud,accions,puja,surt,prop,varats,boies,S,F,VENT,get B(){return B},get lloc(){return lloc},get BOI(){return BOI}}})();
