@@ -44,17 +44,17 @@ const LLIURA=()=>puntVora(...K.geo(2.321573,41.481018),'el carrer Mestres Villà
 /* ---------- Festivals ---------- */
 // Nom del festival i de qui dona la feina. Els noms de debò surten també a la versió pública
 const NOMS={punk:['OcataPunk','Cal Àngel'],dub:['OcataDub','Associació Voramar']};
-// on: qui dona la feina · fi: on es descarrega · mou: uns metres enllà, perquè la ruta hi arribi pel costat del passeig sense mur · esc: l'escenari respecte d'allà, cap on mira, fondària i amplada · public: davant de l'escenari, des d'on i fins on, mitja amplada i quanta gent · rogle: on corren en cercle (endavant, de costat, radi, gent) · Posicions en longitud i latitud
+// on: qui dona la feina · fi: on es descarrega · mou: uns metres enllà, perquè la ruta hi arribi pel costat del passeig sense mur · esc: l'escenari respecte d'allà, cap on mira, fondària i amplada · public: davant de l'escenari, des d'on i fins on, mitja amplada i quanta gent · dens: separació entre la gent a primera fila, quant més al fons, i com s'acumulen al davant · pogo: centre i radi d'on s'empenyen més · Posicions en longitud i latitud
 const FESTIVALS={
- punk:{on:[2.3276894,41.4814471],carrer:/Puerto Rico/,fi:[2.3320211,41.4826862],lloc:"l'avinguda Maresme",aon:'a '+NOMS.punk[1],esc:[206,-42,PI-.28,76,150],public:[52,150,84,86],rogle:[94,0,30,16],barres:[[106,101,-PI/2],[262,46,PI]],col:'#c2185b',roba:'#1b1b1f',cab:'#d81e8a',
+ punk:{on:[2.3276894,41.4814471],carrer:/Puerto Rico/,fi:[2.3320211,41.4826862],lloc:"l'avinguda Maresme",aon:'a '+NOMS.punk[1],esc:[206,-42,PI-.28,76,150],public:[50,196,96,380],dens:[5.3,3.6,1.5],pogo:[96,0,38],barres:[[106,101,-PI/2],[262,46,PI]],col:'#c2185b',roba:'#1b1b1f',cab:'#d81e8a',
   crida:'Muntem un festival de punk i no tenim ni un altaveu a lloc.',gent:['#16161a','#16161a','#7a1420','#2b2f38','#4a4f2a'],cabells:['#d81e8a','#35c04a','#111111','#2f7dff','#c79a4b']},
  dub:{on:[2.3217583,41.4810864],carrer:/Mestres Vill/,fi:[2.3196629,41.478568],mou:[-75,0],lloc:'la platja',aon:"a l'"+NOMS.dub[1],esc:[75,206,-PI/2,72,188],public:[46,232,165,420],torres:[[6,-67,0],[6,67,0],[14,-132,.42],[14,132,-.42]],barres:[[118,212,-PI/2],[118,-212,PI/2]],col:'#1f8a4c',roba:'#e0a81f',cab:'#1a1310',
   crida:'Portem el dub a la platja i ens falta tot l\'equip de so.',gent:['#1f8a4c','#e0b020','#b3261e','#f1ead8','#3f74b5'],cabells:['#1a1310','#2a1c14','#6a4526','#111111','#c79a4b']}};
 // El punt de la vorera del carrer que és més a prop de la porta
 function porta1(x,y,carrer){let m=null,b=400;for(const e of ARES)if(carrer.test(e.n)&&K.circulable(e))for(let t=45;t<e.L-45;t+=11){const p=K.punt(e,t);if(lluny(p,{x,y})<b+60)for(const s of[1,-1]){const q=aLaVorera(e,t,s),d=q?hypot(q.bx-x,q.by-y):b;if(d<b){b=d;m=q}}}return m}
 for(const k in FESTIVALS){const f=FESTIVALS[k],[x,y]=K.geo(...f.fi).map((v,i)=>v+(f.mou?.[i]||0)),[a,b,c,d,w]=f.esc,[u0,u1,am,N]=f.public;Object.assign(f,{id:k,nom:NOMS[k][0],qui:NOMS[k][1],x:round(x),y:round(y),r:62,n:f.lloc});f.esc={x:x+a,y:y+b,a:c,w,d};
- // El públic, sempre al mateix lloc i més atapeït a primera fila. e.k: 0 balla on és, 1 corre pel rogle
- let l=7+k.length*31;const r=()=>{let t=l=l+0x6D2B79F5|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},al=(u,v)=>[f.esc.x+cos(c)*u-sin(c)*v,f.esc.y+sin(c)*u+cos(c)*v],qui=(u,v,i,x)=>{const[x0,y0]=al(u,v);return{x:x0,y:y0,x0,y0,n:(i*.618+.13)%1,u,v0:v,a:c+PI+(r()-.5)*.5,v:0,ph:i,roba:f.gent[i%5],pell:['#f0c9a4','#c98f62','#8a5a3a','#e5b48c'][i%4],cab:f.cabells[i*3%5],...x}},pu=[],R=f.rogle;f.torres=f.torres||[];
+ // El públic, sempre al mateix lloc i més atapeït a primera fila. e: quant es belluga cadascú (0-1)
+ let l=7+k.length*31;const r=()=>{let t=l=l+0x6D2B79F5|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},al=(u,v)=>[f.esc.x+cos(c)*u-sin(c)*v,f.esc.y+sin(c)*u+cos(c)*v],qui=(u,v,i,x)=>{const[x0,y0]=al(u,v);return{x:x0,y:y0,x0,y0,n:(i*.618+.13)%1,u,v0:v,a:c+PI+(r()-.5)*.5,v:0,ph:i,roba:f.gent[i%5],pell:['#f0c9a4','#c98f62','#8a5a3a','#e5b48c'][i%4],cab:f.cabells[i*3%5],...x}},pu=[],R=f.pogo,[s0,s1,es]=f.dens||[8.4,2.4,1.35];f.torres=f.torres||[];
  // Barres de bar: el taulell mira cap a +x de la barra. botes: les taules de davant · parro: qui serveix, qui demana i qui hi fa petar la xerrada
  const lb=(b,x,y)=>[b[0]+cos(b[2])*x-sin(b[2])*y,b[1]+sin(b[2])*x+cos(b[2])*y],enb=(b,u,v)=>{const x=u-b[0],y=v-b[1];return[x*cos(b[2])+y*sin(b[2]),y*cos(b[2])-x*sin(b[2])]},bs=f.barres;f.parro=[];const hi=(b,x,y,g,mv)=>{const[u,v]=lb(b,x,y),i=f.parro.length,q=qui(u,v,i*3+1,{a:c+b[2]+g,mv});if(mv==3)q.roba='#f4efe4';if(!K.topa(q.x,q.y,4))f.parro.push(q)};
  f.bars=bs.map(b=>{for(const y of[-27,-1,27])hi(b,3,y,0,3);[-35,-22,-13,4,12,34].forEach((y,i)=>hi(b,18.5+i%2,y,PI+(i%3-1)*.3,i%3));hi(b,28,-18,2.6,2);hi(b,28,8,-2.7,1);const botes=[];for(const y of[-30,30]){const[x1,y1]=al(...lb(b,43,y));if(K.topa(x1,y1,6))continue;botes.push({x:x1,y:y1,a:y});for(let i=0;i<3;i++){const g=i*2.1+y;hi(b,43+cos(g)*9.5,y+sin(g)*9.5,g+PI,1+i%2)}}return{u:b[0],v:b[1],a:b[2],botes}});
@@ -62,8 +62,8 @@ for(const k in FESTIVALS){const f=FESTIVALS[k],[x,y]=K.geo(...f.fi).map((v,i)=>v
  // El que atura cotxes i gent, a més de l'escenari
  f.cossos=[...bs.map(b=>cos_(...lb(b,-4,0),b[2],38,92)),...f.torres.slice(2).map(b=>cos_(...lb(b,-1,0),b[2],60,56)),...(k=='punk'?[cos_(46,0,0,3,148)]:[]),...f.bars.flatMap(b=>b.botes.map(o=>({...o,a:0,d:7,w:7})))];
  const lliure=(u,v)=>!bs.some(b=>{const[x,y]=enb(b,u,v);return x<33&&abs(y)<56||x<56&&abs(abs(y)-30)<14})&&!f.torres.some(b=>{const[x,y]=enb(b,u,v);return x<40&&abs(y)<36});
- for(let i=0;i<12000&&pu.length<N;i++){const t=r()**1.35,g=r()*2-1,u=u0+(u1-u0)*t*(1-.3*g*g),v=g*am*(1-.2*t);if(pu.some(o=>hypot(o.u-u,o.v0-v)<8.4+t*2.4)||R&&hypot(u-R[0],v-R[1])<R[2]+7)continue;const q=al(u,v);if(lliure(u,v)&&!K.topa(...q,7)&&!K.enTanca(...q))pu.push(qui(u,v,pu.length))}
- if(R)for(let i=0;i<R[3];i++)pu.push(qui(R[0],R[1],i,{rog:i/R[3]*2*PI,c:al(R[0],R[1]),r:R[2]-(i%2)*6}));f.public=pu;f.zonaBall=[d/2,u1+14,am+14];for(const o of pu)o.a0=o.a;
+ for(let i=0;i<20000&&pu.length<N;i++){const t=r()**es,g=r()*2-1,u=u0+(u1-u0)*t*(1-.3*g*g),v=g*am*(1-.2*t);if(pu.some(o=>hypot(o.u-u,o.v0-v)<s0+t*s1))continue;const q=al(u,v);if(lliure(u,v)&&!K.topa(...q,7)&&!K.enTanca(...q))pu.push(qui(u,v,pu.length))}
+ if(R)for(const o of pu)o.e=max(0,1-hypot(o.u-R[0],o.v0-R[1])/R[2]/1.5);f.public=pu;f.zonaBall=[d/2,u1+14,am+14];for(const o of pu)o.a0=o.a;
  // Qui toca: a l'escenari del punk, veu, guitarra, baix i bateria; al dub, qui punxa i qui agafa el micro
  f.grup=(k=='punk'?[[24,0,'veu'],[12,-36,'guitarra'],[12,36,'baix'],[-15,0,'bateria']]:[[0,0,'dj'],[2,-21,'veu']]).map(([u,v,que],i)=>qui(u,v,i,{a:c,que,roba:f.gent[(i+1)%5],cab:f.cabells[i]}));
  // Qui treballa a l'escenari a mig muntar i diu on s'ha de demanar la feina
@@ -131,22 +131,23 @@ function informa(z){const f=FESTIVALS[z.fest];K.plafo(`<h2>${f.nom}</h2><p>«Enc
 /* ---------- Ballar als festivals ---------- */
 // A peu i entre el públic d'un festival muntat, el botó Ballar. Els de la vora es giren cap a ella, alguns s'hi acosten i ballen el mateix pas. Dona felicitat (K.alegra)
 // FEL: punts per segon, màxim de cada festival i segons de joc fins que torna a donar-ne (es desen a S.gus i index.html els descompta)
-const FEL={s:2/3,max:30,descans:240},RB=4.1;let bal=null,cercle=[];
+const FEL={s:2,max:80,descans:240};// RB: a quina distància de cadascú pot passar ella
+const RB=f=>f.id=='punk'?2.6:4.1;let bal=null,cercle=[];
 const local=(e,q)=>{const x=q.x-e.x,y=q.y-e.y,c=cos(e.a),s=sin(e.a);return[x*c+y*s,y*c-x*s]};
 function potBallar(){if(P.car||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)return null;for(const f of Object.values(FESTIVALS))if(f.muntat){const[u,v]=local(f.esc,P),[a,b,w]=f.zonaBall;if(u>a&&u<b&&abs(v)<w)return f}return null}
 // La gent no s'aparta: és ella qui passa entremig
-function esquiva(){if(bal)return;for(const f of Object.values(FESTIVALS))if(f.muntat&&lluny(f.esc,P)<340)[...f.public,...f.parro].forEach((o,i)=>{if(o.mv==null&&i%(f.pocs||1)&&!o.cer)return;const x=P.x-o.x,y=P.y-o.y,d=hypot(x,y);if(d<RB){const k=(RB-d)/(d||1);P.x+=d?x*k:RB;P.y+=y*k}})}
+function esquiva(){if(bal)return;for(const f of Object.values(FESTIVALS))if(f.muntat&&lluny(f.esc,P)<340){const rb=RB(f);[...f.public,...f.parro].forEach((o,i)=>{if(o.mv==null&&i%(f.pocs||1)&&!o.cer)return;const x=P.x-o.x,y=P.y-o.y,d=hypot(x,y);if(d<rb){const k=(rb-d)/(d||1);P.x+=d?x*k:rb;P.y+=y*k}})}}
 function balla(){if(bal)return para();const f=potBallar();if(!f)return;bal={f,t:0,s:0,x:P.x,y:P.y};P.balla={estil:f.id,mv:0};P.v=0;for(const o of cercle)o.cer=0;cercle=[];
  // Qui ja és a tocar s'hi queda; si són pocs, n'hi venen dels més propers fins a set
- const l=f.public.filter((o,i)=>o.rog==null&&i%(f.pocs||1)==0).map(o=>({o,d:lluny(o,P)})).sort((a,b)=>a.d-b.d).slice(0,40),lloc=[],R=f.public.find(o=>o.c)?.c;// R: centre del rogle
- for(const{o,d}of l){if(lloc.length>=7||d>110)break;const a0=atan2(o.y-P.y,o.x-P.x),r=d<19?max(9,d):13+lloc.length%2*3;let t=null;for(let k=0;k<(d<19?1:13)&&!t;k++){const a=a0+(k%2?1:-1)*ceil(k/2)*.42,q={x:P.x+cos(a)*r,y:P.y+sin(a)*r};if(d<19||!K.topa(q.x,q.y,5)&&!(R&&abs(hypot(q.x-R[0],q.y-R[1])-27)<9)&&!lloc.some(z=>lluny(z,q)<8.5)&&!l.some(z=>z.o!=o&&z.d<26&&lluny(z.o,q)<7))t=q}
+ const l=f.public.filter((o,i)=>i%(f.pocs||1)==0).map(o=>({o,d:lluny(o,P)})).sort((a,b)=>a.d-b.d).slice(0,40),lloc=[],prop=f.id=='punk'?7:9;
+ for(const{o,d}of l){if(lloc.length>=7||d>110)break;const a0=atan2(o.y-P.y,o.x-P.x),r=d<19?max(prop,d):13+lloc.length%2*3;let t=null;for(let k=0;k<(d<19?1:13)&&!t;k++){const a=a0+(k%2?1:-1)*ceil(k/2)*.42,q={x:P.x+cos(a)*r,y:P.y+sin(a)*r};if(d<19||!K.topa(q.x,q.y,5)&&!lloc.some(z=>lluny(z,q)<8.5)&&!l.some(z=>z.o!=o&&z.d<26&&lluny(z.o,q)<7))t=q}
   if(t){lloc.push(t);o.cer={...t};cercle.push(o)}}}
 function para(){if(!bal)return;if(bal.s>=6)K.alegra(0,'Has ballat amb tothom');P.balla=null;bal=null;for(const o of cercle)o.cer={x:o.x0,y:o.y0,fi:1}}
 function pasBall(dt){
- if(bal){const f=bal.f;if(potBallar()!=f||hypot(P.x-bal.x,P.y-bal.y)>12)para();else{bal.t+=dt;P.balla.mv=floor(bal.t/(f.id=='punk'?4.44:6.84))%4;const g=K.S.gus||(K.S.gus={}),b='ball_'+f.id;if(!(g[b]>0)){const n=FEL.s*dt;bal.s+=dt;f.fart=(f.fart||0)+n;K.alegra(n);if(f.fart>=FEL.max){f.fart=0;g[b]=FEL.descans;avis('Quin fart de ballar! Descansa una mica i torna-hi')}}}}
- cercle=cercle.filter(o=>{const q=o.cer,x=q.x-o.x,y=q.y-o.y,d=hypot(x,y);if(d>1.2){const v=min(24*dt,d);o.x+=x/d*v;o.y+=y/d*v;o.balla=null;o.a=atan2(y,x);return true}if(q.fi){o.cer=o.balla=null;return false}o.balla={estil:bal.f.id,mv:P.balla.mv};return true});
+ if(bal){const f=bal.f;if(potBallar()!=f||hypot(P.x-bal.x,P.y-bal.y)>12)para();else{bal.t+=dt;P.balla.mv=floor(bal.t/(f.id=='punk'?2.963:6.84))%(f.id=='punk'?6:4);const g=K.S.gus||(K.S.gus={}),b='ball_'+f.id;if(!(g[b]>0)){const n=FEL.s*dt;bal.s+=dt;f.fart=(f.fart||0)+n;K.alegra(n);if(f.fart>=FEL.max){f.fart=0;g[b]=FEL.descans;avis('Quin fart de ballar! Descansa una mica i torna-hi')}}}}
+ cercle=cercle.filter(o=>{const q=o.cer,x=q.x-o.x,y=q.y-o.y,d=hypot(x,y);if(d>1.2){const v=min(24*dt,d);o.x+=x/d*v;o.y+=y/d*v;o.balla=null;o.a=atan2(y,x);return true}if(q.fi){o.cer=o.balla=null;return false}o.balla={estil:bal.f.id,mv:bal.f.id=='punk'?(P.balla.mv+o.ph)%6:P.balla.mv};return true});
  // Els que són a prop es giren cap a ella; quan plega, tornen a mirar l'escenari
- for(const f of Object.values(FESTIVALS))if(f.muntat&&(bal?.f==f||f.girat>0)){f.girat=bal?.f==f?3:f.girat-dt;for(const o of f.public){if(o.rog!=null||o.cer&&!o.balla)continue;const a=bal&&lluny(o,P)<62?atan2(P.y-o.y,P.x-o.x):o.a0;let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=g*(1-Math.exp(-4*dt))}}}
+ for(const f of Object.values(FESTIVALS))if(f.muntat&&(bal?.f==f||f.girat>0)){f.girat=bal?.f==f?3:f.girat-dt;for(const o of f.public){if(o.cer&&!o.balla)continue;const a=bal&&lluny(o,P)<62?atan2(P.y-o.y,P.x-o.x):o.a0;let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=g*(1-Math.exp(-4*dt))}}}
 function pas(dt){pasBall(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa('El camió ha quedat destrossat: has perdut la feina');

@@ -146,15 +146,17 @@ const TERRA=nova({caps:88,volta:6,aire:1,z:1.55,cg:62,cx:-8,cf0:2,cf1:34,g0:8,g1
 const roba=t=>{const a=sin(t*19),b=sin(t*13+1);return nova({caps:10,ti:20,ts:4,cx:12,cg:sin(t*3.1)>.55?55:-6+b*3,cf0:14,g0:22,p0:6,cf1:-6,g1:12,p1:14,co0:6,co1:6,bf0:62+b*2,bc0:26,bo0:16,bf1:44+a*5,bc1:52+b*7,bo1:6,bg1:16+a*7})};
 const cura=t=>{const a=max(0,sin(t*11));return nova({caps:8,ti:32+a*7,cx:8,cf0:86,g0:96,p0:8,cf1:0,g1:98,p1:-48,bf0:62-a*4,bf1:62-a*4,bc0:16-a*8,bc1:16-a*8,bg0:22,bg1:22,bo0:2,bo1:2})};
 
-// Ballar. u: 0-1, quatre temps de la música · mv: quin pas (0-3) · retorna la posta i, a vol, quant s'aixeca de terra
-// Punk: salts, cop de cap, puny enlaire i trepitjades. Dub: balanceig, un braç enlaire, passos alternant els genolls i els dos braços enlaire
+// Ballar. u: 0-1, quatre temps de la música · mv: quin pas · retorna la posta i, a vol, quant s'aixeca de terra
+// Punk: pogo, cops de cap, puny enlaire, trepitjades, empentes i molinets amb els braços. Dub: balanceig, un braç enlaire, passos alternant els genolls i els dos braços enlaire
 // Bar (gent que no balla): colzes al taulell, beure, xerrar i servir
-const NBALL=4,TEMPS={punk:2.7,dub:1.17,bar:.55};let vol=0;
+const NBALL={punk:6,dub:4,bar:4},ORDRE=[0,4,2,0,1,5,0,3],TEMPS={punk:2.7,dub:1.17,bar:.55};let vol=0;
 function ball(estil,mv,u){const b=u*8*PI,x=sin(b),k=.5-.5*cos(b),s=sin(u*4*PI);vol=0;
  if(estil=='punk'){const j=max(0,x),t=max(0,-x);
   if(mv==1)return nova({ti:20+16*x,cx:14+24*x,ts:4*s,cf0:24,g0:34+8*k,cf1:-4,g1:16+8*k,co0:9,co1:9,bf0:48+8*x,bc0:62,bg0:34,bo0:6,bf1:16,bc1:88+10*x,bg1:46,bo1:20});
   if(mv==3){const w=sin(u*8*PI/2),a=max(0,w),c=max(0,-w);vol=1.2*abs(w);return nova({ti:10,tg:-14*w,cf0:8+58*a,g0:12+66*a,cf1:8+58*c,g1:12+66*c,co0:5,co1:5,bf0:20-52*w,bf1:20+52*w,bc0:88,bc1:88,bo0:16,bo1:16,cx:-4+8*k})}
-  vol=(mv?3.4:4.4)*j;const p={ti:7+8*t,cx:-6+12*t,ts:3*s,cf0:10+24*t,g0:14+44*t,cf1:8+22*t,g1:18+42*t,p0:-24*j,p1:-24*j,co0:4,co1:4,bf0:34+22*j,bc0:92-20*j,bo0:18,bf1:30+26*j,bc1:92-20*j,bo1:18};if(mv)Object.assign(p,{bf1:152+16*x,bc1:14+34*t,bo1:8,cg:6*s});return nova(p)}
+  if(mv==4){vol=1.2*j;return nova({ti:20+6*t,cx:-8,ts:12*s,tg:36*s,cg:-16*s,bolca:9*s,cf0:22+22*max(0,s),g0:30+16*k,cf1:22+22*max(0,-s),g1:30+16*k,co0:15,co1:15,bf0:66+30*s,bf1:66-30*s,bc0:62-34*max(0,s),bc1:62-34*max(0,-s),bo0:20,bo1:20,bg0:20,bg1:20})}
+  if(mv==5){const w=sin(u*8*PI/2),a=max(0,w),c=max(0,-w),g=u*720;vol=1.4*abs(w);return nova({ti:14,ts:5*w,tg:-10*w,cx:-4+10*k,cf0:6+62*a,g0:14+34*a,cf1:6+62*c,g1:14+34*c,co0:6,co1:6,bf0:g%360-180,bf1:(g+180)%360-180,bc0:16,bc1:16,bo0:22,bo1:22})}
+  vol=(mv?3.6:5)*j;const p={ti:7+8*t,cx:-6+12*t,ts:3*s,cf0:10+24*t,g0:14+44*t,cf1:8+22*t,g1:18+42*t,p0:-24*j,p1:-24*j,co0:4,co1:4,bf0:34+22*j,bc0:92-20*j,bo0:18,bf1:30+26*j,bc1:92-20*j,bo1:18};if(mv)Object.assign(p,{bf1:152+16*x,bc1:14+34*t,bo1:8,cg:6*s});return nova(p)}
  if(estil=='bar'){const y=sin(u*2*PI),z=sin(u*4*PI),g=suau(.25,.4,u)*suau(.75,.6,u);if(mv==3)return nova({ti:16+3*z,cx:8,tg:26*y,cg:-10*y,cf0:4,g0:6,cf1:2,g1:4,bf0:46+14*z,bf1:46-14*z,bc0:52-20*z,bc1:52+20*z,bg0:18,bg1:18});
   if(mv==1)return nova({ti:-2*g,cx:2-14*g,ts:2*y,lm:2*y,cf0:5,g0:8,cf1:-2,g1:3,bf0:10,bc0:26,bf1:36+34*g,bc1:74+40*g,bg1:24,bo1:8});if(mv==2)return nova({ti:4,cg:24*y,ts:3*y,lm:-2*y,g0:6,g1:4,bf0:30+16*z,bc0:62-22*z,bo0:16,bf1:34,bc1:78,bg1:18});
   return nova({ti:20,cx:-10+4*z,cg:22*y,cf0:16,g0:10,cf1:-4,g1:8,bf0:48,bc0:58,bg0:36,bf1:50,bc1:62+10*g,bg1:36,lm:3*y})}
@@ -187,10 +189,13 @@ const aspecte=(n,m,q)=>{const dona=!m&&n<.5;return{cos:m=='prota'?'prota':q.gorr
 const NP=48,FETS={},MU={home:[],dona:[]};
 const passos=(estil,mv,c)=>{const id=estil+mv+c;if(FETS[id])return FETS[id];const f=new Float32Array((NP+1)*NO*12);for(let i=0;i<=NP;i++){const p=ball(estil,mv,i/NP);esquelet(p,0,vol,1,f,i*NO*12)}return FETS[id]=f};
 // o: {x,y,a,n: número propi de 0 a 1,roba,pell,cab}
-function massa(o,estil){let m=o.massa;if(!m){const n=o.n,A=aspecte(n,'',o),c=new Float32Array(16),C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;for(let k=0;k<3;k++)c[i*4+k]=s[k]/255;c[i*4+3]=w};C(0,o.roba,A.man);C(1,A.pan,A.baix);C(2,o.pell,0);C(3,o.cab,A.cos=='dona'?1:0);m=o.massa={A,c,mv:o.mv??floor(n*97)%NBALL,f:(n*53%1-.5)*.07}}
+function massa(o,estil){let m=o.massa;if(!m){const n=o.n,A=aspecte(n,'',o),c=new Float32Array(16),C=(i,h,w)=>{const s=typeof h=='string'?rgb(h):h;for(let k=0;k<3;k++)c[i*4+k]=s[k]/255;c[i*4+3]=w};C(0,o.roba,A.man);C(1,A.pan,A.baix);C(2,o.pell,0);C(3,o.cab,A.cos=='dona'?1:0);m=o.massa={A,c,mv:o.mv??floor(n*97)%NBALL[estil],
+  // Al punk cadascú va al seu ritme i canvia de pas cada tres voltes (ordre); al dub, tothom més o menys alhora
+  ordre:estil=='punk'?floor(n*89)%8:-1,r:estil=='punk'?.86+(n*31%1)*.3:1,f:estil=='punk'?n*53%1*9:(n*53%1-.5)*.07}}
  m.e=estil;MU[m.A.cos].push(o)}
-function posaMassa(o,b){const m=o.massa,F=passos(m.e,m.mv,m.A.cos),u=T*TEMPS[m.e]/4+m.f,q=(u-floor(u))*NP,i=floor(q),t=q-i,s=m.A.mida,c=cos(o.a)*s,d=sin(o.a)*s,A=i*NO*12,B=A+NO*12;
- for(let k=0;k<NO*12;k+=12)for(let j=0;j<4;j++){const g=k+j,x=F[A+g]+(F[B+g]-F[A+g])*t,y=F[A+g+4]+(F[B+g+4]-F[A+g+4])*t;dades[b+g]=c*x-d*y;dades[b+g+4]=d*x+c*y;dades[b+g+8]=(F[A+g+8]+(F[B+g+8]-F[A+g+8])*t)*s}
+function posaMassa(o,b){const m=o.massa,u=T*TEMPS[m.e]*m.r/4+m.f,v=floor(u),q=(u-v)*NP,i=floor(q),t=q-i,s=m.A.mida,a=o.a+(o.gi||0),c=cos(a)*s,d=sin(a)*s,A=i*NO*12,B=A+NO*12;let F,G=null,w=0;
+ if(m.ordre<0)F=passos(m.e,m.mv,m.A.cos);else{const k=m.ordre+floor(v/3);F=passos(m.e,ORDRE[k%8],m.A.cos);if(v%3==2&&u-v>.8){G=passos(m.e,ORDRE[(k+1)%8],m.A.cos);w=suau(.8,1,u-v)}}
+ for(let k=0;k<NO*12;k+=12)for(let j=0;j<4;j++){const g=k+j;let x=F[A+g]+(F[B+g]-F[A+g])*t,y=F[A+g+4]+(F[B+g+4]-F[A+g+4])*t,z=F[A+g+8]+(F[B+g+8]-F[A+g+8])*t;if(G){x+=(G[A+g]+(G[B+g]-G[A+g])*t-x)*w;y+=(G[A+g+4]+(G[B+g+4]-G[A+g+4])*t-y)*w;z+=(G[A+g+8]+(G[B+g+8]-G[A+g+8])*t-z)*w}dades[b+g]=c*x-d*y;dades[b+g+4]=d*x+c*y;dades[b+g+8]=z*s}
  b+=NO*12;dades[b]=o.x;dades[b+1]=o.y;dades[b+2]=.1;dades[b+3]=0;dades.set(m.c,b+4)}
 
 // --- Cabell llarg de la protagonista: blens que pengen del cap i es mouen amb física (Verlet) ---
@@ -247,7 +252,7 @@ function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){
   let g=o.a-e.a;g-=2*PI*Math.round(g/2/PI);const k=g*(1-exp(-(es=='va'?13:20)*h));e.a+=k;e.gir+=(lim(k/h/7*min(1,e.v/60),-1,1)-e.gir)*(1-exp(-8*h))}
  e.x=o.x;e.y=o.y;e.t=T;
  if(es!=e.es){if(e.p)e.p0=e.p;e.tb=e.p&&!(es=='llit'||e.es=='llit')?0:1;e.dur=es=='neda'||es=='surt'?.22:es=='terra'?.3:e.es=='terra'?.45:es=='salt'?.1:o.balla?.32:.17;e.es=es}
- let p=o.balla&&es=='balla'+o.balla.mv?ball(o.balla.estil,o.balla.mv,(T*TEMPS[o.balla.estil]/4+(q.mena?0:(e.k%1-.5)*.05)+1)%1):es=='llit'?LLIT:es=='terra'?TERRA:es=='salt'?salta(1-o.salt/o.salt0):es=='cau'?clau(CAU,aig.t/.95):es=='surt'?clau(SURT,aig.t/1.05):es=='neda'?neda(e.br=((e.br||0)+dt*.95*min(1,e.v/22))%1,suau(5,20,e.v),T+e.k):es=='rob'?roba(T):es=='cura'?cura(T+e.k):camina(e,T);if(es!='va')e.vol=es[0]=='b'?vol:0;
+ let p=o.balla&&es=='balla'+o.balla.mv?ball(o.balla.estil,o.balla.mv,(T*TEMPS[o.balla.estil]/4+(q.mena?0:o.balla.estil=='punk'?e.k%1:(e.k%1-.5)*.05)+1)%1):es=='llit'?LLIT:es=='terra'?TERRA:es=='salt'?salta(1-o.salt/o.salt0):es=='cau'?clau(CAU,aig.t/.95):es=='surt'?clau(SURT,aig.t/1.05):es=='neda'?neda(e.br=((e.br||0)+dt*.95*min(1,e.v/22))%1,suau(5,20,e.v),T+e.k):es=='rob'?roba(T):es=='cura'?cura(T+e.k):camina(e,T);if(es!='va')e.vol=es[0]=='b'?vol:0;
  // Asseguda al patí de vela
  if(o.seu){p[Q.ti]=-16;for(const i of[0,1]){p[Q['cf'+i]]=80;p[Q['g'+i]]=50;p[Q['p'+i]]=0;p[Q['bf'+i]]=62;p[Q['bc'+i]]=30;p[Q['bo'+i]]=8}}
  // Cansat: parat, es doblega amb les mans als genolls i esbufega; caminant, va una mica ajupit

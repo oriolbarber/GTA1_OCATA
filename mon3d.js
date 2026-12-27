@@ -686,8 +686,8 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
    // El públic balla. Els cotxes l'aparten; la protagonista, no (és ella qui els esquiva: MIS.esquiva). Els que ballen amb ella (o.cer) els mou missions.js
    const cs=cotxes.filter(o=>!o.sub&&abs(o.x-e.x)<340&&abs(o.y-e.y)<340),pocs=f.pocs=nivell?1:2;
    const aparta=(o,j,r)=>{const x=o.x-j.x,y=o.y-j.y;if(abs(x)>r||abs(y)>r)return;const d=hypot(x,y)||1;if(d<r){o.x+=x/d*(r-d);o.y+=y/d*(r-d)}};
-   f.public.forEach((o,i)=>{if(i%pocs&&!o.cer)return;if(o.rog!=null){const g=o.rog+t*2.300;o.x=o.c[0]+cos(g)*o.r;o.y=o.c[1]+sin(g)*o.r;o.a=g+PI/2;if(P.balla)aparta(o,P,10)}else if(!o.cer){o.x=o.x0;o.y=o.y0}
-    for(const j of cs)aparta(o,j,42);if(dins(o,25))o.cer||o.rog!=null?PER.posa(o,o):PER.massa(o,f.id)});
+   f.public.forEach((o,i)=>{if(i%pocs&&!o.cer)return;if(!o.cer){o.x=o.x0;o.y=o.y0;if(punk&&t){const h=t*(1.500+o.n)+o.ph,A=1+3.200*o.e;o.x+=(sin(h*2.300)+.5*sin(h*4.100+o.ph))*A;o.y+=(cos(h*1.900+o.ph)+.5*sin(h*3.700))*A;o.gi=sin(h*1.700)*(.3+.5*o.e)}}
+    for(const j of cs)aparta(o,j,42);if(dins(o,25))o.cer?PER.posa(o,o):PER.massa(o,f.id)});
    for(const o of f.grup){const k=t?sin(t*(punk?6:2.600)+o.ph)*(o.que=='bateria'||o.que=='dj'?.5:1.800):0;o.x=o.x0-s*k;o.y=o.y0+c*k;const z=punk?8.500:3;PER.posa(o,{...o,z});
     if(o.que=='guitarra'||o.que=='baix'){const g=e.a+PI/2+.35,x=o.x+c*3.600,y=o.y+s*3.600,q=o.que=='baix'?[240,240,236]:[214,40,48];inst(PL.caixa,x-cos(g)*2.500,y-sin(g)*2.500,z+9,g,6,4.200,1.300,q);inst(PL.caixa,x+cos(g)*5,y+sin(g)*5,z+9.500,g,10,1,.8,[120,84,52])}
     if(o.que=='veu'&&!punk)inst(PL.caixa,o.x+c*2.600,o.y+s*2.600,z+14,e.a,1.200,1.200,2.500,[30,30,34])}}
