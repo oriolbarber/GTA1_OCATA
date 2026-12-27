@@ -1,6 +1,6 @@
-/* La música dels festivals: punk a l'OcataPunk i dub a l'OcataDub. Les dues peces són originals, fetes per a aquest joc.
+/* La música dels festivals, punk a l'OcataPunk i dub a l'OcataDub, i la cançó del Trenatroman, que passeja pel port amb la guitarra. Totes tres són originals, fetes per a aquest joc.
    No hi ha cap gravació: el navegador les toca un sol cop (OfflineAudioContext, fora del fil del joc), quan t'acostes a un festival muntat, i després es repeteixen.
-   const F=Musica(AC,sortida);   un cop per fotograma: F.pas({punk:{vol,pan},dub:{vol,pan}},temps)
+   const F=Musica(AC,sortida);   un cop per fotograma: F.pas({punk:{vol,pan},dub:{vol,pan},trena:{vol,pan}},temps)
      vol: 0-1, com més a prop de l'escenari més fort i més clar; de lluny només n'arriben els greus · pan: -1 esquerra, 1 dreta · amb vol 0 la prepara però no sona
    temps (de PECES): negres per segon, el mateix que TEMPS de persones.js, que fa ballar la gent
    Els compassos són de 4 temps. Notes en números MIDI: 40 és el mi greu de la guitarra, 69 el la de 440 Hz. */
@@ -92,8 +92,30 @@ function dub(A,O,neg){
  // Sirena de dub: dues tirades, i l'eco fa la resta
  {const g=guany(0,mix),o=osc('square',620,filtre('lowpass',1800,2,g)),m=guany(170);osc('triangle',5.8,m);m.connect(o.frequency);g.connect(guany(1.1,eco));for(const[b,f]of[[10,620],[11,880]]){const t=b*bar+2*neg;o.frequency.setValueAtTime(f,t-.01);g.gain.setTargetAtTime(.10,t,.01);g.gain.setTargetAtTime(0,t+neg,.04)}}}
 
+/* ---------- La cançó del Trenatroman: 16 compassos a 120 per minut ---------- */
+// Vuit versos de dos compassos (la lletra és a missions.js). ACT: els dos acords de cada vers. VERS: temps on comença cada síl·laba, durada i nota
+const ACT=[['G','C'],['G','D'],['G','C'],['D','G'],['C','G'],['D','G'],['C','G'],['D','G']],
+ CORDES={G:[43,47,50,55,59,67],C:[48,52,55,60,64,67],D:[45,50,57,62,66,69]},
+ VERS=(()=>{const a=[[0,.5,62],[.5,.5,62],[1,.5,64],[1.5,.5,62],[2,1,59],[3,1,62],[4,1.5,64],[5.5,1,60]],t=[[0,.9,64],[1,.9,64],[2,1.6,67],[4,.9,62],[5,.9,62],[6,1.6,59]];
+  return[a,[[0,.5,59],[.5,.5,59],[1,.5,62],[1.5,.5,59],[2,1,55],[3,1,59],[4,.9,57],[5,2,62]],a,[[0,.5,57],[.5,.5,57],[1,.5,60],[1.5,.5,59],[2,1,57],[3,1,54],[4,.9,57],[5,2,55]],
+   t,[[0,.9,57],[1,.9,60],[2,1.5,62],[3.5,.5,62],[4,.9,62],[5,.9,59],[6,1.6,59]],t,[[0,.5,57],[.5,1,60],[1.5,.5,60],[2,1,62],[3,1,60],[4,.9,59],[5,.9,57],[6,1.7,55]]]})(),
+ // Vocals, segons les dues primeres ressonàncies de la boca
+ BOCA=[[700,1150],[480,1750],[620,1050],[330,2100],[460,850]];
+function trena(A,O,neg){
+ const B=banda(A,O),{guany,filtre,pan,sala,osc,r}=B,bar=neg*4,mix=guany(1,O),sal=sala(.5,mix,.10);
+ // Guitarra: sis cordes, cadascuna un so que es polsa i s'apaga. El rasgueig puja i baixa
+ {const p=pan(-.2,mix),cos_=filtre('peaking',210,1.1,filtre('peaking',2600,.8,p,3),5);p.connect(sal);const C=[0,1,2,3,4,5].map(k=>{const g=guany(0,cos_),l=filtre('lowpass',1500,.5,g);return{g:g.gain,f:l.frequency,o:[osc('sawtooth',110,l),osc('triangle',110,l,5)]}});
+  for(let b=0;b<16;b++){const ac=CORDES[ACT[b>>1][b%2]];for(const[q,v,s]of[[0,1,1],[1,.55,1],[1.5,.4,-1],[2.5,.45,-1],[3,.75,1],[3.5,.4,-1]]){const t0=b*bar+q*neg;C.forEach((c,k)=>{if(s<0&&k<2)return;const t=t0+(s>0?k:5-k)*.011+r()*.002,w=v*(.9+r()*.2)*(k<2?.8:.62);for(const o of c.o)o.frequency.setTargetAtTime(hz(ac[k]),max(0,t-.004),.002);c.g.setTargetAtTime(.17*w,t,.002);c.g.setTargetAtTime(0,t+.014,q==0?.42:.26);c.f.setTargetAtTime(4800,t,.002);c.f.setTargetAtTime(1000,t+.02,.15)});B.soroll(t0,.05*v,.02,3000,.8,'bandpass',p)}
+   // Cop de peu a terra
+   for(const q of[0,2])B.bombo(b*bar+q*neg,.22,mix,70,.08)}}
+ // Veu: una veu d'home, amb vibrato a les notes llargues, i la segona a la tornada
+ const veu=(tr,v,x)=>{const g=guany(0,pan(x,mix)),fs=[0,1].map(i=>filtre('bandpass',BOCA[0][i],i?6:4,guany(i?.75:1.2,g))),c3=filtre('bandpass',2650,7,guany(.30,g)),f0=guany(.5),cos_=filtre('lowpass',420,.6,guany(.42,g)),vi=guany(0);for(const f of[...fs,c3,cos_])f0.connect(f);g.connect(sal);const os=[osc('sawtooth',150,f0),osc('sawtooth',150,f0,7)];osc('sine',5.4,vi);for(const o of os)vi.connect(o.detune);
+  VERS.forEach((l,k)=>{if(tr&&k<4)return;l.forEach(([q,d,n],i)=>{const t=k*2*bar+q*neg,s=d*neg*.9,b=BOCA[(i*2+k)%5];for(const o of os){o.frequency.setTargetAtTime(hz(n+tr-(i?.3:.9)),max(0,t-.02),.008);o.frequency.setTargetAtTime(hz(n+tr),t+.02,.022)}fs.forEach((f,j)=>f.frequency.setTargetAtTime(b[j],max(0,t-.02),.02));
+   g.gain.setTargetAtTime(v,t,.016);g.gain.setTargetAtTime(v*.75,t+.09,.1);g.gain.setTargetAtTime(0,t+s,.022);vi.gain.setTargetAtTime(0,t,.02);if(d>=1)vi.gain.setTargetAtTime(24,t+.18,.12);B.soroll(t-.012<0?0:t-.012,v*.05,.03,3800,.9,'bandpass',mix)})})};
+ veu(0,1,.12);veu(-5,.32,.4)}
+
 /* ---------- Tocar-les ---------- */
-const PECES={punk:{f:punk,temps:2.7,bars:32,sr:32000,rms:.19},dub:{f:dub,temps:1.17,bars:16,sr:24000,rms:.21}},CUA=4;
+const PECES={punk:{f:punk,temps:2.7,bars:32,sr:32000,rms:.19},dub:{f:dub,temps:1.17,bars:16,sr:24000,rms:.21},trena:{f:trena,temps:2,bars:16,sr:24000,rms:.16}},CUA=4;
 // La peça sencera; la cua d'ecos del final se suma al principi perquè la volta no es noti
 function toca(id){const{f,temps,bars,sr,rms}=PECES[id],L=bars*4/temps,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let A;try{A=new OC(2,floor((L+CUA)*sr),sr)}catch{A=new OC(2,floor((L+CUA)*44100),44100)}
  const S=A.sampleRate,n=round(L*S),tall=A.createBiquadFilter();tall.type='highpass';tall.frequency.value=32;tall.connect(A.destination);f(A,tall,1/temps);
