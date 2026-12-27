@@ -888,7 +888,7 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  // Nit de futbol al Caravel: la colla a la porta i la claror de la tele a la vorera
  {const f=K.futbol();if(f&&dins(f.z,90)){for(const q of f.colla)PER.posa(q,q);const q=f.porta,u=CALM?.8:.7+.2*sin(temps*2.3)+.1*sin(temps*7.1);if(q)pt(B2,q.fx,q.fy,2,58,...(f.gol?[.75,.3,.42]:[.22,.42,.7]).map(v=>v*u))}}
  pintaMurc();
- // Personatges de les missions (missions.js): el Pol i la Mar al Wimpi, el pescador amb la seva parada i el Trenatroman
+ // Personatges de les missions (missions.js): el Pablo i l'Eva al Wimpi, el pescador amb la seva parada i el Trenatroman
  for(const q of K.figures())if(dins(q,60))PER.posa(q,q);
  {const q=K.PORTPEIX(),b=K.crancs();if(dins(q,70)){inst(PL.parada_peix,q.px,q.py,0,q.pa,1,1,1);if(b?.falta){const t=CALM?0:temps;inst(PL.paquet_crancs,q.bx,q.by,19+sin(t*3)*1.2,q.pa+(t%2.6<.5?sin(t*42)*.13:0),1,1,1)}}}
  // Hort del Picaña: l'Aleix i l'Az, un pebrot que giravolta entremig si te n'han de donar, i el foc de qui en tasta

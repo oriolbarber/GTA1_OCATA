@@ -183,11 +183,11 @@ PO={'casa':(2.323398,41.483149),'ferralla':(2.2983,41.4921),'comi':(2.3165,41.48
  'c1':(2.3043,41.4775),'c2':(2.3095,41.4783),'c3':(2.3158,41.4797),'c4':(2.3232,41.4811),'c5':(2.3088,41.4862),'c6':(2.3150,41.4836),'c7':(2.3236,41.4846),
  'g1':(2.3250,41.4817),'g2':(2.3148,41.4806),'g3':(2.3108,41.4783),'g4':(2.3196,41.4884),'g5':(2.2990,41.4915),'g6':(2.3315,41.4831),
  't1':(2.3184,41.4830),'t2':(2.3184,41.4814),'t3':(2.3199,41.4882),'t4':(2.3275,41.4831),'t5':(2.3125,41.4800),'t6':(2.2979,41.4882),'t7':(2.322459,41.480625),
- # Benzineres
+ # Benzineres reals
  'b1':(2.3366,41.4839),'b2':(2.3337,41.4825),'b3':(2.3031,41.4840),'b4':(2.2977,41.4881)}
 # On són al joc des del 25-12-2026: en refer el mapa es queden al mateix carrer i tan a prop com es pugui. Per moure'n un, canviar PO i treure'l d'aquí
 ERA={'casa': ([18945, 11447], 'Carrer Josep Irla'), 'ferralla': ([2195, 3782], 'Camí del Mig'), 'comi': ([14237, 11765], 'Carrer de Josep Estrada'), 'c1': ([6205, 16488], 'Carrer de Josep Pla'), 'c2': ([9460, 15584], 'Passatge Torrent Umbert'), 'c3': ([14096, 14488], 'Carrer de Lluís Millet'), 'c4': ([18779, 13268], 'Carrer Sant Felip'), 'c5': ([9470, 8956], 'Carrer del Berguedà'), 'c6': ([13465, 10896], 'Carrer Montevideo'), 'c7': ([19157, 10176], 'Carrer de la Mare de Déu de Núria'), 'g1': ([19919, 12451], 'Carrer Santiago Rusiñol'), 'g2': ([13226, 14050], 'Carrer de Sant Miquel'), 'g3': ([10401, 15587], 'Carrer de Lluís Millet'), 'g4': ([16272, 6927], 'Carrer de la Indústria'), 'g5': ([2662, 3714], 'Camí del Mig'), 'g6': ([24298, 11350], 'Carrer Agricultura'), 't1': ([15799, 11657], "Carrer d'Itàlia"), 't2': ([16101, 13016], 'Carrer de Sant Miquel'), 't3': ([16531, 7146], 'Carrer de la Indústria'), 't4': ([21578, 11439], 'Carrer República Argentina'), 't5': ([11275, 14186], 'Carrer de Navarra'), 't6': ([2090, 7170], 'Carrer de Josep Maria Folch i Torres'), 't7': ([18321, 13694], 'Carrer del Pintor Miquel Villà'), 'b1': ([27574, 10837], 'Carrer de Ponent'), 'b2': ([25513, 12039], ''), 'b3': ([5129, 10803], ''), 'b4': ([1963, 7290], 'Carrer de Josep Maria Folch i Torres')}
-# Tallers: el solar ha de donar al seu carrer
+# Tallers reals: el solar ha de donar al seu carrer
 CAR={'casa':'Josep Irla','ferralla':'Camí del Mig','t1':'Itàlia','t2':'Sant Miquel','t3':'Indústria','t4':'Argentina','t5':'Navarra','t6':'Folch','t7':'Miquel Villà'}
 # Llocs situats amb l'editor: mana la distància al punt, encara que calgui treure alguna casa
 EXACTE={'casa','t7'}

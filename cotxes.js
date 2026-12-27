@@ -1,5 +1,5 @@
 /* Catàleg de cotxes de 1990 a 2000, dibuix des de dalt i preus del tuning.
-   Es carrega abans del joc. Exposa CATALEG. Les xifres (CV, km/h, kg, 0-100) són orientatives. */
+   Es carrega abans del joc. Exposa CATALEG. Les dades reals (CV, km/h, kg, 0-100) són orientatives. */
 const CATALEG=(()=>{
 'use strict';
 /* Formes: posicions al llarg del cotxe (0 = davant, 1 = darrere) i alçades (part de l'alçada total).
@@ -20,64 +20,64 @@ const FORMES={
  pick:   {n:'Pick-up',       hf:.54,xc:.27,hc:.62,r1:.38,r2:.55,d:.60,hd:.62,ht:.62,ef:.18,er:.78,rr:.345,portes:1,alt:.1,caixa:1}};
 /* id|nom|any|forma|llarg|ample|alt (mm)|CV|km/h|kg|0-100 s|tracció|preu de segona mà l’any 2000 (€, orientatiu)|freqüència|fars|canvis de forma */
 const LLISTA=`
-pand|SOAT Marinada|1990|util|3475|1510|1445|40|131|680|20|D|700|3|q|hf:.55,hc:.66,r1:.36
-twin|Renou Trinxat|1993|util|3433|1630|1423|55|150|790|14.5|D|3500|4|r|xc:.17,hc:.6,r1:.38
-clio|Renou Cleo|1991|util|3709|1616|1395|75|173|830|12.5|D|2500|5|q|
-ibiz|SOAT Formentera|1993|util|3813|1640|1408|75|170|950|13|D|3000|6|q|
-cors|Ospel Cursa|1993|util|3729|1608|1420|60|155|865|15|D|3000|5|r|
-fies|Fort Gresca|1996|util|3828|1634|1334|75|170|940|12.5|D|3800|4|r|
-punt|Fial Coma|1993|util|3760|1625|1450|75|170|880|12|D|3000|4|q|
-p106|Pujol 106 Ral·li|1994|util|3564|1605|1360|100|190|810|9.6|D|4500|2|q|
-saxo|Citró Trombó|1996|util|3718|1620|1360|120|205|935|8|D|7000|2|q|
-golf|Volta Minigolf GTI|1992|compacte|4020|1695|1405|115|198|1035|9.8|D|4800|4|r|
-golv|Volta Minigolf VR6|1992|compacte|4020|1695|1405|174|225|1155|7.6|D|7500|1|r|
-p306|Pujol 306|1993|compacte|3995|1689|1380|90|180|1020|12|D|4200|4|q|
-mega|Renou Migjorn Cupè|1996|coupe|3967|1698|1366|150|215|1095|8.6|D|8000|2|r|hf:.5
-astr|Ospel Estel GSi|1991|compacte|4051|1691|1395|150|217|1100|8|D|4000|3|q|
-xsar|Citró Xaranga|1997|compacte|4167|1698|1405|90|182|1100|12|D|6500|3|q|
-focu|Fort Fogó|1998|compacte|4152|1699|1440|115|198|1150|10.3|D|10000|3|q|hf:.5,xc:.25
-leon|SOAT Lleó|1999|compacte|4184|1742|1439|180|229|1300|7.8|D|17000|2|q|
-aud3|Aldi Tres|1996|compacte|4152|1735|1423|125|200|1165|9.6|D|12500|3|q|portes:1
-civi|Fonda Cívic VTi|1996|util|4180|1695|1375|160|208|1130|8|D|8500|2|q|
-esco|Fort Escorta RS|1992|compacte|4211|1734|1425|227|232|1275|6.1|4|17000|1|q|portes:1,ales:3
-delt|Llança Delta Integral|1991|compacte|3900|1770|1365|210|220|1300|5.7|4|16000|1|d|ales:1,hf:.52
-impr|Subirà Empresa GT|1994|berlina|4340|1690|1405|211|231|1235|6|4|14000|1|q|ales:2,presa:1
-lanc|Mitjabici Llancer VI|1999|berlina|4350|1770|1415|280|241|1360|4.7|4|29000|1|q|ales:3,presa:1
-tole|SOAT Talaia|1991|berlina|4321|1662|1424|90|181|1030|12|D|2800|4|q|r2:.72,d:.9
-pass|Volta Passeig|1996|berlina|4675|1740|1460|125|206|1250|10.9|D|11500|3|q|
-aud4|Aldi Quatre|1994|berlina|4479|1733|1415|125|205|1210|10.5|D|10500|3|q|
-bmw3|BMV Tres|1991|berlina|4433|1698|1393|150|214|1310|9.8|P|8500|3|d|
-bmm3|BMV M Tres|1992|coupe|4433|1710|1335|286|250|1460|6|P|19000|1|d|
-mbcc|Mercè C|1993|berlina|4487|1720|1424|122|193|1290|12|P|11000|3|q|
-vect|Ospel Vector|1995|berlina|4477|1707|1425|115|203|1190|11|D|6000|3|q|
-lagu|Renou Llacuna|1994|berlina|4508|1752|1433|115|200|1260|11|D|5000|3|q|r2:.72,d:.9
-xant|Citró Xàntia|1993|berlina|4444|1755|1380|123|205|1220|10.5|D|4300|3|q|r2:.71,d:.9
-mond|Fort Mundial|1993|berlina|4481|1749|1428|115|205|1240|10.5|D|4300|3|q|
-v850|Bolvo 850 T|1995|familiar|4709|1760|1430|240|250|1470|6.9|D|13000|1|q|
-p406|Pujol 406 Cupè|1997|coupe|4615|1780|1354|194|235|1415|7.9|D|16500|1|q|
-cali|Ospel Calibre|1990|coupe|4492|1688|1320|150|223|1200|8.5|D|4500|2|q|r2:.68,d:.9
-mx5|Masdéu MX|1990|descap|3970|1675|1230|115|195|955|8.8|P|7500|2|n|
-z3|BMV Zeta 3|1996|descap|4025|1692|1288|140|205|1160|9.5|P|17000|1|q|xc:.4,r1:.52,r2:.64,d:.76
-audt|Aldi Te Te|1998|coupe|4041|1764|1346|225|243|1395|6.4|4|29000|1|q|hf:.53,r2:.64,d:.86
-supr|Tollota Suprema|1993|morro|4514|1811|1265|330|250|1570|5.1|P|22000|1|q|ales:3
-espa|Renou Espai|1997|mono|4517|1810|1690|115|178|1520|12.5|D|15000|3|q|
-sceni|Renou Escènic|1996|mono|4134|1719|1615|110|183|1250|11.7|D|8500|3|q|xc:.2
-kang|Renou Cangur|1997|furgo|3995|1663|1827|65|146|1040|16|D|7500|4|r|
-berl|Citró Birlonga|1996|furgo|4108|1719|1802|70|150|1130|16|D|6500|4|q|
-vita|Suquet Vitamina|1990|tot|3565|1635|1665|80|140|1020|14.5|4|5000|3|r|
-defe|Terra Rovell|1990|tot|3883|1790|1990|107|130|1695|17|4|11000|2|r|xc:.29,r1:.33,hf:.58,hc:.6
-hilu|Tollota Turó|1997|pick|4690|1690|1750|90|145|1500|17|4|12000|3|q|
-lx:f355|Ferreri 355|1994|central|4250|1900|1170|380|295|1350|4.7|P|78000|4|n|
-lx:p911|Porxo 911|1993|p911|4245|1735|1300|272|270|1370|5.6|P|42000|5|r|
-lx:boxs|Porxo Boxa|1996|descap|4315|1780|1290|204|240|1250|6.9|P|34000|5|r|xc:.30,r1:.43,r2:.57,d:.70
-lx:diab|Llamborda Dimoni|1990|central|4460|2040|1105|492|325|1576|4.1|P|105000|1|n|hf:.40,xc:.18,r1:.40
-lx:nsx|Fonda NS|1990|central|4430|1810|1170|274|270|1370|5.9|P|40000|4|n|
-lx:xk8|Jaguard XK|1996|morro|4760|1829|1296|294|250|1615|6.7|P|42000|4|r|
-lx:sl50|Mercè SL|1990|descap|4470|1812|1293|326|250|1770|6.2|P|30000|5|q|
-lx:s500|Mercè S|1991|berlina|5113|1886|1486|326|250|1890|7.3|P|22000|5|q|
-lx:db7|Àston Martí DB|1994|morro|4646|1830|1238|335|254|1750|5.8|P|62000|3|r|
-lx:vipr|Dotze Escurçó|1992|morro|4448|1924|1118|406|266|1490|4.6|P|45000|2|q|xc:.42,r1:.53,r2:.62,d:.78,obert:1
-lx:mcf1|Maclarà F|1993|central|4287|1820|1140|627|386|1140|3.2|P|750000|1|q|`.trim().split('\n');
+pand|SEAT Marbella|1990|util|3475|1510|1445|40|131|680|20|D|700|3|q|hf:.55,hc:.66,r1:.36
+twin|Renault Twingo|1993|util|3433|1630|1423|55|150|790|14.5|D|3500|4|r|xc:.17,hc:.6,r1:.38
+clio|Renault Clio|1991|util|3709|1616|1395|75|173|830|12.5|D|2500|5|q|
+ibiz|SEAT Ibiza|1993|util|3813|1640|1408|75|170|950|13|D|3000|6|q|
+cors|Opel Corsa|1993|util|3729|1608|1420|60|155|865|15|D|3000|5|r|
+fies|Ford Fiesta|1996|util|3828|1634|1334|75|170|940|12.5|D|3800|4|r|
+punt|Fiat Punto|1993|util|3760|1625|1450|75|170|880|12|D|3000|4|q|
+p106|Peugeot 106 Rallye|1994|util|3564|1605|1360|100|190|810|9.6|D|4500|2|q|
+saxo|Citroën Saxo VTS|1996|util|3718|1620|1360|120|205|935|8|D|7000|2|q|
+golf|Volkswagen Golf GTI|1992|compacte|4020|1695|1405|115|198|1035|9.8|D|4800|4|r|
+golv|Volkswagen Golf VR6|1992|compacte|4020|1695|1405|174|225|1155|7.6|D|7500|1|r|
+p306|Peugeot 306|1993|compacte|3995|1689|1380|90|180|1020|12|D|4200|4|q|
+mega|Renault Mégane Coupé|1996|coupe|3967|1698|1366|150|215|1095|8.6|D|8000|2|r|hf:.5
+astr|Opel Astra GSi|1991|compacte|4051|1691|1395|150|217|1100|8|D|4000|3|q|
+xsar|Citroën Xsara|1997|compacte|4167|1698|1405|90|182|1100|12|D|6500|3|q|
+focu|Ford Focus|1998|compacte|4152|1699|1440|115|198|1150|10.3|D|10000|3|q|hf:.5,xc:.25
+leon|SEAT León|1999|compacte|4184|1742|1439|180|229|1300|7.8|D|17000|2|q|
+aud3|Audi A3|1996|compacte|4152|1735|1423|125|200|1165|9.6|D|12500|3|q|portes:1
+civi|Honda Civic VTi|1996|util|4180|1695|1375|160|208|1130|8|D|8500|2|q|
+esco|Ford Escort RS Cosworth|1992|compacte|4211|1734|1425|227|232|1275|6.1|4|17000|1|q|portes:1,ales:3
+delt|Lancia Delta Integrale|1991|compacte|3900|1770|1365|210|220|1300|5.7|4|16000|1|d|ales:1,hf:.52
+impr|Subaru Impreza GT|1994|berlina|4340|1690|1405|211|231|1235|6|4|14000|1|q|ales:2,presa:1
+lanc|Mitsubishi Lancer Evo VI|1999|berlina|4350|1770|1415|280|241|1360|4.7|4|29000|1|q|ales:3,presa:1
+tole|SEAT Toledo|1991|berlina|4321|1662|1424|90|181|1030|12|D|2800|4|q|r2:.72,d:.9
+pass|Volkswagen Passat|1996|berlina|4675|1740|1460|125|206|1250|10.9|D|11500|3|q|
+aud4|Audi A4|1994|berlina|4479|1733|1415|125|205|1210|10.5|D|10500|3|q|
+bmw3|BMW 320i|1991|berlina|4433|1698|1393|150|214|1310|9.8|P|8500|3|d|
+bmm3|BMW M3|1992|coupe|4433|1710|1335|286|250|1460|6|P|19000|1|d|
+mbcc|Mercedes C 180|1993|berlina|4487|1720|1424|122|193|1290|12|P|11000|3|q|
+vect|Opel Vectra|1995|berlina|4477|1707|1425|115|203|1190|11|D|6000|3|q|
+lagu|Renault Laguna|1994|berlina|4508|1752|1433|115|200|1260|11|D|5000|3|q|r2:.72,d:.9
+xant|Citroën Xantia|1993|berlina|4444|1755|1380|123|205|1220|10.5|D|4300|3|q|r2:.71,d:.9
+mond|Ford Mondeo|1993|berlina|4481|1749|1428|115|205|1240|10.5|D|4300|3|q|
+v850|Volvo 850 T5-R|1995|familiar|4709|1760|1430|240|250|1470|6.9|D|13000|1|q|
+p406|Peugeot 406 Coupé|1997|coupe|4615|1780|1354|194|235|1415|7.9|D|16500|1|q|
+cali|Opel Calibra|1990|coupe|4492|1688|1320|150|223|1200|8.5|D|4500|2|q|r2:.68,d:.9
+mx5|Mazda MX-5|1990|descap|3970|1675|1230|115|195|955|8.8|P|7500|2|n|
+z3|BMW Z3|1996|descap|4025|1692|1288|140|205|1160|9.5|P|17000|1|q|xc:.4,r1:.52,r2:.64,d:.76
+audt|Audi TT|1998|coupe|4041|1764|1346|225|243|1395|6.4|4|29000|1|q|hf:.53,r2:.64,d:.86
+supr|Toyota Supra|1993|morro|4514|1811|1265|330|250|1570|5.1|P|22000|1|q|ales:3
+espa|Renault Espace|1997|mono|4517|1810|1690|115|178|1520|12.5|D|15000|3|q|
+sceni|Renault Scénic|1996|mono|4134|1719|1615|110|183|1250|11.7|D|8500|3|q|xc:.2
+kang|Renault Kangoo|1997|furgo|3995|1663|1827|65|146|1040|16|D|7500|4|r|
+berl|Citroën Berlingo|1996|furgo|4108|1719|1802|70|150|1130|16|D|6500|4|q|
+vita|Suzuki Vitara|1990|tot|3565|1635|1665|80|140|1020|14.5|4|5000|3|r|
+defe|Land Rover Defender|1990|tot|3883|1790|1990|107|130|1695|17|4|11000|2|r|xc:.29,r1:.33,hf:.58,hc:.6
+hilu|Toyota Hilux|1997|pick|4690|1690|1750|90|145|1500|17|4|12000|3|q|
+lx:f355|Ferrari F355|1994|central|4250|1900|1170|380|295|1350|4.7|P|78000|4|n|
+lx:p911|Porsche 911|1993|p911|4245|1735|1300|272|270|1370|5.6|P|42000|5|r|
+lx:boxs|Porsche Boxster|1996|descap|4315|1780|1290|204|240|1250|6.9|P|34000|5|r|xc:.30,r1:.43,r2:.57,d:.70
+lx:diab|Lamborghini Diablo|1990|central|4460|2040|1105|492|325|1576|4.1|P|105000|1|n|hf:.40,xc:.18,r1:.40
+lx:nsx|Honda NSX|1990|central|4430|1810|1170|274|270|1370|5.9|P|40000|4|n|
+lx:xk8|Jaguar XK8|1996|morro|4760|1829|1296|294|250|1615|6.7|P|42000|4|r|
+lx:sl50|Mercedes SL 500|1990|descap|4470|1812|1293|326|250|1770|6.2|P|30000|5|q|
+lx:s500|Mercedes S 500|1991|berlina|5113|1886|1486|326|250|1890|7.3|P|22000|5|q|
+lx:db7|Aston Martin DB7|1994|morro|4646|1830|1238|335|254|1750|5.8|P|62000|3|r|
+lx:vipr|Dodge Viper|1992|morro|4448|1924|1118|406|266|1490|4.6|P|45000|2|q|xc:.42,r1:.53,r2:.62,d:.78,obert:1
+lx:mcf1|McLaren F1|1993|central|4287|1820|1140|627|386|1140|3.2|P|750000|1|q|`.trim().split('\n');
 const lim=(v,a,b)=>v<a?a:v>b?b:v,tipus={};
 for(const r of LLISTA){let[id,nom,any,f,l,w,h,cv,km,kg,s,tr,val,fq,fars,ex]=r.split('|');const luxe=id.startsWith('lx:');if(luxe)id=id.slice(3);
  const n=k=>+k,c={...FORMES[f]};(ex||'').split(',').filter(Boolean).forEach(q=>{const[k,v]=q.split(':');c[k]=+v});
@@ -87,7 +87,7 @@ for(const r of LLISTA){let[id,nom,any,f,l,w,h,cv,km,kg,s,tr,val,fq,fars,ex]=r.sp
 // Mides en unitats del mapa: 8 per metre, i un 25 % més (GRAN) perquè a la pantalla es vegin bé. Les persones van igual (MIDA, a persones.js)
 function mida(mm){return Math.round(mm*.08*1.25)/10}
 // De les dades reals (km/h i segons de 0 a 100) a la velocitat màxima i l'acceleració del joc, en unitats per segon.
-// max: 215 un cotxe de 130 km/h, 400 un superesportiu. acc: la que cal per arribar a 140, la velocitat de carrer, en t segons: 2,2 el més lent, 0,75 el superesportiu
+// max: 215 un cotxe de 130 km/h, 400 un Ferrari. acc: la que cal per arribar a 140, la velocitat de carrer, en t segons: 2,2 el Marbella, 0,75 el Ferrari
 function marxa(km,s){const max=Math.max(205,215+(km-131)*1.12),t=.3+.095*s;return{max:Math.round(max),acc:Math.round(-Math.log(1-140/max)*max/t)}}
 // Passa un dibuix pla fet a L×W unitats (amb 5 de marge) a la mida del model T, amb el mateix marge
 const escala=(dib,L,W,T)=>{const s=5,c=document.createElement('canvas');c.width=Math.round((T.L+10)*s);c.height=Math.round((T.W+10)*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);g.scale(s*T.L/L,s*T.W/W);g.drawImage(dib,-L/2-5,-W/2-5,L+10,W+10);return c};

@@ -7,20 +7,20 @@ const VEH=(()=>{
 const PI=Math.PI,{sin,cos,hypot,max,min,abs,atan2,random}=Math,norm=a=>atan2(sin(a),cos(a)),lim=(v,a,b)=>v<a?a:v>b?b:v;
 /* id|nom|any|mena|llarg|ample|alt (mm)|CV|km/h|kg|0-100 s|tracció|preu de segona mà l’any 2000 (€, orientatiu)|freqüència al trànsit */
 const LLISTA=`
-vesp|Vesta PX|1990|moto|1760|700|1110|12|105|110|22|P|1500|6
-aero|Jamaia Aeri|1997|moto|1740|690|1140|5|75|88|30|P|1200|6
-endu|Gos Gos Camp 250|1996|moto|2170|820|1250|45|130|105|6.5|P|2700|2
-mons|Duquessa Monstre|1994|moto|2090|770|1060|53|177|174|5|P|3900|3
-fire|Fonda Centella 900|1992|moto|2030|690|1130|122|258|185|3.1|P|5400|2
-quad|Jamaia Brisa 350|1990|quad|1850|1100|1080|35|105|175|6|P|3000|0
-euro|Ivori Carregós|1992|camio|7200|2350|3200|130|100|7500|28|P|15000|6
-aboc|Ivori Terrós|1993|camio|7600|2500|3150|300|90|16000|34|P|26000|2
-trai|Pegàs Trona|1990|camio|6100|2500|3700|360|95|15000|40|P|24000|0
-bros|Renou Netejador|1993|camio|7900|2400|3250|210|85|12000|36|P|18000|2
-busu|Mercè Òmnibus|1991|bus|11500|2500|3000|213|90|11000|32|P|22000|2
-retr|JCG Pala 3|1993|maquina|7100|2350|3400|80|40|7600|0|4|21000|0
-exca|Capterra 312|1995|maquina|7600|2500|2850|90|6|12500|0|C|34000|0
-trac|Joan Cervol 55|1997|tractor|3800|1550|2450|80|38|2900|0|4|14000|0`.trim().split('\n');
+vesp|Vespa PX 200|1990|moto|1760|700|1110|12|105|110|22|P|1500|6
+aero|Yamaha Aerox 50|1997|moto|1740|690|1140|5|75|88|30|P|1200|6
+endu|Gas Gas EC 250|1996|moto|2170|820|1250|45|130|105|6.5|P|2700|2
+mons|Ducati Monster 600|1994|moto|2090|770|1060|53|177|174|5|P|3900|3
+fire|Honda CBR 900 RR|1992|moto|2030|690|1130|122|258|185|3.1|P|5400|2
+quad|Yamaha Banshee 350|1990|quad|1850|1100|1080|35|105|175|6|P|3000|0
+euro|Iveco EuroCargo|1992|camio|7200|2350|3200|130|100|7500|28|P|15000|6
+aboc|Iveco EuroTrakker|1993|camio|7600|2500|3150|300|90|16000|34|P|26000|2
+trai|Pegaso Troner|1990|camio|6100|2500|3700|360|95|15000|40|P|24000|0
+bros|Renault Midliner d'escombraries|1993|camio|7900|2400|3250|210|85|12000|36|P|18000|2
+busu|Mercedes O 405|1991|bus|11500|2500|3000|213|90|11000|32|P|22000|2
+retr|JCB 3CX|1993|maquina|7100|2350|3400|80|40|7600|0|4|21000|0
+exca|Caterpillar 312|1995|maquina|7600|2500|2850|90|6|12500|0|C|34000|0
+trac|John Deere 5500 N|1997|tractor|3800|1550|2450|80|38|2900|0|4|14000|0`.trim().split('\n');
 const MENES={moto:'Moto',quad:'Quad',camio:'Camió',bus:'Autobús',maquina:'Màquina d’obra',tractor:'Tractor vinyater'};
 /* Com es condueix. t: segons per arribar a la velocitat de carrer · max: velocitat màxima si no surt dels km/h · grip: adherència · gir: com gira respecte d'un cotxe (1)
    terra: 0-1, que bé va fora de l'asfalt · dany: què li fa un cop (cotxe .055, camió .02) · gas: consum · oc: places de garatge (0 no hi cap; més d'1, només a les naus)

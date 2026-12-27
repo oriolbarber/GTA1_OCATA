@@ -18,7 +18,7 @@ pop i4 1.1 5900 5|ber i4 1.8 6100 5|taxi i4 1.9 4700 5 d|fur i4 2.5 4300 5 d|pic
 vesp m1 .2 6000 4|aero m1 .05 8500 2|endu m1 .25 9500 6 s|mons v2 .6 8800 5 s|fire i4 .9 11000 6 s|quad m2 .35 9000 6 s
 euro i4 3.9 2900 5 dt|aboc i6 9.5 2200 8 dt|trai i6 12 2100 10 dt|bros i6 6.2 2600 6 dt|busu i6 11.4 2200 4 d|retr i4 4 2300 4 dt|exca i4 4 2100 2 dt|trac i3 2.9 2500 4 d`
 .trim().split(/[|\n]/).forEach(l=>{const[id,k,l2,max,n,x='']=l.split(' ');MOTOR[id]={k,l:+l2,max:+max,n:+n,d:x.includes('d'),t:x.includes('t'),s:x.includes('s')}});
-// Quan peta cada cilindre dins del cicle (0-1) i amb quina força se sent. El que fa diferent un V8 americà d'un d'italià és la força desigual; el bòxer, que van coixos
+// Quan peta cada cilindre dins del cicle (0-1) i amb quina força se sent. El que fa diferent un V8 americà d'un de Ferrari és la força desigual; el bòxer, que van coixos
 const ig=(n,f=()=>1,d=()=>0)=>Array.from({length:n},(_,i)=>[(i+d(i))/n,f(i)]);
 const CIL={m1:ig(2,i=>[1,.9][i]),m2:ig(4,i=>[1,.78,.94,.82][i]),v2:ig(2,i=>[1,.82][i],i=>i?-.25:0),i3:ig(3,i=>[1,.85,.93][i]),i4:ig(4,i=>[1,.9,.96,.86][i]),i5:ig(5,i=>[1,.72,.95,.8,.88][i]),i6:ig(6,i=>[1,.94,.97,.92,.98,.93][i]),vr6:ig(6,i=>i%2?.68:1),v6:ig(6,i=>i%2?.8:1),
  b4:ig(4,i=>[1,.55,.95,.5][i],i=>i%2?.3:0),b6:ig(6,i=>[1,.7,.9,.74,.96,.66][i],i=>i%2?.1:0),v8:ig(8,i=>[1,.42,.95,1,.4,.92,.45,.4][i]),v8p:ig(8,i=>i%2?.86:1),v10:ig(10,i=>[1,.55,.9,.6,.95,.5,1,.62,.88,.55][i],i=>i%2?.28:0),v12:ig(12,i=>[1,.92,.97][i%3])};

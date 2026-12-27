@@ -456,22 +456,22 @@ function pasNutri(dt){
   const q=N.vias[N.i],a=atan2(q[1]-N.y,q[0]-N.x);if(hypot(q[0]-N.x,q[1]-N.y)<8)N.i^=1;else if(gira(N,a,1.3*dt)<.5){N.x+=cos(N.a)*13*dt;N.y+=sin(N.a)*13*dt}
   N.ca=N.a;N.cx=N.x+cos(N.a)*NUT.carro;N.cy=N.y+sin(N.a)*NUT.carro}}
 /* ---------- Els crancs del Wimpi ---------- */
-// Un cop s'ha menjat al Wimpi (S.menjat a index.html), el Pol i la Mar demanen un favor: anar al port a buscar un paquet de crancs softshell, o això diuen, i portar-lo abans que es faci malbé
+// Un cop s'ha menjat al Wimpi (S.menjat a index.html), el Pablo i l'Eva demanen un favor: anar al port a buscar un paquet de crancs softshell, o això diuen, i portar-lo abans que es faci malbé
 // paga, plus i fel: euros, propina si arriben ben frescos i felicitat · fresc: part del temps que ha de quedar per a la propina · ritme: unitats per segon que cal fer pel camí més curt, i marge: segons per sortir del port · dona: segons que triga a donar-lo · carta: què serveix el Wimpi un cop feta la missió
 // Desat: m.t = segons que queden, des que es té el paquet; m.T = els que hi havia al començament
 const CRANCS={paga:600,plus:300,fel:30,fresc:.35,ritme:100,marge:30,dona:1.8,carta:{que:'Crancs softshell arrebossats',fel:24}},WIM=K.gust?.('gu3');
 // El pescador, al moll. px, py, pa: la seva parada · bx, by: on espera el paquet
 const PORTPEIX=(()=>{const[x,y]=K.geo(2.3131497,41.4770082),a=-1.9,al=(u,v)=>[x+cos(a)*u-sin(a)*v,y+sin(a)*u+cos(a)*v],[px,py]=al(-3,19),[bx,by]=al(9,-11);return{x,y,px,py,pa:a,bx,by,a,a0:a,v:0,ph:0,n:.71,roba:'#e8b616',pan:'#d9a510',pell:'#c98f62',cab:'#d8d6ce',gorra:'#1f3a5c',man:7.3,extres:{cap:['barba']},fa:'renya0'}})();
 K.obstacle(PORTPEIX.px,PORTPEIX.py,9);
-// El Pol, ple de tatuatges, i la Mar, de cabell llarg i castany, a la porta del Wimpi
-const POL=WIM&&Object.assign(WIM.qui,{roba:'#1d1f24',pan:'#33415c',pell:'#dba981',cab:'#1c1512',n:.786,tatu:1,man:1.2}),MAR=WIM&&(()=>{const q=WIM.qui,l=[1,-1].map(s=>({x:q.x-sin(q.a)*15*s,y:q.y+cos(q.a)*15*s})),p=l.find(p=>!K.topa(p.x,p.y,5))||l[0];return{...p,a:q.a,v:0,ph:0,n:.31,roba:'#2f8f83',pan:'#2c364e',pell:'#ecc3a0',cab:'#684026',extres:{cap:['melena']}}})();
+// El Pablo, ple de tatuatges, i l'Eva, de cabell llarg i castany, a la porta del Wimpi
+const PABLO=WIM&&Object.assign(WIM.qui,{roba:'#1d1f24',pan:'#33415c',pell:'#dba981',cab:'#1c1512',n:.786,tatu:1,man:1.2}),EVA=WIM&&(()=>{const q=WIM.qui,l=[1,-1].map(s=>({x:q.x-sin(q.a)*15*s,y:q.y+cos(q.a)*15*s})),p=l.find(p=>!K.topa(p.x,p.y,5))||l[0];return{...p,a:q.a,v:0,ph:0,n:.31,roba:'#2f8f83',pan:'#2c364e',pell:'#ecc3a0',cab:'#684026',extres:{cap:['melena']}}})();
 const diuen=(l,cada)=>{const k=K.temps()/cada,i=floor(k)%l.length;return k%1<.8?l[i]:null};
 const PESCA=['Avui la mar està plana','Qui té son, no pesca','Peix fresc, d\'aquest matí!'],PESCAM=['Tu vens pel... marisc?','Són crancs. Només crancs'],WIMPI=['Has portat els crancs?','I no els has obert, oi?'];
 let culC=null,ditMoll=0,oferir=0;
 const crancs=()=>{const m=ara();return m?.id=='crancs'?{falta:!m.f&&!culC,porta:!!m.f}:null};
 LLISTA.crancs={nom:'Els crancs del Wimpi',multa:0,lloc:'crancs',porta:()=>0,
  crea:()=>WIM?{fases:[{k:'pescador',punts:[{x:PORTPEIX.x,y:PORTPEIX.y,n:'el port'}]},{k:'cuina',punts:[{x:WIM.x,y:WIM.y,n:WIM.n}]}],paga:CRANCS.paga,plus:CRANCS.plus}:null,
- text:()=>`<p>${mis().fets.crancs?'<b>Pol:</b> «Els crancs han volat. Ens en portes un altre paquet?»':'<b>Mar:</b> «T\'ha agradat? Doncs mira, ens faries un favor?»</p><p><b>Pol:</b> «Al <b>port</b> hi ha un pescador que ens guarda un paquet de marisc. Crancs softshell. Sí, sí, crancs. Tu no l\'obris.»'}</p><p>Des que tinguis el paquet, el temps corre: si tardes massa, <b>es fa malbé</b> i perds la feina. Ves-hi amb cotxe.</p><p>Et paguen <b>${euros(CRANCS.paga)}</b> i et conviden a tastar-los (<b>+ ${CRANCS.fel} de felicitat</b>). Si arriben ben frescos, <b>${euros(CRANCS.plus)}</b> més.</p>`,
+ text:()=>`<p>${mis().fets.crancs?'<b>Pablo:</b> «Els crancs han volat. Ens en portes un altre paquet?»':'<b>Eva:</b> «T\'ha agradat? Doncs mira, ens faries un favor?»</p><p><b>Pablo:</b> «Al <b>port</b> hi ha un pescador que ens guarda un paquet de marisc. Crancs softshell. Sí, sí, crancs. Tu no l\'obris.»'}</p><p>Des que tinguis el paquet, el temps corre: si tardes massa, <b>es fa malbé</b> i perds la feina. Ves-hi amb cotxe.</p><p>Et paguen <b>${euros(CRANCS.paga)}</b> i et conviden a tastar-los (<b>+ ${CRANCS.fel} de felicitat</b>). Si arriben ben frescos, <b>${euros(CRANCS.plus)}</b> més.</p>`,
  repassa:m=>{Object.assign(m.fases[0].punts[0],{x:PORTPEIX.x,y:PORTPEIX.y});if(WIM)Object.assign(m.fases[1].punts[0],{x:WIM.x,y:WIM.y})},
  objectiu:m=>m.f?G.est?'Portes els crancs: despista la policia':`Porta els crancs al ${WIM.n}${m.t<m.T*CRANCS.fresc?'. Comencen a fer olor!':''}`:'Ves al port, a buscar el paquet del pescador',
  fet:()=>'',
@@ -493,7 +493,7 @@ const posaWimpi=()=>{if(!WIM)return;if(K.S.menjat?.gu3||mis().fets.crancs)WIM.fe
 function menjat(z){if(z==WIM&&!mis().fets.crancs)oferir=2.6}
 function pasCrancs(dt){if(!WIM)return;posaWimpi();const m=ara(),hi=m?.id=='crancs';if(!hi)ditMoll=0;
  if(oferir>0&&(oferir-=dt)<=0&&!m&&!P.car&&!G.est&&!G.cursa&&!P.rob&&lluny(WIM,P)<140)telefon(WIM);
- for(const q of[POL,MAR]){const d=lluny(q,P);q.a0??=q.a;q.fa=d<330&&WIM.fest&&!mis().fets.crancs&&!m&&!G.est&&q==POL?'crida':q==POL?'renya0':null;gira(q,q.fa=='crida'||hi&&m.f&&d<200?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}
+ for(const q of[PABLO,EVA]){const d=lluny(q,P);q.a0??=q.a;q.fa=d<330&&WIM.fest&&!mis().fets.crancs&&!m&&!G.est&&q==PABLO?'crida':q==PABLO?'renya0':null;gira(q,q.fa=='crida'||hi&&m.f&&d<200?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}
  {const q=PORTPEIX,d=lluny(q,P);q.fa=culC?'dona':'renya0';gira(q,d<130?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}
  if(!culC)return;if(!hi||m.f||P.car||P.terra>0||P.aig||G.est||lluny(P,PORTPEIX)>60){P.cul=P.fa=culC=null;return}
  P.fa='dona';if((culC.t+=dt)<CRANCS.dona)return;P.cul=P.fa=culC=null;m.f=1;m.t=m.T=tempsCrancs();refes();K.desa();nota(784,988);avis(`«Ni l'obris ni el sacsegis.» Tens ${min_(m.T)} minuts`)}
@@ -511,11 +511,11 @@ function pasTrena(dt){const q=TRENA,g=K.S.gus||(K.S.gus={}),d=lluny(q,P),prop=!P
  if(gira(q,atan2(y-q.y,x-q.x),2.2*dt)<.6){q.x+=cos(q.a)*TRE.v*dt;q.y+=sin(q.a)*TRE.v*dt}
  // Deixa passar els cotxes
  for(const c of K.cotxes())if(!c.sub&&abs(c.x-q.x)<40&&abs(c.y-q.y)<40){const e=lluny(c,q)||1;if(e<34){const X=q.x+(q.x-c.x)/e*(34-e),Y=q.y+(q.y-c.y)/e*(34-e);if(!K.topa(X,Y,4)){q.x=X;q.y=Y}}}}
-// Per a mon3d.js: qui s'ha de dibuixar (el Pol ja surt amb el Wimpi), i els noms i el que diu cadascú
-const FIG=[MAR,PORTPEIX,TRENA].filter(Boolean),figures=()=>FIG;
+// Per a mon3d.js: qui s'ha de dibuixar (el Pablo ja surt amb el Wimpi), i els noms i el que diu cadascú
+const FIG=[EVA,PORTPEIX,TRENA].filter(Boolean),figures=()=>FIG;
 function xerres(){const m=ara(),c=m?.id=='crancs',l=[];if(lluny(TRENA,P)<900)l.push({q:TRENA,nom:'Trenatroman',col:'#e8181e',t:'♪ '+LLETRA[floor(K.temps()/4)%8]});
  if(lluny(PORTPEIX,P)<900)l.push({q:PORTPEIX,nom:'Pescador',col:'#0b6fa4',cos:-1,t:culC?'Té. I jo no t\'he vist':c&&m.f?null:diuen(c?PESCAM:PESCA,4)});
- if(WIM&&lluny(WIM,P)<900){const k=c&&m.f?floor(K.temps()/3)%2:-1,s=K.costat(MAR,POL);l.push({q:POL,nom:'Pol',col:'#3d4a5c',cos:-s,t:k==0?WIMPI[0]:null},{q:MAR,nom:'Mar',col:'#2f8f83',cos:s,t:k==1?WIMPI[1]:null})}return l}
+ if(WIM&&lluny(WIM,P)<900){const k=c&&m.f?floor(K.temps()/3)%2:-1,s=K.costat(EVA,PABLO);l.push({q:PABLO,nom:'Pablo',col:'#3d4a5c',cos:-s,t:k==0?WIMPI[0]:null},{q:EVA,nom:'Eva',col:'#2f8f83',cos:s,t:k==1?WIMPI[1]:null})}return l}
 function pas(dt){pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa('El camió ha quedat destrossat: has perdut la feina');

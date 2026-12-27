@@ -51,4 +51,4 @@ Per passar una partida d'un dispositiu a un altre: menú ⋮ > **Passa la partid
 - Mapa: © col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright), amb llicència ODbL, a través d'[Overture Maps Foundation](https://overturemaps.org). Edificis: Instituto Geográfico Nacional i Microsoft. Cartografia 1:1000, ortofoto i LiDAR: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Aquesta atribució s'ha de mantenir sempre que es distribueixi el joc.
 - Lletra: Barlow Condensed, amb llicència SIL OFL (`fonts/OFL.txt`).
 
-Els carrers són els del Masnou. Els noms dels cotxes, els tallers, les benzineres i els gimnasos són inventats. Els restaurants, els locals del port, el cinema, la llibreria i els locals dels festivals són reals, sense cap relació amb el joc.
+Els carrers són els del Masnou. Les marques i els negocis que hi surten existeixen de debò, però no tenen cap relació amb el joc, i el que hi passa és inventat.
