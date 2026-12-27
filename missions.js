@@ -202,6 +202,106 @@ const potTastar=()=>{const m=ara();return m?.id=='picant'&&m.don.length>0&&m.tas
 function crema(s){P.foc=K.temps()+s;nota(300,500,800,1200)}
 function tasta(){if(!potTastar())return;ara().tasta--;crema(PICANT.foc);K.desa();avis('Aaaah, com pica! Corre!')}
 
+/* ---------- El Barça al Caravel ---------- */
+// Després de menjar-hi un cop, al Caravel (GUSTOS a index.html) et conviden a veure el Barça un vespre. La cita queda pendent, no caduca i no atura cap altra missió: es compleix quan hi passes una nit, a partir de la següent, i et quedes a veure el partit sencer. Després hi ha futbol cada nit
+// El partit el porta P.rob, com als altres llocs per passar-s'ho bé, amb FUT (una zona que no és a ZONES). La tele es dibuixa aquí (pintaTele)
+// T: segons de partit · fel: felicitat repartida durant el partit, el primer cop i els altres · gol: per cantar-ne un · guanya: si guanya el Barça · canta: segons que tens per cantar-lo · menu: preu del menú un cop ets de la colla
+// Desat: mis().barca.c = 0 hi ha menjat, 1 cita pendent, 2 ja hi has vist un partit
+const BAR={T:44,fel:[30,18],gol:5,guanya:10,canta:3,menu:4,granes:'#a50044',blau:'#1b3f94'},CARA=K.caravel;
+// Les nits segueixen el rellotge del joc (nit() a index.html: un dia dura CICLE segons). Amb l'hora fixada de dia o de nit, també n'hi ha
+const CICLE=420,VESPRE=[.5436,.9564],part=()=>K.temps()/CICLE+.06,nitN=()=>floor(part()),vespre=()=>{const f=part()%1;return f>VESPRE[0]&&f<VESPRE[1]||K.hora()=='nit'},faltaNit=()=>(((VESPRE[0]-part())%1+1)%1)*CICLE;
+// nit: la nit que ja no hi ha partit per a tu (el dia que et conviden o si ja l'has vist) · p: el partit d'avui · dit: l'última nit que s'ha avisat
+let futNit=-1,futDit=-1,par=null,conv=0,tele=null;
+const barca=()=>mis().barca,pendent=()=>!!CARA&&barca()?.c==1,hiHaFutbol=()=>!!CARA&&barca()?.c>0&&vespre()&&nitN()!=futNit,mirant=()=>P.rob?.gust==FUT;
+const FUT=CARA&&{id:'futbol',k:'gust',n:CARA.n,x:CARA.x,y:CARA.y,r:CARA.r,col:BAR.granes,get porta(){return CARA.porta},gust:{id:'futbol',mena:'futbol',que:'El partit del Barça',preu:0,fel:BAR.fel[0],fi:fiFutbol}};
+// Quan és el partit, dit de manera que es pugui planificar
+const quan=()=>hiHaFutbol()?'Avui, ara mateix':`${vespre()?'Demà':'Avui'}, quan es faci fosc (d'aquí a ${min_(faltaNit())})`;
+function haMenjat(z){if(z!=CARA||barca())return;mis().barca={c:0};conv=1.4}
+function convida(){barca().c=1;if(vespre())futNit=nitN();K.desa();nota(660,880);
+ K.plafo(`<h2>El Barça al Caravel</h2><p>«T'ha agradat el menú? Doncs vine un vespre, que fem el <b>Barça</b> a la tele i s'hi ajunta tota la colla. Et guardo una cadira!»</p><p>Hi pots passar <b>qualsevol nit</b>, no hi ha pressa. Pròxim partit: <b>${quan().toLowerCase()}</b>.</p><p>La cita queda apuntada al menú ⋮.</p>`,[['Hi vindré!',K.tanca]])}
+function mostraCita(){K.plafo(`<h2>El Barça al Caravel</h2><p>Has quedat al Caravel per veure el futbol. Hi pots anar qualsevol nit.</p><p>Pròxim partit: <b>${quan().toLowerCase()}</b>.</p>`,[['Marca-hi la ruta',()=>{K.tanca();G.dest=CARA;avis('Ruta cap a: '+CARA.n)}]])}
+const cita=()=>pendent()&&!mirant()?hiHaFutbol()?'Avui juga el Barça: ves al Caravel':`Cita: el Barça al Caravel, de nit · ${min_(faltaNit())}`:'';
+// Un partit nou: gols = [{t, e: 0 Barça o 1 visitants}], ben separats. El primer que veus sempre es guanya al final
+function nouPartit(){const T=BAR.T;let g;if(barca().c<2)g=[0,1,0];else{const r=random(),b=r<.72?floor(random()*2.4):r<.92?1+floor(random()*1.6):1+floor(random()*2),a=r<.72?b+1+floor(random()*[2.6,1.4,1][b]):r<.92?b:b-1;g=[...Array(a).fill(0),...Array(b).fill(1)].sort(()=>random()-.5)}
+ const w=(T-11)/g.length;return{n:nitN(),t:0,m:[0,0],i:0,gols:g.map((e,i)=>({e,t:7+w*i+(barca().c<2?.8*w:random()*min(w,w-5.5+(i==g.length-1?2:0)))})),cantat:0,golT:0,cel:0,...camp()}}
+function mira(){if(!hiHaFutbol()||P.rob)return;if(G.est)return avis('Primer despista la policia');if(P.car||P.aig||P.terra>0||P.salt>0)return;if(par?.n!=nitN())par=nouPartit();FUT.gust.fel=BAR.fel[barca().c>1?1:0];K.gaudeix(FUT,par.t)}
+const potCantar=()=>mirant()&&P.rob.dins&&par?.golT>0;
+function canta(){if(!potCantar())return;par.golT=0;par.cantat++;par.salt=2.2;K.crit(.5,1.6,1150);K.alegra(BAR.gol);nota(784,988,1175,1568);par.diu=`Gooooool! + ${BAR.gol} de felicitat`;par.dt=0}
+// En acabar o en marxar abans d'hora (index.html, deixaGust)
+function fiFutbol(fet){if(!par)return;if(!fet){if(par.t>1)avis(pendent()?'El partit continua: torna-hi abans que es faci de dia':'El partit continua sense tu');return}
+ const[a,b]=par.m,nou=barca().c<2;futNit=nitN();par=null;barca().c=2;mis().fets.barca=(mis().fets.barca||0)+1;if(a>b)K.alegra(BAR.guanya);posaMenu();nota(...(a>b?[523,659,784,1046]:[523,494,440]));
+ avis(`${a>b?'Ha guanyat el Barça':a==b?'Empat':'Ha perdut el Barça'}, ${a} a ${b}${nou?`. Ja ets de la colla: el menú, a ${euros(BAR.menu)}`:a<b?'. Un altre dia serà':'!'}`)}
+const posaMenu=()=>{if(CARA&&barca()?.c>1)CARA.gust.preu=BAR.menu};
+// La colla, amb la samarreta blaugrana, a la porta mentre hi ha partit
+let colla=null;function fesColla(){const q=CARA.porta;colla=[];if(q)for(const[s,d,c,p]of[[-15,9,'#2a1c14','#e5b48c'],[-22,15,'#c79a4b','#f0c9a4'],[17,9,'#111111','#8a5a3a'],[24,14,'#6a4526','#e0ac7e'],[31,8,'#2a1c14','#c98f62']]){const x=q.x+q.nx*d-q.ny*s,y=q.y+q.ny*d+q.nx*s;if(!K.topa(x,y,4))colla.push({x,y,a:0,a0:atan2(q.y+q.ny*6-y,q.x+q.nx*6-x),v:0,ph:0,n:(colla.length*.618+.2)%1,roba:BAR.granes,ratlles:1,pan:'#24304f',pell:p,cab:c})}for(const o of colla)o.a=o.a0}
+function pasFutbol(dt){if(!CARA)return;posaMenu();const b=barca();
+ if(b?.c==0&&!P.rob&&!P.car&&!G.est&&!G.cursa&&lluny(CARA,P)<400&&(conv-=dt)<=0)return convida();
+ if(pendent()&&hiHaFutbol()&&futDit!=nitN()&&!mirant()){futDit=nitN();nota(660,784,988);avis('Es fa fosc: avui juga el Barça al Caravel')}
+ const hi=hiHaFutbol();if(hi&&!colla)fesColla();
+ if(hi){const q=CARA.qui,d=lluny(q,P);q.a0??=q.a;q.fa=d<330&&pendent()&&!mirant()&&!G.est?'crida':null;gira(q,q.fa?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}else if(CARA.qui.fa)CARA.qui.fa=null;
+ const veu=mirant()&&P.rob.dins&&par;if(tele)tele.d.hidden=!veu;if(!veu){if(colla)for(const o of colla)o.fa=null;return}
+ par.t=P.rob.T-P.rob.t;pasCamp(par,dt);for(const o of colla||[])o.fa=par.cel>0&&par.ce==0?'contenta':null;pintaTele(par)}
+// Un gol s'anuncia 2,8 s abans i se celebra CEL segons: entre gols n'hi ha d'haver 5,5 com a mínim
+const CEL=2.7;
+// El camp, en metres des del centre: x de -52 a 52, y de -34 a 34. L'equip 0 (el Barça) ataca cap a la dreta
+const LLOC11=[[-49,0],[-31,-23],[-35,-8],[-35,8],[-31,23],[-13,-15],[-17,0],[-13,15],[7,-23],[12,0],[7,23]];
+function camp(){return{j:[0,1].flatMap(e=>LLOC11.map(([x,y],i)=>({e,i,x:x*(e?-1:1),y:e?-y:y,f:random()*6,v:0}))),b:{x:0,y:0,z:0},qui:6,pas:null,seg:.6,cam:0,diu:'Comença el partit!',dt:0,salt:0,mur:0}}
+const JUGADES=['Toca, toca, que en saben','Quin partit més igualat!','Bona recuperació al mig','La mou de banda a banda','Compte, que hi ha espais','La grada empeny'];
+function pasCamp(p,dt){const G0=p.gols[p.i],B=p.b;p.golT=max(0,p.golT-dt);p.salt=max(0,p.salt-dt);p.dt+=dt;
+ if((p.mur-=dt)<0){p.mur=2.4;K.crit(.035,3.2,420)}
+ if(p.cel>0){p.cel-=dt;if(p.cel<=0){Object.assign(B,{x:0,y:0,z:0});p.qui=p.ce?6:17;p.pas=null;p.seg=.8;p.dt=0;p.diu='Treuen de mig camp'}}
+ else if(G0&&p.t>G0.t-2.8){// Jugada de gol: el davanter condueix fins a l'àrea i xuta
+  const s=G0.e?-1:1,k=G0.t-p.t,d=p.j[G0.e*11+9];if(!G0.y){G0.y=(random()<.5?-1:1)*(4+random()*7);G0.g=(random()<.5?-1:1)*2.4;p.diu=G0.e?'Compte, compte…':'Atenció, que se\'n va sol…';p.dt=0}
+  p.qui=G0.e*11+9;p.pas=null;
+  if(k>.5){const g=1-Math.exp(-3.2*dt);B.x+=(37*s-B.x)*g;B.y+=(G0.y-B.y)*g;B.z=0;d.x+=(B.x-1.2*s-d.x)*(1-Math.exp(-9*dt));d.y+=(B.y-d.y)*(1-Math.exp(-9*dt));G0.x0=B.x;G0.y0=B.y}
+  else{const u=min(1,1-k/.5);B.x=G0.x0+(53.5*s-G0.x0)*u;B.y=G0.y0+(G0.g-G0.y0)*u;B.z=sin(u*2.3)*1.7}
+  if(k<=0){p.i++;p.m[G0.e]++;p.cel=CEL;p.ce=G0.e;p.dt=0;if(G0.e){p.diu='Gol dels visitants…';K.crit(.16,1.1,300);nota(392,330)}else{p.golT=BAR.canta;p.diu='GOOOOL DEL BARÇA!';K.crit(.42,3,900);K.sotrac(3)}}}
+ else if(p.pas){const o=p.pas,r=p.j[o.a];o.t+=dt;const u=min(1,o.t/o.T);B.x=o.x+(r.x-o.x)*u;B.y=o.y+(r.y-o.y)*u;B.z=o.alt*sin(u*PI);if(u>=1){p.qui=o.a;p.pas=null;p.seg=.35+random()*.8}}
+ else{const d=p.j[p.qui],s=d.e?-1:1;B.x+=(d.x+1.1*s-B.x)*(1-Math.exp(-10*dt));B.y+=(d.y-B.y)*(1-Math.exp(-10*dt));B.z=0;
+  if((p.seg-=dt)<0){const perd=random()<.2,l=p.j.filter(o=>o.i&&(o.e==d.e)!=perd&&o!=d&&lluny(o,d)<(perd?22:34)&&lluny(o,d)>5),r=tria(l.length?l:p.j.filter(o=>o.i&&o!=d)),D=lluny(r,d);p.pas={a:p.j.indexOf(r),t:0,T:.18+D/42,x:B.x,y:B.y,alt:D>24?4:.3}}}
+ if(p.dt>4.5&&!p.cel){p.dt=0;p.diu=p.t>BAR.T-5?'Últims minuts!':tria(JUGADES)}
+ const pil=p.cel>0&&p.ce!=null;for(const o of p.j){const s=o.e?-1:1,[lx,ly]=LLOC11[o.i];let x=lx*s,y=ly*s;
+  if(pil&&o.e==p.ce&&o.i){x=s*(41+o.i%3*2.4);y=22+o.i%4*2.6}
+  else if(o.i){const a=p.j[p.qui].e==o.e?13:3;x+=B.x*.55+a*s+sin(p.t*.7+o.f)*3;y+=(B.y-y)*.18+cos(p.t*.6+o.f*2)*3;if(!pil&&p.j[p.qui].e!=o.e&&lluny(o,B)<13){x=B.x-1.8*s;y=B.y+(o.i%2-.5)*2}}else{y=max(-3.2,min(3.2,B.y*.3))}
+  x=max(-51,min(51,x));y=max(-33,min(33,y));const dx=x-o.x,dy=y-o.y,D=hypot(dx,dy),v=min(D*2.2,o.i?8.8:5);if(D>.05){o.x+=dx/D*v*dt;o.y+=dy/D*v*dt}o.v=v;o.f+=v*dt*.9;if(v>.6)o.dr=dx>0?1:-1}
+ p.cam+=(max(-27,min(27,B.x*.85))-p.cam)*(1-Math.exp(-2.6*dt))}
+// El bar: la tele penjada a la paret i, d'esquena, la colla i la protagonista. Es dibuixa a 640x450 i s'escala
+const TVX=44,TVY=26,TVW=552,TVH=318;
+function pintaTele(p){if(!tele){const d=document.createElement('div'),c=document.createElement('canvas');d.id='tele';d.setAttribute('role','img');c.width=1280;c.height=900;d.append(c);document.querySelector('#avis').before(d);tele={d,c,g:c.getContext('2d'),fons:null}}
+ tele.d.hidden=false;const lab=`El partit a la tele: Barça ${p.m[0]}, visitants ${p.m[1]}`;if(tele.l!=lab)tele.d.setAttribute('aria-label',tele.l=lab);
+ const g=tele.g,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},gol=p.cel>0&&p.ce==0;g.setTransform(2,0,0,2,0,0);
+ // Paret i bufanda
+ if(!tele.fons){const f=tele.fons=document.createElement('canvas');f.width=1280;f.height=900;const q=f.getContext('2d');q.scale(2,2);const a=q.createLinearGradient(0,0,0,450);a.addColorStop(0,'#8a5638');a.addColorStop(1,'#5a3826');q.fillStyle=a;q.fillRect(0,0,640,450);q.strokeStyle='#00000030';q.lineWidth=2;for(let x=0;x<640;x+=40){q.beginPath();q.moveTo(x,0);q.lineTo(x,450);q.stroke()}for(let i=0;i<32;i++){q.fillStyle=i%2?BAR.blau:BAR.granes;q.fillRect(i*20,0,20,15)}q.fillStyle='#0006';q.fillRect(0,15,640,4);
+  q.fillStyle='#0b0d11';q.beginPath();q.roundRect(TVX-13,TVY-3,TVW+26,TVH+27,12);q.fill();q.strokeStyle='#ffffff26';q.stroke();q.fillStyle='#8b93a0';q.font='600 11px sans-serif';q.textAlign='center';q.fillText('CARAVEL',320,TVY+TVH+16)}
+ g.drawImage(tele.fons,0,0,640,450);
+ g.save();g.beginPath();g.rect(TVX,TVY,TVW,TVH);g.clip();g.translate(TVX,TVY);if(gol&&p.cel>CEL-.7&&!K.calm)g.translate(sin(p.cel*70)*3,cos(p.cel*55)*2);
+ const X0=TVW/2,esc=y=>.74+.46*(y+34)/68,PX=(x,y)=>X0+(x-p.cam)*8.6*esc(y),PY=y=>{const v=(y+34)/68;return 74+v*(172+v*62)},L=(...l)=>{g.beginPath();l.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](PX(x,y),PY(y)));g.stroke()};
+ // Grada, tanques i gespa a franges
+ R(-9,-9,TVW+18,80,'#141c30');for(let i=0;i<230;i++){const x=((i*73.7-p.cam*5)%(TVW+20)+TVW+20)%(TVW+20)-10,y=4+i*37%50-(gol&&!K.calm?abs(sin(p.cel*9+i))*4:0);R(x,y,4,5,[BAR.granes,BAR.blau,'#d8b48a','#39435c','#c9ced8'][i%5])}
+ for(let i=-4;i<5;i++){const x=X0+(i*20-p.cam)*6.36;R(x,59,125,13,i%2?'#e9edf3':BAR.blau);g.fillStyle=i%2?'#1c2233':'#ffd23f';g.font='700 11px sans-serif';g.textAlign='center';g.fillText(['EL MASNOU','OCATA','CARAVEL'][(i+6)%3],x+62,69.500)}
+ R(-9,72,TVW+18,TVH,'#2f8a3e');for(let i=-6;i<7;i+=2){const a=i*8.7,b=a+8.7;g.fillStyle='#389a48';g.beginPath();g.moveTo(PX(a,-36),72);g.lineTo(PX(b,-36),72);g.lineTo(PX(b,40),TVH+9);g.lineTo(PX(a,40),TVH+9);g.fill()}
+ g.strokeStyle='#f2f7f0c0';g.lineWidth=2;L([-52,-34],[52,-34],[52,34],[-52,34],[-52,-34]);L([0,-34],[0,34]);g.beginPath();for(let i=0;i<=24;i++){const a=i*PI/12,x=cos(a)*9,y=sin(a)*9;g[i?'lineTo':'moveTo'](PX(x,y),PY(y))}g.stroke();
+ for(const s of[-1,1]){L([52*s,-20],[36*s,-20],[36*s,20],[52*s,20]);L([52*s,-9],[46.500*s,-9],[46.500*s,9],[52*s,9]);
+  const a=[PX(52*s,-3.7),PY(-3.7)],b=[PX(52*s,3.7),PY(3.7)],h=24;g.strokeStyle='#ffffff50';g.lineWidth=1;for(let i=0;i<=6;i++){const u=i/6,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;g.beginPath();g.moveTo(x,y-h);g.lineTo(x+15*s,y-h+5);g.lineTo(x+15*s,y);g.stroke()}g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(...a);g.lineTo(a[0],a[1]-h);g.lineTo(b[0],b[1]-h);g.lineTo(...b);g.stroke();g.strokeStyle='#f2f7f0c0';g.lineWidth=2}
+ // Jugadors i pilota, del fons cap endavant
+ const B=p.b,bola=()=>{const x=PX(B.x,B.y),y=PY(B.y),k=esc(B.y);g.fillStyle='#0004';g.beginPath();g.ellipse(x,y,3.6*k,1.6*k,0,0,7);g.fill();g.fillStyle='#fff';g.strokeStyle='#222';g.lineWidth=.8;g.beginPath();g.arc(x,y-3-B.z*9,3.3*k,0,7);g.fill();g.stroke()};let bo=0;
+ for(const o of[...p.j].sort((a,b)=>a.y-b.y)){if(!bo&&o.y>B.y){bola();bo=1}const k=esc(o.y)*1.32,x=PX(o.x,o.y);if(x<-20||x>TVW+20)continue;const y=PY(o.y),fe=p.cel>0&&o.e==p.ce,s=sin(o.f*2.6)*min(1,o.v/4)*3.4*k,z=fe?abs(sin(p.t*8+o.i))*4*k:0;
+  g.fillStyle='#0003';g.beginPath();g.ellipse(x,y,5*k,2*k,0,0,7);g.fill();g.strokeStyle=o.i%4==1?'#8a5a3a':'#e2b08a';g.lineWidth=2*k;g.lineCap='round';g.beginPath();g.moveTo(x-1*k,y-7*k-z);g.lineTo(x-1.5*k+s,y-z);g.moveTo(x+1*k,y-7*k-z);g.lineTo(x+1.5*k-s,y-z);
+  if(fe){g.moveTo(x-3*k,y-13*k-z);g.lineTo(x-6*k,y-20*k-z);g.moveTo(x+3*k,y-13*k-z);g.lineTo(x+6*k,y-20*k-z)}g.stroke();
+  R(x-3*k,y-9*k-z,6*k,3.4*k,o.i?o.e?'#1f6b46':'#16306f':'#222');const w=6.6*k,Y=y-15.500*k-z,H=7*k;if(!o.i)R(x-w/2,Y,w,H,o.e?'#d95fa0':'#f2c81f');else if(o.e)R(x-w/2,Y,w,H,'#f0c419');else for(let i=0;i<5;i++)R(x-w/2+i*w/5,Y,w/5+.3,H,i%2?BAR.granes:BAR.blau);
+  g.fillStyle=o.i%4==1?'#8a5a3a':'#e2b08a';g.beginPath();g.arc(x,y-18*k-z,2.5*k,0,7);g.fill();g.fillStyle=['#2a1c14','#111','#6a4526'][o.i%3];g.beginPath();g.arc(x,y-18.700*k-z,2.5*k,PI,0);g.fill()}
+ if(!bo)bola();
+ // Marcador, minut i el que diu qui ho retransmet
+ g.textBaseline='middle';R(10,9,204,30,'#0c1220e6');for(let i=0;i<4;i++)R(10+i*3,9,3,30,i%2?BAR.granes:BAR.blau);R(211,9,3,30,'#f0c419');g.font='700 19px "Barlow Condensed",sans-serif';g.fillStyle='#fff';g.textAlign='center';g.fillText('BARÇA',52,25);g.fillText('VISIT.',180,25);R(84,9,62,30,'#ffffff');g.fillStyle='#0c1220';g.font='800 22px "Barlow Condensed",sans-serif';g.fillText(`${p.m[0]} - ${p.m[1]}`,115,25);R(220,9,44,30,'#0c1220e6');g.fillStyle='#ffd23f';g.fillText(min(90,1+floor(p.t/BAR.T*90))+"'",242,25);
+ R(-9,TVH-34,TVW+18,44,'#0c1220d9');g.fillStyle='#fff';g.font='600 21px "Barlow Condensed",sans-serif';g.fillText(p.diu,X0,TVH-16);
+ if(gol){const k=min(1,(CEL-p.cel)*5);g.save();g.translate(X0,155);g.rotate(-.05);g.scale(k,k);g.font='800 92px "Barlow Condensed",sans-serif';g.lineJoin='round';g.lineWidth=16;g.strokeStyle=BAR.blau;g.strokeText('GOOOOL!',0,0);g.lineWidth=6;g.strokeStyle=BAR.granes;g.strokeText('GOOOOL!',0,0);g.fillStyle='#ffd23f';g.fillText('GOOOOL!',0,0);g.restore()}
+ g.restore();g.textBaseline='alphabetic';
+ // D'esquena: la colla i, al mig, ella. Amb un gol tothom salta; si el cantes, tu també
+ const cap=[[62,'#4d3222'],[168,'#c79a4b'],[470,'#17120f'],[578,'#6a4526'],[320,null]];cap.forEach(([x,cb],i)=>{const jo=!cb,sa=jo?p.salt>0:gol,t=p.t*9+i*1.7,al=sa?(K.calm?12:10+abs(sin(t))*20):sin(p.t*1.3+i)*1.5,y=405-al,pl=['#e5b48c','#f0c9a4','#c98f62','#e0ac7e','#e5b48c'][i];
+  if(sa){g.strokeStyle=pl;g.lineWidth=13;g.lineCap='round';for(const s of[-1,1]){g.beginPath();g.moveTo(x+s*36,y+48);g.lineTo(x+s*50,y-22);g.stroke()}}
+  g.save();g.beginPath();g.roundRect(x-44,y+27,88,120,26);g.clip();if(jo)R(x-50,y+20,100,130,'#ff5a36');else for(let k=0;k<7;k++)R(x-49+k*14,y+20,14.300,130,k%2?BAR.granes:BAR.blau);g.restore();
+  g.fillStyle=pl;g.fillRect(x-9,y+14,18,20);g.fillStyle=cb||'#38201a';g.beginPath();g.ellipse(x,y,25,29,0,0,7);g.fill();if(jo){g.beginPath();g.moveTo(x-25,y-3);g.quadraticCurveTo(x-33,y+40,x-24,y+72);g.quadraticCurveTo(x,y+82,x+24,y+72);g.quadraticCurveTo(x+33,y+40,x+25,y-3);g.fill();g.strokeStyle='#5a372c';g.lineWidth=2;for(const q of[-12,0,12]){g.beginPath();g.moveTo(x+q*.6,y-18);g.quadraticCurveTo(x+q*1.5,y+30,x+q*1.2,y+70);g.stroke()}}else{g.fillStyle=pl;for(const s of[-1,1]){g.beginPath();g.ellipse(x+s*25,y+3,4,7,0,0,7);g.fill()}}})}
+
 /* ---------- El mur del Casino ---------- */
 // Quan la policia t'ha confiscat coses dues vegades (S.conf, a atrapat() d'index.html), et proposa un tracte: sense multa, i et tornen el que t'acaben de prendre si tires a terra els trams marcats del mur del Casino (MURC a index.html) amb una excavadora
 // Es fa un sol cop i el mur queda trencat per sempre. Si es deixa a mitges, es paga la multa i el mur torna a ser sencer
@@ -353,7 +453,7 @@ function pasNutri(dt){
   // Passeja amunt i avall estirant el carretó
   const q=N.vias[N.i],a=atan2(q[1]-N.y,q[0]-N.x);if(hypot(q[0]-N.x,q[1]-N.y)<8)N.i^=1;else if(gira(N,a,1.3*dt)<.5){N.x+=cos(N.a)*13*dt;N.y+=sin(N.a)*13*dt}
   N.ca=N.a;N.cx=N.x+cos(N.a)*NUT.carro;N.cy=N.y+sin(N.a)*NUT.carro}}
-function pas(dt){posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
+function pas(dt){pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa('El camió ha quedat destrossat: has perdut la feina');
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
@@ -388,4 +488,6 @@ const porta=()=>{const m=ara();return m?LLISTA[m.id].porta(m):0};
 munta();posaMur();
 // Per a mon3d.js: qui t'ha de donar pebrots, i si ja portes el cistell
 const pebrots=()=>{const m=ara();return m?.id=='picant'?{falta:!m.f,cistell:m.don.length>0}:null};
-return{portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+// Per a mon3d.js: el local, la porta i la colla, mentre hi ha partit
+const futbol=()=>hiHaFutbol()?{z:CARA,porta:CARA.porta,colla:colla||[],gol:mirant()&&par?.cel>0&&par.ce==0}:null;
+return{haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
