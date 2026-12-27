@@ -1030,7 +1030,7 @@ function deixaGust(){const o=P.rob;if(!o)return;if(o.fora)P.fa=null;const z=o.gu
  if(o.fase=='entra'&&z.gust.preu){S.din+=z.gust.preu;avis('No hi has arribat a entrar: et tornen els diners')}
  if(o.fase&&(o.dins||o.pas)&&!(P.terra>0)){o.fase='surt';o.dins=false;o.pas=0;P.x=q.dx;P.y=q.dy;if(!o.t0)return;}else P.rob=null;
  if(z.gust.fi){z.gust.fi(f>=1);return desa()}
- S.gus[z.gust.id]=FEL.descans*f;if(o.t0)MIS.haMenjat(z);const n=round(S.fel-o.s0);if(f>=1){P.ale=1;P.cansat=false;if(z.gust.pica)MIS.crema(8);alegra(0,PLAERS[z.gust.mena].fet+(n>0?` + ${n} de felicitat`:' Ja estàs feliç del tot'))}else if(n>0)avis(`+ ${n} de felicitat`);
+ S.gus[z.gust.id]=FEL.descans*f;if(o.t0)MIS.haMenjat(z);const n=round(S.fel-o.s0);if(f>=1){P.ale=1;P.cansat=false;if(z.gust.pica)MIS.crema();alegra(0,PLAERS[z.gust.mena].fet+(n>0?` + ${n} de felicitat`:' Ja estàs feliç del tot'))}else if(n>0)avis(`+ ${n} de felicitat`);
  // S.menjat: quantes vegades s'ha acabat un àpat (o una pel·lícula...) a cada lloc. Hi ha missions que surten després del primer
  if(f>=1){(S.menjat||(S.menjat={}))[z.gust.id]=(S.menjat[z.gust.id]||0)+1;MIS.menjat(z)}desa()}
 // Camina en línia recta fins a un punt; diu si ja hi és. xoca: amb parets i cotxes

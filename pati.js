@@ -922,8 +922,8 @@ function dibuixa(g,B,pr){const{inst,PL,Malla,gl,LLUENT,MAT}=g,roll=pr?0:S.roll*1
  const f=t=>2.7*(t<.16?.25+.75*Math.sqrt(t/.16):t>.8?Math.max(.08,1-((t-.8)/.2)**1.7):1),X=t=>-28+56*t,col=B.c||[47,111,176];
  for(const s of[-1,1]){const y=s*6.6;for(let i=0;i<12;i++){const a=i/12,b=(i+1)/12,A=f(a),D=f(b);for(const k of[-1,1]){quad([[X(a),y+k*A*.5,-1.5],[X(b),y+k*D*.5,-1.5],[X(b),y+k*D,3.6],[X(a),y+k*A,3.6]],[0,k*.98,.2],blanc);quad([[X(a),y,4.6],[X(b),y,4.6],[X(b),y+k*D,3.6],[X(a),y+k*A,3.6]],[0,k*.33,.94],col)}}}
  for(const x of[-17,-8,1,10,18])quad([[x-1.3,-7.3,5.2],[x+1.3,-7.3,5.2],[x+1.3,7.3,5.2],[x-1.3,7.3,5.2]],[0,0,1],[176,122,70],MAT);
- // Pal, amb una mica de caiguda, i la vela: lligada al pal, gira amb boomDir, fa bossa cap a sotavent i flameja
- const PAL=[9,0],CIM=62,CAU=pr?(1-pr.pal)*1.5:0,pal=z=>[PAL[0]-7*z/CIM*Math.cos(CAU)-Math.sin(CAU)*(z-5),0,5+(z-5)*Math.cos(CAU)];for(let i=0;i<6;i++){const a=i*PI/3,b=(i+1)*PI/3,q=(a,z,r)=>{const p=pal(z);return[p[0]+Math.cos(a)*r,Math.sin(a)*r,p[2]]};quad([q(a,5,.65),q(b,5,.65),q(b,CIM,.35),q(a,CIM,.35)],[Math.cos(a),Math.sin(a),0],[206,210,212],MAT)}
+ // Pal, sempre a la primera bancada de proa (x 18) i amb una mica de caiguda, i la vela: lligada al pal, gira amb boomDir, fa bossa cap a sotavent i flameja
+ const PAL=[18,0],CIM=62,CAU=pr?(1-pr.pal)*1.5:0,pal=z=>[PAL[0]-2.5*z/CIM*Math.cos(CAU)-Math.sin(CAU)*(z-5),0,5+(z-5)*Math.cos(CAU)];for(let i=0;i<6;i++){const a=i*PI/3,b=(i+1)*PI/3,q=(a,z,r)=>{const p=pal(z);return[p[0]+Math.cos(a)*r,Math.sin(a)*r,p[2]]};quad([q(a,5,.65),q(b,5,.65),q(b,CIM,.35),q(a,CIM,.35)],[Math.cos(a),Math.sin(a),0],[206,210,212],MAT)}
  const dins=pr||B.surt<1?0:1,sd=pr?1:Math.sign(S.boomDir)||S.sailSide,fl=pr?1:S.capsized>0?0:(F.flapV??(F.flap?1:0)),lu=pr?0:F.luffV??F.luff??0,cl=pr?.2:Math.min(1,F.clV??F.cl??0),boom=pr?.35:S.boomDir,hv=pr?pr.vela:1,tw=F.twistV??F.twist??.1,NU=9,NV=9,T=pr?performance.now()/1e3*.7:S.time,pun=[];
  if(hv>.02){
  for(let j=0;j<=NV;j++){const v=j/NV,z=9+v*(CIM-10)*hv,p=pal(z),c=32*(1-v)**.92+.4,b=Math.abs(boom)+tw*v*.8,cb=Math.cos(b),sb=Math.sin(b),bossa=c*(.05+.10*cl)*(1-.75*fl),r=[];
