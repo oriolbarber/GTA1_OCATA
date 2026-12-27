@@ -206,7 +206,20 @@ const{ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,PONT,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS
 const LOTS=new Map(LLOCS.map(l=>[l,traca([l.lot],1)])),CEDIF=new Map(),camiE=e=>{let c=CEDIF.get(e);if(!c)CEDIF.set(e,c=traca([e.pts],1));return c},azar=(a,b=0)=>{const s=sin(a*127.1+b*311.7)*43758.5453;return s-floor(s)};
 const MZ={i:'formigo',j:'llosa',s:'sorra',b:'bosc',m:'sec',p:'gespa',c:'conreu',v:'vinya'};
 const VORA_MAR=new Set();for(const p of K.TERRA)p.forEach((a,i)=>{const b=p[(i+1)%p.length],n=ceil(hypot(b[0]-a[0],b[1]-a[1])/80)+1;for(let k=0;k<=n;k++){const x=lerp(a[0],b[0],k/n),y=lerp(a[1],b[1],k/n);for(const dx of[-170,0,170])for(const dy of[-170,0,170])VORA_MAR.add(floor((x+dx)/TR)+floor((y+dy)/TR)*200)}});
+// Graó de rajola vermella amb el davant blanc, i terra de rajola: el passatge d'escales
+function graonsR(g,z,L,F){
+ const n=z.gr.length;L(z.cami,'#3a201866',3);F(z.cami,'#b87560');
+ for(let i=0;i<n-1;i++){const[a,b]=z.gr[i],[c,d]=z.gr[i+1],m=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)],w=hypot(b[0]-a[0],b[1]-a[1]),
+  tira=(t0,t1,col)=>{g.fillStyle=col;g.beginPath();for(const p of[m(a,c,t0),m(b,d,t0),m(b,d,t1),m(a,c,t1)])g.lineTo(...p);g.fill()};
+  // de baix a dalt: ombra al peu, davant blanc, cantell vermell i petjada
+  if(i%2)tira(0,1,'#ffffff12');tira(0,.1,'#3a201899');tira(.1,.46,'#efe9df');tira(.46,.6,'#8f4433');tira(.6,.68,'#e0a48c');
+  g.strokeStyle='#5a2c2030';g.lineWidth=.35;g.beginPath();for(let u=4;u<w;u+=4){g.moveTo(...m(m(a,b,u/w),m(c,d,u/w),.1));g.lineTo(...m(m(a,b,u/w),m(c,d,u/w),1))}g.stroke()}}
+function passatge(g,v,vis,L,F,P){for(const z of K.PASSATGE.terra)if(vis(z.bb,6)){if(z.k=='terra'){L(z.cami,'#4d3d2660',5);F(z.cami,P('sec'));continue}
+  L(z.cami,'#4a3f3570',3.4);F(z.cami,'#b87560');g.save();g.clip(z.cami);const b=z.bb,a=-.344,c=cos(a),s=sin(a),M=4;g.translate(b.x,b.y);g.rotate(a);const R=ceil((b.w+b.h)/M),x0=v.x-b.x,y0=v.y-b.y,Q=v.w*.75,cu=((x0+v.w/2)*c+(y0+v.w/2)*s)/M,cv=((y0+v.w/2)*c-(x0+v.w/2)*s)/M;
+  for(let j=max(-R,floor(cv-Q/M));j<min(R,cv+Q/M);j++)for(let i=max(-R,floor(cu-Q/M));i<min(R,cu+Q/M);i++){const h=azar(i+.3,j);g.fillStyle=h<.3?'#7a3a2a2e':h<.6?'#ffe0cc22':'#00000006';g.fillRect(i*M,j*M,M,M);g.fillStyle='#e6cdbb66';g.fillRect(i*M,j*M,M,.35);g.fillRect(i*M,j*M,.35,M)}
+  g.restore();L(z.cami,'#e6ddcd',1.2)}}
 function graons(g,z,F,L,P){
+ if(z.r)return graonsR(g,z,L,F);
  const n=z.gr.length;L(z.cami,'#3a332955',4.5);F(z.cami,'#cdbfa4');
  for(let i=0;i<n-1;i++){const[a,b]=z.gr[i],[c,d]=z.gr[i+1],m=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)],pas=hypot((a[0]+b[0]-c[0]-d[0])/2,(a[1]+b[1]-c[1]-d[1])/2);
   const tira=(t0,t1,col)=>{g.fillStyle=col;g.beginPath();for(const p of[m(a,c,t0),m(b,d,t0),m(b,d,t1),m(a,c,t1)])g.lineTo(...p);g.fill()};
@@ -276,6 +289,7 @@ function pintaTerra(g,v){
  for(const q of ILLA)if(xoc({x:q.x-q.r-9,y:q.y-q.r-9,w:2*q.r+18,h:2*q.r+18},v)){const D=(r,c)=>{g.fillStyle=c;g.beginPath();g.arc(q.x,q.y,r,0,7);g.fill()};D(q.r+6,'#25272b55');D(q.r+3,'#6f685b');D(q.r+2,'#d9d1c0');D(q.r-3,P(q.r<24?'panot':'gespa'));if(q.r>=56){D(q.r*.72,'#e4dcc8');D(q.r*.6,'#9aa39a');D(q.r*.46,'#e4dcc8');D(q.r*.32,'#8fb0ab');D(q.r*.16,'#efe9da')}else if(q.r>30){D(q.r*.45,'#b0543f');D(q.r*.32,P('gespa'))}}
  for(const p of PLACA)if(vis(p.bb,60))placa(g,p,P,1);
  // Escales: cada graó amb la seva cantonada clara i l'ombra del davant, i un ampit de pedra a cada costat
+ if(K.PASSATGE)passatge(g,v,vis,L,F,P);
  cerca(IGR,{x:v.x-4,y:v.y-4,w:S+8,h:S+8},z=>graons(g,z,F,L,P));
  // Boques dels túnels: PORT i fletxa pintats a terra
  for(const T of TUN)for(const s of[0,1]){const e=T.e,q=punt(e,s?e.L:0),k=s?-1:1,x=q.x-q.dx*k*46,y=q.y-q.dy*k*46;if(!xoc({x:x-60,y:y-60,w:120,h:120},v))continue;if(!s){g.save();g.translate(x-q.dy*-17,y+q.dx*-17);g.rotate(atan2(q.dy,q.dx)+PI/2);g.fillStyle='#ebe7dcd8';g.font='800 15px Arial';g.textAlign='center';g.textBaseline='middle';g.scale(.85,1.7);g.fillText('PORT',0,0);g.restore()}}
@@ -395,6 +409,7 @@ if(MURP)MURP.forEach((z,i)=>{const t=azar(i,3);z.pts.forEach((a,j)=>j&&segC(z.pt
 if(PONT){const posa=(k,q,n)=>{let x=0,y=0;for(let i=0;i<n;i++){x+=q[i*3]/n;y+=q[i*3+1]/n}const c=celAt(x,y);(c.p||=[]).push([k,q]);for(let i=0;i<n;i++)eix(c,q[i*3],q[i*3+1])};
  for(const k of['ter','cob'])for(const q of PONT[k])posa(k,q,3);for(const q of PONT.tau)posa('tau',q,4);for(const k of['par','bar','lin'])for(const q of PONT[k])posa(k,q,2);
  for(const q of PONT.est)posa('est',[q[0],q[1],q[4],q[2],q[3],q[4]],2);for(const q of PONT.cor)for(let i=0;i<q.length-3;i+=2)posa('cor',[q[i],q[i+1],0,q[i+2],q[i+3],0],2)}
+for(const m of K.PASSATGE?.murs||[])m.pts.forEach((a,j)=>j&&segC(m.pts[j-1],a,m.t));
 for(const[l,t]of[[PONT?[]:K.AUTO,2],[K.TREN,3]])for(const r of l)r.forEach((a,j)=>segC(a,r[(j+1)%r.length],t));for(const r of RAM)r.forEach((a,j)=>j&&segC(r[j-1],a,4));
 if(PONT)for(const q of PONT.tan){let x=q[0],y=q[1];for(let i=2;i<q.length;i+=2){const a=[x,y];segC(a,[x+=q[i],y+=q[i+1]],2)}}
 const MURS=['#d9cdb4','#c9b797','#e8dfcd','#b9a88c'].map(rgb);
@@ -412,7 +427,12 @@ function pecaPont(M,k,q){const P=i=>[q[i*3],q[i*3+1],q[i*3+2]],uv=p=>[p[0]/64%64
  else if(k=='cor'){for(const s of[-1,1])W(0,-9,-9,0,0,s,CANT);for(const s of[-2.6,2.6])W(s,0,0,11,11,Math.sign(s),CANT);H(-3.4,3.4,11,11,[232,229,220])}
  else if(k=='est')for(const s of[-1,1])W(0,0,0,a[2],b[2],s,fosc(FORM,.86));
  else{const f=q[6],z0=f?a[2]-8:0,z1=f?b[2]-8:0,A=a[2]+7,B=b[2]+7;for(const s of[-3,3])W(s,z0,z1,A,B,Math.sign(s),CANT);H(-3.8,3.8,A,B,[232,229,220]);if(max(a[2],b[2])>8){for(const s of[-.8,.8])W(s,A+3.4,B+3.4,A+5,B+5,Math.sign(s),[150,158,166],LLUENT);H(-1,1,A+5,B+5,[178,186,194]);M.capsa(a[0],a[1],A,1.6,1.6,5,atan2(t[1],t[0]),[140,148,156],LLUENT)}}}
-function fesCel(c){const M=new Malla(4096);c.pl=nivell>1?[]:null;for(const e of c.e){const n0=M.n,k0=c.pl?c.pl.length:0;PLA=c.pl;edifMalla(M,e);PLA=null;anivella(M,n0,e);if(REL.k&&c.pl)for(let i=k0;i<c.pl.length;i++){const q=c.pl[i];q[3]+=nivEd(e)-alt(q[1],q[2])}}for(const[a,b,t]of c.s){if(t==2){mur(M,a,b,4,9,[196,200,202],LLUENT,40,0,4)}else if(t==3){mur(M,a,b,3.4,11,[150,146,138],C.arrebossat,60)}else if(t==5){mur(M,a,b,6,9,[246,243,236],C.arrebossat,60);mur(M,a,b,3.6,10,[176,84,58],MAT,60,0,9)}else if(t==6){mur(M,a,b,4.5,8,[84,120,52],C.tanca,34)}else if(t==4){mur(M,a,b,5,17,[168,162,150],C.arrebossat,60);mur(M,a,b,7,19,[196,190,178],C.pedra,60,255,17)}
+function fesCel(c){const M=new Malla(4096);c.pl=nivell>1?[]:null;for(const e of c.e){const n0=M.n,k0=c.pl?c.pl.length:0;PLA=c.pl;edifMalla(M,e);PLA=null;anivella(M,n0,e);if(REL.k&&c.pl)for(let i=k0;i<c.pl.length;i++){const q=c.pl[i];q[3]+=nivEd(e)-alt(q[1],q[2])}}for(const[a,b,t]of c.s){if(t==2){mur(M,a,b,4,9,[196,200,202],LLUENT,40,0,4)}else if(t==3){mur(M,a,b,3.4,11,[150,146,138],C.arrebossat,60)}else if(t==5){mur(M,a,b,6,9,[246,243,236],C.arrebossat,60);mur(M,a,b,3.6,10,[176,84,58],MAT,60,0,9)}else if(t==6){mur(M,a,b,4.5,8,[84,120,52],C.tanca,34)}else if(t==7){mur(M,a,b,6,20,[186,160,126],C.pedra,26);mur(M,a,b,7.4,21.4,[206,188,158],C.pedra,60,255,20)}
+  // barana: ampit blanc baix amb passamà de ferro
+  else if(t==8){const L=hypot(b[0]-a[0],b[1]-a[1]),r=atan2(b[1]-a[1],b[0]-a[0]),f=[74,80,86];mur(M,a,b,2.4,4,[236,231,220],C.arrebossat,60);M.capsa((a[0]+b[0])/2,(a[1]+b[1])/2,10.4,L,1.1,.9,r,f);for(let u=0;u<=L;u+=11)M.capsa(lerp(a[0],b[0],u/L),lerp(a[1],b[1],u/L),4,.7,.7,6.6,r,f)}
+  // bardissa que fa arc per sobre de l'escala
+  else if(t==9){const v=[84,122,54],p=u=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u)];mur(M,p(-.02),p(.05),9,30,v,C.tanca,34);mur(M,p(.95),p(1.02),9,30,v,C.tanca,34);mur(M,p(.05),p(.95),8.5,30,v,C.tanca,34,255,24);mur(M,p(.05),p(.2),8.5,25,v,C.tanca,34,255,20);mur(M,p(.8),p(.95),8.5,25,v,C.tanca,34,255,20)}
+  else if(t==4){mur(M,a,b,5,17,[168,162,150],C.arrebossat,60);mur(M,a,b,7,19,[196,190,178],C.pedra,60,255,17)}
   else if(t<.42)mur(M,a,b,9,15,mescla([88,122,54],[118,140,70],t*2.3),C.tanca,34);else if(t<.72){mur(M,a,b,5,9,MURS[floor(t*97)%4],C.arrebossat,60);mur(M,a,b,6,10.4,fosc(MURS[floor(t*97)%4],1.1),C.pedra,60,255,9)}else{mur(M,a,b,5,6.5,MURS[floor(t*97)%4],C.arrebossat,60);mur(M,a,b,6.5,14,[82,116,52],C.tanca,34,255,6.5)}}
  if(c.p)for(const[k,q]of c.p)pecaPont(M,k,q);
  c.m=M.n?M.puja():{n:0}}

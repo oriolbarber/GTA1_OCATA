@@ -16,4 +16,5 @@ python3 "$M/placa.py" "$J/mapa.js"   # places fetes a mà
 python3 "$M/casino.py" "$J/mapa.js"   # el mur del Casino
 python3 "$M/ponts.py" "$J/mapa.js"   # ponts de la C-32
 python3 "$M/nii.py" "$J/mapa.js"   # carrils de la N-II (un sol cop)
+python3 "$M/passatge.py" "$J/mapa.js"   # escales entre Josep Irla i Joan Miró
 python3 "$M/relleu.py" "$J"
