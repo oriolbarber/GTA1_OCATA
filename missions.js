@@ -119,12 +119,13 @@ const LLISTA={
   objectiu:m=>{const n=elC(K.TIPUS[m.cot.t].n);return!m.f?`Roba ${n} del port`:P.car!=cot?`Torna a pujar ${/^l/.test(n)?'a '+n:'al '+n.slice(3)}`:G.est?'Despista la policia abans d\'entregar el cotxe':`Porta ${n} a la ferralla`}},
  punk:festival('punk',2500,800),dub:festival('dub',2500,800)};
 
-/* ---------- La noia que s'ha quedat sense benzina ---------- */
+/* ---------- L'Annie, la noia que s'ha quedat sense benzina ---------- */
 // Una noia amb el cotxe aturat arran de vorera, cada cop en un carrer diferent. Se li porta una garrafa plena (index.html, GARRAFA), el cotxe engega i se'n va
 // paga i fel: euros i felicitat · torna: segons de joc fins que torna a sortir · prop: a quina distància surt del jugador, com a mínim i com a màxim
 // Desat: mis().sos = on és {x,y,a,n,vx,vy (ella, a la vorera),hp} i mis().sosT = segons que falten perquè surti. adeu: {t,f} mentre se'n va, ja ajudada
-const SOS={paga:400,fel:35,torna:420,prop:[1000,3400],cotxe:'twin',col:'#8cc63f'};
-const NOIA={v:0,ph:0,n:.1,roba:'#1f9e97',pan:'#33305c',pell:'#f8dcc8',cab:'#e4641a',afro:1};
+const SOS={paga:400,fel:35,torna:420,prop:[1000,3400],cotxe:'twin',col:'#4e070e'};
+// L'Annie: afro taronja, cara blanca, braços morens i sempre amb una cigarreta a la mà esquerra
+const NOIA={morens:1,extres:{ma:['cigarreta']},v:0,ph:0,n:.1,roba:'#1f9e97',pan:'#33305c',pell:'#f8dcc8',cab:'#e4641a',afro:1};
 let sosC=null,sosZ=null,adeu=null,sosE=0,sosA=0;
 const noia=()=>(mis().sos||adeu)&&!adeu?.dins?NOIA:null;
 function puntSos(){for(let i=0;i<1500;i++){const e=tria(CARRERS);if(e.hw<28||e.L<260||e.o)continue;const s=random()<.5?1:-1,t=90+random()*(e.L-180),p=K.punt(e,t),en=(o,l=0)=>[round(p.x-p.dy*o*s+p.dx*l),round(p.y+p.dx*o*s+p.dy*l)],[x,y]=en(e.hw-2),[vx,vy]=en(e.hw+10,10*s),d=lluny(P,{x,y});
@@ -133,7 +134,7 @@ function puntSos(){for(let i=0;i<1500;i++){const e=tria(CARRERS);if(e.hw<28||e.L
 function treuSos(T){mis().sos=null;mis().sosT=T;if(sosC){sosC.feina=sosC.sos=0;sosC=null}zonaSos()}
 // El cercle per parlar-hi, mentre no s'ha acceptat
 function zonaSos(){const s=mis().sos,hi=s&&ara()?.id!='noia',i=ZONES.indexOf(sosZ);if(i>=0&&(!hi||sosZ.s!=s)){ZONES.splice(i,1);if(G.dest==sosZ)G.dest=null}
- if(hi&&!ZONES.includes(sosZ))ZONES.push(sosZ={s,x:s.vx,y:s.vy,r:40,k:'ajuda',fest:'noia',id:'noia',n:'Noia sense benzina',col:'#d9530f'})}
+ if(hi&&!ZONES.includes(sosZ))ZONES.push(sosZ={s,x:s.vx,y:s.vy,r:40,k:'ajuda',fest:'noia',id:'noia',n:"L'Annie, sense benzina",col:'#d9530f'})}
 function pasSos(dt){const M=mis(),s=M.sos;
  if(adeu){adeu.t+=dt;const c=sosC,N=NOIA;if(!adeu.dins){N.fa=adeu.t<2.6?'contenta':null;if(adeu.t>=2.6){const d=lluny(N,c),v=min(30*dt,d);N.a=atan2(c.y-N.y,c.x-N.x);if(d<c.r+5||adeu.t>8){adeu.dins=1;adeu.t=0}else{N.x+=cos(N.a)*v;N.y+=sin(N.a)*v}}}
   else if(adeu.t>.9){nota(620,0,620);Object.assign(c,{sos:0,feina:0,quiet:false,pl:null,q:null,esp:.4,ben:60});sosC=adeu=null}return}
@@ -144,15 +145,15 @@ function pasSos(dt){const M=mis(),s=M.sos;
  zonaSos();s.x=round(sosC.x);s.y=round(sosC.y);s.a=sosC.a;s.hp=sosC.hp;
  if(sosC.hp<=0){const j=ara()?.id=='noia';K.creaGent(NOIA.x,NOIA.y,{...NOIA,e:'fuig',t:6,fa:null});treuSos(SOS.torna);if(j)deixa('El seu cotxe ha quedat destrossat: has perdut la feina');return}
  // Fa senyals quan hi ets a prop; si no, espera
- const d=lluny(NOIA,P);NOIA.fa=d<420?'crida':null;let g=atan2(P.y-NOIA.y,P.x-NOIA.x)-NOIA.a||0;if(NOIA.a==null)NOIA.a=0;g-=2*PI*round(g/2/PI);if(d<420)NOIA.a+=g*(1-Math.exp(-5*dt));
- if(d>700)sosA=0;else if(d<330&&!sosA&&!G.est&&!G.cursa&&ara()?.id!='noia'){sosA=1;avis(P.car?'Una noia et fa senyals. Baixa a parlar-hi':'Una noia et fa senyals')}}
+ const d=lluny(NOIA,P);NOIA.fa=d<420?'fumacrida':'fuma';let g=atan2(P.y-NOIA.y,P.x-NOIA.x)-NOIA.a||0;if(NOIA.a==null)NOIA.a=0;g-=2*PI*round(g/2/PI);if(d<420)NOIA.a+=g*(1-Math.exp(-5*dt));
+ if(d>700)sosA=0;else if(d<330&&!sosA&&!G.est&&!G.cursa&&ara()?.id!='noia'){sosA=1;avis((M.fets.noia?"L'Annie":'Una noia')+(P.car?' et fa senyals. Baixa a parlar-hi':' et fa senyals'))}}
 // Quan se li acaba d'abocar la garrafa. També val si no s'hi havia parlat abans
 function ajudada(){const M=mis();if(!M.sos)return;if(ara()?.id=='noia'){M.ara=null;refes()}M.fets.noia=(M.fets.noia||0)+1;M.sos=null;M.sosT=SOS.torna;adeu={t:0};zonaSos();K.S.din+=SOS.paga;const n=round(K.alegra(SOS.fel));NOIA.a=atan2(P.y-NOIA.y,P.x-NOIA.x);K.desa();nota(523,659,784,1046);avis(`«Ets un sol!» + ${euros(SOS.paga)}${n>0?` i + ${n} de felicitat`:''}`)}
 LLISTA.noia={nom:'Sense benzina',multa:0,lloc:'noia',porta:()=>0,
  crea(){const s=mis().sos;return s?{fases:[{k:'garrafa',punts:benz()},{k:'sos',punts:[{x:s.x,y:s.y,n:s.n}]}],paga:SOS.paga}:null},
- text:()=>`<p>${mis().fets.noia?'«Tu altra vegada! Ja ho sé, ja ho sé: hauria de mirar més l\'agulla del dipòsit.':'«Ei! Em pots donar un cop de mà? El cotxe m\'ha deixat tirada, no hi queda ni una gota de benzina.'} Si em portes una garrafa plena, t'ho pago bé.»</p><p>Omple una garrafa en una benzinera${K.S.ga==2?' (ja en portes una de plena)':` (${euros(K.garrafa())})`} i porta-la-hi. Et dona <b>${euros(SOS.paga)}</b> i <b>${SOS.fel} de felicitat</b>.</p>`,
+ text:()=>`<p>${mis().fets.noia?'«Tu altra vegada! Ja ho sé, ja ho sé: hauria de mirar més l\'agulla del dipòsit.':'«Ei, soc l\'Annie! Em pots donar un cop de mà? El cotxe m\'ha deixat tirada, no hi queda ni una gota de benzina.'} Si em portes una garrafa plena, t'ho pago bé.»</p><p>Omple una garrafa en una benzinera${K.S.ga==2?' (ja en portes una de plena)':` (${euros(K.garrafa())})`} i porta-la-hi. Et dona <b>${euros(SOS.paga)}</b> i <b>${SOS.fel} de felicitat</b>.</p>`,
  repassa:m=>{const s=mis().sos;m.fases[0].punts=benz();if(s)Object.assign(m.fases[1].punts[0],{x:s.x,y:s.y,n:s.n});else mis().ara=null},
- objectiu:(m,z)=>m.f?G.est?'Portes la garrafa: despista la policia':`Porta la garrafa a la noia · ${z.lloc}`:`Omple una garrafa · ${z.lloc}`,fet:()=>'',
+ objectiu:(m,z)=>m.f?G.est?'Portes la garrafa: despista la policia':`Porta la garrafa a l'Annie · ${z.lloc}`:`Omple una garrafa · ${z.lloc}`,fet:()=>'',
  pas(m){const f=K.S.ga==2?1:0;if(m.f!=f){m.f=f;const s=mis().sos;if(s)Object.assign(m.fases[1].punts[0],{x:s.x,y:s.y});refes();K.desa()}else if(f&&zones[0]&&sosC){zones[0].x=sosC.x;zones[0].y=sosC.y}}};
 const benz=()=>K.benzineres().map(z=>({x:z.x,y:z.y,n:z.n}));
 
