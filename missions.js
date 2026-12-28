@@ -395,7 +395,7 @@ function munta(){for(const f of Object.values(FESTIVALS)){f.muntat=!!mis().fest?
 
 /* ---------- Motor ---------- */
 // Aspecte dels punts i què ha de passar per completar-los
-const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},garrafa:{n:'Benzinera',col:'#0b7285',r:50},hort:{n:'Hort',col:'#c92a1c',r:44},cuina:{n:'Entrega',col:'#c92a1c',r:46,net:1},sos:{n:'Cotxe sense benzina',col:'#d9530f',r:50},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},luxe:{n:'Cotxe',col:'#6a3d9a',r:46},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1},exca:{n:'Excavadora',col:'#b87900',r:50},mur:{n:'Mur',col:'#2f9e44',r:26},pescador:{n:'Pescador',col:'#0b6fa4',r:40},torna:{n:'El teu cotxe',col:'#6a3d9a',r:46},maleti:{n:'Maletí',col:'#23262e',r:40},arbitre:{n:'Àrbitre',col:'#8a6d00',r:42},partit:{n:'Partit',col:'#2f8a3e',r:44},barca:{n:'Barca',col:'#0b6fa4',r:38},tresor:{n:'Tresor',col:'#c98a00',r:70},antiquari:{n:'Antiquari',col:'#7a4a1e',r:40}};
+const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},garrafa:{n:'Benzinera',col:'#0b7285',r:50},hort:{n:'Hort',col:'#c92a1c',r:44},cuina:{n:'Entrega',col:'#c92a1c',r:46,net:1},sos:{n:'Cotxe sense benzina',col:'#d9530f',r:50},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},luxe:{n:'Cotxe',col:'#6a3d9a',r:46},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1},exca:{n:'Excavadora',col:'#b87900',r:50},mur:{n:'Mur',col:'#2f9e44',r:26},pescador:{n:'Pescador',col:'#0b6fa4',r:40},esprais:{n:'Esprais',col:'#1f8f45',r:42},graf:{n:'Graffiti',col:'#1f8f45',r:46},torna:{n:'El teu cotxe',col:'#6a3d9a',r:46},maleti:{n:'Maletí',col:'#23262e',r:40},arbitre:{n:'Àrbitre',col:'#8a6d00',r:42},partit:{n:'Partit',col:'#2f8a3e',r:44},barca:{n:'Barca',col:'#0b6fa4',r:38},tresor:{n:'Tresor',col:'#c98a00',r:70},antiquari:{n:'Antiquari',col:'#7a4a1e',r:40}};
 let vist0=0,zones=[],on=null,clau=null,avisat=0,dalt=null,ring={z:null,n:0,t:0};
 const mis=()=>K.S.mis||(K.S.mis={fets:{},ara:null}),ara=()=>{const m=K.S.mis?.ara;return m&&LLISTA[m.id]?m:null};
 // Una partida desada amb un mapa anterior: els punts que han quedat dins d'una casa o fora del carrer es mouen al carrer més proper
@@ -561,6 +561,58 @@ function pasMaleti(dt){const m=ara(),hi=m?.id=='maleti';HOMEM.extres.ma=hi&&m.f?
 // Quan s'acaba el partit o se'n va abans d'hora
 function partitVist(fi){const m=ara();if(m?.id!='maleti')return;if(!fi)return avis('El partit continua: pots tornar-hi');mis().ara=null;K.S.din+=m.plus;const n=round(K.alegra(MALETI.fel));refes();K.desa();nota(523,659,784,1046);avis(`El Masnou, 1 a 0! + ${euros(m.plus)} de la porra${n>0?` i + ${n} de felicitat`:''}`)}
 
+/* ---------- El graffiti de Bob Marley ---------- */
+// En Quim, una mica més avall de La Calàndria, demana que es repinti el graffiti de la corba de Bob Marley: cal comprar esprais a una botiga de pintura del polígon, anar a la corba i pintar-hi una estona (graffiti.js)
+// paga i fel: euros i felicitat · preu: els quatre esprais. Si no es paguen, 1 estrella
+// Desat: mis().graf = com està la paret: res (descolorida), caselles repintades o 1 (nova)
+const GRAF={paga:300,fel:35,preu:24};
+// La paret, a la banda de fora de la corba del carrer Navarra. on: longitud i latitud · L i h: llargada i alçada en unitats (8 per metre), més alta que la real perquè es llegeixi des de dalt · fora: de la vora de la calçada a la paret
+const PARET={on:[2.306259,41.478465],carrer:/Navarra/,L:168,h:26,fora:13};
+// P: punts de la paret d'esquerra a dreta mirant-la, amb nx, ny cap al carrer. px, py: on s'ha d'anar
+const MURAL=(()=>{const[x,y]=K.geo(...PARET.on),v=K.viaProp(x,y,300,e=>K.circulable(e)&&PARET.carrer.test(e.n||''));if(!v)return null;
+ // El centre de la corba és on el carrer gira més, a prop del punt
+ const e=v.e,gir=t=>{const a=K.punt(e,max(1,t-45)),b=K.punt(e,min(e.L-1,t+45));return a.dx*b.dy-a.dy*b.dx};let t0=v.t;for(let t=max(50,v.t-90);t<min(e.L-50,v.t+90);t+=5)if(abs(gir(t))>abs(gir(t0)))t0=t;
+ const s=gir(t0)>0?-1:1,d=e.hw+PARET.fora,l=[];for(let t=max(1,t0-190);t<min(e.L-1,t0+190);t+=4){const p=K.punt(e,t),q=K.punt(e,max(1,t-22)),r=K.punt(e,min(e.L-1,t+22)),a=atan2(q.dy+p.dy+r.dy,q.dx+p.dx+r.dx);l.push({x:p.x-sin(a)*d*s,y:p.y+cos(a)*d*s,t})}
+ // Arc regular: la mateixa distància entre punts, L en total
+ const w=[0];for(let i=1;i<l.length;i++)w.push(w[i-1]+lluny(l[i],l[i-1]));const c=w[l.findIndex(q=>q.t>=t0)]+s*24,N=24,P=[];for(let i=0;i<=N;i++){const u=c+(i/N-.5)*PARET.L;let k=1;while(k<w.length-1&&w[k]<u)k++;const f=(u-w[k-1])/(w[k]-w[k-1]);P.push({x:l[k-1].x+(l[k].x-l[k-1].x)*f,y:l[k-1].y+(l[k].y-l[k-1].y)*f})}
+ // Mirant la paret des del carrer, l'esquerra ha de ser el primer punt
+ if(s>0)P.reverse();P.forEach((q,i)=>{const a=P[max(0,i-2)],b=P[min(N,i+2)],m=lluny(a,b);q.nx=-(b.y-a.y)/m;q.ny=(b.x-a.x)/m});
+ for(const q of P)K.obstacle(q.x-q.nx*7,q.y-q.ny*7,5);const m=P[N/2];return{...PARET,x:m.x,y:m.y,P,n:e.n,px:round(m.x+m.nx*13),py:round(m.y+m.ny*13)}})();
+// Punt de la paret a la part u (0 a 1) de la llargada
+const aParet=u=>{const l=MURAL.P,k=max(0,min(.9999,u))*(l.length-1),i=floor(k),f=k-i,a=l[i],b=l[i+1];return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,nx:a.nx,ny:a.ny}};
+// En Quim, al carrer del cinema, uns metres cap a mar
+const QUIM=(()=>{const q=puntVora(...K.geo(2.3203,41.4794),'',/Agell/);if(!q)return null;const z={...q,bx:0,id:'marley',k:'ajuda',fest:'marley',n:'En Quim, el dels esprais',col:'#1f8f45',r:40,qui:{x:q.bx,y:q.by,a:atan2(q.y-q.by,q.x-q.bx),v:0,ph:0,n:.64,roba:'#2f8a3c',pan:'#3a3a44',pell:'#c98f62',cab:'#2a1c14',man:2.7,extres:{cap:['barba']}}};ZONES.push(z);return z})();
+// La botiga de pintura, al polígon del carrer de la Indústria
+const BOTIGA=(()=>{const q=puntVora(16500,7000,'',/Ind[uú]stria/);if(!q)return null;const a=atan2(q.y-q.by,q.x-q.bx);K.obstacle(q.bx-sin(a)*17,q.by+cos(a)*17,8);return{...q,a,px:q.bx-sin(a)*17,py:q.by+cos(a)*17,qui:{x:q.bx,y:q.by,a,v:0,ph:0,n:.86,roba:'#e8e4da',pan:'#2f4f8a',pell:'#e0ac7e',cab:'#8a8a8a',man:7.3}}})();
+const QUADRE=QuadreGraffiti({$:K.$,plega:()=>plegaPintar(),psst:()=>K.cop(.05,5200)});
+let pintant=null,ofert=0;
+LLISTA.marley={nom:'La corba de Bob Marley',multa:0,lloc:'marley',porta:()=>0,
+ crea:()=>QUIM&&BOTIGA&&MURAL?{fases:[{k:'esprais',punts:[{x:BOTIGA.x,y:BOTIGA.y,n:BOTIGA.n}]},{k:'graf',punts:[{x:MURAL.px,y:MURAL.py,n:'la corba de Bob Marley'}]}],paga:GRAF.paga}:null,
+ text:()=>`<p>${mis().fets.marley?'«Te\'n recordes, del Bob? Doncs ja hi han tornat a guixar a sobre!':'«Coneixes la corba de Bob Marley? El graffiti està fet una pena: ja no s\'hi llegeix ni el nom.'} Ens ajudes a repintar-lo?»</p><p>Compra esprais a la botiga de pintura del polígon, al <b>${BOTIGA.n[0].toLowerCase()+BOTIGA.n.slice(1)}</b> (${euros(GRAF.preu)}). Després, ves a la corba i pinta'l de dalt a baix.</p><p>Et paguen <b>${euros(GRAF.paga)}</b> i dona <b>${GRAF.fel} de felicitat</b>. Si passa una patrulla mentre pintes, tindràs problemes.</p>`,
+ repassa:m=>{if(BOTIGA)Object.assign(m.fases[0].punts[0],{x:BOTIGA.x,y:BOTIGA.y,n:BOTIGA.n});if(MURAL)Object.assign(m.fases[1].punts[0],{x:MURAL.px,y:MURAL.py})},
+ objectiu:m=>m.f?pintant?'Repinta el graffiti: porta l\'esprai per tota la paret':G.est?'Portes els esprais: despista la policia':MURAL&&lluny(P,MURAL)<150&&!P.car?'Acosta\'t a la paret i pinta':'Porta els esprais a la corba de Bob Marley':`Compra esprais a la botiga de pintura · ${BOTIGA.n}`,
+ fet:()=>'',
+ pas(m,dt){const z=zones[0];if(!z)return;if(mis().graf===1)mis().graf='';
+  if(m.f)return;const d=lluny(z,P);if(d>z.r+20)ofert=0;if(d<z.r&&!ofert&&P.car&&hypot(P.car.vx,P.car.vy)<60){ofert=1;avis('Baixa del cotxe per comprar els esprais')}
+  if(d<z.r&&ofert<2&&!P.car&&!P.rob&&!P.va&&!P.cul&&!(P.terra>0||P.salt>0||P.aig)){ofert=2;if(G.est)return avis('Primer despista la policia');compra(m)}}};
+function compra(m){const te=K.S.din>=GRAF.preu,dona=()=>{K.tanca();m.f=1;m.fases[0].punts[0].fet=1;refes();K.desa();nota(784,988)};
+ K.plafo(`<h2>Botiga de pintura</h2><p>«Verd, groc, taronja i negre. Quatre esprais, <b>${euros(GRAF.preu)}</b>. Per a una paret teva, oi?»</p>${te?'':'<p>No tens prou diners.</p>'}`,[...(te?[['Compra els esprais',()=>{K.S.din-=GRAF.preu;dona();avis('Ja tens els esprais. Cap a la corba!')}]]:[]),['Emporta-te\'ls sense pagar',()=>{dona();K.delicte(1,'Has robat quatre esprais')}]])}
+const potPintar=()=>{const m=ara();return m?.id=='marley'&&m.f==1&&!pintant&&!P.car&&!P.pati&&!P.vol&&!P.cul&&!P.rob&&!P.va&&!P.aig&&!P.balla&&!P.abr&&!P.ab&&!(P.terra>0||P.salt>0)&&MURAL.P.some(q=>lluny(q,P)<32)};
+function pintar(){if(!potPintar())return;if(G.est)return avis('Primer despista la policia');pintant=P.cul={t:0,fi:0};P.v=0;QUADRE.obre(mis().graf||'')}
+function plegaPintar(){if(!pintant||pintant.fi)return;tancaPintar();K.desa()}
+function tancaPintar(){QUADRE.tanca();if(P.cul==pintant)P.cul=null;if(P.fa=='pinta'||P.fa=='contenta')P.fa=null;pintant=null}
+function pasGraf(dt){const m=ara();for(const q of[QUIM?.qui,BOTIGA?.qui])if(q){const d=lluny(q,P);q.a0??=q.a;q.fa=q==QUIM.qui&&d<330&&d>70&&!mis().fets.marley&&!m&&!G.est?'crida':null;gira(q,q.fa||d<110?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}
+ if(!pintant)return;const o=pintant;if(m?.id!='marley'||P.car||P.terra>0||P.cul!=o||G.mort)return tancaPintar();
+ if(o.fi){P.fa='contenta';if((o.fi-=dt)<=0){tancaPintar();acabaGraf(m)}return}
+ const[jx,jy]=K.dir(),q=QUADRE.pas(dt,jx,jy);mis().graf=q.e;P.fa='pinta';o.x=q.x;o.y=q.y;
+ // Es mou al llarg de la paret seguint l'esprai
+ const w0=aParet(.03+q.x*.94),X=w0.x+w0.nx*12,Y=w0.y+w0.ny*12,d=hypot(X-P.x,Y-P.y),w=min(d,60*dt);if(d>1&&!K.topa(P.x+(X-P.x)/d*w,P.y+(Y-P.y)/d*w,4)){P.x+=(X-P.x)/d*w;P.y+=(Y-P.y)/d*w}P.a=atan2(-w0.ny,-w0.nx);
+ if(q.k>=1){mis().graf=1;o.fi=1.8;nota(523,659,784,1046);return}
+ if((o.t+=dt)>1){o.t=0;if(!G.est&&K.testimoni(P)=='poli')K.delicte(1,'La policia t\'ha vist fent un graffiti');if(G.est)plegaPintar()}}
+function acabaGraf(m){const s=mis();s.graf=1;s.fets.marley=(s.fets.marley||0)+1;s.ara=null;K.S.din+=m.paga;const n=round(K.alegra(GRAF.fel));refes();K.desa();avis(`El Bob torna a lluir! + ${euros(m.paga)}${n>0?` i + ${n} de felicitat`:''}`)}
+// Per a mon3d.js: la paret, com està i on cau l'esprai
+const mural=()=>MURAL&&{q:MURAL,e:mis().graf||'',pinta:pintant&&!pintant.fi?{...pintant,...aParet(pintant.x??.5),k:pintant.y??0}:null,botiga:BOTIGA};
+
 /* ---------- El Trenatroman ---------- */
 // Un senyor amb nas de pallasso que passeja amunt i avall pel moll tocant la guitarra i cantant (la cançó és a musica.js, i la lletra hi va lligada). Hi és sempre
 // via: per on passeja · v: unitats per segon · fel: felicitat que dona escoltar-lo una estona a la vora, un cop cada descans (segons de joc)
@@ -575,11 +627,13 @@ function pasTrena(dt){const q=TRENA,g=K.S.gus||(K.S.gus={}),d=lluny(q,P),prop=!P
  // Deixa passar els cotxes
  for(const c of K.cotxes())if(!c.sub&&abs(c.x-q.x)<40&&abs(c.y-q.y)<40){const e=lluny(c,q)||1;if(e<34){const X=q.x+(q.x-c.x)/e*(34-e),Y=q.y+(q.y-c.y)/e*(34-e);if(!K.topa(X,Y,4)){q.x=X;q.y=Y}}}}
 // Per a mon3d.js: qui s'ha de dibuixar (el Pablo ja surt amb el Wimpi), i els noms i el que diu cadascú
-const FIG=[EVA,PORTPEIX,TRENA].filter(Boolean),figures=()=>FIG;
+const FIG=[EVA,PORTPEIX,TRENA,QUIM?.qui,BOTIGA?.qui].filter(Boolean),figures=()=>FIG;
 function xerres(){const m=ara(),c=m?.id=='crancs',l=[];if(lluny(TRENA,P)<900)l.push({q:TRENA,nom:'Trenatroman',col:'#e8181e',t:'♪ '+LLETRA[floor(K.temps()/4)%8]});
  if(lluny(PORTPEIX,P)<900)l.push({q:PORTPEIX,nom:'Pescador',col:'#0b6fa4',cos:-1,t:culC?'Té. I jo no t\'he vist':c&&m.f?null:diuen(c?PESCAM:PESCA,4)});
+ if(QUIM&&lluny(QUIM,P)<900)l.push({q:QUIM.qui,nom:'Quim',col:'#1f8f45',t:m?.id=='marley'?m.f?'Que quedi ben maco!':'Els esprais, al polígon':!m&&!mis().fets.marley?diuen(['Ei! Saps pintar?','One love...'],4):null});
+ if(BOTIGA&&m?.id=='marley'&&!m.f&&lluny(BOTIGA,P)<900)l.push({q:BOTIGA.qui,nom:'Pintures',col:'#2f4f8a',t:'Esprais de tots els colors!'});
  if(WIM&&lluny(WIM,P)<900){const k=c&&m.f?floor(K.temps()/3)%2:-1,s=K.costat(EVA,PABLO);l.push({q:PABLO,nom:'Pablo',col:'#3d4a5c',cos:-s,t:k==0?WIMPI[0]:null},{q:EVA,nom:'Eva',col:'#2f8f83',cos:s,t:k==1?WIMPI[1]:null})}return l}
-function pas(dt){pasTresor(dt);pasMaleti(dt);pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
+function pas(dt){pasGraf(dt);pasTresor(dt);pasMaleti(dt);pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa(cam.enf?"El camió s'ha enfonsat: has perdut la feina":'El camió ha quedat destrossat: has perdut la feina');
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
@@ -616,4 +670,4 @@ munta();posaMur();
 const pebrots=()=>{const m=ara();return m?.id=='picant'?{falta:!m.f,cistell:m.don.length>0}:null};
 // Per a mon3d.js: el local, la porta i la colla, mentre hi ha partit
 const futbol=()=>hiHaFutbol()?{z:CARA,porta:CARA.porta,colla:colla||[],gol:mirant()&&par?.cel>0&&par.ce==0}:null;
-return{TRESOR,ZONAT,ANTIQ,CAMP,maleti:teM,partitVist,NOIA,PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+return{QUIM,MURAL,BOTIGA,mural,potPintar,pintar,pintant:()=>!!pintant,plegaPintar,TRESOR,ZONAT,ANTIQ,CAMP,maleti:teM,partitVist,NOIA,PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}

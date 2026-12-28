@@ -222,6 +222,7 @@ const FA={bussa,
  toca:t=>guitarra(nova({ti:-2,ts:3*sin(t*2*PI),cf0:5,g0:6+5*sin(t*2*PI),cf1:-3,g1:6-5*sin(t*2*PI)}),t),aboca:t=>nova({ti:24+1.5*sin(t*5),cx:12,cf0:16,g0:14,cf1:-4,g1:10,bf0:58,bc0:34,bf1:66+3*sin(t*5),bc1:22,bo0:4,bo1:4}),
  renya0:t=>nova({ti:-4,cx:-4,cg:16*sin(t*3.1),cf0:6,g0:4,cf1:-5,g1:5,bf0:-12,bf1:-12,bc0:84,bc1:84,bo0:42,bo1:42,bg0:-30,bg1:-30}),
  renya1:t=>{const s=sin(t*9);return nova({ti:9+3*s,cx:4,cg:6*sin(t*5),cf0:10,g0:10,cf1:-8,g1:6,bf0:42+26*sin(t*6.3),bf1:88+16*s,bc0:48,bc1:26-14*s,bo0:24,bo1:10+8*sin(t*4)})},
+ pinta:t=>{const s=sin(t*3.2),z=sin(t*1.7);return nova({ti:2,cx:-6+8*z,cf0:4,g0:5,cf1:-4,g1:5,bf0:10,bc0:22,bf1:92+34*z,bc1:16,bo1:6+20*s,ts:7*s})},
  dona:t=>nova({ti:8,cx:4,cf0:4,g0:6,cf1:-3,g1:5,bf0:52+4*sin(t*4),bc0:34,bf1:52+4*sin(t*4),bc1:34,bo0:2,bo1:2}),
  fuma:t=>{const u=t%5.5,k=suau(.2,1,u)*(1-suau(2,2.8,u)),s=sin(t*1.3);return nova({ti:2-5*k,cx:4-8*k,cg:10*s*(1-k),cf0:3,g0:5,cf1:-3,g1:9,bf0:lerp(14,66,k),bc0:lerp(52,137,k),bo0:lerp(16,4,k),bg0:lerp(0,30,k),bf1:22,bc1:84,bo1:4,bg1:46})},
  // Fuma i, entre calada i calada, crida algú amb l'altre braç
