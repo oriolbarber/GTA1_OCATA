@@ -830,6 +830,18 @@ function actualitzaSo(viu){if(!AC)return;const t=AC.currentTime,c=viu&&P.car,s=(
 // Marxa enrere de cada vehicle, en km/h de debò: els cotxes, segons la velocitat màxima (un Marbella 29, un Clio 34, un Ferrari 46);
 // les motos no en tenen i es fan recular amb els peus; camions i autobús, molt a poc a poc; les màquines, gairebé com endavant
 const ENRERE={moto:10,quad:14,camio:14,bus:13,maquina:16,tractor:13},enrere=m=>{const km=m.km||170,k=m.ve?min(ENRERE[m.ve]||30,km*.9):m==TIPUS.camio?14:clamp(28+(km-120)*.1,26,56);return m.max*k/km};
+// Sortir d'un racó sense fer marxa enrere. Si el morro queda aturat contra una façana, un mur o una tanca i es continua donant gas, busca el gir més petit
+// que deixa pas lliure (recula un pèl si cal) i hi encara el cotxe. De cara a una paret llisa, sense girar, no fa res: només hi ha sortida fins a ESC_A radians
+const ESC_A=1.15,ESC_G=2.1,cabCotxe=(c,x,y,r)=>!topaO(c,x,y,r)&&!topaTancaO(c,x,y,r)&&(c.sub||c.bo||!topaMur(x,y,x,y,r));
+function buscaSortida(c){const o=c.os.at(-1)-c.os[0],r=c.r-1.5,s=abs(c.st)>.2?Math.sign(c.st):0,k0=c.st0||1,l=[],C=cos(c.a),S=sin(c.a),x0=c.x+C*c.os[0],y0=c.y+S*c.os[0];
+ for(const b of o>40?[0,12,26,45,70]:[0,7,15,26])for(let k=.15;k<=(s?ESC_G:b>o*.35?.7:ESC_A);k+=k<.6?.15:.25)for(const g of[1,-1])l.push([k+b*(o>40?.012:.035)+(s&&g!=s?.9:g!=k0?.04:0),b,k*g]);l.sort((a,b)=>a[0]-b[0]);
+ const net=(x,y,a,r)=>c.os.every(p=>cabCotxe(c,x+cos(a)*(p-c.os[0]),y+sin(a)*(p-c.os[0]),r)),prou={};
+ for(const[,b,k]of l){if(b&&(prou[b]??=[.34,.67,1].every(f=>cabCotxe(c,x0-C*b*f,y0-S*b*f,r)))==false)continue;const x=x0-C*b,y=y0-S*b,T=c.a+k;let ok=true;
+  for(let f=1,n=Math.ceil(abs(k)/.3);ok&&f<=n;f++)ok=net(x,y,c.a+k*f/n,f<n?r-1.5:r);for(let d=9;ok&&d<=54;d+=9)ok=cabCotxe(c,x+cos(T)*(d+o),y+sin(T)*(d+o),r)&&cabCotxe(c,x+cos(T)*d,y+sin(T)*d,r);
+  if(ok)return{a:norm(T),b,t:0,d:0,g:Math.sign(k)}}return null}
+function escapa(c,vf,dt){if(!(c.thr>.25)||c.ma||c.air>0||c.hp<=0||c.ben<=0){c.sor=null;c.enc=0;return 0}
+ const e=c.sor;if(!e){c.enc=c.xf&&vf<45?(c.enc||0)+dt:max(0,(c.enc||0)-2*dt);if(c.enc>.14){c.enc=-.2;c.sor=buscaSortida(c)}return 0}
+ e.t+=dt;if(e.t>1.6||c.st*e.g<-.5&&e.t>.5&&e.d>14){c.sor=null;return 0}return 1}
 function pasCotxe(c,dt){
  const f=[cos(c.a),sin(c.a)];let vf=c.vx*f[0]+c.vy*f[1],vl=-c.vx*f[1]+c.vy*f[0];
  const viu=c.hp>0&&c.ben>0,R=c.motor||c.tun?REND(c):c.m,mx=R.max*(c.lim||1),ac=R.acc,re=enrere(c.m);let th=viu&&!(c.air>0)||c.hp>0&&c.thr<0&&vf>8?c.thr:0; // sense gasolina el motor no empeny, però els frens van
@@ -839,11 +851,12 @@ function pasCotxe(c,dt){
  // Pendents: costa amunt corre menys i costa avall més, però sempre pot pujar. Sense gas, el cotxe parat no es mou, i el que rodola avall ho fa a poc a poc
  if(RLL&&!c.quiet){if((c.pt=(c.pt??floor(random()*8))+1)%8==1||c.pdo==null)c.pdo=c.sub?(p=>(p[1]*cos(c.a)+p[2]*sin(c.a))*8)(TUN[c.sub-1].pla):pendent(c.x,c.y,c.a);c.pd=(c.pd||0)+(c.pdo-(c.pd||0))*min(1,6*dt);
   if(!(c.air>0)){if(th<0&&vf<-re)vf+=min(260*dt,-re-vf);else if(th<0&&vf<8)vf-=clamp(PES*c.pd,-re,re*.3)*dt;else if(th)vf-=clamp(PES*c.pd*(th>0?.5:1),th>0?-70*clamp((1.15*mx-vf)/(.3*mx),0,1):-70,th>0?.4*ac*th:150)*dt;else if(c==P.car&&abs(vf)>15)vf-=clamp(PES*c.pd,-45,45)*dt}}
- const vola=c.air>0;if(vola){c.av*=exp(-1.5*dt);}else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);c.lat=vl;
- const d1=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1),d=c.m.pivot?viu*c.st*c.m.pivot:d1*(c.m.gir||1);if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);
+ const vola=c.air>0;if(vola){c.av*=exp(-1.5*dt);}else vl*=exp(-(c.ma?1.7:R.grip)*c.ad*dt);
+ const esc=c==P.car&&!c.m.rem&&!c.m.pivot&&escapa(c,vf,dt)?c.sor:null;let ea=0;if(esc){ea=norm(esc.a-c.a);if(esc.b>0){vf=-min(95,esc.b*9+20);esc.b+=vf*dt}else if(abs(ea)>.2)vf=min(vf,25);else esc.d+=max(0,vf)*dt;if(esc.d>46)c.sor=null}c.lat=vl;
+ const d1=c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1),d=c.m.pivot?viu*c.st*c.m.pivot:d1*(c.m.gir||1);if(esc){c.av=clamp(ea*9,-3.4,3.4);vl=-c.av*c.os[0]}else if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);c.xf=max(0,(c.xf||0)-dt);
  const X0=c.x,Y0=c.y,C0=cos(c.a),S0=sin(c.a);c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
  for(const o of c.os){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topaO(c,c.x+rx,c.y+ry,c.r),h1=pitjor(topaTancaO(c,c.x+rx,c.y+ry,c.r),c.sub||c.bo?null:topaMur(X0+C0*o,Y0+S0*o,c.x+rx,c.y+ry,c.r)),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
-  c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0018*min(1,20/c.o);impacte(c,-vn)}}
+  if(h.nx*cos(c.a)+h.ny*sin(c.a)<-.3)c.xf=.15;c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0018*min(1,20/c.o);impacte(c,-vn)}}
  if(c.m.rem&&(!c.quiet||c.gx==null||abs(vf)>2)){const f=VEH.arrossega(c,dt,(x,y,r)=>pitjor(topaO(c,x,y,r),topaTancaO(c,x,y,r)));if(f>60)impacte(c,f)}
  // Les motos s'inclinen als revolts; aparcades, reposen al cavallet
  if(c.m.ve=='moto')c.rl=(c.rl||0)+(clamp(c.quiet?.13:vf*c.av/620,-.7,.7)-(c.rl||0))*min(1,(c.quiet?5:9)*dt);
