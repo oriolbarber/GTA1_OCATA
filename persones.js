@@ -31,7 +31,8 @@ const cap=(m,x,s,z)=>{let d=fon(ou(x-.12,s,z-22.45,1.36,1.12,1.5),ou(x-.42,s,z-2
  d=fon(d,ou(x+.18,s,z-22.85,1.5,1.27,1.36),.12);
  if(m=='dona')d=fon(d,ou(x+.95,s,z-21.7,.75,1.12,1.75),.5);
  if(m=='gorra')d=min(d,fon(max(ou(x-.02,s,z-23.35,1.72,1.52,1.05),23.1-z),ou(x-1.62,s,z-23.12,.95,1.05,.17),.2));return d};
-const COS={};for(const m of['home','dona','gorra','prota']){const S=TRONC[esDona(m)?'dona':'home'],w=esDona(m);COS[m]=(x,y,z)=>{const s=abs(y);let d=1e9;if(z<14.5)d=cama(x,s,z);if(z>9.5){d=fon(d,tronc(S,x,y,z),.7);if(s>1)d=fon(d,brac(x,s,z,w),.7)}if(z>19)d=fon(d,cap(m,x,s,z),.3);return d}}
+// D.nomes: per fer només alguns cossos (la immersió, a busseig.js, només en fa servir un)
+const COS={};for(const m of D.nomes||['home','dona','gorra','prota']){const S=TRONC[esDona(m)?'dona':'home'],w=esDona(m);COS[m]=(x,y,z)=>{const s=abs(y);let d=1e9;if(z<14.5)d=cama(x,s,z);if(z>9.5){d=fon(d,tronc(S,x,y,z),.7);if(s>1)d=fon(d,brac(x,s,z,w),.7)}if(z>19)d=fon(d,cap(m,x,s,z),.3);return d}}
 
 // Ossos: 0 malucs, 1 pit, 2 cap, 3-4 braços, 5-6 avantbraços, 7-8 cuixes, 9-10 cames, 11-12 peus
 const NO=13;
@@ -54,7 +55,7 @@ const malla=(m,P=.44)=>{const f=COS[m],O=[-2.6,-9.5,-.2],N=[6.16,19.36,25.08].ma
  for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.BYTE,true,24,12);gl.vertexAttribIPointer(2,4,gl.UNSIGNED_BYTE,24,16);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,24,20);gl.bindVertexArray(null);return{va,n:tri.length,v:v.length}};
 const MALLES={};for(const m in COS)MALLES[m]=malla(m);
 // Cossos amb menys detall per a les multituds, i encara menys per a les seves ombres
-const MASSA={home:malla('home',.84),dona:malla('dona',.84)},OMBRES={home:malla('home',1.1),dona:malla('dona',1.1)};
+const MASSA=D.nomes?{}:{home:malla('home',.84),dona:malla('dona',.84)},OMBRES=D.nomes?{}:{home:malla('home',1.1),dona:malla('dona',1.1)};
 
 /* ========== 2. Programes ==========
    Els ossos i els colors van en una textura: una fila per persona (39 texels d'ossos, 1 de lloc i 4 de colors). */
@@ -206,7 +207,12 @@ function ball(estil,mv,u){const b=u*8*PI,x=sin(b),k=.5-.5*cos(b),s=sin(u*4*PI);v
 const guitarra=(p,t)=>{const s=sin(t*4*PI);Object.assign(p,{[Q.bf0]:34+5*s,[Q.bc0]:78+13*s,[Q.bo0]:16,[Q.bg0]:46,[Q.bf1]:38,[Q.bc1]:74,[Q.bo1]:34,[Q.bg1]:4+5*sin(t*PI)});p[Q.cg]+=7*sin(t*PI);p[Q.cx]-=5;return p};
 // Gestos del futbol (camp.js). o.ft: per on va el gest, de 0 a 1 · o.cs: cap a quin costat es llança el porter
 const xuta=k=>{const a=suau(0,.42,k),b=suau(.42,.62,k),c=suau(.7,1,k);return nova({ti:4+10*b*(1-c),tg:-14*a+26*b-12*c,cf0:6-10*b,g0:16-6*b,cf1:lerp(-38*a,72,b)*(1-c),g1:lerp(78*a,6,b)*(1-c)+6*c,p1:-30*b*(1-c),bf0:40*b-20*a,bo0:34,bf1:-34*b+26*a,bo1:26,bc0:22,bc1:26})};
-const FA={xuta:(t,o)=>xuta(o.ft||0),
+// Sota l'aigua (busseig.js). L'alçada z és -40 perquè tot el cos, i sobretot el cabell, quedi per sota de la superfície. o.pit: cap amunt o avall · o.nk: de 0 surant quieta a 1 nedant · o.ph: cop d'aletes · o.te: arrossega el cofre amb una mà
+const bussa=(t,o)=>{const k=o.nk||0,u=o.ph||0,s=sin(t*1.7),p=nova({caps:lerp(52,86,k)-(o.pit||0)/G,ti:-6,cx:lerp(-30,-46,k),cg:12*sin(t*.5)*(1-k),aire:1,z:-40,bolca:4*sin(u)*k+3*s*(1-k),bf0:lerp(46,20,k)+5*s,bf1:lerp(46,20,k)-5*s,bc0:lerp(52,16,k),bc1:lerp(52,16,k),bo0:lerp(34,12,k),bo1:lerp(34,12,k),bg0:20,bg1:20});for(const i of[0,1]){const c=sin(u+i*PI);p[Q['cf'+i]]=lerp(12,3,k)+lerp(9,21,k)*c;p[Q['g'+i]]=lerp(38,16,k)+lerp(9,17,k)*sin(u+i*PI+1.5);p[Q['p'+i]]=-52+16*sin(u+i*PI+2.4);p[Q['co'+i]]=4}if(o.te){p[Q.bf1]=-24;p[Q.bc1]=10;p[Q.bo1]=26}return p};
+const FA={bussa,
+ cofre:t=>{const s=sin(t*2.2);return nova({caps:26,ti:16,cx:-4,aire:1,z:-40,cf0:58+5*s,g0:86,p0:-40,cf1:26-5*s,g1:74,p1:-40,co0:8,co1:8,bf0:62+7*sin(t*3),bf1:62-7*sin(t*3),bc0:26,bc1:26,bo0:9,bo1:9})},
+ capgira:(t,o)=>{const k=o.ft||0;return nova({caps:-10-150*k,aire:1,z:PEL-2+3*sin(PI*k),ti:14,cx:16,cf0:82-30*k,cf1:78-26*k,g0:62-20*k,g1:58-20*k,p0:-20*k,p1:-20*k,bf0:96,bf1:60,bc0:112,bc1:96,bo0:6,bo1:12,bg0:30,bg1:36})},
+ xuta:(t,o)=>xuta(o.ft||0),
  entrada:(t,o)=>{const k=suau(0,.7,o.ft||0);return nova({caps:-58*k,aire:k,z:lerp(PEL,3.1,k),ti:26*k,cx:18*k,cf0:20+58*k,g0:6,p0:18,cf1:10+34*k,g1:30+62*k,co0:4,bf0:-58*k,bf1:-30*k,bo0:30,bo1:44,bc0:20,bc1:30})},
  vola:(t,o)=>{const k=o.ft||0,b=suau(0,.9,k);return nova({caps:88*b,volta:6*b,aire:suau(0,.12,k),z:lerp(PEL,1.55,b*b)+7*sin(PI*lim(k,0,1)),cx:-26*b,cf0:-14,cf1:34,g0:58,g1:40,co0:10,co1:16,bf0:150*b,bf1:128*b,bo0:26,bo1:34,bc0:26,bc1:30})},
  estira:(t,o)=>{const k=o.ft||0,b=suau(0,.75,k),s=o.cs<0?-1:1;return nova({bolca:s*84*b,aire:suau(0,.1,k),z:lerp(PEL,2.2,b*b)+8*sin(PI*lim(k,0,1)),cf0:10+18*b,cf1:6+30*b,g0:22,g1:34*b,co0:10*b,co1:10*b,bf0:60+112*b,bf1:60+112*b,bo0:8,bo1:8,bc0:14,bc1:14})},
@@ -337,5 +343,5 @@ function puja(){let M=null;files=0;CAPS.length=0;CB.n=0;for(const L of[LL,MU])fo
  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,FILA,files,0,gl.RGBA,gl.FLOAT,dades.subarray(0,files*FILA*4));for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);return M}
 // Amb el programa (pG o pO) ja triat i els seus uniformes posats
 function pinta(p,uni){if(uni)CB.uni=uni;if(!files)return;let b=0;for(const[L,V]of[[LL,MALLES],[MU,p==pO?OMBRES:MASSA]])for(const k in L){const n=L[k].length;if(!n)continue;gl.uniform1i(p.uBase,b);gl.bindVertexArray(V[k].va);gl.drawElementsInstanced(gl.TRIANGLES,V[k].n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null);if(CB.n){const h=p==pG?CB.pG:CB.pO;gl.useProgram(h.p);CB.uni(h);gl.uniform4f(h.uOn,CB.x,CB.y,CB.z,CB.moll);gl.uniform3f(h.uCb,...CB.c);gl.bindVertexArray(CB.va);gl.drawElements(gl.TRIANGLES,CB.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null)}}
-return{CASCS,pG,pO,nou,posa,massa,TEMPS,CAPS,puja,pinta,MALLES,MASSA,VIU};
+return{ossos:()=>dades,CASCS,pG,pO,nou,posa,massa,TEMPS,CAPS,puja,pinta,MALLES,MASSA,VIU};
 };
