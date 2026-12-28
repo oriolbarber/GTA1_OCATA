@@ -18,6 +18,7 @@ python3 "$M/ponts.py" "$J/mapa.js"   # ponts de la C-32
 python3 "$M/nii.py" "$J/mapa.js"   # carrils de la N-II (un sol cop)
 python3 "$M/passatge.py" "$J/mapa.js"   # escales entre Josep Irla i Joan Miró
 python3 "$M/arranja.py" "$J/mapa.js"   # policia, via tancada i fanals fora de la calçada
+python3 "$M/molls.py" "$J/mapa.js"   # terra ferma fins on arriba el terra pintat
 python3 "$M/fletxes.py" "$J/mapa.js"   # fletxes de sentit centrades a la calçada
 python3 "$M/relleu.py" "$J"
 python3 "$M/adreces.py" "$J"   # carrers i números, per triar la casa
