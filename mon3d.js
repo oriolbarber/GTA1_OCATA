@@ -206,11 +206,20 @@ const banyMida=(w,h)=>{if(LLB&&LLB.w==w&&LLB.h==h)return;if(LLB){gl.deleteTextur
 /* ========== 4. Terra: trossos pintats una vegada i guardats com a textura ========== */
 
 // Tauró gegant: el cos, de cua a morro per l'eix x (el morro a x=0), amb la boca oberta o tancada. L'aleta sola és la de la ronda
+const TAUM=[],TAUX=-95; // malles del tauró a la memòria i punt del cos (x) per on se l'agafa
+// Deixa a PL.tauroViu el tauró amb la boca ob (1 oberta), l'angle an (amunt), el gir gi sobre si mateix, el cos corbat co (radians en tota la llargada) i la cua cu
+const eixTauro=(x,an,co)=>{const k=co/254||1e-6,f=k*(x-TAUX),X=sin(f)/k,Z=-(1-cos(f))/k;return[X*cos(an)-Z*sin(an),X*sin(an)+Z*cos(an),f]};
+function viuTauro(ob,an,gi,co,cu){const[A,B]=TAUM,p=PL.tauroViu,N=A.n,V=p.V||(p.V=new Uint8Array(A.b.slice(0,N*28))),F=p.F||(p.F=new Float32Array(V.buffer)),I=p.I||(p.I=new Int8Array(V.buffer)),k=co/254||1e-6,cg=cos(gi),sg=sin(gi),ca=cos(an),sa=sin(an),t=1-ob;
+ for(let i=0;i<N;i++){const f=i*7,o=i*28+12,x=A.f[f]+(B.f[f]-A.f[f])*t,h=max(0,TAUX+30-x)/150,y0=A.f[f+1]+(B.f[f+1]-A.f[f+1])*t+cu*h*h,z0=A.f[f+2]+(B.f[f+2]-A.f[f+2])*t,y=y0*cg-z0*sg,z=y0*sg+z0*cg,w=k*(x-TAUX),cw=cos(w),sw=sin(w),X=sw/k+z*sw,Z=-(1-cw)/k+z*cw;F[f]=X*ca-Z*sa;F[f+1]=y;F[f+2]=X*sa+Z*ca;
+  const S=t>.5?B.i:A.i,nx=S[o],n1=S[o+1],n2=S[o+2],ny=n1*cg-n2*sg,nz=n1*sg+n2*cg,U=nx*cw+nz*sw,Q=-nx*sw+nz*cw;I[o]=U*ca-Q*sa;I[o+1]=ny;I[o+2]=U*sa+Q*ca}
+ gl.bindBuffer(gl.ARRAY_BUFFER,p.vb);gl.bufferData(gl.ARRAY_BUFFER,V,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,null);p.n=N;return p}
 function mallesTauro(){const G2=[58,72,86],N=36,ss=(a,b,x)=>{const t=lim((x-a)/(b-a),0,1);return t*t*(3-2*t)},rnd=llavor(77),nz=[...Array(400)].map(()=>rnd());
  const uni=v=>{const l=hypot(...v)||1;return v.map(x=>x/l)};
  // Quadre amb un color i una normal per vèrtex: la pell es veu llisa
  const qs=(M,p,n,c,l=MAT)=>{for(const i of[0,1,2,0,2,3])M.v(...p[i],...n[i],0,0,c[i],l,255)},q2=(M,p,n,c,l=MAT)=>qs(M,p,p.map(()=>n),p.map(()=>c),l);
- const fin=(M,p,n,c)=>{q2(M,p,n,c,LLUENT);q2(M,p.map(v=>v.map((w,i)=>w-n[i]*2.2)),n.map(w=>-w),fosc(c,.8),LLUENT)};
+ // Aleta: de l'arrel r (vora d'atac) cap a l'eix e, llargada l, corda c0 a c1, fletxa f, gruix g al llarg de n. Punta fosca; b: color de la cara de sota
+ const ala=(M,r,e,l,c0,c1,f,g,n,c,b=c,fosca=1)=>{const K=9,Q=12,P=(j,q)=>{const u=j/K,t=q*2*PI/Q,co=lerp(c0,c1,u**.75)*sqrt(max(.0,1-u**5)),x=.5-.5*cos(t),y=sin(t)*g*(1-u*.85)*(x**.5)*(1-x)*2.2,le=f*(u**1.35);return[0,1,2].map(i=>r[i]+e[i]*l*u+(i?0:-le-x*co)+n[i]*y)};
+  for(let j=0;j<K;j++)for(let q=0;q<Q;q++){const N=(j,q)=>{const s=sin(q*2*PI/Q),k=cos(q*2*PI/Q);return uni([.55*k,n[1]*s+e[1]*.1,n[2]*s+e[2]*.1])},C=(j,q)=>{const s=sin(q*2*PI/Q);return fosc(s>=0?c:b,1-fosca*.45*ss(.55,1,j/K))};qs(M,[P(j,q),P(j+1,q),P(j+1,q+1),P(j,q+1)],[N(j,q),N(j+1,q),N(j+1,q+1),N(j,q+1)],[C(j,q),C(j+1,q),C(j+1,q+1),C(j,q+1)],LLUENT)}};
  const PF=[[-214,2],[-200,4.5],[-170,10],[-140,17.5],[-110,25],[-85,30],[-60,33.5],[-40,35],[-20,35],[0,33]],rad=x=>{let i=1;while(i<PF.length-1&&PF[i][0]<x)i++;const a=PF[i-1],b=PF[i];return lerp(a[1],b[1],ss(a[0],b[0],x)*.4+.6*lim((x-a[0])/(b[0]-a[0]),0,1))};
  // o: com d'oberta té la boca, de 0 a 1. El morro sobresurt per dalt i la mandíbula de baix es tanca cap amunt
  const pell=(o,x,a)=>{const r=rad(x),h=lim((x+62)/62,0,1)**1.3,s=sin(a),y=cos(a)*r*lerp(1,lerp(.7,1.06,o),h);return[x+h*h*(s>0?40*s**1.4:-10*s*s*(1-o)),y,s>0?s*r*lerp(1,lerp(.5,1.04,o),h):s*r*lerp(1,lerp(.12,1.1,o),h)+h*(1-o)*r*.12]};
@@ -221,22 +230,19 @@ function mallesTauro(){const G2=[58,72,86],N=36,ss=(a,b,x)=>{const t=lim((x-a)/(
   const L=[[0,1,1,[122,96,100]],[-1.5,.94,1,[214,122,122]],[-7,.88,.95,[226,112,112]],[-15,.83,.85,[196,66,70]],[-28,.76,.65,[166,42,48]],[-46,.62,.4,[112,22,30]],[-66,.44,.2,[58,9,15]],[-88,.24,.08,[20,3,6]],[-104,.01,0,[6,1,2]]],eix=(1-o)*4,I=(j,k)=>{const p=pell(o,0,k*2*PI/N),[d,f,w]=L[j],arr=j>3&&j<6?1+.035*(k%2?1:-1):1;return[p[0]*w+d,p[1]*f*arr,(p[2]-eix)*f*arr+eix]};
   for(let j=0;j<L.length-1;j++)for(let k=0;k<N;k++){const n=k=>{const a=k*2*PI/N;return uni([.75,-cos(a),-sin(a)])},c=(j,k)=>fosc(L[j][3],.9+.2*nz[(j*13+k%N*5)%400]);qs(M,[I(j,k),I(j+1,k),I(j+1,k+1),I(j,k+1)],[n(k),n(k),n(k+1),n(k+1)],[c(j,k),c(j+1,k),c(j+1,k+1),c(j,k+1)],j<4?LLUENT:MAT)}
   // Tres fileres de dents triangulars, amb gruix, més grosses al davant
-  for(const[n,f,d,l,w,ofs]of[[30,.92,-2,17,3.3,0],[28,.85,-9,12,2.7,.5],[24,.79,-17,8.5,2.3,.2]])for(let i=0;i<n;i++){const a=(i+ofs)*2*PI/n,p=pell(o,0,a),g=[p[0]*(1+d/60)+d,p[1]*f,(p[2]-eix)*f+eix],T=uni([0,-sin(a),cos(a)]),E=[0,-cos(a),-sin(a)],e=(.8+.4*nz[i*3+n])*(1+.15*abs(sin(a))),A=g.map((v,q)=>v+T[q]*w),B=g.map((v,q)=>v-T[q]*w),C=g.map((v,q)=>v+E[q]*3.4),Z=[g[0]+l*e,g[1]+E[1]*l*.30,g[2]+E[2]*l*.30],b=[232,222,200],t=[255,255,250];
+  for(const[n,f,d,l,w,ofs]of[[30,.92,-2,17,3.3,0],[28,.85,-9,12,2.7,.5],[24,.79,-17,8.5,2.3,.2]])for(let i=0;i<n;i++){const a=(i+ofs)*2*PI/n,p=pell(o,0,a),g=[p[0]*(1+d/60)+d,p[1]*f,(p[2]-eix)*f+eix],T=uni([0,-sin(a),cos(a)]),E=[0,-cos(a),-sin(a)],e=(.8+.4*nz[i*3+n])*(1+.15*abs(sin(a))),A=g.map((v,q)=>v+T[q]*w),B=g.map((v,q)=>v-T[q]*w),C=g.map((v,q)=>v+E[q]*3.4),Z=[g[0]+l*e*lerp(.12,1,o),g[1]+E[1]*l*.3*o,g[2]+lerp((sin(a)>0?-1:1)*l*.62*e,E[2]*l*.3,o)],b=[232,222,200],t=[255,255,250];
     const tr=(u,v,nn)=>{for(const[p,c]of[[u,b],[v,b],[Z,t]])M.v(...p,...nn,0,0,c,LLUENT,255)};tr(A,B,uni([.35,-E[1],-E[2]]));tr(A,C,uni([.5,T[1]+E[1],T[2]+E[2]]));tr(B,C,uni([.5,E[1]-T[1],E[2]-T[2]]))}
-  if(o>.4)M.bola(-40,0,-15*o,30,14,6.5,[204,88,96],LLUENT,0,16,8);
+  M.bola(-40,0,-15*o,30,14*lerp(.6,1,o),6.5*lerp(.4,1,o),[204,88,96],LLUENT,0,16,8);
   // Ulls negres amb brillantor, narius, ganyes i cicatrius
   for(const s of[-1,1]){const at=(x,a,e=.4)=>{const p=pell(o,x,s>0?a:PI-a),c=[x,0,0],n=uni([0,p[1],p[2]]);return p.map((v,q)=>v+n[q]*e)},ull=at(-19,.62,-2.4);M.bola(...ull,4.7,4.3,4.7,[126,134,138],LLUENT,0,12,8);M.bola(ull[0]+.4,ull[1]+s*.9,ull[2]+.6,4.3,4.1,4.3,[8,9,11],LLUENT,0,12,8);M.bola(ull[0]+2,ull[1]+s*3.4,ull[2]+3,1.1,1.1,1.1,[255,255,255],LLUENT,0,6,4);
    M.bola(...at(-3,1.05,.1),2.6,1.7,1.5,[18,22,28],MAT,0,8,5);
    const tira=(x0,a0,x1,a1,w,c)=>{for(let i=0;i<8;i++){const u=i/8,v=(i+1)/8,g=t=>w*sin(PI*lim(t,.04,.96)),P=(t,q)=>at(lerp(x0,x1,t)+q*g(t)-3*sin(PI*t),lerp(a0,a1,t),.5);q2(M,[P(u,-1),P(u,1),P(v,1),P(v,-1)],uni([0,cos((a0+a1)/2)*s,sin((a0+a1)/2)]),c)}};
    for(let i=0;i<5;i++)tira(-56-i*6.5,-.55+i*.05,-56-i*6.5,.6-i*.06,1.3,[26,32,40]);if(s>0){tira(-30,.95,-52,1.35,1,[176,186,192]);tira(-34,.85,-55,1.2,.8,[168,178,186])}else tira(-8,.9,-40,1.15,.9,[172,182,190]);
-   fin(M,[[-70,s*27,-20],[-100,s*68,-44],[-116,s*64,-14],[-104,s*24,8]],uni([.5,0,.8]),G2);fin(M,[[-160,s*10,-6],[-180,s*30,-12],[-188,s*28,-12],[-178,s*7,-6]],[0,0,1],G2)}
-  fin(M,[[-70,0,30],[-106,0,70],[-116,0,68],[-108,0,24]],[0,1,0],G2);fin(M,[[-200,0,0],[-240,0,54],[-250,0,50],[-216,0,0]],[0,1,0],G2);fin(M,[[-200,0,0],[-232,0,-36],[-240,0,-32],[-216,0,0]],[0,1,0],G2)};
- // Per a la mossegada, el cos ja va dret, amb el morro amunt. Cinc posicions de la boca, d'oberta a tancada
- [1,.75,.5,.25,0].forEach((o,i)=>nova('tauro'+i,M=>{const v0=M.v.bind(M),C=cos(1.36),S=sin(1.36);M.v=(x,y,z,a,b,c,u,v,k,l)=>v0(x*C-z*S,y,x*S+z*C,a*C-c*S,b,a*S+c*C,u,v,k,l,255);tauro(M,o)}));
- // La ronda: l'esquena surt de l'aigua i les aletes, una mica tombades perquè es vegin des de dalt
- nova('aleta',M=>{const f=(x,s,y)=>{for(const k of[-1,1])q2(M,[[x+24*s,0,3],[x-14*s,y,40*s],[x-24*s,y,38*s],[x-18*s,k*4*s,3]],uni([.15,k,.45]),k>0?[104,120,136]:G2,LLUENT)},c=(j)=>mescla([96,112,126],[54,68,82],j/7);
-  for(const[x,rx,ry,rz]of[[-14,86,21,12],[-104,38,9,8]])for(let i=0;i<24;i++)for(let j=0;j<7;j++){const P=(i,j)=>{const t=i*PI/12,s=j/7*PI/2,n=[cos(t)*cos(s),sin(t)*cos(s),sin(s)];return[[x+n[0]*rx,n[1]*ry,-5+n[2]*rz],uni([n[0]/rx,n[1]/ry,n[2]/rz])]},p=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)];qs(M,p.map(o=>o[0]),p.map(o=>o[1]),[c(j),c(j),c(j+1),c(j+1)],LLUENT)}
-  f(0,1.25,11);f(-136,.8,-9)});
+   const e=uni([0,s,-.42]);ala(M,[-66,s*27,-14],e,78,44,9,52,5,uni([0,.42*s,1]),G2,[214,218,216]);ala(M,[-150,s*11,-8],uni([0,s,-.6]),22,18,5,12,2.4,uni([0,.6*s,1]),G2,[206,210,208])}
+  ala(M,[-74,0,29],[0,0,1],52,46,8,40,5,[0,1,0],G2);ala(M,[-164,0,9],[0,0,1],13,14,4,9,2,[0,1,0],G2);ala(M,[-168,0,-9],[0,0,-1],12,12,4,9,2,[0,1,0],G2);
+  ala(M,[-196,0,0],uni([0,0,1]),58,24,7,50,3.4,[0,1,0],G2);ala(M,[-196,0,0],uni([0,0,-1]),44,22,6,34,3.2,[0,1,0],G2)};
+ // Boca oberta (0) i tancada (1), amb els mateixos vèrtexs: cada fotograma es barregen i es doblega el cos (viuTauro)
+ for(const o of[1,0]){const M=new Malla(16384);tauro(M,o);TAUM.push(M)}nova('tauroViu',M=>M.capsa(0,0,0,1,1,1,0,[0,0,0]));
  nova('tros_buc',M=>{M.capsa(0,0,-1,22,5.4,4,0,[248,248,244],LLUENT);M.capsa(0,0,3,22,5,.8,0,[255,255,255],LLUENT,255)})}
 const TR=256,TROS=new Map(),pint=llenc(512,512),gp=pint.getContext('2d');let PXT=512;
 const{ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,PONT,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,VCAMI:TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TUN,ILLA,RAM,PLACA,IGR,IE,IA,IP,IF,xoc,caixa,tram,quadres}=K;
@@ -1094,7 +1100,7 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  // Hora: sol alt de dia, llum daurada cap al tard, lluna de nit
  const n=K.nit();fosca=n;cicle=CFG.hora=='dia'||CFG.hora=='nit'?null:(temps/420+.06)%1;const cru=CFG.hora=='dia'?-3:CFG.hora=='nit'?1:sin((temps/420+.06)*2*PI)*-2.4-.5,dau=suau(-1.5,-.05,cru)*(1-suau(.35,.8,n)),fn=suau(.25,.85,n),mm=(a,b,c)=>a.map((q,i)=>lerp(lerp(q,b[i],dau),c[i],fn));
  const kz=lerp(lerp(.60,1.05,dau),.75,fn),sl=nrmL([-.55*kz/.6,-.42*kz/.6,1]);let sol=mm([1.62,1.43,1.12],[1.75,1.0,.46],[.06,.10,.20]),cel=mm([.285,.335,.42],[.27,.27,.42],[.034,.055,.125]),ter=mm([.22,.19,.16],[.24,.16,.13],[.02,.024,.05]);
- const o=P.car||P,uJ=G.on?[o.x,o.y,G.gar?9999:o==P?(P.pati||P.vol||G.mort?.vol||G.tau?.f||P.rob?.fase&&(P.rob.pas||P.rob.fase!='entra')?9999:0):(o.t=='camio'?18:o.m.ve?o.m.H*.5:4)+(o.zh||0),nivell]:[1e7,1e7,0,nivell];
+ const o=P.car||P,uJ=G.on?[o.x,o.y,G.gar?9999:o==P?(P.pati||P.vol||G.mort?.vol||G.tau||P.rob?.fase&&(P.rob.pas||P.rob.fase!='entra')?9999:0):(o.t=='camio'?18:o.m.ve?o.m.H*.5:4)+(o.zh||0),nivell]:[1e7,1e7,0,nivell];
  // Ombres: finestra que es mou a salts d'un píxel perquè no tremolin
  const mg=90,ew=ceil((sv.w+2*mg)/64)*64,eh=ceil((sv.h+2*mg)/64)*64,qx=ew/OM.n,qy=eh/OM.n,[ox,oy]=gir(cx-20,cy-15),omr=[round((ox+sv.x+sv.w/2)/qx)*qx,round((oy+sv.y+sv.h/2)/qy)*qy,1/ew,1/eh];
  const U=p=>{gl.useProgram(p.p);const u=(k,f,...a)=>p[k]&&gl[f](p[k],...a);u('uC','uniform4f',cx,cy,2*cam.z/W,-2*cam.z/H);u('uZ','uniform2f',...ZA);u('uPan','uniform4f',cw,ch,n,CALM?20:temps);u('uSol','uniform3f',...sl);u('uSolC','uniform3f',...sol);u('uCel','uniform3f',...cel);u('uTer','uniform3f',...ter);u('uOmR','uniform4f',...omr);u('uJ','uniform4f',...uJ);u('uPla','uniform4f',...(dinsT?[...plaT(dinsT),1]:[0,0,0,0]));u('uRel','uniform3f',hc,REL.k,K.graella?K.graella.pas:1);u('uInc','uniform2f',si,co);u('uGir','uniform2f',GC,GS);
@@ -1104,27 +1110,29 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  for(const k in PL)PL[k].k=0;B1.k=B2.k=B3.k=B4.k=0;solts=[];
  // Festivals: l'escenari, el grup i el públic quan estan muntats, i la pila de material on es carrega i es descarrega
  // Mur del Casino: els trossos drets (de verd, els que s'han de trencar), els blocs que cauen i la runa
- function pintaTauro(){const a=G.tau;if(!a)return;if(!PL.aleta)mallesTauro();const E=K.TAU,ombra=(x,y,an,L,A)=>{for(let i=1;i<10;i++){const u=i/10,r=L*(.035+.11*sin(PI*u)**.8);pt(B1,x+cos(an)*L*(.5-u),y+sin(an)*L*(.5-u),.5,r*1.25,.004*A,.03*A,.05*A,A*.3,i,r*1.25,2)}};
- if(!a.f){const k=lim(a.k,0,1);ombra(a.x-cos(a.a)*34,a.y-sin(a.a)*34,a.a,250,k);inst(PL.aleta,a.x,a.y,(k-1)*46-1,a.a,1,1,1);for(let i=1;i<9;i++)for(const s of[-1,1]){const A=.3*k*(1-i/9)*(1-n*.4),u=-i*9,v=s*(3+i*3.4);pt(B1,a.x+cos(a.a)*u-sin(a.a)*v,a.y+sin(a.a)*u+cos(a.a)*v,.8,5+i,A,A,A,A,i,5+i,2)}return}
- // L'atac: la boca oberta puja des del fons, cada cop més clara i més gran; trenca l'aigua, s'ho empassa tot, es tanca i torna a caure
- const t=a.t,s=1.75,nit=1-n*.45,esc=(x,y,z,r,A,i)=>{A*=nit;pt(B1,x,y,z,r,.93*A,.98*A,A,A,i,r,2)},ca=cos(a.a),sa=sin(a.a);
- if(t<.7)inst(PL.aleta,a.x-ca*40*t,a.y-sa*40*t,-1-46*t/.7,a.a,1,1,1);
- if(t<E.surt){const u=lim((t-.45)/(E.surt-.45),0,1),k=lerp(.16,.94,u**1.7),f=u**1.3,gir=a.a+(1-u)*.8,r=58*s*k;
-  if(u>0){pt(B1,a.x,a.y,.15,r*1.9,.002,.012*f,.02*f,.55*lim(u*3,0,1),0,r*1.9,2);inst(PL.tauro0,a.x-ca*8*k,a.y-sa*8*k,1.1,gir,s*k,s*k,.003,[lerp(14,205,f),lerp(52,228,f),lerp(70,236,f)]);
-   // L'aigua que encara té a sobre
-   const A=.8*(1-f)*lim(u*4,0,1);for(let i=0;i<9;i++){const g=i*.785,q=i?r*.55:0;pt(B1,a.x+cos(g)*q,a.y+sin(g)*q,2.2,r*.75,.012*A,.12*A*nit,.17*A*nit,A*.42,i,r*.75,2)}
-   // Bombolles
-   for(let i=0;i<46;i++){const w=(azar(i,3)+t*(.5+azar(i,5)*.5))%1,g=azar(i,7)*6.283+t*.4,q=r*(.25+.95*azar(i,9))*(.6+.5*w);if(azar(i,11)<.25+u)esc(a.x+cos(g)*q,a.y+sin(g)*q,2.6,1.2+3.4*azar(i,13)*w,.75*sin(PI*w),i)}
-   if(u>.7)for(let i=0;i<30;i++){const g=i*.2094+azar(i,2)*.2,q=r*(1.02+.1*sin(t*13+i*2));esc(a.x+cos(g)*q,a.y+sin(g)*q,2.8,7+7*azar(i,4),.75*(u-.7)/.3,i)}}}
- else{const e=t-E.surt,m=E.mossega-E.surt,u=lim(e/m,0,1),c=lim((t-3.85)/.75,0,1),z=lerp(-22,128,1-(1-u)**2.2)+4*sin(lim(e-m,0,1)*8)-c*c*470,b=lim((e-m+.16)/.16,0,1),j=round(b*4),R=62*s;
-  if(c<1){const p=PL['tauro'+j];inst(p,a.x-ca*(8+c*46),a.y-sa*(8+c*46),z,a.a,s,s,s);if(c>0)p.d[p.k*12-1]=1-.55*c;
-   // Aigua que regalima del morro i de les barres
-   for(let i=0;i<64;i++){const g=azar(i,21)*6.283,w=(azar(i,22)+t*1.5)%1,h=max(0,(z+10)*(1-w*w)),q=R*(.93+.22*w)*(1-.35*b*(1-w));if(z>0)esc(a.x-ca*8+cos(g)*q,a.y-sa*8+sin(g)*q,h+3,2+3.4*azar(i,23),.62*(1-c)*(1-w*.5),i)}}
-  if(c>0&&c<1)for(let i=0;i<40;i++){const g=i*.157+azar(i,51)*.2,q=R*(.62+.4*azar(i,52));esc(a.x-ca*(8+c*46)+cos(g)*q,a.y-sa*(8+c*46)+sin(g)*q,2+azar(i,53)*8,9+12*azar(i,54),.75*sin(PI*sqrt(c)),i)}
-  // Escuma: corona irregular que s'escampa, i l'esclat quan torna a caure
-  const v=lim((t-4.35)/1.5,0,1),fi=1-lim((t-5.1)/.9,0,1);for(let i=0;i<84;i++){const g=i*.0748*1.0+azar(i,31)*.35,q=R*(1.0+.42*azar(i,32)*lim(e*2,.25,1))+v*(30+90*azar(i,33))+5*sin(t*6+i*1.7);esc(a.x+cos(g)*q,a.y+sin(g)*q,1.2+azar(i,35),6+13*azar(i,34)+v*8,(.35+.5*azar(i,36))*fi*(1-v*.5),i)}
-  if(v>0)for(let i=0;i<60;i++){const g=azar(i,41)*6.283,q=R*1.05*sqrt(azar(i,42))*(1+v*.4);esc(a.x+cos(g)*q,a.y+sin(g)*q,1.5,9+15*azar(i,43),.7*fi*(1-v*.65),i)}
-  if(a.c&&e>m)for(let i=0;i<8;i++){const g=i*.785+.4,w=e-m,q=R*.9+w*(16+i*6),h=max(0,sin(lim(w/.95,0,1)*PI)*(46+i%3*22));inst(PL.tros_buc,a.x+cos(g)*q,a.y+sin(g)*q,h+(w<.95?z*(1-w/.95)*.5:0)+sin(t*2+i)*.6,g*2+t*(1.4-i*.35),1.1,1.1,1.1,i%2?a.c:[248,248,244])}}}
+ // El tauró: la boca oberta puja des del fons, surt disparat, gira a l'aire i torna a entrar de cap a l'aigua. a.t: segons des que comença
+ function pintaTauro(){const a=G.tau;if(!a)return;if(!PL.tauroViu)mallesTauro();const E=K.TAU,t=a.t,s=E.mida,nit=1-n*.45,ca=cos(a.a),sa=sin(a.a),esc=(x,y,z,r,A,i)=>{A*=nit;pt(B1,x,y,z,r,.93*A,.98*A,A,A,i,r,2)};
+ if(t<E.surt){const u=lim(t/E.surt,0,1),k=lerp(.10,.94,u**1.9),f=u**1.4,gir=a.a+(1-u)*1.1,r=58*s*k,d=40*s*k;
+  pt(B1,a.x,a.y,.15,r*2,.002,.012*f,.02*f,.6*lim(u*3,0,1),0,r*2,2);inst(viuTauro(1,1.36,0,0,sin(t*9)*26),a.x-cos(gir)*d*.55,a.y-sin(gir)*d*.55,1.1,gir,s*k,s*k,.003,[lerp(8,205,f),lerp(44,228,f),lerp(62,236,f)]);
+  // L'aigua que encara té a sobre
+  const A=.85*(1-f)*lim(u*3,0,1);for(let i=0;i<9;i++){const g=i*.785,q=i?r*.55:0;pt(B1,a.x+cos(g)*q,a.y+sin(g)*q,2.2,r*.75,.012*A,.12*A*nit,.17*A*nit,A*.42,i,r*.75,2)}
+  for(let i=0;i<60;i++){const w=(azar(i,3)+t*(.5+azar(i,5)*.5))%1,g=azar(i,7)*6.283+t*.4,q=(r+12)*(.2+1*azar(i,9))*(.6+.5*w);if(azar(i,11)<.3+u)esc(a.x+cos(g)*q,a.y+sin(g)*q,2.6,1+3.2*azar(i,13)*w,.75*sin(PI*w),i)}
+  if(u>.75)for(let i=0;i<44;i++){const g=i*.1428+azar(i,2)*.2,q=r*(1.02+.12*sin(t*13+i*2));esc(a.x+cos(g)*q,a.y+sin(g)*q,2.8,5+8*azar(i,4),.8*(u-.75)/.25,i)}return}
+ const e=t-E.surt,q=K.saltTauro(e),X=a.x+ca*q.d,Y=a.y+sa*q.d,w=e-(E.mossega-E.surt),ob=w<0?1:max(1-w/.3,.3+.12*sin(e*7));
+ if(e<3.15)inst(viuTauro(lim(ob,0,1),q.an,q.gi,q.co,sin(e*8)*20),X,Y,q.z,a.a,s,s,s);
+ const punt=x=>{const[u,v]=eixTauro(x,q.an,q.co);return[X+ca*u*s,Y+sa*u*s,q.z+v*s]};
+ // On el cos travessa l'aigua, escuma al voltant
+ let tall=null;for(let i=0;i<=24&&!tall;i++){const p=punt(-214+i*10),r=punt(-204+i*10);if(p[2]*r[2]<=0){const f=p[2]/((p[2]-r[2])||1),g=lim((i*10+10)/110,.12,1);tall=[lerp(p[0],r[0],f),lerp(p[1],r[1],f),36*s*sqrt(g)]}}
+ if(tall)for(let i=0;i<54;i++){const g=i*.1163+azar(i,31)*.4,v=(azar(i,30)+t*1.7)%1,d=tall[2]*(1+v*.55);esc(tall[0]+cos(g)*d,tall[1]+sin(g)*d,2+sin(PI*v)*(18+34*azar(i,32)),4+9*azar(i,33)+v*5,.85*(1-v*.8),i)}
+ // Aigua que regalima del cos mentre vola
+ if(e<3)for(let i=0;i<130;i++){const v=(azar(i,22)+t*1.25)%1,p=punt(-205+235*azar(i,21)),h=p[2]-20-v*v*230,g=azar(i,24)*6.283,d=(20+26*azar(i,25)+v*16)*s*.8;if(h>0&&p[2]>10)esc(p[0]+cos(g)*d-ca*v*30,p[1]+sin(g)*d-sa*v*30,h,1.3+2.8*azar(i,23),.6*(1-v*.55),i)}
+ // Escuma que queda: on ha sortit i on torna a entrar
+ const taca=(x,y,v,R,ll)=>{if(v<=0||v>=1)return;for(let i=0;i<92;i++){const g=azar(i,ll)*6.283,d=R*sqrt(azar(i,ll+1))*(.75+.75*sqrt(v));esc(x+cos(g)*d,y+sin(g)*d,1.2,(3+12*azar(i,ll+2)**2)*(1+v*.9),(.35+.5*azar(i,ll+3))*lim(v*12,0,1)*(1-v)**.8,i)}};
+ taca(a.x,a.y,e/3.4,92*s*.6,61);taca(a.x+ca*E.lluny,a.y+sa*E.lluny,(e-2.1)/2.2,125*s*.6,71);taca(a.x+ca*E.lluny,a.y+sa*E.lluny,(e-2.2)/1.9,80*s*.6,81);
+ // L'esclat en tornar a entrar: una corona d'aigua que puja i cau
+ for(const[q,h0,R]of[[2.1,150,70],[2.75,110,46]]){const v=(e-q)/.95;if(v>0&&v<1)for(let i=0;i<96;i++){const g=azar(i,91)*6.283,p=.35+.65*azar(i,92),d=R*(.55+v*(.6+1.1*azar(i,93)));esc(a.x+ca*E.lluny+cos(g)*d,a.y+sa*E.lluny+sin(g)*d,4+h0*p*4*v*(1-v),(4+9*azar(i,94))*(1+v*.7),.85*(1-v)**.6,i)}}
+ {const v=lim((e-2.85)/1.1,0,1);if(v>0&&v<1){const r=70*s*(1-v*.5),A=.5*(1-v);pt(B1,a.x+ca*(E.lluny+v*90),a.y+sa*(E.lluny+v*90),.4,r,.003*A,.03*A,.05*A,A,0,r,2)}}
+ if(a.c&&w>0)for(let i=0;i<9;i++){const g=i*.698+.4,d=50+w*(20+i*7),h=max(0,sin(lim(w/1.05,0,1)*PI)*(70+i%3*34));inst(PL.tros_buc,a.x+cos(g)*d,a.y+sin(g)*d,h+sin(t*2+i)*.6,g*2+min(w,1.1)*(5-i)+t*.2,1.1,1.1,1.1,i%2?a.c:[248,248,244])}}
  function pintaMurc(){if(!dins(K.MURC,520))return;const act=K.mur(),VER=[52,176,82];
   for(const o of K.MURC.l){if(!dins(o,60))continue;const c=cos(o.r),s=sin(o.r),k=o.L/24;if(!o.fora){const d=(1-o.hp)*2.2,j=d&&!CALM?sin(temps*60+o.i)*d*.5:0;inst(PL.murc,o.x-s*j,o.y+c*j,0,o.r,k,1,1);if(act&&o.v){inst(PL.caixa,o.x-s*j,o.y+c*j,38.8,o.r,o.L,10,1.2,VER);for(const v of[-4.6,4.6])inst(PL.caixa,o.x-s*v,o.y+c*v,15,o.r,o.L*.96,.8,7,VER)}continue}
    const t=temps-o.t,u=lim(t/.75,0,1);inst(PL.runa,o.x-s*o.g*3*u,o.y+c*o.g*3*u,0,o.r,k,1,.25+.75*u);

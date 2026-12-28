@@ -1278,7 +1278,7 @@ function pas(dt){temps+=dt;for(const l of GARS)if(l.gar?.ob>0&&G.gar?.z!=l)l.gar
  if(cotxes.some(c=>c.enf?.fi))cotxes=cotxes.filter(c=>!c.enf?.fi);xocs();if(G.tomba)cauMoto();if(P.car?.m.bip&&velF(P.car)<-12&&temps>(G.bip||0)){G.bip=temps+.9;xiulet()}for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);MIS.pas(dt);NITS.pas(dt);pasBus();TEL.pas(dt);if(!G.pausa&&!G.gar){llei(dt);helicopter(dt)}encarrec(dt)}
  for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);pasGotes(dt);poblacio(dt);
  let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
- const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!P.car&&!P.pati&&!G.tau&&!P.vol&&!G.mort?.vol,b=peu?min(max(5.4,zPeu()),zPeu()*acosta(dt))*ZPC:(G.gar?max(2.5,zCotxe(b0,v,dt)):zCotxe(b0,v,dt))*(o.m?.zoom||1)*(G.tau?.f?1.75:P.pati?1.3:P.vol?1.08:1),k=1-exp(-4.5*dt);
+ const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!P.car&&!P.pati&&!G.tau&&!P.vol&&!G.mort?.vol,b=peu?min(max(5.4,zPeu()),zPeu()*acosta(dt))*ZPC:(G.gar?max(2.5,zCotxe(b0,v,dt)):zCotxe(b0,v,dt))*(o.m?.zoom||1)*(G.tau?G.tau.t<TAU.surt+.15?1.75:.82:P.pati?1.3:P.vol?1.08:1),k=1-exp(-4.5*dt);
  // A peu, la càmera s'avança cap on vas: es veu més carrer al davant que al darrere
  {const m=peu&&!P.rob&&!(P.terra>0)?(P.v||0)*.55:0,q=1-exp(-2.4*dt);cam.ox+=(cos(P.a)*m-cam.ox)*q;cam.oy+=(sin(P.a)*m-cam.oy)*q}
  // En cotxe també s'avança, com més corres més, però el cotxe no s'acosta mai gaire a la vora de la pantalla
@@ -1340,25 +1340,25 @@ function pasSelfie(dt){const o=P.sel,m=IN.l||IN.r||IN.g||IN.b||IN.j&&hypot(IN.jx
 
 /* ---------- 12d. Mar obert i tauró ----------
    El mar continua més enllà del mapa. A banda i banda, la costa segueix recta (una paret que no es veu). Lluny de la riba el temps corre més.
-   A 0,3 milles un tauró gegant fa la ronda; a mitja milla se't menja */
-const MILLA=1852*8,TAU={ronda:.3,atac:.5,surt:2.4,mossega:3.2};
+   A mitja milla, un tauró gegant puja del fons, salta amb la boca oberta, se t'empassa, gira a l'aire i torna a caure a l'aigua */
+const MILLA=1852*8,TAU={tranquil:.3,atac:.5,surt:2.1,mossega:2.5,lluny:315,mida:1.75};
+// El salt, e segons després de trencar l'aigua: d, avanç; z, alçada; an, cap on mira (amunt +); gi, gir sobre si mateix; co, cos corbat
+const saltTauro=e=>{const S=(a,b)=>{const u=clamp((e-a)/(b-a),0,1);return u*u*(3-2*u)},an=1.36*cos(PI*S(.3,2.35));return{d:-26+(TAU.lluny+26)*S(.2,2.7),z:-197+596*e-198.5*e*e,an,gi:2*PI*S(.75,2.0),co:1.15*sin(PI*S(.35,2.9))}};
 // Quant s'accelera el temps mar endins: neda, el patí
-const pressa=(x,y,k)=>{if(G.tau?.f)return G.tau.t<TAU.surt?.6:.05;if(y<11900)return 1;const u=clamp((riberaP(x,y).d-900)/3600,0,1);return 1+(k-1)*u*u*(3-2*u)};
+const pressa=(x,y,k)=>{if(G.tau)return G.tau.t<TAU.surt?.6:.05;if(y<11900)return 1;const u=clamp((riberaP(x,y).d-900)/3600,0,1);return 1+(k-1)*u*u*(3-2*u)};
 MORTS.tauro={n:'Menjada per un tauró gegant',t:'Eres a mitja milla de la costa, i allà mana ell. Se t\'ha empassat d\'una mossegada.'};
-function pasTauro(dt){let a=G.tau;const pt=!!P.pati;if(a?.fet){a.t+=dt;if(!a.cau&&a.t>4.4){a.cau=1;cop(1,420);cop(.8,90);if(!calm)cam.s=max(cam.s,8);for(const r of[60,100,150])ona(a,r);esquitx(a,110,170)}if(!G.mort)G.tau=null;return}
+function pasTauro(dt){let a=G.tau;const pt=!!P.pati;if(a?.fet){if(!G.mort){G.tau=null;return}
+  // Ja se l'ha empassat: la càmera segueix el tauró fins que se submergeix
+  const e0=a.t-TAU.surt,e=(a.t+=dt)-TAU.surt,c=cos(a.a),s=sin(a.a),k=clamp((e-.25)/1.55,0,1),cau=q=>e0<q&&e>=q,al={x:a.x+c*TAU.lluny,y:a.y+s*TAU.lluny};P.x=a.x+c*TAU.lluny*.8*k*k*(3-2*k);P.y=a.y+s*TAU.lluny*.8*k*k*(3-2*k);
+  if(cau(1))cop(.35,1500);if(cau(2.15)){cop(1,700);cop(.9,100);if(!calm)cam.s=max(cam.s,8);MANDO.vibra(.8);ona(al,90);ona(al,140);esquitx(al,120,170)}if(e>2.15&&e<2.9&&random()<dt*40)esquitx({x:al.x+(random()-.5)*70,y:al.y+(random()-.5)*70},4,110);if(cau(2.9)){cop(.8,1300);cop(.7,260);ona(al,70);ona(al,170);esquitx(al,60,130)}return}
  if(G.mort||!G.on||!(pt||P.aig&&P.aig.f!='surt'&&!piscina(P.x,P.y))||P.y<11900&&!pt){G.tau=null;G.milles=0;G.avMar=0;return}
- const m=G.milles=riberaP(P.x,P.y).d/MILLA,n=G.avMar||0;
- for(const[i,q,t]of[[1,.17,'Aquí ja no hi neda ningú, i deu ser per alguna cosa'],[2,TAU.ronda,'Una aleta! És enorme. Torna cap a la costa!']])if(m>=q&&n<i){G.avMar=i;avis(t);if(i==2){MANDO.vibra(.6);cop(.5,90)}}if(m<.1)G.avMar=0;
- if(!a){if(m<TAU.ronda)return;a=G.tau={f:0,an:random()*6,x:P.x,y:P.y,a:0,z:0,k:0,t:0,so:0}}
- if(!a.f){if(m<TAU.ronda-.04){a.k-=dt;if(a.k<=0)G.tau=null}else a.k=min(1,a.k+dt*.7);
-  // La ronda: cada cop més a prop i més de pressa
-  const u=clamp((m-TAU.ronda)/(TAU.atac-TAU.ronda),0,1),r=lerp(190,88,u);a.an+=dt*lerp(.8,1.7,u);a.x=P.x+cos(a.an)*r;a.y=P.y+sin(a.an)*r;a.a=a.an+PI/2;if((a.so-=dt)<=0){a.so=lerp(1.5,.42,u);a.n=!a.n;nota(a.n?65:69);if(a.k>.5)ona(a,16)}
-  if(m>=TAU.atac&&a.k>=1){a.f=1;a.t=0;a.so=0;$('#avis').classList.remove('on');}return}
- // L'atac: s'enfonsa, puja del fons amb la boca oberta, trenca l'aigua i es tanca (el dibuix, a pintaTauro de mon3d.js)
- const t0=a.t;a.t+=dt;a.x=P.x;a.y=P.y;if(a.t<TAU.surt){if((a.so-=dt)<=0){a.so=lerp(.5,.16,a.t/TAU.surt);cop(lerp(.12,.6,a.t/TAU.surt),lerp(70,150,a.t/TAU.surt));}return}
- if(t0<TAU.surt){cop(1,500);cop(.9,110);crit(.35,.9,900);MANDO.vibra(.8);if(!calm)cam.s=max(cam.s,7);for(const r of[60,95,130])ona(a,r);esquitx(a,70,150)}
- if(a.t<TAU.mossega){const g=random()*6.283;esquitx({x:a.x+cos(g)*100,y:a.y+sin(g)*100},5,80);return}
- a.fet=1;G.milles=0;if(pt){a.c=P.pati.c;NAVEGA.surt()}esquitx(a,60,140);cop(1,900);cop(1,120);P.aig=null;mor('tauro');G.mort.vol=1;G.mort.t=2.9}
+ const m=G.milles=riberaP(P.x,P.y).d/MILLA;if(m>=.17&&!G.avMar){G.avMar=1;avis('Aquí ja no hi neda ningú, i deu ser per alguna cosa')}if(m<.1)G.avMar=0;
+ // Salta cap al costat llarg de la pantalla, perquè es vegi sencer
+ if(!a){if(m<TAU.atac)return;a=G.tau={t:0,so:0,a:(H>W?-PI/2+(random()<.5?-.3:.3):(random()<.5?PI-.25:-.25))-GIR.a};$('#avis').classList.remove('on')}
+ const t0=a.t;a.t+=dt;a.x=P.x;a.y=P.y;if(a.t<TAU.surt){if((a.so-=dt)<=0){a.so=lerp(.5,.14,a.t/TAU.surt);cop(lerp(.12,.6,a.t/TAU.surt),lerp(70,150,a.t/TAU.surt))}return}
+ if(t0<TAU.surt){cop(1,500);cop(.9,110);crit(.35,.9,900);MANDO.vibra(.8);if(!calm)cam.s=max(cam.s,8);for(const r of[60,95,130])ona(a,r);esquitx(a,90,160)}
+ if(a.t<TAU.mossega){const g=random()*6.283;esquitx({x:a.x+cos(g)*70,y:a.y+sin(g)*70},5,110);return}
+ a.fet=1;G.milles=0;if(pt){a.c=P.pati.c;NAVEGA.surt()}cop(1,900);cop(1,120);P.aig=null;mor('tauro');G.mort.vol=1;G.mort.t=3.9}
 
 /* ========== 16. Dibuix de cada fotograma ========== */
 const ALT=900,HALO=(()=>{const c=llenc(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.45,'#ffffff90');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,128,128);return c})(),FAR=(()=>{const c=llenc(200,140),g=c.getContext('2d'),r=g.createRadialGradient(0,70,6,0,70,195);r.addColorStop(0,'#fff');r.addColorStop(.6,'#ffffff70');r.addColorStop(1,'#fff0');g.fillStyle=r;g.beginPath();g.moveTo(0,58);g.lineTo(200,4);g.lineTo(200,136);g.lineTo(0,82);g.fill();return c})(),NIT=llenc(1,1);
@@ -1482,7 +1482,7 @@ const HORTETS=[];for(const z of ZT){const cx=z.bb.x+z.bb.w/2,cy=z.bb.y+z.bb.h/2;
   const k=K[floor(r()*K.length)],mates=[];if(r()<.1)continue;if(k=='p')for(const du of[-16,0,16])for(let q=0;q<5;q++)mates.push(f(du,-26+q*13));const[x,y]=f(0,0),bb=caixa(quad),h={k,x,y,a,quad,bb,mates,g:r()<.5,cami:traca([quad],1)};HORTETS.push(h);posaC(IPL,bb,{so:quad,bb})}}
 // Gràfics automàtics al PC: el que ha calgut rebaixar es recorda set dies (n: nivell, d: resolució)
 const GRAF={c:'gto1.grafics',llegeix(){try{const o=JSON.parse(localStorage.getItem(this.c));return o&&Date.now()-o.t<6048e5&&o.d>=.6?o:null}catch{return null}},desa(o){try{o?localStorage.setItem(this.c,JSON.stringify({...o,t:Date.now()})):localStorage.removeItem(this.c)}catch{}}};
-function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{grafics:CFG.grafics,NII:M0.nii,carrilNII,pc:esPC(),nivellPC:esPC()?GRAF.llegeix()?.n:null,comerc,topa,topaMob,PLACA,PASSATGE,GRAONS,IGR,llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,alcada,TAU,graella:RLL&&{nx:RLL.nx,ny:RLL.ny,pas:RLL.pas,z:ALTG},NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,PONT,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TERRA,VMAR,VCAMI,MURM,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,VEH,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,gentProp,VENDES:[...VENDES,...ENTRENA,...PASSAHO],
+function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D(cv3,{grafics:CFG.grafics,NII:M0.nii,carrilNII,pc:esPC(),nivellPC:esPC()?GRAF.llegeix()?.n:null,comerc,topa,topaMob,PLACA,PASSATGE,GRAONS,IGR,llavor,llenc,dinsPol,cerca,traca,punt,caixa,xoc,tram,quadres,viaProp,alcada,TAU,saltTauro,graella:RLL&&{nx:RLL.nx,ny:RLL.ny,pas:RLL.pas,z:ALTG},NODES,ARES,EDIF,TEULES,ZT,PATI,PISC,PEU,CAMI,VIAN,AUTL,PONT,TRL,AUTB,TRB,PISTES,CIRC,CURSES,LLOCS,PNEUS,SALTS,TCAMI,ACAMI,RCAMI,TANCA,CALCA,VORER,VORAC,MURP,passos,TERRA,VMAR,VCAMI,MURM,AUTO,TREN,WW,WH,IE,IA,IP,IF,ZONES,TIPUS,VEH,COS,NEO:CATALEG.NEO,CALM:calm,nit:nitV,PREUV,cotxeProp,gentProp,VENDES:[...VENDES,...ENTRENA,...PASSAHO],
  estat:()=>({P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marques,fums,W,H,DPR}),sprCotxe:c=>sprCotxe(c.t,c.col,c.tun),bosses:()=>MIS.porta(),garrafa:()=>S.ga==2?1:0,PADEL,ESPORT,CLUB,HORTETS,PASMAR,noia:()=>MIS.noia(),futbol:()=>MIS.futbol(),HORT,MURC,mur:()=>MIS.mur(),pebrots:()=>MIS.pebrots(),AMICS:()=>MIS.AMICS,bafa:()=>MIS.bafa(),figures:()=>[...[...MIS.figures(),...NITS.ali.figures()].filter(q=>!q.absent),...TEL.figures()],xerres:()=>[...[...MIS.xerres().map(x=>x.q.regal?.dit&&x.q.regal.t<4.2?{...x,t:null}:x),...NITS.ali.xerres(),...NAVEGA.xerres()].filter(x=>!x.q.absent),...TEL.xerres()],crancs:()=>MIS.crancs(),PORTPEIX:()=>MIS.PORTPEIX,SENSEPARA:geo(2.3196629,41.478568)/* lloc de l'festival de dub: sense para-sols */,escenaris:()=>ESCEN,nits:()=>NITS,carrega:()=>MIS.carrega(),
  icona:z=>{const w=ampleZ(z,12)+3;return{w:2*w,h:30,f:g=>pintaIco(g,z,w,15,12)}},
  ruta:()=>G.on?rutaTrossos():[],TUN,ILLA,RAM:(M0.ram||[]).map(dec),
@@ -1637,7 +1637,7 @@ const sec=()=>P.car&&P.car.ben<=RESERVA&&!G.cursa;
 // Missions: guiaMissio(on) la posa i guiaMissio(null) la treu. on = un lloc de ZONES o {x,y,r,n,col}; txt = missatge de dalt.
 // Un destí que marqui el jugador passa al davant; quan hi arriba o el treu, torna la ruta de la missió. L'arribada la comprova la missió
 const guiaMissio=(on,txt)=>{G.guia=on?{on,txt:txt||'Vas cap a: '+on.n}:null},desti=()=>G.dest||G.guia?.on||null;
-const objectiu=()=>{const c=P.car,pv=NAVEGA.text();if(G.tau?.f)return'';if(G.milles>.12)return G.tau?'Torna cap a la costa!':`Ets a ${round(G.milles*185.2)*10} metres de la costa`;if(P.pati)return'';if(P.vol)return HELI.text();if(pv)return pv;if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p=1+k.riv.filter(r=>r.fi||avanc(r,k.pts)>m).length;return`Posició ${p} de 4 · ${k.d.voltes>1?`volta ${min(k.d.voltes,1+floor((c.cp-1)/(k.pts.length-1)*k.d.voltes))} de ${k.d.voltes}`:`punt ${c.cp} de ${k.pts.length-1}`} · ${segons(max(0,k.t))}`}
+const objectiu=()=>{const c=P.car,pv=NAVEGA.text();if(G.tau)return'';if(G.milles>.12)return`Ets a ${round(G.milles*185.2)*10} metres de la costa`;if(P.pati)return'';if(P.vol)return HELI.text();if(pv)return pv;if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p=1+k.riv.filter(r=>r.fi||avanc(r,k.pts)>m).length;return`Posició ${p} de 4 · ${k.d.voltes>1?`volta ${min(k.d.voltes,1+floor((c.cp-1)/(k.pts.length-1)*k.d.voltes))} de ${k.d.voltes}`:`punt ${c.cp} de ${k.pts.length-1}`} · ${segons(max(0,k.t))}`}
  if(c&&G.ala?.c==c){const q=Math.ceil(G.ala.pot-temps);return q>0?`Sona l'alarma! La podràs treure d'aquí a ${q} s`:"Sona l'alarma! Treu-la"}
  if(G.dest)return'Vas cap a: '+G.dest.n;if(c&&c.ben<=0&&!G.cursa)return G.omple?'Omplint el dipòsit':S.ga==2?'Sense gasolina: baixa i posa-hi la garrafa':'Sense gasolina: porta-hi una garrafa o busca un altre vehicle';if(sec())return'Queda poca gasolina: ves a una benzinera';if(G.guia)return G.guia.txt;if(MIS.pendent()&&(MIS.futbol()||S.pas>=4&&!S.enc?.t))return MIS.cita();if(S.pas>=4)return S.enc?.t?`Encàrrec: ${TIPUS[S.enc.t].n} · ${euros(S.enc.paga)}`:'';if(!c)return S.pas==0?"Acosta't a un cotxe i roba'l":S.pas==3&&S.gar.length?'Agafa un cotxe i guanya una cursa':'Busca un cotxe';
  return S.pas==1||calent(c)?c.pnet?'Ara, matrícula nova en un altre taller':"Porta'l a un taller que pinti":S.pas==2?"Desa'l al garatge de casa":'Guanya una cursa'};
@@ -2116,7 +2116,7 @@ function volta(t){const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250){m
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
-NAVEGA.lliga({pressa,segur:o=>riberaP(o.x,o.y).d<TAU.ronda*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
+NAVEGA.lliga({pressa,segur:o=>riberaP(o.x,o.y).d<TAU.tranquil*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
 HELI.lliga({P,G,IN,GIR,ZONES,WW,WH,topa,aigua,avis,nota,cop,crit,delicte,mor,neteja,cotxes:()=>cotxes,feina:()=>!!MIS.ara(),fum:f=>fums.push(f),sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil'),
  // On no s'hi pot aterrar: l'autopista i la via del tren
  prohibit:(x,y)=>dinsAn(AUTO,x,y)||TRM.some(l=>proj(l,x,y).d<60)});
