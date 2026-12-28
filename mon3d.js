@@ -1126,6 +1126,12 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  // Festivals: l'escenari, el grup i el públic quan estan muntats, i la pila de material on es carrega i es descarrega
  // Mur del Casino: els trossos drets (de verd, els que s'han de trencar), els blocs que cauen i la runa
  // El tauró: la boca oberta puja des del fons, surt disparat, gira a l'aire i torna a entrar de cap a l'aigua. a.t: segons des que comença
+ // L'onada grossa de l'escullera, vista de dalt: una cresta llarga que ve, s'aixeca i rebenta contra les roques
+ function pintaOnada(){const o=G.onada;if(!o||!dins(o,420))return;const nit=1-n*.62,tx=-o.ny,ty=o.nx,L=250,PAS=8,s=o.i%97,q=(x,y,z,r,b,A,R=.93,V=.98)=>pt(B1,x,y,z,r,R*b*A*nit,V*b*A*nit,b*A*nit,A,x*.37+y,r,2);
+  if(o.e>0){if(o.e>5)return;const k=1-o.e/5,cre=k*k*(3-2*k);for(let u=-L;u<=L;u+=PAS){const v=1-Math.abs(u/L)**3,j=azar(u,s),d=6+o.e*44+14*sin(u*.021+s)*(1-k)+5*sin(u*.07+s*2)+Math.abs(u)*.05,X=o.x+o.nx*d+tx*u,Y=o.y+o.ny*d+ty*u,h=(4+20*cre)*v,at=min(1,k*4)*v;
+    q(X+o.nx*13,Y+o.ny*13,h*.45,17,.60,.34*at,.10,.62);if(j<.15+cre*1.1){q(X-o.nx*2,Y-o.ny*2,h,6+7*cre*(.6+.6*j),1,(.35+.5*cre)*at);if(k>.55)q(X-o.nx*(7+5*j),Y-o.ny*(7+5*j),h*.5,5+7*j,1,.55*(k-.55)*2.2*at)}
+    if(j>.4)q(X+o.nx*(26+j*42*k),Y+o.ny*(26+j*42*k),.8,6+9*j,.95,.30*at*k)}return}
+  const t=-o.e,f=1-t/1.8;for(let u=-L*.8;u<=L*.8;u+=PAS){const v=1-Math.abs(u/L)**2,j=azar(u,s),m=azar(u,s+7),w=(26+44*j)*v,X=o.x+tx*(u+(m-.5)*30*t),Y=o.y+ty*(u+(m-.5)*30*t),a=(6-22*t*(.4+m));q(X+o.nx*a,Y+o.ny*a,max(1,w*(3.1*t-1.9*t*t)),9+20*t*(.5+j),1,.62*f*v);q(X+o.nx*(4+40*t*j),Y+o.ny*(4+40*t*j),.8,9+8*j+8*t,.97,.5*f*v);if(j<.45)q(X+o.nx*a*.5,Y+o.ny*a*.5,max(1,w*(4.2*t-2.6*t*t)),4+9*t,1,.7*f*v)}}
  function pintaTauro(){const a=G.tau;if(!a)return;if(!PL.tauroViu)mallesTauro();const E=K.TAU,t=a.t,s=E.mida,nit=1-n*.45,ca=cos(a.a),sa=sin(a.a),esc=(x,y,z,r,A,i)=>{A*=nit;pt(B1,x,y,z,r,.93*A,.98*A,A,A,i,r,2)};
  if(t<E.surt){const u=lim(t/E.surt,0,1),k=lerp(.10,.94,u**1.9),f=u**1.4,gir=a.a+(1-u)*1.1,r=58*s*k,d=40*s*k;
   pt(B1,a.x,a.y,.15,r*2,.002,.012*f,.02*f,.6*lim(u*3,0,1),0,r*2,2);inst(viuTauro(1,1.36,0,0,sin(t*9)*26),a.x-cos(gir)*d*.55,a.y-sin(gir)*d*.55,1.1,gir,s*k,s*k,.003,[lerp(8,205,f),lerp(44,228,f),lerp(62,236,f)]);
@@ -1270,6 +1276,7 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  for(const o of K.ZONES){if(!o.bx||!dins(o,90))continue;const a=atan2(o.y-o.by,o.x-o.bx);if(o.k=='tel'){inst(PL.cabina,o.bx,o.by,0,a,.65,.65,.65);if(n>.05)pt(B2,o.bx,o.by,0,110,.25*n,.50*n,.55*n)}else if(o.k=='caixer'){inst(PL.caixer,o.bx,o.by,0,a,1,1,1);if(n>.05)pt(B2,o.bx,o.by,0,80,.22*n,.42*n,.36*n)}else if(o.mis?.bossa)for(let i=0;i<min(2,o.quants);i++)inst(PL.bossa,o.bx+i*6,o.by+i*7,6.5,a+i*1.9+.4,1,1,1);else if(o.k=='paquet')inst(PL.paquet,o.bx,o.by,0,a+.5,.7,.7,.7)}
  // Aigua: gotes, el cos que es veu per sota i les petjades molles
  for(const g of G.gotes||[])if(dins(g,20)){const k=1-n*.3;pt(B1,g.x,g.y,g.z,1.7,.93*k,.99*k,k,1,g.x,1.7,2)}
+ pintaOnada();
  for(const o of G.ones||[])if(o.r>20&&dins(o,30)){const u=o.t/1.3,k=(1-n*.3)*.85*(1-u);pt(B1,o.x,o.y,.8,6+o.r*.5*sqrt(u),.92*k,.98*k,k,.85*(1-u),o.x,6+o.r*.5*sqrt(u),2)}
  if(G.on&&cam.y>9000){if(!P.car&&!P.pati&&P.v)trepitja(P,temps,5.5);for(const q of agents)if(q.v&&dins(q,20))trepitja(q,temps,5.5);for(const c of cotxes)if(dins(c,60)&&(c==P.car||hypot(c.vx||0,c.vy||0)>6||c.v>6))rodola(c,temps);pintaMarques(temps,n,dins)}else B5.k=0;
  for(const q of G.petges||[]){const A=.34*q.k*max(0,1-(temps-q.t)/9);if(A>.01&&dins(q,10))pt(B4,q.x,q.y,.35,1.7,0,0,0,A,q.a,.9,3)}

@@ -7,9 +7,9 @@
    index.html crida lliga, pas, accions, hud, surt i pinta */
 const BUSSEIG=(()=>{'use strict';
 const{PI,sin,cos,hypot,atan2,min,max,abs,exp,random,floor,round,sqrt}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,norm=a=>atan2(sin(a),cos(a)),suau=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},azar=(i,j=0)=>{const s=sin(i*127.1+j*311.7)*43758.5453;return s-floor(s)};
-/* v: velocitat de la barca, en unitats per segon · lluny: fins on pot anar, en milles (el tauró surt a mitja) · aqui: a quina distància del punt es pot baixar
+/* v: velocitat de la barca, en unitats per segon · lluny: fins on pot anar, en milles (el tauró surt a .405, 750 m, però només si es neda o es va en patí) · aqui: a quina distància del punt es pot baixar
    aire: segons d'ampolla · fons: metres d'aigua · R: radi de l'escena, en unitats (10 = 1 metre) */
-const BAR={v:235,lluny:.42,aqui:105,aire:180,fons:15,R:470};
+const BAR={v:235,lluny:.38,aqui:105,aire:180,fons:15,R:470};
 // On és amarrada la barca (x, y, rumb), on s'hi puja i on espera l'antiquari. Al moll de dins, a la vora del carrer del port
 const MOLL={x:10262,y:18972,a:-.262,px:10274,py:19016},ANT={x:10352,y:19000,a:-.3,a0:-.3,v:0,ph:0,n:.72,roba:'#6b4a2f',pan:'#3a3430',pell:'#ecc3a0',cab:'#d8d6ce',man:7.3,extres:{cap:['barba']}},BOTIGA=[8249,17495];
 // El camí per sortir del port: es ressegueix el moll cap a llevant i es passa per davant de l'escullera
