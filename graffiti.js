@@ -4,24 +4,27 @@
    const Q=QuadreGraffiti(K): Q.obre(estat), Q.pas(dt,x,y) i Q.tanca(). La missió és a missions.js ("El graffiti de Bob Marley"). */
 const GRAFFITI=(()=>{
 'use strict';
-const W=1024,H=256,NC=24,NF=6,{random,floor,min,max,sin,abs}=Math;
+const W=1024,H=256,NC=24,NF=6,{random,floor,min,max,sin,cos,abs}=Math;
 const llenc=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
 // Sempre la mateixa paret: soroll amb llavor
 const atzar=s=>()=>{let t=s=s+0x6D2B79F5|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
-// Les lletres del mural de debò, resseguides de la foto: contorn i forats, en una quadrícula de 1000 × 250. rodo: cantonades arrodonides
-const LL=[
- {rodo:1,p:[[[3,70],[30,25],[70,8],[110,14],[125,50],[126,95],[137,135],[122,190],[95,241],[22,244],[22,212],[30,182],[42,172],[42,102],[28,128],[12,138],[3,95]],[[72,76],[82,76],[82,96],[74,100]],[[76,140],[85,138],[84,160],[75,166]]]},
- {rodo:1,p:[[[124,55],[150,12],[186,28],[194,80],[198,150],[191,215],[165,236],[140,222],[126,190],[130,140]],[[160,76],[170,76],[173,130],[161,132]]]},
- {rodo:1,p:[[[193,50],[218,14],[265,8],[286,50],[280,92],[296,112],[297,160],[276,236],[196,243],[192,210],[198,90]],[[227,74],[241,70],[241,90],[229,98]],[[232,132],[250,122],[243,164]]]},
- {p:[[[288,35],[322,3],[346,118],[358,3],[396,8],[402,40],[402,120],[416,195],[384,239],[373,215],[368,92],[360,183],[342,185],[318,92],[318,150],[334,235],[298,241],[292,200],[298,130]]]},
- {p:[[[404,35],[435,8],[471,8],[468,150],[453,148],[450,210],[424,236],[415,190],[408,110]],[[432,52],[443,45],[443,98],[432,102]],[[433,149],[446,147],[437,196],[430,192]]]},
- {p:[[[468,50],[500,5],[545,8],[561,45],[546,105],[576,150],[607,190],[582,226],[530,152],[541,215],[526,241],[475,243],[460,190],[463,110]],[[505,65],[521,60],[525,92],[512,109]]]},
- {p:[[[564,30],[598,6],[600,150],[613,188],[612,206],[592,239],[576,226],[597,195],[575,148],[570,90]]]},
- {p:[[[603,22],[650,3],[698,3],[697,45],[656,64],[656,90],[669,88],[664,130],[648,140],[645,166],[697,132],[697,200],[620,241],[611,208],[626,180],[630,128],[608,144],[606,112],[622,84],[606,90]]]},
- {p:[[[700,5],[722,5],[750,105],[756,5],[790,3],[782,60],[780,130],[793,225],[775,245],[759,235],[750,152],[745,200],[730,236],[704,230],[699,130],[712,75]]]}];
-// La quadrícula de la foto, amb lloc a l'esquerra per al pergamí, en un llenç de W × H
+// Les lletres, amb l'estil i els colors del mural de debò però ben separades i de forma clara, perquè s'hi llegeixi BOB MARLEY també de lluny.
+// Cada lletra: contorn i forats en una caixa de 0 a 1. MOTS: lletra, x, amplada i gir, en una quadrícula de 1000 × 250
+const LL={
+ B:[[[0,0],[.7,0],[.95,.12],[.95,.38],[.8,.49],[1,.61],[1,.87],[.76,1],[0,1]],[[.36,.2],[.62,.2],[.62,.37],[.36,.37]],[[.36,.6],[.65,.6],[.65,.79],[.36,.79]]],
+ O:[[[.25,0],[.75,0],[1,.2],[1,.8],[.75,1],[.25,1],[0,.8],[0,.2]],[[.41,.23],[.59,.23],[.65,.33],[.65,.67],[.59,.77],[.41,.77],[.35,.67],[.35,.33]]],
+ M:[[[0,1],[0,0],[.29,0],[.5,.42],[.71,0],[1,0],[1,1],[.73,1],[.73,.5],[.57,.82],[.43,.82],[.27,.5],[.27,1]]],
+ A:[[[.31,0],[.69,0],[1,1],[.68,1],[.62,.79],[.38,.79],[.32,1],[0,1]],[[.5,.25],[.59,.57],[.41,.57]]],
+ R:[[[0,0],[.72,0],[.97,.14],[.97,.44],[.78,.57],[1,1],[.64,1],[.46,.64],[.34,.64],[.34,1],[0,1]],[[.34,.2],[.63,.2],[.63,.43],[.34,.43]]],
+ L:[[[0,0],[.37,0],[.37,.73],[1,.73],[1,1],[0,1]]],
+ E:[[[0,0],[1,0],[1,.25],[.37,.25],[.37,.38],[.86,.38],[.86,.62],[.37,.62],[.37,.75],[1,.75],[1,1],[0,1]]],
+ Y:[[[0,0],[.37,0],[.5,.33],[.63,0],[1,0],[.68,.6],[.68,1],[.32,1],[.32,.6]]]};
+const MOTS=[['B',4,74,-.03],['O',92,76,.02],['B',182,74,.03],['M',296,98,-.02],['A',404,84,.02],['R',498,76,-.03],['L',588,62,.02],['E',662,66,-.02],['Y',736,84,.03]];
+// La quadrícula, amb lloc a l'esquerra per al pergamí, en un llenç de W × H
 const K0=1024/1096,posa=g=>{g.save();g.scale(K0,H/250);g.translate(94,0)};
-const camins=LL.map(l=>{const c=new Path2D();for(const q of l.p){const n=q.length,m=i=>[(q[i%n][0]+q[(i+1)%n][0])/2,(q[i%n][1]+q[(i+1)%n][1])/2];if(l.rodo){c.moveTo(...m(0));for(let i=1;i<=n;i++)c.quadraticCurveTo(...q[i%n],...m(i))}else q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath()}return c});
+const camins=MOTS.map(([l,x,w,a],i)=>{const c=new Path2D(),y0=16+(i%2)*7,h=204,X=x+w/2,Y=y0+h/2,q=([u,v])=>{const p=(u-.5)*w,r=(v-.5)*h;return[X+p*cos(a)-r*sin(a),Y+p*sin(a)+r*cos(a)]};
+ // Cantonades una mica arrodonides
+ for(const l0 of LL[l]){const p=l0.map(q),n=p.length;for(let k=0;k<n;k++){const A=p[(k+n-1)%n],B=p[k],C=p[(k+1)%n],cap=(S,T)=>{const d=Math.hypot(T[0]-S[0],T[1]-S[1]),r=min(7,d*.3)/d;return[S[0]+(T[0]-S[0])*r,S[1]+(T[1]-S[1])*r]};c[k?'lineTo':'moveTo'](...cap(B,A));c.quadraticCurveTo(...B,...cap(B,C))}c.closePath()}return c});
 function paret(g){const r=atzar(9);g.fillStyle='#b9b09c';g.fillRect(0,0,W,H);for(let i=0;i<900;i++){g.fillStyle=r()<.5?'rgba(70,60,44,.05)':'rgba(255,250,235,.07)';g.beginPath();g.ellipse(r()*W,r()*H,8+r()*46,5+r()*22,r()*3,0,7);g.fill()}
  // Regalims i humitat de baix
  for(let i=0;i<34;i++){const x=r()*W,l=40+r()*150,q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(50,46,38,.28)');q.addColorStop(1,'rgba(50,46,38,0)');g.fillStyle=q;g.fillRect(x,0,2+r()*7,l)}
@@ -33,15 +36,15 @@ function esquerdes(g,a){const r=atzar(77),N=22,M=6,P=[];for(let j=0;j<=M;j++)for
 const banda=(g,c,y0,y1,s,x0=-100,x1=1010)=>{const r=atzar(s);g.fillStyle=c;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);for(let x=x1;x>=x0;x-=9)g.lineTo(x,y1+(r()-.5)*11);g.fill()};
 // El mural: cel blau i terra verdosa, les lletres verdes, grogues i taronja amb ombra negra, el pergamí de «Songs of Freedom» i la dedicatòria dels 25 anys
 function mural(g){posa(g);g.lineCap=g.lineJoin='round';const r=atzar(21);banda(g,'#b3bb4e',0,251,1);banda(g,'#8ea8e2',0,158,2);for(let i=0;i<70;i++){g.fillStyle=r()<.5?'rgba(255,255,255,.10)':'rgba(60,80,150,.08)';g.beginPath();g.ellipse(r()*1090-94,r()*150,10+r()*40,5+r()*14,r()*3,0,7);g.fill()}
- for(const c of camins){g.fillStyle=g.strokeStyle='#14130f';g.lineWidth=7;for(const d of[8,5,2]){g.save();g.translate(d,d*.7);g.fill(c,'evenodd');g.stroke(c);g.restore()}g.save();g.clip(c,'evenodd');banda(g,'#ef7834',0,252,3);banda(g,'#f7c650',0,142,4);banda(g,'#2f9560',0,82,5);
+ for(const c of camins){g.fillStyle=g.strokeStyle='#14130f';g.lineWidth=7;for(const d of[7,4,1]){g.save();g.translate(d,d*.7);g.fill(c,'evenodd');g.stroke(c);g.restore()}g.save();g.clip(c,'evenodd');banda(g,'#ef7834',0,252,3);banda(g,'#f7c650',0,142,4);banda(g,'#2f9560',0,82,5);
   for(let i=0;i<260;i++){g.fillStyle=['rgba(255,255,255,.10)','rgba(0,0,0,.06)'][i%2];g.beginPath();g.arc(r()*1000,r()*250,1+r()*7,0,7);g.fill()}g.restore();g.strokeStyle='#14130f';g.lineWidth=4.5;g.stroke(c);g.save();g.clip(c,'evenodd');g.translate(-3,2.4);g.strokeStyle='rgba(255,250,235,.55)';g.lineWidth=1.6;g.stroke(c);g.restore()}
- // La fulla de la Y
- g.fillStyle='#1f7a44';for(let i=-3;i<=3;i++){g.save();g.translate(718,200);g.rotate(i*.52);g.beginPath();g.moveTo(0,4);g.quadraticCurveTo(-6,-16+abs(i)*2,0,-(i?36-abs(i)*5:66));g.quadraticCurveTo(6,-16+abs(i)*2,0,4);g.fill();g.restore()}
+ // La fulla, sota la dedicatòria
+ g.fillStyle='#1f7a44';for(let i=-3;i<=3;i++){g.save();g.translate(916,216);g.scale(.8,.8);g.rotate(i*.52);g.beginPath();g.moveTo(0,4);g.quadraticCurveTo(-6,-16+abs(i)*2,0,-(i?36-abs(i)*5:66));g.quadraticCurveTo(6,-16+abs(i)*2,0,4);g.fill();g.restore()}
  // Pergamí
  g.fillStyle='#d9d3c0';g.strokeStyle='#14130f';g.lineWidth=4;g.beginPath();g.moveTo(-82,62);g.quadraticCurveTo(-50,40,-18,18);g.quadraticCurveTo(-28,90,-8,160);g.quadraticCurveTo(-30,196,-72,226);g.quadraticCurveTo(-84,214,-70,176);g.quadraticCurveTo(-84,120,-82,62);g.fill();g.stroke();
  const t=(s,x,y,m,a)=>{g.save();g.translate(x,y);g.rotate(a);g.font=`italic 700 ${m}px "Comic Sans MS","Segoe Print","Barlow Condensed",sans-serif`;g.textAlign='center';g.fillStyle='#14130f';g.fillText(s,0,0);g.restore()};
  t('Songs',-50,92,24,-.35);t('of',-48,118,22,-.3);t('Freedom',-46,144,23,-.3);g.lineWidth=2.4;g.beginPath();g.arc(-58,194,9,0,7);g.moveTo(-58,185);g.lineTo(-58,203);g.moveTo(-58,194);g.lineTo(-65,200);g.moveTo(-58,194);g.lineTo(-51,200);g.stroke();
- t('25',832,72,34,-.1);t('ANIVERSARI',888,90,30,-.08);t('REVOLT',908,126,34,-.06);t('BOB MARLEY',900,164,30,-.08);g.restore();esquerdes(g,.5)}
+ t('25',914,58,32,-.1);t('ANIVERSARI',916,86,24,-.08);t('REVOLT',918,114,27,-.06);t('BOB MARLEY',916,144,23,-.08);g.restore();esquerdes(g,.2)}
 let nou=null,vell=null;
 function fes(){if(nou)return;nou=llenc();let g=nou.getContext('2d');paret(g);mural(g);
  vell=llenc();g=vell.getContext('2d');paret(g);const m=llenc(),k=m.getContext('2d'),r=atzar(33);mural(k);
