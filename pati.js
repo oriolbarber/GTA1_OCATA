@@ -897,7 +897,7 @@ function pas(dt){const{P}=K;
  if(B.surt<1){B.surt=Math.min(1,B.surt+dt/2.6);const u=B.surt,k=u*u*(3-2*u);B.x=B.x0+Math.cos(B.a)*B.d*k;B.y=B.y0+Math.sin(B.a)*B.d*k;if(!terra(B.x,B.y)&&Math.random()<dt*14)K.esquitx(B,3,26)}
  else{S.windKn=VENT.kn*(1+.13*Math.sin(S.time*.31)+.08*Math.sin(S.time*.83+1));
   const n=2,h=dt/n;S.px=S.py=0;for(let i=0;i<n;i++){const fi=S.capsized>0?()=>{}:facil(dt/n);updateWeight(h);physics(h);fi()}
-  B.a=S.heading-PI/2;const k=M_PX*U*RITME;let vx=S.px*k,vy=S.py*k;B.x+=vx;B.y+=vy;P.vx=vx/dt;P.vy=vy/dt;S.px=S.py=0;
+  B.a=S.heading-PI/2;const k=M_PX*U*RITME*(BOI?1:K.pressa(B.x,B.y,4));let vx=S.px*k,vy=S.py*k;B.x+=vx;B.y+=vy;P.vx=vx/dt;P.vy=vy/dt;S.px=S.py=0;
   const c=Math.cos(B.a),s=Math.sin(B.a);let toc=null;for(const q of[24,0,-24]){const o=K.topa(B.x+c*q,B.y+s*q,10);if(o&&(!toc||o.f>toc.f))toc=o}
   if(toc){B.x+=toc.nx*toc.f;B.y+=toc.ny*toc.f;const f=-(c*toc.nx+s*toc.ny);if(f>0){if(S.speed>.35&&S.time-cop1>1){cop1=S.time;K.cop(.45,260)}S.speed*=1-.7*f}}
   if((tVar-=dt)<0){tVar=.25;buscaLloc()}
