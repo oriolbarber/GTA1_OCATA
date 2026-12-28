@@ -1335,17 +1335,17 @@ function pasSelfie(dt){const o=P.sel,m=IN.l||IN.r||IN.g||IN.b||IN.j&&hypot(IN.jx
 
 /* ---------- 12d. Mar obert i tauró ----------
    El mar continua més enllà del mapa. A banda i banda, la costa segueix recta (una paret que no es veu). Lluny de la riba el temps corre més.
-   A 1,5 milles un tauró gegant fa la ronda; a 2 milles se't menja */
-const MILLA=1852*8,TAU={ronda:1.5,atac:2,surt:1.35,mossega:1.75,fi:3.6,s:.62};
+   A 0,3 milles un tauró gegant fa la ronda; a mitja milla se't menja */
+const MILLA=1852*8,TAU={ronda:.3,atac:.5,surt:1.35,mossega:1.75,fi:3.6,s:.62};
 // Quant s'accelera el temps mar endins: neda, el patí
 const pressa=(x,y,k)=>{if(y<11900)return 1;const u=clamp((riberaP(x,y).d-900)/3600,0,1);return 1+(k-1)*u*u*(3-2*u)};
-MORTS.tauro={n:'Menjada per un tauró gegant',t:'Eres a dues milles de la costa, i allà mana ell. Se t\'ha empassat d\'una mossegada.'};
+MORTS.tauro={n:'Menjada per un tauró gegant',t:'Eres a mitja milla de la costa, i allà mana ell. Se t\'ha empassat d\'una mossegada.'};
 function pasTauro(dt){let a=G.tau;const pt=!!P.pati;if(a?.fet){a.t+=dt;if(a.t<2.6&&random()<dt*30)esquitx({x:a.x+(random()-.5)*60,y:a.y+(random()-.5)*60},3,60);if(!a.cau&&a.t>2.5){a.cau=1;cop(.9,500);for(const r of[34,60,90])ona(a,r);esquitx(a,50,110)}if(!G.mort)G.tau=null;return}
  if(G.mort||!G.on||!(pt||P.aig&&P.aig.f!='surt'&&!piscina(P.x,P.y))||P.y<11900&&!pt){G.tau=null;G.milles=0;G.avMar=0;return}
  const m=G.milles=riberaP(P.x,P.y).d/MILLA,n=G.avMar||0;
- for(const[i,q,t]of[[1,.5,'Mitja milla mar endins. La costa ja no es veu'],[2,1,'Una milla. Aquí ja no hi neda ningú, i deu ser per alguna cosa'],[3,TAU.ronda,'Una aleta! És enorme. Torna cap a la costa!']])if(m>=q&&n<i){G.avMar=i;avis(t);if(i==3){MANDO.vibra(.6);cop(.5,90)}}if(m<.4)G.avMar=0;
+ for(const[i,q,t]of[[1,.17,'Aquí ja no hi neda ningú, i deu ser per alguna cosa'],[2,TAU.ronda,'Una aleta! És enorme. Torna cap a la costa!']])if(m>=q&&n<i){G.avMar=i;avis(t);if(i==2){MANDO.vibra(.6);cop(.5,90)}}if(m<.1)G.avMar=0;
  if(!a){if(m<TAU.ronda)return;a=G.tau={f:0,an:random()*6,x:P.x,y:P.y,a:0,z:0,k:0,t:0,so:0}}
- if(!a.f){if(m<TAU.ronda-.12){a.k-=dt;if(a.k<=0)G.tau=null}else a.k=min(1,a.k+dt*.7);
+ if(!a.f){if(m<TAU.ronda-.04){a.k-=dt;if(a.k<=0)G.tau=null}else a.k=min(1,a.k+dt*.7);
   // La ronda: cada cop més a prop i més de pressa
   const u=clamp((m-TAU.ronda)/(TAU.atac-TAU.ronda),0,1),r=lerp(190,88,u);a.an+=dt*lerp(.8,1.7,u);a.x=P.x+cos(a.an)*r;a.y=P.y+sin(a.an)*r;a.a=a.an+PI/2;if((a.so-=dt)<=0){a.so=lerp(1.5,.42,u);a.n=!a.n;nota(a.n?65:69);if(a.k>.5)ona(a,16)}
   if(m>=TAU.atac&&a.k>=1){a.f=1;a.t=0;}return}
@@ -1630,7 +1630,7 @@ const sec=()=>P.car&&P.car.ben<=RESERVA&&!G.cursa;
 // Missions: guiaMissio(on) la posa i guiaMissio(null) la treu. on = un lloc de ZONES o {x,y,r,n,col}; txt = missatge de dalt.
 // Un destí que marqui el jugador passa al davant; quan hi arriba o el treu, torna la ruta de la missió. L'arribada la comprova la missió
 const guiaMissio=(on,txt)=>{G.guia=on?{on,txt:txt||'Vas cap a: '+on.n}:null},desti=()=>G.dest||G.guia?.on||null;
-const objectiu=()=>{const c=P.car,pv=NAVEGA.text();if(G.tau?.f)return'';if(G.milles>.25)return G.tau?'Torna cap a la costa!':`Ets a ${G.milles.toFixed(1).replace('.',',')} milles de la costa`;if(P.pati)return'';if(P.vol)return HELI.text();if(pv)return pv;if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p=1+k.riv.filter(r=>r.fi||avanc(r,k.pts)>m).length;return`Posició ${p} de 4 · ${k.d.voltes>1?`volta ${min(k.d.voltes,1+floor((c.cp-1)/(k.pts.length-1)*k.d.voltes))} de ${k.d.voltes}`:`punt ${c.cp} de ${k.pts.length-1}`} · ${segons(max(0,k.t))}`}
+const objectiu=()=>{const c=P.car,pv=NAVEGA.text();if(G.tau?.f)return'';if(G.milles>.12)return G.tau?'Torna cap a la costa!':`Ets a ${round(G.milles*185.2)*10} metres de la costa`;if(P.pati)return'';if(P.vol)return HELI.text();if(pv)return pv;if(G.cursa){const k=G.cursa,m=avanc(c,k.pts),p=1+k.riv.filter(r=>r.fi||avanc(r,k.pts)>m).length;return`Posició ${p} de 4 · ${k.d.voltes>1?`volta ${min(k.d.voltes,1+floor((c.cp-1)/(k.pts.length-1)*k.d.voltes))} de ${k.d.voltes}`:`punt ${c.cp} de ${k.pts.length-1}`} · ${segons(max(0,k.t))}`}
  if(c&&G.ala?.c==c){const q=Math.ceil(G.ala.pot-temps);return q>0?`Sona l'alarma! La podràs treure d'aquí a ${q} s`:"Sona l'alarma! Treu-la"}
  if(G.dest)return'Vas cap a: '+G.dest.n;if(c&&c.ben<=0&&!G.cursa)return G.omple?'Omplint el dipòsit':S.ga==2?'Sense gasolina: baixa i posa-hi la garrafa':'Sense gasolina: porta-hi una garrafa o busca un altre vehicle';if(sec())return'Queda poca gasolina: ves a una benzinera';if(G.guia)return G.guia.txt;if(MIS.pendent()&&(MIS.futbol()||S.pas>=4&&!S.enc?.t))return MIS.cita();if(S.pas>=4)return S.enc?.t?`Encàrrec: ${TIPUS[S.enc.t].n} · ${euros(S.enc.paga)}`:'';if(!c)return S.pas==0?"Acosta't a un cotxe i roba'l":S.pas==3&&S.gar.length?'Agafa un cotxe i guanya una cursa':'Busca un cotxe';
  return S.pas==1||calent(c)?c.pnet?'Ara, matrícula nova en un altre taller':"Porta'l a un taller que pinti":S.pas==2?"Desa'l al garatge de casa":'Guanya una cursa'};
@@ -2109,7 +2109,7 @@ function volta(t){const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250){m
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
-NAVEGA.lliga({pressa,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
+NAVEGA.lliga({pressa,segur:o=>riberaP(o.x,o.y).d<TAU.ronda*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
 HELI.lliga({P,G,IN,GIR,ZONES,WW,WH,topa,aigua,avis,nota,cop,crit,delicte,mor,neteja,cotxes:()=>cotxes,feina:()=>!!MIS.ara(),fum:f=>fums.push(f),sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil'),
  // On no s'hi pot aterrar: l'autopista i la via del tren
  prohibit:(x,y)=>dinsAn(AUTO,x,y)||TRM.some(l=>proj(l,x,y).d<60)});

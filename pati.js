@@ -908,7 +908,7 @@ function pas(dt){const{P}=K;
  P.x=B.x;P.y=B.y;P.a=B.a;P.v=0;P.ale=Math.min(1,P.ale+dt/14);if(BOI)pasBoies(dt);
  {const g=K.S().gus;if(B.surt>=1&&S.speed>FEL.v&&S.capsized<=0&&!(g.nav>0)){K.alegra(FEL.s*dt);if((goig+=FEL.s*dt)>=FEL.max){goig=0;g.nav=FEL.descans;K.avis('Quin goig de navegar!')}}}}
 // Volta a tres boies, contra rellotge
-function boies(){const c=B,q=(a,d)=>({x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d}),mar=o=>o.x>200&&o.y>200&&!terra(o.x,o.y)&&!K.topa(o.x,o.y,70);let bas=null;
+function boies(){const c=B,q=(a,d)=>({x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d}),mar=o=>o.x>200&&o.y>200&&K.segur(o)&&!terra(o.x,o.y)&&!K.topa(o.x,o.y,70);let bas=null;
  for(let k=0;k<24&&!bas;k++)for(const d of[1500,1100,800]){const a=B.a+(k%2?1:-1)*Math.ceil(k/2)*.26,p=[q(a,d*.45),q(a-.42,d),q(a+.42,d)];if(p.every(mar)){bas=p;break}}
  if(!bas)return K.avis('Aquí no hi ha prou mar: allunya\'t una mica');BOI={p:[...bas,bas[0]],i:0,t:0};K.G.dest=null;K.avis('Volta a les boies: ves cap a la taronja')}
 function pasBoies(dt){const o=BOI.p[BOI.i];if(BOI.i)BOI.t+=dt;if(Math.hypot(o.x-B.x,o.y-B.y)<62){BOI.i++;K.nota(660,880);if(BOI.i==BOI.p.length){const t=Math.round(BOI.t);BOI=null;const S0=K.S(),r=S0.patiRec,mil=!r||t<r;if(mil){S0.patiRec=t;K.desa()}K.avis(`Volta feta en ${t} segons${mil?'. Rècord!':`. El teu rècord: ${r}`}`)}else K.avis(BOI.i==1?'Comença el temps!':`Boia ${BOI.i} de ${BOI.p.length}`)}}
