@@ -12,6 +12,8 @@ const{PI,sin,cos,hypot,atan2,min,max,abs,exp,random,floor,round,sqrt}=Math,clamp
 const BAR={v:235,lluny:.38,aqui:105,aire:180,fons:15,R:470};
 // On és amarrada la barca (x, y, rumb), on s'hi puja i on espera l'antiquari. Al moll de dins, a la vora del carrer del port
 const MOLL={x:10262,y:18972,a:-.262,px:10274,py:19016},ANT={x:10352,y:19000,a:-.3,a0:-.3,v:0,ph:0,n:.72,roba:'#6b4a2f',pan:'#3a3430',pell:'#ecc3a0',cab:'#d8d6ce',man:7.3,extres:{cap:['barba']}},BOTIGA=[8249,17495];
+// El camí pel moll fins a la barca, que és un carrer de servei: des de la rotonda del port i des de l'altra punta
+const CUES=[[[8988,17775],[9387,19077],[9430,19174],[9475,19219],[9537,19252],[9583,19255],[9703,19226],[10262,19060]],[[11460,18703],[10290,19052]]];
 // El camí per sortir del port: es ressegueix el moll cap a llevant i es passa per davant de l'escullera
 const VIA=[[10280,18950],[10620,18800],[11000,18620],[11540,18480],[11680,18800],[11390,19130],[10640,19960],[10480,20260]],alPort=()=>b.y<20050&&b.x>9900;
 // Zones on hi pot haver el derelicte. El punt exacte es tria a l'atzar a dins
@@ -28,6 +30,7 @@ const dist=()=>{const m=missio();return m&&m.f==1?hypot(m.lloc.p.x-b.x,m.lloc.p.
 
 /* ---------- 1. La barca ---------- */
 const lliure=()=>{const{P,G}=K;return!(P.car||P.pati||P.vol||P.aig||P.rob||P.va||P.ab||P.abr||P.cul||P.sub||P.terra>0||P.salt>0||G.cursa||G.mort)};
+const espera=()=>{const m=K&&missio();return m&&m.f<2&&b.f=='moll'?b:null};
 const aProp=()=>b.f=='moll'&&lliure()&&hypot(K.P.x-MOLL.px,K.P.y-MOLL.py)<44;
 function puja(){const{P,G}=K,m=missio();if(!m||m.f>1)return;if(G.est)return K.avis('Primer despista la policia');P.vol=b;P.v=P.vx=P.vy=0;P.x=b.x;P.y=b.y;b.f='va';b.t=0;K.neteja();K.cop(.5,180);if(!m.f)m.f=1;K.refes();K.desa();
  K.avis(K.tactil()?'El joystick diu cap on va la barca. Mira el mapa vell':'Fletxes per portar la barca. Mira el mapa vell')}
@@ -49,7 +52,7 @@ function pas(dt){const{P,G}=K;if(I)return pasFons(dt);if(!dalt())return;const m=
   const d=dist();if(d<420&&(b.ping-=dt)<0){b.ping=clamp(d/230,.28,1.8);K.nota(d<BAR.aqui?1320:d<150?990:d<280?740:520)}}
  P.x=b.x;P.y=b.y;P.a=b.a;P.v=0;P.sub=P.bo=0;P.ale=min(1,P.ale+dt/12)}
 // L'antiquari, només mentre hi ha tresor per portar-li
-const figures=()=>ANT.hi?[ANT]:[],xerres=()=>{const m=K&&missio();return ANT.hi&&hypot(ANT.x-K.P.x,ANT.y-K.P.y)<700?[{q:ANT,nom:"L'antiquari",col:'#7a4a1e',cos:1,t:ANT.cel>0?'Això va directe a la vitrina!':m?.f==2?dalt()?'Què hi portes, a la barca?':'Ensenya-m\'ho, ensenya-m\'ho!':K.temps()%7<4?'Diuen que hi ha un vaixell, allà baix...':null}]:[]};
+const figures=()=>ANT.hi?[ANT]:[],xerres=()=>{const m=K&&missio();return ANT.hi&&hypot(ANT.x-K.P.x,ANT.y-K.P.y)<700?[{q:ANT,nom:"L'antiquari",col:'#7a4a1e',cos:1,t:ANT.cel>0?'Això va directe a la vitrina!':m?.f==2?dalt()?'Què hi portes, a la barca?':'Ensenya-m\'ho, ensenya-m\'ho!':!m?.f&&!dalt()&&K.temps()%7<4?'La vermella és la teva barca!':K.temps()%7<4?'Diuen que hi ha un vaixell, allà baix...':null}]:[]};
 const costat=q=>({x:b.x-sin(b.a)*q,y:b.y+cos(b.a)*q});
 function submergeix(){if(K.G.est)return K.avis('Primer despista la policia');b.f='cau';b.t=0;b.v=min(b.v,90);K.neteja();K.avis('Màscara, regulador… i d\'esquena a l\'aigua!')}
 // Sense WebGL2 no hi ha escena: es troba el cofre sense veure-ho
@@ -75,11 +78,11 @@ function mapa(){const m=missio();if(!m)return;K.plafo('<h2>El mapa vell</h2><can
 /* ---------- Dibuix a la ciutat ---------- */
 // El buc: seccions de popa a proa. Serveix també per a l'escena de sota l'aigua (s'hi veu la panxa)
 const ample=t=>12.4*(t<.55?.86+.14*sin(t/.55*PI/2):sqrt(max(0,1-((t-.55)/.45)**2.3)));
-function buc(M){const N=16,L=62,X=t=>-31+L*t,S=t=>1+1.9*max(0,t-.5)**2*4,B=[246,247,244],C=[28,96,168],F=[196,150,96];
+function buc(M){const N=16,L=62,X=t=>-31+L*t,S=t=>1+1.9*max(0,t-.5)**2*4,B=[222,42,34],C=[138,24,24],F=[196,150,96];
  for(let i=0;i<N;i++){const a=i/N,c=(i+1)/N,A=ample(a),D=ample(c);for(const k of[-1,1]){const n=[0,k*.92,.3];
    M.q([[X(a),k*A*.35,-4.5],[X(c),k*D*.35,-4.5+S(c)*.6],[X(c),k*D*.94,3],[X(a),k*A*.94,3]],[0,k*.8,-.5],null,C);M.q([[X(a),k*A*.94,3],[X(c),k*D*.94,3],[X(c),k*D,8+S(c)],[X(a),k*A,8+S(a)]],n,null,B);
-   M.q([[X(a),k*A,8+S(a)],[X(c),k*D,8+S(c)],[X(c),k*max(0,D-1.7),8.2+S(c)],[X(a),k*max(0,A-1.7),8.2+S(a)]],[0,0,1],null,F);M.q([[X(a),k*max(0,A-1.7),8.2+S(a)],[X(c),k*max(0,D-1.7),8.2+S(c)],[X(c),k*max(0,D-2.4),3.2],[X(a),k*max(0,A-2.4),3.2]],[0,-k*.95,.2],null,[214,216,212])}
-  M.q([[X(a),-A*.35,-4.5],[X(c),-D*.35,-4.5+S(c)*.6],[X(c),D*.35,-4.5+S(c)*.6],[X(a),A*.35,-4.5]],[0,0,-1],null,C);M.q([[X(a),-max(0,A-2),3.2],[X(c),-max(0,D-2),3.2],[X(c),max(0,D-2),3.2],[X(a),max(0,A-2),3.2]],[0,0,1],null,i%2?[206,166,112]:[192,150,98])}
+   M.q([[X(a),k*A,8+S(a)],[X(c),k*D,8+S(c)],[X(c),k*max(0,D-4),8.2+S(c)],[X(a),k*max(0,A-4),8.2+S(a)]],[0,0,1],null,B);M.q([[X(a),k*max(0,A-4),8.2+S(a)],[X(c),k*max(0,D-4),8.2+S(c)],[X(c),k*max(0,D-4.6),3.2],[X(a),k*max(0,A-4.6),3.2]],[0,-k*.95,.2],null,[214,216,212])}
+  M.q([[X(a),-A*.35,-4.5],[X(c),-D*.35,-4.5+S(c)*.6],[X(c),D*.35,-4.5+S(c)*.6],[X(a),A*.35,-4.5]],[0,0,-1],null,C);M.q([[X(a),-max(0,A-4.2),3.2],[X(c),-max(0,D-4.2),3.2],[X(c),max(0,D-4.2),3.2],[X(a),max(0,A-4.2),3.2]],[0,0,1],null,i>11?B:i%2?[236,226,204]:[222,210,184])}
  M.capsa(-30.6,0,-3,1.4,20,12,0,B);M.capsa(-12,0,3.2,6,19,4,0,F);M.capsa(8,0,3.2,6,20,4,0,F);
  // Fora borda
  M.capsa(-34.5,0,3,6.5,6,9,0,[40,44,52]);M.capsa(-34.5,0,12,7,6.6,1.6,0,[206,58,44]);M.capsa(-34.5,0,-10,2.4,2,13,0,[60,64,72]);M.capsa(-28,0,9.6,9,1.2,1.2,0,[34,36,42])}
@@ -278,4 +281,4 @@ function hud($){if(!el){el=document.createElement('div');el.id='bush';el.hidden=
   el.querySelectorAll('.bt').forEach((q,i)=>{const k=i?'dn':'up',f=v=>e=>{e.preventDefault();K.IN[k]=v;q.classList.toggle('on',!!v)};q.onpointerdown=e=>{try{q.setPointerCapture(e.pointerId)}catch{}f(1)(e)};q.onpointerup=q.onpointercancel=q.onlostpointercapture=f(0)})}
  el.hidden=!I;if(!I||I.f=='surt')return;const o=I.te||I.aire<25?INI:I.cof,a=norm(atan2(o.y-I.y,o.x-I.x)-I.ca),d=hypot(o.x-I.x,o.y-I.y)/10,q=$('#busi'),t=floor(I.aire);q.querySelector('svg').style.transform=`rotate(${round(a*180/PI)}deg)`;q.classList.toggle('poc',t<30);
  const x=(e,v)=>{if(e.textContent!=v)e.textContent=v};x(q.querySelector('b'),`Aire ${floor(t/60)}:${String(t%60).padStart(2,'0')}`);q.querySelector('i').style.width=I.aire/BAR.aire*100+'%';x(q.querySelector('small'),`${round((SUP-I.z)/10)} m de fondària`);q.setAttribute('aria-label',`${o==INI?'Barca':'Cofre'} a ${round(d)} metres`)}
-return{VIA,lliga,pas,surt,text,accions,hud,pinta,pinta3D,pinta2D,dalt,sota,duu,tria,puja,amarra,submergeix,obre,emergeix,mapa,MOLL,ANT,BOTIGA,figures,xerres,BAR,RZ,PECES,COF,INI,SUP,terra,get b(){return b},get I(){return I},get E(){return fons}}})();
+return{CUES,espera,VIA,lliga,pas,surt,text,accions,hud,pinta,pinta3D,pinta2D,dalt,sota,duu,tria,puja,amarra,submergeix,obre,emergeix,mapa,MOLL,ANT,BOTIGA,figures,xerres,BAR,RZ,PECES,COF,INI,SUP,terra,get b(){return b},get I(){return I},get E(){return fons}}})();

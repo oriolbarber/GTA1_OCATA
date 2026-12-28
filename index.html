@@ -1510,9 +1510,12 @@ const trosVia=(e,a,b)=>{const q=[],A=punt(e,a),B=punt(e,b);e.pts.forEach((p,i)=>
 // A la N-II la ruta va pel carril de la dreta; a la resta de carrers, pel mig
 const perCarril=(e,p,d)=>e.nii?p.map(([x,y])=>{const t=proj(e,x,y).t,q=punt(e,t),o=carrilNII(e,d,t)*d;return[q.x-q.dy*o,q.y+q.dx*o]}):p;
 let RU={k:null,t:-9,p:[]};function ruta(d){const lg=!!P.car;
+ // cues: camins de servei fins al lloc, des d'on s'acaba el carrer (el moll del port). Si ja s'hi és, només el tros que falta
+ if(d.cues){let m=null;for(const c of d.cues)for(let i=1;i<c.length;i++){const[f,t]=alSeg(c[i-1],c[i],P.x,P.y);if(!m||f<m.f)m={f,c,i,t}}
+  if(m.f<150&&(m.i>1||m.t>.06)){if(RU.pl!=d||temps>RU.t+.4||temps<RU.t){const{c,i,t}=m;RU={k:null,pl:d,t:temps,p:[[P.x,P.y],[lerp(c[i-1][0],c[i][0],t),lerp(c[i-1][1],c[i][1],t)],...c.slice(i),[d.x,d.y]]}}else RU.p[0]=[P.x,P.y];return RU.p}}
  // per: carrer per on s'hi entra (pati.js). Si ja s'és a la platja, de dret per la sorra
  if(d.per&&NAVEGA.platja()){if(RU.pl!=d||temps>RU.t+2||temps<RU.t)RU={k:null,pl:d,t:temps,p:[0,.03,.5,1].map(k=>[lerp(P.x,d.x,k),lerp(P.y,d.y,k)])};return RU.p}
- if(RU.k!=d||RU.lg!=lg)RU={k:d,lg,t:-9,p:[],...distancies(...(d.per||[d.x,d.y]),lg)};if(temps>RU.t+.4||temps<RU.t){RU.t=temps;
+ if(RU.k!=d||RU.lg!=lg)RU={k:d,lg,t:-9,p:[],...distancies(...(d.per||d.cues?.[0][0]||[d.x,d.y]),lg)};if(temps>RU.t+.4||temps<RU.t){RU.t=temps;
  // Mentre es va per la ruta, només s'escurça: així no canvia als encreuaments ni on hi ha dues calçades juntes
  {const q=RU.p;let b=55,k=0,x,y;for(let i=1,l=0;i<q.length-1&&l<900;i++){const[X,Y]=q[i],u=q[i+1][0]-X,v=q[i+1][1]-Y,L=u*u+v*v||1,t=clamp(((P.x-X)*u+(P.y-Y)*v)/L,0,1),D=hypot(X+u*t-P.x,Y+v*t-P.y);l+=Math.sqrt(L);if(D<b){b=D;k=i;x=X+u*t;y=Y+v*t}}if(k){RU.p=[[P.x,P.y],[x,y],...q.slice(k+1)];RU.s=null;return RU.p}}
  const v=viaTunel(P.x,P.y)||viaProp(P.x,P.y,2500,circulable),w=RU.v,D=RU.D,p=[[P.x,P.y]],aprop=hypot(P.x-d.x,P.y-d.y)<(d.r||60)+150,K=(e,s)=>lg&&!aprop?contra(e,s):0;
@@ -1521,7 +1524,7 @@ let RU={k:null,t:-9,p:[]};function ruta(d){const lg=!!P.car;
   else{let n=ka<kb?e.a:e.b;p.push(...perCarril(e,trosVia(e,v.t,n==e.a?0:e.L),n==e.a?-1:1));const fw=pesV(w.e),fi=n=>n==w.e.a?w.t*fw:n==w.e.b?(w.e.L-w.t)*fw+(lg?contra(w.e,-1):0):1/0;
    for(let k=0;k<300&&fi(n)>D[n]+.01;k++){let m=null,b=1e9;for(const s of NODES[n].ad)if(circulable(s.e)){const q=s.e.L*pesV(s.e)+(lg?contra(s.e,s.d):0)+D[s.n];if(q<b){b=q;m=s}}if(!m)break;p.push(...perCarril(m.e,m.d>0?m.e.pts:[...m.e.pts].reverse(),m.d).slice(1));n=m.n}
    if(fi(n)<1/0)p.push(...perCarril(w.e,trosVia(w.e,n==w.e.a?0:w.e.L,w.t),n==w.e.a?1:-1).slice(1))}}
- p.push([d.x,d.y]);RU.tun=TUN.filter(T=>{const h=q=>p.some(o=>o[0]==q[0]&&o[1]==q[1]),a=h(T.e.pts[0]),b=h(T.e.pts.at(-1));return a&&b||(a||b)&&(P.sub==T.k||w?.e==T.e)});RU.p=p;RU.s=null}else RU.p[0]=[P.x,P.y];return RU.p}
+ if(d.cues)p.push(...d.cues[0]);p.push([d.x,d.y]);RU.tun=TUN.filter(T=>{const h=q=>p.some(o=>o[0]==q[0]&&o[1]==q[1]),a=h(T.e.pts[0]),b=h(T.e.pts.at(-1));return a&&b||(a||b)&&(P.sub==T.k||w?.e==T.e)});RU.p=p;RU.s=null}else RU.p[0]=[P.x,P.y];return RU.p}
 // La línia que es pinta a terra: [x,y,distància fins al final], des del cotxe i fins a LLINIA unitats endavant, amb els revolts arrodonits
 const LLINIA=2600;function suavitza(p){p=p.filter((q,i)=>!i||hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>2);for(let k=0;k<3;k++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],f=min(.25,[46,20,9][k]/hypot(b[0]-a[0],b[1]-a[1]));if(i)q.push([lerp(a[0],b[0],f),lerp(a[1],b[1],f)]);if(i<p.length-2)q.push([lerp(b[0],a[0],f),lerp(b[1],a[1],f)])}q.push(p.at(-1));p=q}let s=0;for(let i=p.length-1;i>=0;i--){if(i<p.length-1)s+=hypot(p[i][0]-p[i+1][0],p[i][1]-p[i+1][1]);p[i]=[p[i][0],p[i][1],s]}return p}
 function rutaTerra(){if(P.pati||P.vol)return null;let p;if(G.cursa){const c=G.cursa,s=c.d.s,N=s.length,q=c.pts[P.car.cp];if(!q)return null;const a=s.indexOf(c.pts[P.car.cp-1]),n=(s.indexOf(q)-a+N)%N||N,fi=P.car.cp==c.pts.length-1;p=[];for(let i=0;i<=(fi?n:n+110);i++){const k=a+i;if(!c.d.tancat&&k>=N)break;const o=s[k%N];p.push([o.x,o.y,-k*22])}}
