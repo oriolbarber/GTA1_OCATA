@@ -1745,7 +1745,7 @@ function pinta3D(c,z,nom){vel.hidden=false;G.pausa=true;neteja();vel.innerHTML=`
  const e=vel.querySelector('.esc');vel.querySelector('.tanca').onclick=tanca;TL={c,z,v:null,p:null,pe:'fitxa'};
  const pla=()=>{e.querySelector('canvas,img')?.remove();const i=new Image;i.alt='';i.src=sprCotxe(c.t,c.col,c.tun).toDataURL();e.prepend(i);if(TL)TL.v=null};let v=null;try{v=Visor3D(e.querySelector('canvas'),{perdut:()=>{if(v&&TL?.v==v)pla()}})}catch(x){console.error(x)}if(v)TL.v=v;else pla();vel.querySelector('h2').textContent=c.m.n}
 const ambProva=()=>{const{c,p}=TL;return p?{...c,tun:{...c.tun,...p.tun},col:p.col||c.col,motor:c.motor+(p.motor||0)}:c};
-const panyH=c=>{if(c.propi||c.meu||!c.quiet)return'';const a=alarmaDe(c);return`<p>Obrir-lo costa uns ${String(CATALEG.obrir(c.m)).replace('.',',')} segons. ${a?`<b>Porta alarma, ${a.w>=.27?'fàcil':a.w>=.18?'difícil':'molt difícil'} d'evitar.</b>`:'No porta alarma.'}</p>`};
+const panyH=c=>{if(c.propi||c.meu||!c.quiet)return'';const a=alarmaDe(c);return`<p>Obrir-lo costa uns ${String(CATALEG.obrir(c.m)).replace('.',',')} segons. ${a?`<b>Porta alarma, ${a.w>=.2?'fàcil':a.w>=.13?'difícil':'molt difícil'} d'evitar.</b>`:'No porta alarma.'}</p>`};
 function fitxa(c){if(G.cursa||c.cop||c.rival)return;pinta3D(c,null,'Fitxa del cotxe');TL.v?.posa(c);const q=vel.querySelector('.tl');q.querySelector('.dalt p').textContent=subtitol(c);q.querySelector('.pes').remove();
  q.querySelector('.cos').innerHTML=dadesH(c)+mesuresH(c)+estatH(c)+panyH(c);
  q.querySelector('.peu').innerHTML=`<button class="pri">${c.propi||c.meu?'Pujar':'Robar'}</button>`;q.querySelector('.peu button').onclick=()=>{tanca();if(cotxes.includes(c)&&dist(c,P)<90+(c.m.mg||0))comencaRobar(c);else avis('El cotxe ja no hi és')}}

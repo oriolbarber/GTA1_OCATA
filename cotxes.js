@@ -84,9 +84,9 @@ for(const r of LLISTA){let[id,nom,any,f,l,w,h,cv,km,kg,s,tr,val,fq,fars,ex]=r.sp
  tipus[id]={id,n:nom,L:mida(l),W:mida(w),...marxa(+km,+s),
   grip:+(6.1+(tr=='4'?.7:0)+(luxe?.8:cv>140?.5:0)).toFixed(1),val:n(val),luxe,fq:n(fq),any:n(any),forma:f,c,fars,mm:[n(l),n(w),n(h)],cv:n(cv),km:n(km),kg:n(kg),s:n(s),tr}}
 /* Alarma antirobatori: model:zona verda de la barra (% de l'amplada). Com més estreta, més difícil. Els que no hi són no en porten */
-const ALARMES='golv:32 esco:27 impr:28 lanc:24 bmm3:25 bmw3:33 aud4:31 aud3:32 leon:30 v850:29 p406:28 audt:24 z3:27 supr:23 espa:33 mbcc:31 gt:28 sup:16 s500:21 sl50:20 boxs:20 xk8:19 nsx:18 p911:17 vipr:17 db7:15 f355:14 diab:12 mcf1:10';
+const ALARMES='golv:24 esco:20 impr:21 lanc:18 bmm3:19 bmw3:25 aud4:23 aud3:24 leon:22 v850:22 p406:21 audt:18 z3:20 supr:17 espa:25 mbcc:23 gt:21 sup:12 s500:16 sl50:15 boxs:15 xk8:14 nsx:14 p911:13 vipr:13 db7:11 f355:10 diab:9 mcf1:8';
 // w: amplada de la zona (0-1) · t: segons que triga la marca a anar d'una punta a l'altra
-const alarma=id=>{const m=ALARMES.match('(?:^| )'+id+':(\\d+)');return m?{w:m[1]/100,t:+(1.02+m[1]*.018).toFixed(2)}:null};
+const alarma=id=>{const m=ALARMES.match('(?:^| )'+id+':(\\d+)');return m?{w:m[1]/100,t:+(1.02+m[1]*.024).toFixed(2)}:null};
 for(const k in tipus)tipus[k].ala=alarma(k);
 // Segons que costa obrir un vehicle aparcat: segons el preu i com de modern és. Un Marbella, 1,3; un Golf GTI, 1,9; un A4, 2,6; un Ferrari, 4,9
 const obrir=m=>{const t=.9+.42*Math.sqrt((m.val||2500)/1000)+Math.max(0,(m.any||1990)-1990)*.08;return+(lim(t,1.1,6)*(m.seu?.7:1)).toFixed(1)};
