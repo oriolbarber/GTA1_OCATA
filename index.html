@@ -634,7 +634,7 @@ const RICS=[[CASA.x,CASA.y,PREUCASA],[11450,17150,480000],...LLOCS.filter(l=>l.p
 const riquesa=(x,y)=>{let s=0,t=0;for(const[a,b,p]of RICS){const w=1/((x-a)**2+(y-b)**2+3e5)**1.5;s+=w*p;t+=w}return clamp((s/t-2e5)/25e4,0,1)};
 const superf=(x,y)=>{ // [adherència, fre del terreny]
  for(const p of PISTES){if(alSeg(p.acc[0],p.acc[1],x,y)[0]<62)return[1,0];if(dinsPol(p.q,x,y)){const[d,c]=aPista(x,y);return d<0?(c.terra?[.48,.1]:[1,0]):[.55,d<14?.2:.85]}}
- const v=viaProp(x,y,91);if(v&&v.d<v.e.hw+16)return[1,0];for(const l of LLOCS)if(dinsPol(l.lot,x,y))return[1,0];let r=[.75,.7];for(const z of cel(IZ,x,y))if(dinsPol(z.p[0],x,y))r=z.t=='i'||z.t=='j'?[1,.05]:z.t=='s'?[.6,.9]:[.7,.75];return r};
+ const v=viaProp(x,y,91);if(v&&v.d<v.e.hw+16)return[1,0];for(const l of LLOCS)if(dinsPol(l.lot,x,y))return[1,0];let r=x>8950&&x<14700&&y>20593-x*.342?[1,.05]:[.75,.7];/* al port, tot és paviment */for(const z of cel(IZ,x,y))if(dinsPol(z.p[0],x,y))r=z.t=='i'||z.t=='j'?[1,.05]:z.t=='s'?[.6,.9]:[.7,.75];return r};
 const topa=(x,y,r,mar)=>{ // cercle contra la ciutat: retorna l'empenta més fonda. mar: la riba no atura (s'hi pot caure)
  let m=null;const prova=(nx,ny,f)=>{if(f>0&&(!m||f>m.f))m={nx,ny,f}},b={x:x-r,y:y-r,w:2*r,h:2*r};
  cerca(IE,b,e=>{if(x<e.x-r||x>e.x+e.w+r||y<e.y-r||y>e.y+e.h+r)return;let d0=1e9,q=null;for(const s of e.mur){const[d,f]=alSeg(s.a,s.b,x,y);if(d<d0){d0=d;q=[s,f]}}const[s,f]=q;if(dinsPol(e.pts,x,y))prova(s.nx,s.ny,r+d0);else if(d0<r){const px=lerp(s.a[0],s.b[0],f),py=lerp(s.a[1],s.b[1],f);d0>.01?prova((x-px)/d0,(y-py)/d0,r-d0):prova(s.nx,s.ny,r)}});

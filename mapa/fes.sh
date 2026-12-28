@@ -21,4 +21,5 @@ python3 "$M/arranja.py" "$J/mapa.js"   # policia, via tancada i fanals fora de l
 python3 "$M/molls.py" "$J/mapa.js"   # terra ferma fins on arriba el terra pintat
 python3 "$M/fletxes.py" "$J/mapa.js"   # fletxes de sentit centrades a la calçada
 python3 "$M/relleu.py" "$J"
+python3 "$M/port.py" "$J"   # terra del port pla (un sol cop, després de relleu.py)
 python3 "$M/adreces.py" "$J"   # carrers i números, per triar la casa
