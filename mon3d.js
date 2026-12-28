@@ -1122,7 +1122,7 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
    const cs=cotxes.filter(o=>!o.sub&&abs(o.x-e.x)<340&&abs(o.y-e.y)<340),pocs=f.pocs=nivell?1:2;
    const aparta=(o,j,r)=>{const x=o.x-j.x,y=o.y-j.y;if(abs(x)>r||abs(y)>r)return;const d=hypot(x,y)||1;if(d<r){o.x+=x/d*(r-d);o.y+=y/d*(r-d)}};
    // El Nutri i el seu carretó
-   {const N=f.nutri;for(const j of cs)aparta(N,j,42);if(dins(N,40)){PER.posa(N,{roba:'#19191d',pell:'#e5b48c',cab:'#e8640e',pan:'#b3202c',cresta:1,gran:1.120,estira:!N.fa&&N.empeny});inst(N.empeny?PL.carro_nutri_va:PL.carro_nutri,N.cx,N.cy,0,N.ca,1,1,1)}}
+   {const N=f.nutri;for(const j of cs)aparta(N,j,42);if(dins(N,40)&&!N.absent){PER.posa(N,{roba:'#19191d',pell:'#e5b48c',cab:'#e8640e',pan:'#b3202c',cresta:1,gran:1.120,estira:!N.fa&&N.empeny});inst(N.empeny?PL.carro_nutri_va:PL.carro_nutri,N.cx,N.cy,0,N.ca,1,1,1)}}
    const NC={x:f.nutri.cx,y:f.nutri.cy},NA=P.abr?.f==f?min(11,P.abr.t*16):6; // deixen lloc al carretó i a l'abraçada
    f.public.forEach((o,i)=>{if(i%pocs&&!o.cer)return;if(!o.cer){o.x=o.x0;o.y=o.y0;if(punk&&t){const h=t*(1.500+o.n)+o.ph,A=1+3.200*o.e;o.x+=(sin(h*2.300)+.5*sin(h*4.100+o.ph))*A;o.y+=(cos(h*1.900+o.ph)+.5*sin(h*3.700))*A;o.gi=sin(h*1.700)*(.3+.5*o.e)}else if(t){const h=t*(.35+.5*o.n)+o.ph*2.400,k=(o.n*41.7)%1;o.x+=sin(h*1.300)*1.500+sin(h*.7+o.ph);o.y+=cos(h*1.100+o.ph)*1.500;o.gi=k<.12?h*(o.ph%2?1:-1)*1.200:k<.4?(k-.26)*16+.5*sin(h):.45*sin(h*1.500)}}
     for(const j of cs)aparta(o,j,42);if(!o.cer){aparta(o,NC,7);aparta(o,f.nutri,NA)}if(dins(o,25))o.cer?PER.posa(o,o):PER.massa(o,f.id)});
@@ -1164,8 +1164,8 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  // Persones
  PER.nou(temps);for(const g of gent)if(dins(g,30)){if(g.llit)inst(PL.llitera,g.x,g.y,0,g.a,.55,.46,.7);PER.posa(g,{roba:g.roba,pell:g.pell,cab:g.cab,pan:g.pan,afro:g.afro,extres:g.extres})}
  for(const c of cotxes)if(c.m.seu&&!c.sub&&dins(c,40))posaPilot(c,c==P.car&&G.on);for(const c of AUTP)posaPilot(c);
- for(const z of K.VENDES)if(dins(z,60)&&!z.gust?.fora)PER.posa(z.qui,z.qui);
- for(const z of K.ZONES)if((z.k=='feina'||z.k=='obra')&&dins(z,60))PER.posa(z.qui,z.qui);
+ for(const z of K.VENDES)if(dins(z,60)&&!z.gust?.fora&&!z.qui.absent)PER.posa(z.qui,z.qui);
+ for(const z of K.ZONES)if((z.k=='feina'||z.k=='obra')&&dins(z,60)&&!z.qui.absent)PER.posa(z.qui,z.qui);
  {const q=K.noia();if(q&&dins(q,60))PER.posa(q,q)}
  // Fum d'una cigarreta: un fil des de la punta i, després de cada calada (gestos fuma i fumacrida), una bafarada des de la boca
  const fumCig=(q,x,y,z,k)=>{const l=lerp(1,.45,n),C=cos(q.A),S=sin(q.A),f=(x,y,z,r,A)=>pt(B1,x,y,z,r,.93*l*A,.93*l*A,.96*l*A,A,x*.7+r,r,2);for(let i=0;i<9;i++){const u=(temps*.42+i/9)%1;f(x+C*2.4*k+u*5+sin(temps*1.9+i*2)*u*1.4,y+S*2.4*k-u*7+cos(temps*1.6+i)*u,z+u*13,.8+u*2.6,.62*min(1,u*9)*(1-u))}
@@ -1191,7 +1191,7 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
   // Passa per sobre de la xarxa, bota i arriba a l'altra pala
   const b=p.volei?15+92*h*(1-h):h<.72?14*(1-h/.72)+58*(h/.72)*(1-h/.72):13*sin((h-.72)/.28*PI/2),[x,y]=Q(lerp(A[1],B[1],h),lerp(A[2],B[2],h));inst(p.volei?PL.pilota_v:PL.bola_p,x,y,1+max(0,b),0,1,1,1)}
  // Hort del Picaña: l'Aleix i l'Az, un pebrot que giravolta entremig si te n'han de donar, i el foc de qui en tasta
- {const b=K.pebrots(),t=CALM?0:temps,[p,q]=K.AMICS();if(dins(p,60)){PER.posa(p,p);PER.posa(q,q);if(b?.falta)inst(PL.xili,(p.x+q.x)/2,(p.y+q.y)/2,22+sin(t*3)*1.2,t*2,1.8,1.8,1.8)}
+ {const b=K.pebrots(),t=CALM?0:temps,[p,q]=K.AMICS();if(dins(p,60)){if(!p.absent)PER.posa(p,p);if(!q.absent)PER.posa(q,q);if(b?.falta)inst(PL.xili,(p.x+q.x)/2,(p.y+q.y)/2,22+sin(t*3)*1.2,t*2,1.8,1.8,1.8)}
   if(P.foc>temps&&!P.car&&G.on&&!P.rob?.dins)for(let i=0;i<12;i++){const k=((CALM?0:temps*2.1)+i/12)%1,d=3+k*17,s=sin(i*5+temps*9)*k*2.4,A=(1-k)*.85*min(1,(P.foc-temps)*1.5),r=1.6+k*3.6;pt(B1,P.x+cos(P.a)*d-sin(P.a)*s,P.y+sin(P.a)*d+cos(P.a)*s,ZBOCA+k*3,r,A,lerp(.78,.2,k)*A,lerp(.2,.04,k)*A,A,i,r,2);if(i%3==0)pt(B3,P.x+cos(P.a)*d,P.y+sin(P.a)*d,ZBOCA+k*3,r*2.4,.5*A,.2*A,.04*A)}}
  pintaFestivals();pintaNits();
  // Els cors de qui acaba de rebre una rosa
@@ -1276,9 +1276,9 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
   // Els altres personatges de missió: nom a sota (cos: a un costat, si n'hi ha dos de junts) i el que diuen
   for(const{q,nom,col,cos:s=0,t:T}of K.xerres())if(dins(q,90)){if(!nom){bafarada(q,T,0);continue}const t=xapa(nom,col),k=e*.62,d=s*(t.w*k/2+4);Q(t.t,...dalt(q.x+d*GC,q.y-d*GS,-13*e-3),0,t.w*k,t.h*k,-GIR.a);if(T)bafarada(q,T,s>0?1:0)}
   // L'Aleix i l'Az: els noms, un a cada banda, i la bafarada de qui parla
-  {const l=K.AMICS(),b=K.bafa();if(dins(l[0],90)){l.forEach((q,i)=>{const t=xapa(q.nom,q.roba),k=e*.62,s=(i?1:-1)*(t.w*k/2+4);Q(t.t,...dalt(q.x+s*GC,q.y-s*GS,-13*e-3),0,t.w*k,t.h*k,-GIR.a)});if(b)bafarada(l[b.i],b.t,b.i)}}
+  {const l=K.AMICS(),b=K.bafa();if(dins(l[0],90)){l.forEach((q,i)=>{if(q.absent)return;const t=xapa(q.nom,q.roba),k=e*.62,s=(i?1:-1)*(t.w*k/2+4);Q(t.t,...dalt(q.x+s*GC,q.y-s*GS,-13*e-3),0,t.w*k,t.h*k,-GIR.a)});if(b&&!l[0].absent&&!l[1].absent)bafarada(l[b.i],b.t,b.i)}}
   // El Nutri: el rètol i, mentre abraça, cors que pugen
-  for(const f of K.escenaris())if(f.muntat){const N=f.nutri;if(P.abr?.t>0&&P.abr.f==f){const t=etiqueta('cor',30,28,(g,w,h)=>{g.fillStyle='#ff3b6b';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(w/2,h*.92);g.bezierCurveTo(-w*.12,h*.45,w*.12,-h*.12,w/2,h*.28);g.bezierCurveTo(w*.88,-h*.12,w*1.12,h*.45,w/2,h*.92);g.fill();g.stroke()});for(let i=0;i<7;i++){const u=P.abr.t*.75-i*.21;if(u<=0||u>=1)continue;const d=[26,-20,8,-32,34,-6,18][i]*.3+sin(u*7+i)*2,k=min(1,u*6)*min(1,(1-u)*3),s=(5+i%3*1.500)*(.6+.5*u);Q(t.t,...dalt(N.x+d*GC,N.y-d*GS,5+u*20),0,s,s*.93,-GIR.a,k)}}else if(dins(N,60)&&!P.abr){const t=xapa('El Nutri','#c2500a'),k=e*.7;Q(t.t,...dalt(N.x,N.y,34*e+8),0,t.w*k,t.h*k,-GIR.a)}}
+  for(const f of K.escenaris())if(f.muntat){const N=f.nutri;if(P.abr?.t>0&&P.abr.f==f){const t=etiqueta('cor',30,28,(g,w,h)=>{g.fillStyle='#ff3b6b';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(w/2,h*.92);g.bezierCurveTo(-w*.12,h*.45,w*.12,-h*.12,w/2,h*.28);g.bezierCurveTo(w*.88,-h*.12,w*1.12,h*.45,w/2,h*.92);g.fill();g.stroke()});for(let i=0;i<7;i++){const u=P.abr.t*.75-i*.21;if(u<=0||u>=1)continue;const d=[26,-20,8,-32,34,-6,18][i]*.3+sin(u*7+i)*2,k=min(1,u*6)*min(1,(1-u)*3),s=(5+i%3*1.500)*(.6+.5*u);Q(t.t,...dalt(N.x+d*GC,N.y-d*GS,5+u*20),0,s,s*.93,-GIR.a,k)}}else if(dins(N,60)&&!P.abr&&!N.absent){const t=xapa('El Nutri','#c2500a'),k=e*.7;Q(t.t,...dalt(N.x,N.y,34*e+8),0,t.w*k,t.h*k,-GIR.a)}}
   if(CFG.dalt)for(const c of cotxes)if(c.cop&&dins(c,40)){tri(c.x,c.y,'#1f5fd0');E(xapa('P','#1f5fd0'),c.x,c.y,62*e)}
   if(!P.car&&S.enc?.t)for(const c of cotxes)if(c.t==S.enc.t&&!c.gid&&dins(c,40))tri(c.x,c.y,'#cc79a7');const cp=!P.car&&!P.rob&&K.cotxeProp();if(cp)tri(cp.x,cp.y,'#ff5a36');{const g=K.gentProp();if(g)tri(g.x,g.y,'#ffc53d')}
   if(FESTA)for(let i=0;i<6;i++){const q=FESTA,k=((CALM?.35:temps*.32)+i/6)%1,s=((i*5)%6/5-.5)*70*(.45+k*.55)+(CALM?0:sin(temps*2.2+i*1.7)*4),d=4+k*46,m=(.6+.7*min(1,k*3))*12,a=min(1,k*6,(1-k)*3.5)*min(1,(P.rob.T-P.rob.t)/.8);

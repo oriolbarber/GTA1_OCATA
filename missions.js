@@ -441,7 +441,7 @@ function pasBall(dt){
 // carro: on va el carretó respecte d'ell (negatiu, al darrere) · preu: euros d'una cervesa · T: segons d'abraçada · beu: segons bevent · descans: segons fins que torna a abraçar sense demanar-l'hi
 const NUT={preu:2,T:3.6,beu:2.2,prop:32,descans:90,carro:-10};let abr=null;
 const gira=(o,a,k)=>{let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=max(-k,min(k,g));return abs(g)},esglao=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
-const potNutri=()=>!(abr||P.car||P.pati||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)&&Object.values(FESTIVALS).find(f=>f.muntat&&lluny(f.nutri,P)<NUT.prop+8)||null;
+const potNutri=()=>!(abr||P.car||P.pati||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)&&Object.values(FESTIVALS).find(f=>f.muntat&&!f.nutri.absent&&lluny(f.nutri,P)<NUT.prop+8)||null;
 function abraca(f,cervesa){para();abr=P.abr={f,t:0,z:0,cervesa};P.v=0;nota(523,659);avis(cervesa?'«Fresqueta! I ara, una abraçada!»':'«Vine aquí, una abraçada ben forta!»')}
 function compra(f){if(K.S.din<NUT.preu)return avis(`Et falten diners: la cervesa val ${euros(NUT.preu)}`);K.S.din-=NUT.preu;P.ale=1;P.cansat=false;K.desa();abraca(f,1)}
 function accionsNutri(){const f=potNutri();return f?[[`Cervesa · ${euros(NUT.preu)}`,()=>compra(f)],['Abraçada',()=>abraca(f)]]:[]}
@@ -561,4 +561,4 @@ munta();posaMur();
 const pebrots=()=>{const m=ara();return m?.id=='picant'?{falta:!m.f,cistell:m.don.length>0}:null};
 // Per a mon3d.js: el local, la porta i la colla, mentre hi ha partit
 const futbol=()=>hiHaFutbol()?{z:CARA,porta:CARA.porta,colla:colla||[],gol:mirant()&&par?.cel>0&&par.ce==0}:null;
-return{PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+return{NOIA,PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}

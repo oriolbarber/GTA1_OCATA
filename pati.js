@@ -1017,7 +1017,7 @@ function club3D(g){const{inst,PL,PER}=g,{P}=K,FIX=K.MON()?.FIX;if(FIX&&!FIX.club
  for(let i=0;i<10;i++)for(const k of[0,1]){if(k&&i==9)continue;const[x,y]=cl(k?-42:-90,60+i*16.2+k*3),q=(i*7+k*3)%10;inst(PL.barca_club,x,y,0,AU+PI*(k?0:1)+(q-4.5)*.012,1,1,1,TONS[q])}
  for(let i=0;i<7;i++)for(const k of[0,1]){if(k&&i>5)continue;const[x,y]=cl(k?111:62,88+i*21+k*6),q=(i*3+k*2)%7;inst(PL.cata_club,x,y,0,AU+(q-3)*.02,1,1,1,TELES[q])}
  const pres=C.fase>=2;for(let i=0;i<4;i++){if(i==1&&pres&&C.fase<6)continue;const[x,y]=cl(63+i%2,57.5+(i>1?4:-3)+(i%2)*1.5);inst(PL.vela_enr,x,y,i%2?12.4:6,AU,.9,.9,.9)}
- if(obert())PER.posa(JORDI,JORDI);
+ if(obert()&&!JORDI.absent)PER.posa(JORDI,JORDI);
  // La vela a l'espatlla, i el patí que et deixen
  if(C.fase==2&&!P.car){const c=Math.cos(P.a),s=Math.sin(P.a);inst(PL.vela_enr,P.x-s*3.2-c*2,P.y+c*3.2-s*2,13.5,P.a,.9,.9,.9)}
  if(C.fase<5&&!P.pati){const k=C.fase==3?C.t/T_PREP:C.fase>3?1:0;dibuixa(g,PC,{pal:clamp(k/.42,0,1),vela:clamp((k-.45)/.5,0,1)})}}
