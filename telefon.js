@@ -1,4 +1,13 @@
-/* El telèfon: a qui coneixes (missions, festivals, port...) li dones el número i li pots enviar missatges sense aturar el joc.
+/* El telèfon: una pantalla d'inici amb aplicacions, que es fa servir sense aturar el joc.
+   Missatges: a qui coneixes (missions, festivals, port...) li dones el número i li pots escriure. Banc: pagar amb els diners del compte.
+
+   Per afegir una aplicació n'hi ha prou amb una entrada a APPS (al final del fitxer):
+     n, svg, col   nom, dibuix de la icona i els dos colors del seu fons
+     avisos()      si hi és, el número de la rodona vermella
+     pinta(c,boto) omple la pantalla: c és la part de dalt (text) i boto(text, detall, què fa, marca) afegeix una opció a sota
+     viu()         si hi és, es crida a cada pas per posar al dia el que canvia sol, sense refer els botons
+     colors        a index.html, #tel[data-app=id]{--fons, --tinta, --clar}
+
    index.html li passa el que necessita (K) i crida pas(dt), condueix(c,dt), figures(), xerres() i, amb el teclat, tecla(k).
 
    Per afegir un contacte n'hi ha prou amb una entrada a GENT:
@@ -9,7 +18,8 @@
      on()       {x,y,t}: on és ara i com ho diu. Sense x, només ho diu
      hola, com, si, ve, soc, adeu   el que escriu: en donar-te el número, si li preguntes com va, si accepta quedar, si et porta el cotxe, quan ja hi és i quan se'n va
      sol        si hi és, el que contesta a tot: no es deixa veure
-   Desat: S.tel = {c: {id: {n: missatges per llegir, m: [{j: 1 si és teu, t: text, x, y, n: lloc que es pot marcar al mapa}]}}, p: [ids que tenien alguna cosa a mitges]} */
+   Desat: S.tel = {c: {id: {n: missatges per llegir, m: [{j: 1 si és teu, t: text, x, y, n: lloc que es pot marcar al mapa}]}}, p: [ids que tenien alguna cosa a mitges]}
+   S.mov = [{t: concepte, n: euros que entren o surten del compte}], els darrers moviments del banc · S.pagam: com es paga (cobra, a index.html) */
 function Telefon(K){
 'use strict';
 const{P,G,$}=K,{random,floor,round,min,max,abs,hypot,atan2,cos,sin,PI}=Math,tria=a=>a[floor(random()*a.length)],lluny=(a,b)=>hypot(a.x-b.x,a.y-b.y);
@@ -58,7 +68,7 @@ const GENT={
 const IDS=Object.keys(GENT);
 
 /* ---------- Dades ---------- */
-let S0=null,fora=[],cua=[],escriu={},tick=0,anuncis=[],obert=false,pant={v:'llista'},canvi=1,ops=[];
+let S0=null,fora=[],cua=[],escriu={},tick=0,anuncis=[],obert=false,pant={v:'inici'},canvi=1,ops=[];
 const tel=()=>K.S.tel||(K.S.tel={c:{},p:[]}),fil=id=>tel().c[id],coneguts=()=>IDS.filter(id=>fil(id)),perLlegir=()=>coneguts().reduce((a,id)=>a+(fil(id).n||0),0);
 const desaP=()=>{tel().p=fora.filter(o=>o.f!='marxa').map(o=>o.id);K.desa()};
 function posa(id,m){const f=fil(id);if(!f)return;f.m.push(m);if(f.m.length>TEL.guarda)f.m.splice(0,f.m.length-TEL.guarda);canvi=1}
@@ -137,12 +147,13 @@ function arriba(o){const c=o.c;atura(o);for(const s of[1,-1]){o.q={...aspecte(o.
 /* ---------- Un pas de joc ---------- */
 const gira=(q,a,k)=>{let g=a-q.a;g-=2*PI*round(g/2/PI);q.a+=max(-k,min(k,g))},mira=(q,dt)=>gira(q,atan2(P.y-q.y,P.x-q.x),6*dt);
 const lliure=()=>!(P.car||P.pati||P.vol||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa);
-function reinicia(){for(const o of fora){torna(o);if(o.c){o.c.xofer=null;o.c.quiet=true}}fora=[];cua=[];escriu={};anuncis=[];S0=K.S;pant={v:'llista'};canvi=1;const t=tel();for(const id of t.p||[])if(fil(id))cua.push({id,t:3,fes:()=>rep(id,'Al final se m\'ha fet tard. Si encara em necessites, escriu-me')});t.p=[]}
+function reinicia(){for(const o of fora){torna(o);if(o.c){o.c.xofer=null;o.c.quiet=true}}fora=[];cua=[];escriu={};anuncis=[];S0=K.S;gastat=0;pant={v:'inici'};canvi=1;const t=tel();for(const id of t.p||[])if(fil(id))cua.push({id,t:3,fes:()=>rep(id,'Al final se m\'ha fet tard. Si encara em necessites, escriu-me')});t.p=[]}
 function pas(dt){if(K.S!=S0)reinicia();
  if((tick-=dt)<=0){tick=1;const n=IDS.filter(id=>!fil(id)&&GENT[id].nou());for(const id of n)tel().c[id]={n:0,m:[]};
   if(n.length){if(n.length>3){for(const id of n){posa(id,{t:GENT[id].hola});fil(id).n=1}anuncis.push(`Tens ${n.length} contactes al telèfon. Escriu-los!`)}else for(const id of n){anuncis.push(`Contacte nou al telèfon: ${GENT[id].nom}`);cua.push({id,t:6,mut:1,fes:()=>rep(id,GENT[id].hola)})}K.desa();canvi=1}
   if(fora.some(o=>o.id=='annie')&&K.S.mis&&!K.S.mis.sos)K.S.mis.sosT=max(K.S.mis.sosT||0,20)}
  for(const m of[...cua])if((m.t-=dt)<=0){cua.splice(cua.indexOf(m),1);if(fil(m.id))m.fes()}
+ if(gastat&&(tpag-=dt)<=0){anuncis.push(`Pagat amb el mòbil: ${K.euros(gastat)} del banc`);gastat=0;canvi=1}
  if(anuncis.length&&K.avisLliure())K.avis(anuncis.shift());
  for(const o of[...fora]){const q=o.q;if(!['dona','marxa'].includes(o.f)&&ocupat(o.id)){const h=o.f!='ve'&&o.f!='busca';treu(o.id);rep(o.id,h?'Ho deixo aquí, que tenim feina!':'Ho deixem per després: tenim feina!');continue}
   if(o.f=='ve'){if((o.t-=dt)<=0)arribaCita(o);continue}
@@ -166,21 +177,42 @@ function opcions(id){const g=GENT[id],o=fora.find(o=>o.id==id);
   ['Ens veiem a…?',()=>{pant.m='lloc';canvi=1},'Tria el lloc'],["Vine'm a buscar amb el meu cotxe",()=>vine(id)],['Com va tot?',()=>{envia(id,'Com va tot?');contesta(id,tria(g.com))}]];
  if(g.feina)l.push(['Tens feina?',()=>{envia(id,'Tens feina?');contesta(id,K.MIS.ara()?'Acaba primer la que tens':G.est?'Amb la policia al darrere, no':'Potser sí. Escolta bé',null,()=>{if(!K.MIS.ara()&&!G.est&&!G.cursa&&!G.pausa)K.MIS.telefon()})}]);
  if(o&&!['amb','dona'].includes(o.f))l.push(['Deixa-ho córrer',()=>{envia(id,'Deixa-ho córrer, ja m\'espavilo');treu(id);contesta(id,'Cap problema!')}]);return l}
-function pinta(){const n=perLlegir(),hi=coneguts().length;if(btn._n!==n){btn._n=n;btn.querySelector('em').textContent=n||'';btn.querySelector('em').hidden=!n;btn.setAttribute('aria-label',n?`Telèfon: ${n} missatges per llegir`:'Telèfon')}
- if(!obert||!canvi)return;canvi=0;const c=caixa.querySelector('.cos'),op=caixa.querySelector('.ops'),id=pant.id,enr=caixa.querySelector('.enr'),yy=op.scrollTop,ant=op._k,k=(id||'')+(pant.m||'');enr.hidden=!id;caixa.querySelector('b').textContent=id?pant.m=='lloc'?'On ens veiem?':pant.m=='cotxe'?'Amb quin cotxe?':GENT[id].nom:'Missatges';c.replaceChildren();op.replaceChildren();ops=[];
- c.hidden=!!pant.m||!id&&hi>0;op._k=k;caixa.classList.toggle('tria',!!pant.m||!id);
- const boto=(t,s,f,em)=>{const i=ops.push(f)-1,b=E('button');b.type='button';if(i<9)b.append(E('kbd','',i+1));const q=E('span','',t);if(s)q.append(E('small','',s));b.append(q);if(em)b.append(E('em','',em));b.onclick=()=>{b.blur();f()};op.append(b)};
- if(!id){if(!hi)c.append(E('p','buit','Encara no tens cap número. Fes missions i coneix gent del poble: us els intercanviareu.'));
-  for(const i of coneguts().sort((a,b)=>(fil(b).n||0)-(fil(a).n||0))){const m=fil(i).m.at(-1);boto(GENT[i].nom,m?(m.j?'Tu: ':'')+m.t:'',()=>obreFil(i),fil(i).n||'')}op.scrollTop=ant==k?yy:0;return}
- fil(id).n=0;for(const m of fil(id).m){const d=E('div',m.j?'sms jo':'sms',m.t);if(m.x!=null){const b=E('button','','Marca-hi la ruta');b.type='button';b.onclick=()=>{b.blur();G.dest={x:m.x,y:m.y,n:m.n||GENT[id].nom,r:40,col:GENT[id].col};K.avis('Ruta cap a: '+G.dest.n)};d.append(b)}c.append(d)}if(escriu[id]>0)c.append(E('div','sms esc','Escrivint…'));
- for(const[t,f,s]of opcions(id))boto(t,s,()=>{f();canvi=1;pinta()});c.scrollTop=1e6;op.scrollTop=ant==k?yy:0}
+/* ---------- Banc ---------- */
+let gastat=0,tpag=0;
+function mov(t,n){const l=K.S.mov||(K.S.mov=[]),u=l.at(-1);if(u&&u.t==t&&gastat&&n<0)u.n+=n;else l.push({t,n});if(l.length>25)l.splice(0,l.length-25);if(!gastat)canvi=1}
+// S'ha pagat amb diners del compte. La benzina arriba d'euro en euro: s'avisa quan s'acaba
+function pagat(n,t='Compra'){mov(t,-n);gastat+=n;tpag=.8}
+const PAGAM=[['falta','Només si em falten diners'],['banc','Sempre amb el banc'],['no','Mai']];
+const BANC={saldo:null,sobre:null,pinta(c,boto){const S=K.S,d=E('div','saldo'),q=(t,k)=>{const x=E('span','',t);x.append(BANC[k]=E('b'));d.append(x)};q('Al compte','saldo');q('A sobre','sobre');c.append(d);BANC.viu();
+  c.append(E('h4','','Últims moviments'));const l=(S.mov||[]).slice(-8).reverse();if(!l.length)c.append(E('p','','Encara no n\'hi ha cap. Els diners s\'ingressen als caixers.'));
+  for(const m of l){const r=E('div','mov',m.t);r.append(E('b',m.n>0?'mes':'',(m.n>0?'+ ':'− ')+K.euros(abs(m.n))));c.append(r)}
+  c.scrollTop=0;const p=S.pagam||'falta';ops.t='Pagar amb el mòbil';for(const[k,t]of PAGAM)boto(t,'',()=>{S.pagam=k;K.nota(988);K.desa()},p==k?'✓':' ');
+  const z=K.ZONES.filter(z=>z.k=='caixer').sort((a,b)=>lluny(a,P)-lluny(b,P))[0];if(z)boto('Ruta al caixer més proper',`${z.n}, a ${K.metres(lluny(z,P))}`,()=>{G.dest=z;K.avis('Ruta cap a: '+z.n)})},
+ viu(){if(!BANC.saldo)return;const a=K.euros(K.S.banc),b=K.euros(K.S.din);if(BANC.saldo.textContent!=a)BANC.saldo.textContent=a;if(BANC.sobre.textContent!=b)BANC.sobre.textContent=b}};
+
+/* ---------- Aplicacions ---------- */
+const APPS={
+ llista:{n:'Missatges',col:['#5fd46e','#149a3c'],svg:'<path d="M12 4C6.800 4 3 7.200 3 11.300c0 2.300 1.200 4.300 3.200 5.600L5.500 20.500l4.200-2.100c.7.100 1.500.2 2.300.2 5.200 0 9-3.200 9-7.300S17.200 4 12 4z" fill="#fff"/>',avisos:perLlegir,pinta(c,boto){const l=coneguts();if(!l.length)c.append(E('p','buit','Encara no tens cap número. Fes missions i coneix gent del poble: us els intercanviareu.'));
+  for(const i of l.sort((a,b)=>(fil(b).n||0)-(fil(a).n||0))){const m=fil(i).m.at(-1);boto(GENT[i].nom,m?(m.j?'Tu: ':'')+m.t:'',()=>obreFil(i),fil(i).n||'')}}},
+ banc:{n:'Banc',col:['#4c8dff','#1546b8'],svg:'<path d="M12 3 3 8v2h18V8zM5 11.500h2.500V17H5zM10.750 11.500h2.500V17h-2.500zM16.500 11.500H19V17h-2.500zM3 18.500h18V21H3z" fill="#fff"/>',pinta:BANC.pinta,viu:BANC.viu}
+};
+function pinta(){const n=perLlegir();if(btn._n!==n){btn._n=n;btn.querySelector('em').textContent=n||'';btn.querySelector('em').hidden=!n;btn.setAttribute('aria-label',n?`Telèfon: ${n} missatges per llegir`:'Telèfon');if(pant.v=='inici')canvi=1}
+ if(!obert)return;const cap=caixa.querySelector('header b'),v=pant.v;if(v=='inici'){const h=K.hora();if(cap.textContent!=h)cap.textContent=h}else APPS[v]?.viu?.();
+ if(!canvi)return;canvi=0;const c=caixa.querySelector('.cos'),op=caixa.querySelector('.ops'),id=pant.id,yy=op.scrollTop,cy=c.scrollTop,ant=op._k,k=v+(id||'')+(pant.m||'');caixa.querySelector('.enr').hidden=v=='inici';
+ if(v!='inici')cap.textContent=id?pant.m=='lloc'?'On ens veiem?':pant.m=='cotxe'?'Amb quin cotxe?':GENT[id].nom:APPS[v].n;caixa.dataset.app=v=='fil'?'llista':v;c.replaceChildren();op.replaceChildren();ops=[];op._k=k;
+ const boto=(t,s,f,em)=>{const fes=()=>{f();canvi=1;pinta()},i=ops.push(fes)-1,b=E('button');b.type='button';if(i<9)b.append(E('kbd','',i+1));const q=E('span','',t);if(s)q.append(E('small','',s));b.append(q);if(em)b.append(E('em',em==' '?'no':'',em));b.onclick=()=>{b.blur();fes()};op.append(b);return b};
+ if(v=='inici')for(const[a,o]of Object.entries(APPS)){const b=boto(o.n,'',()=>{pant={v:a};K.nota(988)}),i=E('i'),x=o.avisos?.();i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${o.svg}</svg>`;i.style.background=`linear-gradient(${o.col})`;if(x)i.append(E('em','',x));b.prepend(i)}
+ else if(v!='fil'){APPS[v].pinta(c,boto);if(ops.t)op.prepend(E('h4','',ops.t))}
+ else{fil(id).n=0;for(const m of fil(id).m){const d=E('div',m.j?'sms jo':'sms',m.t);if(m.x!=null){const b=E('button','','Marca-hi la ruta');b.type='button';b.onclick=()=>{b.blur();G.dest={x:m.x,y:m.y,n:m.n||GENT[id].nom,r:40,col:GENT[id].col};K.avis('Ruta cap a: '+G.dest.n)};d.append(b)}c.append(d)}if(escriu[id]>0)c.append(E('div','sms esc','Escrivint…'));
+  for(const[t,f,s]of opcions(id))boto(t,s,f)}
+ c.hidden=!!pant.m||!c.childElementCount;caixa.classList.toggle('tria',c.hidden||v=='llista');c.scrollTop=v=='fil'?1e6:ant==k?cy:0;op.scrollTop=ant==k?yy:0}
 function obreFil(id){pant={v:'fil',id};canvi=1;pinta()}
-function obre(){obert=true;caixa.hidden=false;btn.setAttribute('aria-expanded','true');pant={v:'llista'};const n=coneguts().filter(id=>fil(id).n);if(n.length==1)pant={v:'fil',id:n[0]};canvi=1;K.nota(880);pinta()}
+function obre(){obert=true;caixa.hidden=false;btn.setAttribute('aria-expanded','true');pant={v:'inici'};canvi=1;K.nota(880);pinta()}
 function tanca(){obert=false;caixa.hidden=true;btn.setAttribute('aria-expanded','false')}
-const enrere=()=>{if(pant.m)pant.m=null;else if(pant.id)pant={v:'llista'};else return tanca();canvi=1;pinta()},commuta=()=>obert?tanca():obre();
+const enrere=()=>{if(pant.m)pant.m=null;else if(pant.id)pant={v:'llista'};else if(pant.v!='inici')pant={v:'inici'};else return tanca();canvi=1;pinta()},commuta=()=>obert?tanca():obre();
 btn.onclick=()=>{btn.blur();commuta()};caixa.querySelector('.enr').onclick=enrere;caixa.querySelector('.tancat').onclick=tanca;
 // Quants píxels ha de baixar la ciutat perquè es vegi qui juga per sota del telèfon (només al mòbil dret)
 let bx=0,bk='';const baixa=()=>{const W=innerWidth,H=innerHeight,k=[obert,W,H,caixa.hidden,document.body.classList.contains('tactil')].join();if(k!=bk){bk=k;const r=obert&&H>W&&document.body.classList.contains('tactil')?caixa.getBoundingClientRect():null;bx=r?max(0,min(r.bottom+62,H-90)-H/2):0}return bx};
 // Retorna cert si la tecla és per al telèfon
 function tecla(k){if(k=='t'){commuta();return true}if(!obert)return false;if(k=='Backspace'){enrere();return true}if(/^[1-9]$/.test(k)){ops[k-1]?.();return true}return false}
-return{pas,condueix,figures,xerres,tecla,obre,tanca,enrere,baixa,obert:()=>obert,GENT,TEL,vine,quedem,obreFil,LLOCS,cotxes,fora:()=>fora}}
+return{pagat,mov,APPS,pas,condueix,figures,xerres,tecla,obre,tanca,enrere,baixa,obert:()=>obert,GENT,TEL,vine,quedem,obreFil,LLOCS,cotxes,fora:()=>fora}}

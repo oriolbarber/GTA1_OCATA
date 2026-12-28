@@ -445,7 +445,7 @@ const NUT={preu:2,T:3.6,beu:2.2,prop:32,descans:90,carro:-10};let abr=null;
 const gira=(o,a,k)=>{let g=a-o.a;g-=2*PI*round(g/2/PI);o.a+=max(-k,min(k,g));return abs(g)},esglao=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const potNutri=()=>!(abr||P.car||P.pati||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa||G.est)&&Object.values(FESTIVALS).find(f=>f.muntat&&!f.nutri.absent&&lluny(f.nutri,P)<NUT.prop+8)||null;
 function abraca(f,cervesa){para();abr=P.abr={f,t:0,z:0,cervesa};P.v=0;nota(523,659);avis(cervesa?'«Fresqueta! I ara, una abraçada!»':'«Vine aquí, una abraçada ben forta!»')}
-function compra(f){if(K.S.din<NUT.preu)return avis(`Et falten diners: la cervesa val ${euros(NUT.preu)}`);K.S.din-=NUT.preu;P.ale=1;P.cansat=false;K.desa();abraca(f,1)}
+function compra(f){if(!K.cobra(NUT.preu,'El Nutri'))return avis(`Et falten diners: la cervesa val ${euros(NUT.preu)}`);P.ale=1;P.cansat=false;K.desa();abraca(f,1)}
 function accionsNutri(){const f=potNutri();return f?[[`Cervesa · ${euros(NUT.preu)}`,()=>compra(f)],['Abraçada',()=>abraca(f)]]:[]}
 function deixaAbr(){if(!abr)return;abr.f.nutri.fa=P.fa=null;abr=P.abr=null}
 function pasNutri(dt){
@@ -519,7 +519,7 @@ let avisB=0;
 LLISTA.tresor={nom:'El tresor enfonsat',multa:0,lloc:'tresor',porta:()=>0,
  crea:n=>({fases:[{k:'barca',punts:[{x:MOLLB.px,y:MOLLB.py,n:'moll del port'}]},{k:'tresor',punts:[]},{k:'antiquari',punts:[{x:ANTIQ.x,y:ANTIQ.y,n:'moll del port'}]}],lloc:BUS.tria(),or:[],paga:n?TRESOR.paga1:TRESOR.paga,peca:n?TRESOR.peca1:TRESOR.peca}),
  text:m=>`<p>${mis().fets.tresor?'«Hi has agafat gust, eh? L\'antiquari ha trobat un altre mapa. Aquest vaixell és més modest, però alguna cosa hi haurà.»':'«Dins d\'una taula vella hem trobat això: un <b>mapa</b>, amb una creu mar endins. Jo crec que hi ha un vaixell enfonsat. Tu t\'hi capbusses i jo et deixo l\'equip.»'}</p><p>Porta l'equip al <b>port</b>, agafa la <b>barca vermella</b> del moll (la línia rosa hi porta) i busca la creu del mapa. Allà, <b>submergeix-te</b>, troba el cofre i torna abans que s'acabi l'aire.</p><p>Un antiquari t'espera al moll. Pel cofre en dona <b>${euros(m.paga)}</b>, i <b>${euros(m.peca)}</b> més per cada una de les ${BUS.PECES.length} àmfores amb monedes que trobis: fins a <b>${euros(m.paga+m.peca*BUS.PECES.length)}</b>.</p><p>El lloguer de l'equip val <b>${euros(TRESOR.lloguer)}</b>.</p>`,
- accepta(){if(K.S.din<TRESOR.lloguer){avis(`El lloguer de l'equip val ${euros(TRESOR.lloguer)}`);return false}K.S.din-=TRESOR.lloguer;avisB=0;G.dest=null/* un destí marcat taparia la ruta cap a la barca */},
+ accepta(){if(!K.cobra(TRESOR.lloguer,'Maresme Waves')){avis(`El lloguer de l'equip val ${euros(TRESOR.lloguer)}`);return false}avisB=0;G.dest=null/* un destí marcat taparia la ruta cap a la barca */},
  repassa:m=>{m.fases[0].punts=[{x:MOLLB.px,y:MOLLB.py,n:'moll del port'}];m.fases[2].punts=[{x:ANTIQ.x,y:ANTIQ.y,n:'moll del port'}];m.or=m.or||[]},
  fase:m=>m.f==1?{k:'tresor',punts:[{...m.lloc.z,r:BUS.RZ,n:'la creu del mapa'}]}:m.f==2&&!BUS.dalt()?m.fases[2]:m.fases[0],
  objectiu:m=>BUS.dalt()?BUS.text():m.f==2?G.est?'Portes el tresor: despista la policia':"Porta el tresor a l'antiquari, al moll":lluny(MOLLB,P)<900?P.car?'Baixa del cotxe: la teva barca és la vermella, al moll':'La teva barca és la vermella: acosta-t\'hi':'Segueix la línia rosa fins al port: la teva barca és la vermella',
@@ -596,8 +596,8 @@ LLISTA.marley={nom:'La corba de Bob Marley',multa:0,lloc:'marley',porta:()=>0,
  pas(m,dt){const z=zones[0];if(!z)return;if(mis().graf===1)mis().graf='';
   if(m.f)return;const d=lluny(z,P);if(d>z.r+20)ofert=0;if(d<z.r&&!ofert&&P.car&&hypot(P.car.vx,P.car.vy)<60){ofert=1;avis('Baixa del cotxe per comprar els esprais')}
   if(d<z.r&&ofert<2&&!P.car&&!P.rob&&!P.va&&!P.cul&&!(P.terra>0||P.salt>0||P.aig)){ofert=2;if(G.est)return avis('Primer despista la policia');compra(m)}}};
-function compra(m){const te=K.S.din>=GRAF.preu,dona=()=>{K.tanca();m.f=1;m.fases[0].punts[0].fet=1;refes();K.desa();nota(784,988)};
- K.plafo(`<h2>Botiga de pintura</h2><p>«Verd, groc, taronja i negre. Quatre esprais, <b>${euros(GRAF.preu)}</b>. Per a una paret teva, oi?»</p>${te?'':'<p>No tens prou diners.</p>'}`,[...(te?[['Compra els esprais',()=>{K.S.din-=GRAF.preu;dona();avis('Ja tens els esprais. Cap a la corba!')}]]:[]),['Emporta-te\'ls sense pagar',()=>{dona();K.delicte(1,'Has robat quatre esprais')}]])}
+function compra(m){const te=K.tinc()>=GRAF.preu,dona=()=>{K.tanca();m.f=1;m.fases[0].punts[0].fet=1;refes();K.desa();nota(784,988)};
+ K.plafo(`<h2>Botiga de pintura</h2><p>«Verd, groc, taronja i negre. Quatre esprais, <b>${euros(GRAF.preu)}</b>. Per a una paret teva, oi?»</p>${te?'':'<p>No tens prou diners.</p>'}`,[...(te?[['Compra els esprais',()=>{K.cobra(GRAF.preu,'Esprais');dona();avis('Ja tens els esprais. Cap a la corba!')}]]:[]),['Emporta-te\'ls sense pagar',()=>{dona();K.delicte(1,'Has robat quatre esprais')}]])}
 const potPintar=()=>{const m=ara();return m?.id=='marley'&&m.f==1&&!pintant&&!P.car&&!P.pati&&!P.vol&&!P.cul&&!P.rob&&!P.va&&!P.aig&&!P.balla&&!P.abr&&!P.ab&&!(P.terra>0||P.salt>0)&&MURAL.P.some(q=>lluny(q,P)<32)};
 function pintar(){if(!potPintar())return;if(G.est)return avis('Primer despista la policia');pintant=P.cul={t:0,fi:0};P.v=0;QUADRE.obre(mis().graf||'')}
 function plegaPintar(){if(!pintant||pintant.fi)return;tancaPintar();K.desa()}

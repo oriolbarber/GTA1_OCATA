@@ -51,7 +51,7 @@ function Ali(K,l){const{P,G}=K,lluny=(a,b)=>hypot(a.x-b.x,a.y-b.y),q={x:0,y:0,a:
  const lliure=()=>!(P.car||P.pati||P.vol||P.sub||P.aig||P.rob||P.va||P.abr||P.ab||P.cul||P.fa||dona||P.terra>0||P.salt>0||G.cursa||G.est||G.gar);
  const ven=()=>q.hi&&(q.fase=='volta'||q.fase=='para'||q.fase=='espera')&&lliure()&&lluny(q,P)<ALI.ven;
  function venut(){K.nota(659,988);if(q.fase!='espera')q.t=ALI.espera;q.fase='espera';K.desa()}
- function compra(que){const S=K.S,p=ALI[que];if(S.din<p)return K.avis(`Et falten diners: val ${K.euros(p)}`);S.din-=p;
+ function compra(que){const S=K.S,p=ALI[que];if(!K.cobra(p,que=='rosa'?'Rosa de l\'Ali':'Barret de l\'Ali'))return K.avis(`Et falten diners: val ${K.euros(p)}`);
   if(que=='rosa'){S.rosa=1;K.avis('Tens una rosa. Regala-la a algú')}else{let c;do c=floor(random()*COLB.length);while(c==P.barret);P.barret=c;const n=S.gus?.barret>0?0:round(K.alegra(ALI.felB));(S.gus||(S.gus={})).barret=ALI.descans;K.avis('Barret nou!'+(n>0?` + ${n} de felicitat`:''))}venut()}
  // A qui es pot regalar: la gent de les terrasses, la que passa pel carrer i els personatges del port
  function aQui(){if(!K.S.rosa||!lliure()||P.balla)return null;let m=null,D=ALI.regala;const mira=o=>{const d=lluny(o,P);if(d<D&&!o.regal){D=d;m=o}};for(const h of l)if(h.d<200)for(const o of h.hi)if(!o.va)mira(o);for(const g of K.gent())if(!g.ferit&&!g.robat&&g.e=='va')mira(g);for(const o of K.figures())mira(o);return m}
