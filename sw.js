@@ -1,5 +1,5 @@
 // Guarda el joc sencer per jugar sense connexió. Quan hi ha versió nova la baixa tota de cop i la posa al proper inici.
-const VERSIO='ed912f146771',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
+const VERSIO='23d273e0d8f6',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
 const FITXERS=["index.html", "mapa.js", "cotxes.js", "missions.js", "vehicles.js", "adreces.js", "taller3d.js", "persones.js", "mon3d.js", "motors.js", "musica.js", "nits.js", "pati.js", "heli.js", "telefon.js", "top10.js", "relleu.js", "portada-v.jpg", "portada-h.jpg", "manifest.webmanifest", "icones/gto1-192.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2"];
 addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CAU);

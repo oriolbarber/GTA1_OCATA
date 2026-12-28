@@ -1,6 +1,8 @@
 /* Top 10 públic, estil recreativa. Les puntuacions es guarden en un full de Google amb el guió top10/Codi.gs.
    ADRECA és la de la implementació del guió (acaba en /exec); buida, el joc només ensenya la puntuació pròpia.
    Només s'envien les tres inicials, els punts i un codi a l'atzar de la partida, i no pas abans que el jugador hi posi les inicials.
+   A la web i a l'app també s'hi compten les visites, les partides i el temps jugat de cada dia, sense cap codi ni res que digui qui juga.
+   Una visita porta tres sí o no: si és la primera del dispositiu, si és la primera del dia i si és un mòbil. Un dispositiu no compta si s'ha obert un cop amb ?meu=1 (amb ?meu=0 torna a comptar) o tocant set cops seguits el títol del Top 10.
    Desat a S.rq: {id: codi de la partida, ini: inicials, mes: millor puntuació, env: última puntuació que ha arribat al rànquing}. */
 const Top10=(()=>{
 'use strict';
@@ -12,6 +14,11 @@ const LL={0:'3e5149453e',1:'00427f4000',2:'4261514946',3:'2141454b31',4:'1814127
  N:'7f0408107f',O:'3e4141413e',P:'7f09090906',Q:'3e4151215e',R:'7f09192946',S:'4649494931',T:'01017f0101',U:'3f4040403f',V:'1f2040201f',W:'3f4038403f',X:'6314081463',Y:'0708700807',Z:'6151494543','.':'0000600000','-':'0808080808'};
 function punts(t){let d='',x=0;for(const c of String(t)){const g=LL[c];if(g)for(let i=0;i<5;i++){const v=parseInt(g.substr(i*2,2),16);for(let y=0;y<7;y++)if(v>>y&1)d+=`M${x+i} ${y}h1v1h-1z`}x+=c=='.'?4:c==' '?4:6}
  return`<svg class="px" viewBox="0 0 ${Math.max(1,x-1)} 7" style="--n:${Math.max(1,x-1)}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`}
+const llegeix=k=>{try{return localStorage.getItem(k)}catch{return null}},escriu=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
+// Dispositius propis, que no compten
+const MEU='gto1.meu',VIST='gto1.visita',DIA='gto1.dia',DESCANS=18e5; // DESCANS: fins que no fa mitja hora de l'última activitat, continua sent la mateixa visita
+const dirMeu=v=>v?'Aquest dispositiu ja no compta a les visites':'Aquest dispositiu torna a comptar a les visites';
+const posaMeu=v=>{escriu(MEU,v?'1':'');return!!llegeix(MEU)===v?dirMeu(v):'Aquest navegador no deixa desar-ho'};
 const xifra=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.'),BE=/^[A-Z]{3}$/;
 
 return function(K){
@@ -38,6 +45,23 @@ return function(K){
   if(!r.ini&&!avisat&&!K.G.pausa&&!K.G.est&&llista&&r.mes>=2e4&&(llista.length<10||r.mes>llista[9][1])){avisat=true;K.avis('Ja entres al top 10! Posa-hi les inicials al menú')}},5000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&K.G.on&&pendent())enSilenci()});
 
+ // Visites i partides. Des de l'enllaç de Claude, en local o amb un navegador de proves no es compta res
+ const comptable=()=>ADRECA&&(location.hostname=='oriolbarber.github.io'||window.AppJoc)&&!navigator.webdriver&&!llegeix(MEU);
+ const compta=o=>{if(comptable())fetch(ADRECA,{method:'POST',body:JSON.stringify(o),keepalive:true,credentials:'omit'}).catch(()=>{})};
+ const visita=()=>{const ara=Date.now(),fa=ara-(+llegeix(VIST)||0);escriu(VIST,String(ara));if(!comptable()||fa>=0&&fa<=DESCANS)return;
+  const avui=new Date().toDateString(),dia=llegeix(DIA);escriu(DIA,avui);compta({v:'visita',nou:!dia,dia:dia!=avui,mobil:matchMedia('(pointer:coarse)').matches})};
+ {const m=/[?&]meu=([01])(?:&|$)/.exec(location.search);
+  if(m){const t=posaMeu(m[1]=='1');history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>K.plafo(`<h2>Fet</h2><p>${t}.</p>`),0)}}
+ visita();
+ // Temps jugat: amb el joc en marxa i a la vista, i si s'ha tocat alguna cosa en els últims dos minuts. S'envia cada cinc minuts i en sortir
+ let jugant=false,segons=0,toc=0;const PAS=5;
+ for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>{toc=Date.now()},{capture:true,passive:true});
+ const comandament=()=>[...navigator.getGamepads?.()||[]].some(g=>g&&(g.buttons.some(b=>b.pressed)||g.axes.some(x=>Math.abs(x)>.3)));
+ const enviaTemps=min=>{if(segons>=min){compta({v:'temps',s:segons});segons=0}};
+ setInterval(()=>{if(document.hidden)return;visita();if(!K.G.on)return;if(!jugant){jugant=true;compta({v:'partida'})}
+  if(comandament())toc=Date.now();if(!K.G.pausa&&Date.now()-toc<12e4)segons+=PAS;enviaTemps(300)},PAS*1000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)enviaTemps(PAS)});
+
  function obre(){
   const r=mesura(),q=K.plafo(`<h2 class="tt" aria-label="Top 10">${punts('TOP 10')}</h2><ol class="tl10"></ol><p class="est" role="status"></p><details><summary><span>La teva puntuació</span><b>${xifra(total())}</b></summary>${K.parts().map(([n,v])=>`<div><span>${n}</span><b>${v<0?'−':''}${xifra(Math.abs(v))}</b></div>`).join('')}${r.mes>total()?`<div><span>La millor d'aquesta partida, la que compta</span><b>${xifra(r.mes)}</b></div>`:''}</details>`,
    [[r.ini?'Canvia les inicials':'Posa-hi les teves inicials',inicials]]);
@@ -45,6 +69,7 @@ return function(K){
   const pinta=()=>{const l=llista||[];let jo=pos-1;if(jo<0&&r.ini)jo=l.findIndex(o=>o[0]==r.ini&&o[1]==r.env);
    ol.innerHTML=Array.from({length:10},(_,i)=>{const o=l[i];return`<li class="${o?'':'buit'}${i==jo&&o?' jo':''}" aria-label="${o?`${i+1}: ${o[0]}, ${xifra(o[1])} punts`:`${i+1}: lliure`}">${punts(String(i+1))}${punts(o?o[0]:'---')}${punts(o?xifra(o[1]):'-')}</li>`}).join('')};
   const diu=t=>{est.textContent=t;est.hidden=!t};pinta();
+  let tocs=0,ultimToc=0;q.querySelector('.tt').onclick=()=>{const ara=Date.now();tocs=ara-ultimToc<800?tocs+1:1;ultimToc=ara;if(tocs==7){tocs=0;K.avis(posaMeu(!llegeix(MEU)))}};
   if(!ADRECA)return diu('El top 10 públic encara no està connectat. De moment, aquí tens la teva puntuació.');
   diu('Connectant…');
   sincronitza().then(()=>{if(!q.isConnected)return;K.desa();pinta();diu(!r.ini?'Posa-hi tres inicials i la teva puntuació sortirà aquí.':pos>10?`Ets al lloc ${pos}. Fes més punts per entrar al top 10.`:pos?'':'Aquesta partida no surt al rànquing.')})
@@ -55,7 +80,7 @@ return function(K){
 
  function inicials(){
   const r=rq(),v=[...(r.ini||'AAA')],A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let k=0;
-  const q=K.plafo(`<h2>Les teves inicials</h2><div class="ini">${[0,1,2].map(i=>`<div role="spinbutton" tabindex="0" aria-label="Lletra ${i+1}" data-i="${i}"><button tabindex="-1" data-d="1" aria-label="Lletra següent">▲</button><span></span><button tabindex="-1" data-d="-1" aria-label="Lletra anterior">▼</button></div>`).join('')}</div><p>Tothom qui juga veurà les inicials i la puntuació. No s'envia res més de tu.</p>`,
+  const q=K.plafo(`<h2>Les teves inicials</h2><div class="ini">${[0,1,2].map(i=>`<div role="spinbutton" tabindex="0" aria-label="Lletra ${i+1}" data-i="${i}"><button tabindex="-1" data-d="1" aria-label="Lletra següent">▲</button><span></span><button tabindex="-1" data-d="-1" aria-label="Lletra anterior">▼</button></div>`).join('')}</div><p>Tothom qui juga veurà les inicials i la puntuació. No s'envia cap altra dada teva. El joc també compta visites i temps jugat, sense saber de qui són.</p>`,
    [['Fet',()=>{r.ini=v.join('');K.desa();K.nota(523,659,784,1046);obre()}],['Enrere',obre]]);
   q.classList.add('top');const c=[...q.querySelectorAll('[data-i]')];
   const pinta=()=>c.forEach((e,i)=>{e.querySelector('span').innerHTML=punts(v[i]);e.setAttribute('aria-valuetext',v[i]);e.classList.toggle('ara',i==k)});

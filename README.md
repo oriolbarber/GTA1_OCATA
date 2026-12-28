@@ -22,7 +22,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `musica.js`, `so-*.js` | Reprodueix les cançons originals dels festivals i del port; es graven amb `musica/compon.py` |
 | `nits.js` | Terrasses dels locals del port: qui hi ha de dia i de nit, on es balla i quina música hi sona. També l'Ali, que hi ven roses i barrets |
 | `telefon.js` | El telèfon: contactes (gent que es coneix a les missions), missatges, quedar amb algú i que et portin el cotxe |
-| `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions |
+| `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions. També compta les visites, les partides i el temps jugat de cada dia, de manera anònima: no envia cap dada de qui juga |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `vehicles.js` | Motos, quads, camions, autobús, excavadores i tractor: catàleg, com es condueixen, formes en 3D i el remolc |
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
@@ -43,7 +43,7 @@ Alguns guions auxiliars (`cotxes3d/*.cjs`, `editor/extreu.js`, `mapa/get.py`) po
     apt install aapt apksigner zipalign dalvik-exchange zip   # Ubuntu o Debian, amb un JDK
     python3 android/munta.py                 # android/sortida/gto1.apk
 
-Funciona amb Android 8 o posterior, també sense connexió. Només demana el permís d'internet, per al top 10 públic.
+Funciona amb Android 8 o posterior, també sense connexió. Només demana el permís d'internet, per al top 10 públic i per comptar, de manera anònima, les visites, les partides i el temps jugat de cada dia.
 
 La clau de signatura no és al repositori. `munta.py` la busca a la carpeta que digui la variable `CLAU_DIR` (`joc.p12` i `contrasenya.txt`). Guarda'n una còpia: sense la mateixa clau no es pot actualitzar l'app, i desinstal·lar-la esborra la partida.
 
