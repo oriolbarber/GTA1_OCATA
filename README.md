@@ -16,6 +16,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `mon3d.js` | Dibuix de la ciutat en 3D |
 | `persones.js` | Les persones: cos, esquelet i moviments |
 | `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix, volta a les boies i el Club Ocata Vent, d'on se surt |
+| `heli.js` | L'helicòpter de l'heliport: volar i aterrar, l'helicòpter de la Guàrdia Civil i el caça que bombardeja |
 | `missions.js` | Missions de les cabines de telèfon, dels festivals, de la noia sense benzina, dels pebrots picants, dels crancs del Wimpi, del Barça al Caravel i del mur del Casino: motor i llista |
 | `motors.js` | So de motor de cada model: cilindres, règim, marxes, dièsel i turbo |
 | `musica.js`, `so-*.js` | Reprodueix les cançons originals dels festivals i del port; es graven amb `musica/compon.py` |

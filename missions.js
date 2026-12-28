@@ -510,7 +510,7 @@ function pasCrancs(dt){if(!WIM)return;posaWimpi();const m=ara(),hi=m?.id=='cranc
 // via: per on passeja · v: unitats per segon · fel: felicitat que dona escoltar-lo una estona a la vora, un cop cada descans (segons de joc)
 const TRENA=(()=>{const via=[[2.3127098,41.4769494],[2.3131404,41.4770870],[2.3143584,41.4773671]].map(p=>K.geo(...p));return{x:via[1][0],y:via[1][1],a:0,v:0,ph:0,n:.93,via,i:2,va:1,quiet:0,sent:0,roba:'#6a4fb3',pan:'#c8a24a',pell:'#e5b48c',cab:'#4a3626',guitarra:1,man:7.3,extres:{cap:['nas'],pit:['guitarra']}}})(),TRE={v:15,fel:8,sent:8,descans:240};
 const LLETRA=['Passejo pel port d\'Ocata','amb el nas de color vermell','la guitarra em fa de barca','i el vent em pentina el cabell','Trena-tró, trena-tró!','canta fort, que surt el sol!','Trena-tró, trena-tró!','qui canta no està mai sol!'];
-function pasTrena(dt){const q=TRENA,g=K.S.gus||(K.S.gus={}),d=lluny(q,P),prop=!P.car&&!P.aig&&!P.pati&&d<48;
+function pasTrena(dt){const q=TRENA,g=K.S.gus||(K.S.gus={}),d=lluny(q,P),prop=!P.car&&!P.aig&&!P.pati&&!P.vol&&d<48;
  // Si t'hi atures a la vora, s'atura i et canta una estona; després continua
  if(prop&&P.v<8&&q.quiet<16){q.quiet+=dt;q.v=0;q.fa='toca';gira(q,atan2(P.y-q.y,P.x-q.x),4*dt);if(!(g.trena>0)&&(q.sent+=dt)>=TRE.sent){q.sent=0;g.trena=TRE.descans;const n=round(K.alegra(TRE.fel));avis(`El Trenatroman t'ha dedicat una cançó${n>0?`: + ${n} de felicitat`:''}`);K.desa()}return}
  if(!prop){q.quiet=max(0,q.quiet-dt);q.sent=0}q.fa=null;

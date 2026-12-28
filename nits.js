@@ -48,7 +48,7 @@ function Ali(K,l){const{P,G}=K,lluny=(a,b)=>hypot(a.x-b.x,a.y-b.y),q={x:0,y:0,a:
  const barra=h=>{const b=h.ali.barra;return[...ruta(h,b[0]),mon(h,b[1]),mon(h,b[2])]},torna=h=>{const b=h.ali.barra;return[mon(h,b[1]),mon(h,b[0])]};
  const posa=(x,y)=>{q.x=q.bx=x;q.y=q.by=y;q.ox=q.oy=0};
  function vesA(h,sobtat){f=h;q.hi=1;q.fase='volta';q.fa=q.balla=null;q.extres.ma[1]=null;q.t=0;if(sobtat){q.i=floor(random()*h.ali.parades.length);const p=h.ali.parades[q.i];posa(...mon(h,p));q.a=h.o.a+p[2];q.cami=[];q.fase='para';q.t=2}else{posa(...mon(h,[h.ali.F+2,h.o.moll?h.ali.A:h.o.w/2-4]));q.i=0;q.cami=ruta(h,h.ali.parades[0])}}
- const lliure=()=>!(P.car||P.pati||P.sub||P.aig||P.rob||P.va||P.abr||P.ab||P.cul||P.fa||dona||P.terra>0||P.salt>0||G.cursa||G.est||G.gar);
+ const lliure=()=>!(P.car||P.pati||P.vol||P.sub||P.aig||P.rob||P.va||P.abr||P.ab||P.cul||P.fa||dona||P.terra>0||P.salt>0||G.cursa||G.est||G.gar);
  const ven=()=>q.hi&&(q.fase=='volta'||q.fase=='para'||q.fase=='espera')&&lliure()&&lluny(q,P)<ALI.ven;
  function venut(){K.nota(659,988);if(q.fase!='espera')q.t=ALI.espera;q.fase='espera';K.desa()}
  function compra(que){const S=K.S,p=ALI[que];if(S.din<p)return K.avis(`Et falten diners: val ${K.euros(p)}`);S.din-=p;

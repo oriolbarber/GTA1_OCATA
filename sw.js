@@ -1,6 +1,6 @@
 // Guarda el joc sencer per jugar sense connexió. Quan hi ha versió nova la baixa tota de cop i la posa al proper inici.
-const VERSIO='0a1747c21fdb',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
-const FITXERS=["index.html", "mapa.js", "cotxes.js", "missions.js", "vehicles.js", "adreces.js", "taller3d.js", "persones.js", "mon3d.js", "motors.js", "musica.js", "nits.js", "pati.js", "top10.js", "relleu.js", "portada-v.jpg", "portada-h.jpg", "manifest.webmanifest", "icones/gto1-192.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2"];
+const VERSIO='3f966ee19e96',PREFIX='matricula-falsa-',CAU=PREFIX+VERSIO;
+const FITXERS=["index.html", "mapa.js", "cotxes.js", "missions.js", "vehicles.js", "adreces.js", "taller3d.js", "persones.js", "mon3d.js", "motors.js", "musica.js", "nits.js", "pati.js", "heli.js", "top10.js", "relleu.js", "portada-v.jpg", "portada-h.jpg", "manifest.webmanifest", "icones/gto1-192.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2"];
 addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CAU);
  // ?v= evita que un servidor intermedi doni un fitxer de la versió anterior
