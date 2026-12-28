@@ -12,6 +12,7 @@
      multa     euros de més per cada cosa que portes si t'atrapen (0: la missió continua encara que t'atrapin)
      porta(m)  quantes coses il·legals portes ara. A peu es veuen com a bosses de mà
      cau       si és cert, en saltar una tanca et cau tot el que portes: els punts de la primera fase ja fets tornen a quedar pendents allà on ha caigut
+     atrapat(m) si hi és, què passa si t'atrapen: {multa, txt}, o null si res
      lloc      si hi és, la missió només es dona allà i no des de les cabines
      camio     color del camió, si es fa amb camió: el punt de la fase 'camio' és on és aparcat, i les fases 'carrega' i 'descarrega'
                es completen quan hi estàs aturat uns segons amb el camió. La posició del camió es desa a m.cam
@@ -393,7 +394,7 @@ function munta(){for(const f of Object.values(FESTIVALS)){f.muntat=!!mis().fest?
 
 /* ---------- Motor ---------- */
 // Aspecte dels punts i què ha de passar per completar-los
-const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},garrafa:{n:'Benzinera',col:'#0b7285',r:50},hort:{n:'Hort',col:'#c92a1c',r:44},cuina:{n:'Entrega',col:'#c92a1c',r:46,net:1},sos:{n:'Cotxe sense benzina',col:'#d9530f',r:50},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},luxe:{n:'Cotxe',col:'#6a3d9a',r:46},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1},exca:{n:'Excavadora',col:'#b87900',r:50},mur:{n:'Mur',col:'#2f9e44',r:26},pescador:{n:'Pescador',col:'#0b6fa4',r:40},torna:{n:'El teu cotxe',col:'#6a3d9a',r:46}};
+const PUNT={paquet:{n:'Paquet',col:'#a8641c',r:48,vist:"La policia t'ha vist recollir un paquet"},garrafa:{n:'Benzinera',col:'#0b7285',r:50},hort:{n:'Hort',col:'#c92a1c',r:44},cuina:{n:'Entrega',col:'#c92a1c',r:46,net:1},sos:{n:'Cotxe sense benzina',col:'#d9530f',r:50},entrega:{n:'Entrega',col:'#c2187a',r:56,net:1},camio:{n:'Camió',col:'#2f6fb0',r:50},carrega:{n:'Càrrega',col:'#a8641c',r:62},luxe:{n:'Cotxe',col:'#6a3d9a',r:46},descarrega:{n:'Descàrrega',col:'#c2187a',r:62,net:1},exca:{n:'Excavadora',col:'#b87900',r:50},mur:{n:'Mur',col:'#2f9e44',r:26},pescador:{n:'Pescador',col:'#0b6fa4',r:40},torna:{n:'El teu cotxe',col:'#6a3d9a',r:46},maleti:{n:'Maletí',col:'#23262e',r:40},arbitre:{n:'Àrbitre',col:'#8a6d00',r:42},partit:{n:'Partit',col:'#2f8a3e',r:44}};
 let vist0=0,zones=[],on=null,clau=null,avisat=0,dalt=null,ring={z:null,n:0,t:0};
 const mis=()=>K.S.mis||(K.S.mis={fets:{},ara:null}),ara=()=>{const m=K.S.mis?.ara;return m&&LLISTA[m.id]?m:null};
 // Una partida desada amb un mapa anterior: els punts que han quedat dins d'una casa o fora del carrer es mouen al carrer més proper
@@ -506,6 +507,36 @@ function pasCrancs(dt){if(!WIM)return;posaWimpi();const m=ara(),hi=m?.id=='cranc
  if(!culC)return;if(!hi||m.f||P.car||P.terra>0||P.aig||G.est||lluny(P,PORTPEIX)>60){P.cul=P.fa=culC=null;return}
  P.fa='dona';if((culC.t+=dt)<CRANCS.dona)return;P.cul=P.fa=culC=null;m.f=1;m.t=m.T=tempsCrancs();refes();K.desa();nota(784,988);avis(`«Ni l'obris ni el sacsegis.» Tens ${min_(m.T)} minuts`)}
 
+/* ---------- El maletí ---------- */
+// A prop del caixer de Maricel, un home amb vestit dona un maletí que s'ha de portar a l'àrbitre, a l'entrada del camp de futbol de l'oest (camp.js). Es cobra en donar-l'hi i, si es vol, es pot entrar a veure el partit: el Masnou guanya amb un penal
+// paga i plus: euros en entregar-lo, i de la porra si t'hi quedes fins al final · fel: felicitat de veure el partit · multa: si t'enxampen amb el maletí · dona: segons que triga a canviar de mans · lluny: a quina distància del camp es dona el partit per perdut
+const MALETI={paga:900,plus:300,fel:25,multa:1500,dona:1.3,lluny:2600},CAMP=K.CAMP,HOMEM=CAMP.HOME;
+let mans=null,ditM=0,alCamp=0;const zonaM={x:round(HOMEM.x+cos(HOMEM.a)*16),y:round(HOMEM.y+sin(HOMEM.a)*16)},puntM=(u,v,n)=>{const[x,y]=CAMP.mon(u,v);return{x:round(x),y:round(y),n}},fasesM=()=>[{k:'maleti',punts:[{...zonaM,n:'caixer de Maricel'}]},{k:'arbitre',punts:[puntM(50,-366,'camp de futbol')]},{k:'partit',punts:[puntM(CAMP.LLOC.u,CAMP.LLOC.v,'camp de futbol')]}];
+const ZONAM={...zonaM,id:'maleti',k:'feina',fest:'maleti',n:'El del maletí',col:'#23262e',r:40,qui:HOMEM};ZONES.push(ZONAM);
+const teM=()=>{const m=ara();return m?.id=='maleti'&&m.f==1};
+LLISTA.maleti={nom:'El maletí',multa:0,porta:()=>teM()?1:0,
+ crea:()=>({fases:fasesM(),paga:MALETI.paga,plus:MALETI.plus}),
+ text:()=>`<p>«${mis().fets.maleti?'Avui torna a jugar el Masnou i l\'àrbitre torna a tenir... despeses.':'Avui juga el Masnou, i un amic vol que l\'àrbitre estigui content.'} Agafa el maletí <b>a prop del caixer de Maricel</b> i porta'l a l'<b>àrbitre</b>, a l'entrada del <b>camp de futbol</b>, vora la carretera d'Alella. No l'obris.»</p><p>Et paguen <b>${euros(MALETI.paga)}</b> quan el tingui. I si et quedes a veure el partit fins al final, <b>${euros(MALETI.plus)}</b> més de la porra.</p><p>Si la policia t'enxampa amb el maletí, perds la feina i pagues <b>${euros(MALETI.multa)}</b> més de multa.</p>`,
+ repassa:m=>{fasesM().forEach((f,i)=>{m.fases[i].k=f.k;Object.assign(m.fases[i].punts[0],f.punts[0])})},
+ siDeixa:m=>m.f>1?'Ja has cobrat el maletí. Si te\'n vas, et perds el partit.':'Si la deixes, tornes el maletí i no cobres res, però tampoc no pagues res.',
+ objectiu:m=>CAMP.mirant()?'El partit del Masnou':!m.f?'Ves a buscar el maletí a prop del caixer de Maricel':m.f==1?G.est?'Portes el maletí: despista la policia':"Porta el maletí a l'àrbitre, a l'entrada del camp de futbol":'Entra al camp i mira el partit',fet:()=>'',
+ atrapat:m=>{if(m.f!=1)return null;deixa();return{multa:MALETI.multa,txt:'Es queden el maletí, i no pregunten què hi ha: la multa és més alta i perds la feina.'}},
+ pas(m,dt){const z=zones[0];if(!z)return;
+  if(m.f>1){const fora=hypot(P.x-CAMP.X,P.y-CAMP.Y)>MALETI.lluny;if(!fora)alCamp=1;else if(alCamp&&!CAMP.mirant()){mis().ara=null;refes();K.desa();avis("T'has perdut el partit. Ha guanyat el Masnou, 1 a 0, de penal")}return}
+  if(mans)return;const q=m.f?CAMP.ARBITRE:HOMEM,d=lluny(q,P);if(d>400)ditM=0;
+  if(P.car&&d<130&&!ditM&&hypot(P.car.vx,P.car.vy)<70){ditM=1;avis(m.f?"Baixa del cotxe i dona el maletí a l'àrbitre":'Baixa del cotxe i ves a buscar el maletí')}
+  if(P.car||d>26||P.rob||P.va||P.cul||P.abr||P.pati||P.terra>0||P.salt>0||P.aig||q.absent)return;
+  if(G.est){if((avisat-=dt)<=0){avisat=6;avis('Primer despista la policia')}return}
+  mans=P.cul={t:0};P.v=0;P.a=atan2(q.y-P.y,q.x-P.x)}};
+function pasMaleti(dt){const m=ara(),hi=m?.id=='maleti';HOMEM.extres.ma=hi&&m.f?null:[null,'maleti'];if(!hi)alCamp=0;ZONAM.calla=hi&&!m.f;
+ {const d=lluny(HOMEM,P);HOMEM.a0??=HOMEM.a;HOMEM.fa=mans&&hi&&!m.f?'dona':null;gira(HOMEM,d<150&&!P.car?atan2(P.y-HOMEM.y,P.x-HOMEM.x):HOMEM.a0,4*dt)}
+ if(mans){if(!hi||m.f>1||P.car||P.terra>0||G.est){if(P.cul==mans)P.cul=null;P.fa=mans=CAMP.ARBITRE.fa=null}
+  else{P.fa='dona';if(m.f)CAMP.ARBITRE.fa='dona';if((mans.t+=dt)>=MALETI.dona){P.cul=P.fa=mans=CAMP.ARBITRE.fa=null;m.fases[m.f].punts[0].fet=1;m.f++;ditM=0;
+   if(m.f==1){nota(784,988);avis("«Per a l'àrbitre. I no l'obris.»")}else{const s=mis();s.fets.maleti=(s.fets.maleti||0)+1;K.S.din+=m.paga;nota(523,659,784,1046);avis(`«Avui xiularé molt bé.» + ${euros(m.paga)}. Entra a veure el partit!`)}refes();K.desa()}}}
+ CAMP.pas(dt,!hi?0:m.f>1?2:1)}
+// Quan s'acaba el partit o se'n va abans d'hora
+function partitVist(fi){const m=ara();if(m?.id!='maleti')return;if(!fi)return avis('El partit continua: pots tornar-hi');mis().ara=null;K.S.din+=m.plus;const n=round(K.alegra(MALETI.fel));refes();K.desa();nota(523,659,784,1046);avis(`El Masnou, 1 a 0! + ${euros(m.plus)} de la porra${n>0?` i + ${n} de felicitat`:''}`)}
+
 /* ---------- El Trenatroman ---------- */
 // Un senyor amb nas de pallasso que passeja amunt i avall pel moll tocant la guitarra i cantant (la cançó és a musica.js, i la lletra hi va lligada). Hi és sempre
 // via: per on passeja · v: unitats per segon · fel: felicitat que dona escoltar-lo una estona a la vora, un cop cada descans (segons de joc)
@@ -524,7 +555,7 @@ const FIG=[EVA,PORTPEIX,TRENA].filter(Boolean),figures=()=>FIG;
 function xerres(){const m=ara(),c=m?.id=='crancs',l=[];if(lluny(TRENA,P)<900)l.push({q:TRENA,nom:'Trenatroman',col:'#e8181e',t:'♪ '+LLETRA[floor(K.temps()/4)%8]});
  if(lluny(PORTPEIX,P)<900)l.push({q:PORTPEIX,nom:'Pescador',col:'#0b6fa4',cos:-1,t:culC?'Té. I jo no t\'he vist':c&&m.f?null:diuen(c?PESCAM:PESCA,4)});
  if(WIM&&lluny(WIM,P)<900){const k=c&&m.f?floor(K.temps()/3)%2:-1,s=K.costat(EVA,PABLO);l.push({q:PABLO,nom:'Pablo',col:'#3d4a5c',cos:-s,t:k==0?WIMPI[0]:null},{q:EVA,nom:'Eva',col:'#2f8f83',cos:s,t:k==1?WIMPI[1]:null})}return l}
-function pas(dt){pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
+function pas(dt){pasMaleti(dt);pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa(cam.enf?"El camió s'ha enfonsat: has perdut la feina":'El camió ha quedat destrossat: has perdut la feina');
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
@@ -548,7 +579,7 @@ function telefon(z){const m=ara(),on=z?.fest||'tel';if(m)return enCurs();if(G.es
 function enCurs(){const m=ara();if(!m)return;K.plafo(`<h2>${LLISTA[m.id].nom}</h2><p>${text()}</p><p>${LLISTA[m.id].siDeixa?.(m)||'Si la deixes, no cobres res, però tampoc no pagues res.'}</p>`,[['Continua',K.tanca],['Deixa la missió',()=>{K.tanca();deixa(LLISTA[m.id].plega?'Has trencat el tracte: pagues la multa':'Has deixat la missió')}]])}
 const text=()=>{const m=ara();return m&&on?LLISTA[m.id].objectiu(m,on):''};
 // Quan t'atrapen: diu quant puja la multa i, si portaves res, la missió s'acaba
-function atrapat(){const m=ara(),L=m&&LLISTA[m.id],n=m?L.porta(m):0;if(L?.cotxe&&cot&&P.car==cot){deixa();return{multa:0,txt:'Era el cotxe de l\'encàrrec: perds la feina.'}}if(L?.camio&&alCamio()){deixa();return{multa:0,txt:'Era el camió del festival: perds la feina.'}}if(m?.id=='crancs'&&m.f){deixa();return{multa:0,txt:'Es queden el paquet dels crancs «per analitzar-lo»: perds la feina.'}}if(!n||!L.multa)return{multa:0,txt:''};deixa();return{multa:n*L.multa,txt:`Portaves ${paquets(n)}: te'ls prenen, la multa és més alta i perds la feina.`}}
+function atrapat(){const m=ara(),L=m&&LLISTA[m.id],n=m?L.porta(m):0;if(L?.cotxe&&cot&&P.car==cot){deixa();return{multa:0,txt:'Era el cotxe de l\'encàrrec: perds la feina.'}}if(L?.camio&&alCamio()){deixa();return{multa:0,txt:'Era el camió del festival: perds la feina.'}}if(m?.id=='crancs'&&m.f){deixa();return{multa:0,txt:'Es queden el paquet dels crancs «per analitzar-lo»: perds la feina.'}}{const r=L?.atrapat?.(m);if(r)return r}if(!n||!L.multa)return{multa:0,txt:''};deixa();return{multa:n*L.multa,txt:`Portaves ${paquets(n)}: te'ls prenen, la multa és més alta i perds la feina.`}}
 // En saltar una tanca cau tot el que es porta. Es queda a la banda del carrer: si es salta de dins cap a fora, on s'aterra
 // Amb X0, Y0 (en caure a una piscina), es queda en aquell punt
 function cau(x,y,X0,Y0){const m=ara(),L=m&&LLISTA[m.id];if(!L?.cau||!L.porta(m))return;const dins=K.enTanca(x,y),X=round(X0??(dins?x+P.sx:x-P.sx/4)),Y=round(Y0??(dins?y+P.sy:y-P.sy/4)),v=K.viaProp(X,Y,400),n=v?.e.n||'un camí',k=L.porta(m);
@@ -561,4 +592,4 @@ munta();posaMur();
 const pebrots=()=>{const m=ara();return m?.id=='picant'?{falta:!m.f,cistell:m.don.length>0}:null};
 // Per a mon3d.js: el local, la porta i la colla, mentre hi ha partit
 const futbol=()=>hiHaFutbol()?{z:CARA,porta:CARA.porta,colla:colla||[],gol:mirant()&&par?.cel>0&&par.ce==0}:null;
-return{NOIA,PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+return{CAMP,maleti:teM,partitVist,NOIA,PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
