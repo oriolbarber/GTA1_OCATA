@@ -20,6 +20,7 @@ python3 "$M/passatge.py" "$J/mapa.js"   # escales entre Josep Irla i Joan Miró
 python3 "$M/arranja.py" "$J/mapa.js"   # policia, via tancada i fanals fora de la calçada
 python3 "$M/molls.py" "$J/mapa.js"   # terra ferma fins on arriba el terra pintat
 python3 "$M/roques.py" "$J/mapa.js"   # esculleres del port, de roca
+python3 "$M/corba.py" "$J/mapa.js"   # corba de Bob Marley: talús, mur i vorades (un sol cop)
 python3 "$M/fletxes.py" "$J/mapa.js"   # fletxes de sentit centrades a la calçada
 python3 "$M/relleu.py" "$J"
 python3 "$M/port.py" "$J"   # terra del port pla (un sol cop, després de relleu.py)

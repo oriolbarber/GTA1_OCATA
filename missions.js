@@ -568,7 +568,7 @@ function partitVist(fi){const m=ara();if(m?.id!='maleti')return;if(!fi)return av
 // Desat: mis().graf = com està la paret: res (descolorida), caselles repintades o 1 (nova)
 const GRAF={paga:300,fel:35,preu:24};
 // La paret, a la banda de fora de la corba del carrer Navarra. on: longitud i latitud · L i h: llargada i alçada en unitats (8 per metre), més alta que la real perquè es llegeixi des de dalt · fora: de la vora de la calçada a la paret
-const PARET={on:[2.306259,41.478465],carrer:/Navarra/,L:168,h:26,fora:13};
+const PARET={on:[2.306259,41.478465],carrer:/Navarra/,L:168,h:26,fora:19};
 // P: punts de la paret d'esquerra a dreta mirant-la, amb nx, ny cap al carrer. px, py: on s'ha d'anar
 const MURAL=(()=>{const[x,y]=K.geo(...PARET.on),v=K.viaProp(x,y,300,e=>K.circulable(e)&&PARET.carrer.test(e.n||''));if(!v)return null;
  // El centre de la corba és on el carrer gira més, a prop del punt
