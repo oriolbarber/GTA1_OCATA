@@ -34,6 +34,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions. També compta les visites, les partides i el temps jugat de cada dia, de manera anònima: no envia cap dada de qui juga |
 | `cotxes.js` | Catàleg de models, preus i tuning. |
 | `vehicles.js` | Motos, quads, camions, autobús, excavadores i tractor: catàleg, com es condueixen, formes en 3D i el remolc |
+| `danys.js` | Danys dels cotxes en xocar: abonyecs segons el costat del cop, llums trencats i vidres a terra |
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
 | `mapa.js` | Carrers, edificis i llocs. **Es genera** amb `mapa/fes.sh`: Overture per als noms i els sentits, i el plànol 1:1000, el LiDAR i l'ortofoto de l'ICGC per a la forma de tot |
 | `mapa/comerc.py` | Calcula on hi ha més botigues (constant `COMERC` d'`index.html`), per saber on passeja més gent |

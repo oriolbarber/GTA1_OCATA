@@ -326,6 +326,7 @@ body.mando .tac,body.mando #zona{display:none!important}body.mando #acc{bottom:2
 <script src="motors.js" onload="carrega(0.63)"></script>
 <script src="musica.js"></script>
 <script src="nits.js"></script>
+<script src="danys.js"></script>
 <script src="taller3d.js" onload="carrega(0.7)"></script>
 <script src="vehicles.js" onload="carrega(0.72)"></script>
 <script src="persones.js" onload="carrega(0.74)"></script>
@@ -432,7 +433,7 @@ try{const d=JSON.parse(localStorage.getItem(CLAU));if(d){if(d.S&&!(d.S.ec>=2)){l
 if(!CFG.mob&&matchMedia('(pointer:coarse)').matches)Object.assign(CFG,{volant:'palanca',visio:'dalt',mob:1});
 // S.fora: els vehicles teus que no han passat mai per un garatge, amb el lloc on són. foraDe és la partida que es juga: si S ja és una altra (se n'acaba de carregar una), no s'hi toca.
 // Els d'una missió en marxa (feina) els torna a posar la missió
-let foraDe=null;const desaFora=()=>{if(S===foraDe)S.fora=cotxes.filter(c=>esTeu(c)&&!c.propi&&!c.feina&&!c.enf&&c.hp>0).map(c=>({t:c.t,x:round(c.x),y:round(c.y),a:+c.a.toFixed(3),sub:c.sub||0,bo:c.bo||0,col:c.col,placa:c.placa,motor:c.motor,tun:c.tun||null,hp:c.hp,ben:c.ben}))},
+let foraDe=null;const desaFora=()=>{if(S===foraDe)S.fora=cotxes.filter(c=>esTeu(c)&&!c.propi&&!c.feina&&!c.enf&&c.hp>0).map(c=>({t:c.t,x:round(c.x),y:round(c.y),a:+c.a.toFixed(3),sub:c.sub||0,bo:c.bo||0,col:c.col,placa:c.placa,motor:c.motor,tun:c.tun||null,hp:c.hp,dan:c.dan||null,ben:c.ben}))},
  posaFora=()=>{for(const o of S.fora||[])if(TIPUS[o.t]&&Number.isFinite(o.x+o.y+o.a)){cotxes=cotxes.filter(c=>esTeu(c)||dist(c,o)>70);creaCotxe(o.t,o.x,o.y,o.a,{...o,quiet:true,meu:true,robat:true,net:1,pnet:1,mnet:1})}for(const p of PLACES)if(p.car&&!cotxes.includes(p.car))p.car=null;foraDe=S};
 const desa=()=>{desaFora();try{localStorage.setItem(CLAU,JSON.stringify({S,CFG}))}catch{}};
 
@@ -874,7 +875,7 @@ function pasCotxe(c,dt){
  const d1=c.maA?c.st*3*DERR*clamp(hypot(vf,vl)/95,0,1):c.st*3*clamp(vf/115,-1,1)*(1-.38*min(1,abs(vf)/520))*(c.ma?1.3:1),d=c.m.pivot?viu*c.st*c.m.pivot:d1*(c.m.gir||1);if(esc){c.av=clamp(ea*9,-3.4,3.4);vl=-c.av*c.os[0]}else if(!vola)c.av+=(d-c.av)*min(1,(c.quiet?5:9)*dt);c.xf=max(0,(c.xf||0)-dt);
  const X0=c.x,Y0=c.y,C0=cos(c.a),S0=sin(c.a);c.a=norm(c.a+c.av*dt);c.vx=vf*f[0]-vl*f[1];c.vy=vf*f[1]+vl*f[0];c.x+=c.vx*dt;c.y+=c.vy*dt;
  for(const o of c.os){const rx=cos(c.a)*o,ry=sin(c.a)*o,h0=topaO(c,c.x+rx,c.y+ry,c.r),h1=pitjor(topaTancaO(c,c.x+rx,c.y+ry,c.r),c.sub||c.bo?null:topaMur(X0+C0*o,Y0+S0*o,c.x+rx,c.y+ry,c.r)),h=h0&&(!h1||h0.f>h1.f)?h0:h1;if(!h)continue;
-  if(h.nx*cos(c.a)+h.ny*sin(c.a)<-.3)c.xf=.15;c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0018*min(1,20/c.o);impacte(c,-vn)}}
+  if(h.nx*cos(c.a)+h.ny*sin(c.a)<-.3)c.xf=.15;c.x+=h.nx*h.f;c.y+=h.ny*h.f;const vn=c.vx*h.nx+c.vy*h.ny;if(vn<0){c.vx-=h.nx*vn*1.25;c.vy-=h.ny*vn*1.25;c.vx*=.985;c.vy*=.985;c.av+=(rx*h.ny-ry*h.nx)*-vn*.0018*min(1,20/c.o);impacte(c,-vn,rx-h.nx*c.r,ry-h.ny*c.r)}}
  if(c.m.rem&&(!c.quiet||c.gx==null||abs(vf)>2)){const f=VEH.arrossega(c,dt,(x,y,r)=>pitjor(topaO(c,x,y,r),topaTancaO(c,x,y,r)));if(f>60)impacte(c,f)}
  // Les motos s'inclinen als revolts; aparcades, reposen al cavallet
  if(c.m.ve=='moto')c.rl=(c.rl||0)+(clamp(c.quiet?.13:vf*c.av/620,-.7,.7)-(c.rl||0))*min(1,(c.quiet?5:9)*dt);
@@ -882,7 +883,8 @@ function pasCotxe(c,dt){
  if((abs(vl)>95||c.ma&&abs(vf)>120)&&(c==P.car||c.cac)&&!vola&&c.ad>.5){for(const s of[-1,1]){const x=c.x-f[0]*c.o-f[1]*s*c.r*.8,y=c.y-f[1]*c.o+f[0]*s*c.r*.8;if(c['k'+s])marques.push([...c['k'+s],x,y]);c['k'+s]=[x,y]}if(marques.length>360)marques.splice(0,60)}else c['k1']=c['k-1']=null;
  if(c.hp<38&&random()<dt*(c.hp<=0?9:5))fums.push({x:c.x+f[0]*c.o,y:c.y+f[1]*c.o,t:0,n:c.hp<=0});
 }
-function impacte(c,v){if(v<85||c.xofer)return;c.hp=max(0,c.hp-(v-70)*(c.m.dany||(c.cop||c.rival||c.amb||c.t=='camio'?.02:.055)));if(dist(c,P)<700){cop(v/420,300+v*2);if(c==P.car){MANDO.vibra(v/420);if(!calm)cam.s=min(12,v/28);if(c.m.ve=='moto'&&v>165&&!G.cursa&&!G.tomba)G.tomba={vx:c.vx+cos(c.a)*v*.5,vy:c.vy+sin(c.a)*v*.5}}}if(c==P.car&&c.hp<=0&&!c.avis){c.avis=1;avis('Motor trencat. Baixa i busca un altre cotxe.')}}
+// x,y: on ha tocat, des del centre del cotxe. Un cop fluix ja abonyega una mica, però no espatlla el motor
+function impacte(c,v,x,y){if(v<50||c.xofer)return;if(x!=null){const C=cos(c.a),E=sin(c.a),l=DANYS.cop(c,x*C+y*E,y*C-x*E,v);if(l.length&&dist(c,P)<700){DANYS.vidres(c,l);cop(.22,6200)}}if(v<85)return;c.hp=max(0,c.hp-(v-70)*(c.m.dany||(c.cop||c.rival||c.amb||c.t=='camio'?.02:.055)));if(dist(c,P)<700){cop(v/420,300+v*2);if(c==P.car){MANDO.vibra(v/420);if(!calm)cam.s=min(12,v/28);if(c.m.ve=='moto'&&v>165&&!G.cursa&&!G.tomba)G.tomba={vx:c.vx+cos(c.a)*v*.5,vy:c.vy+sin(c.a)*v*.5}}}if(c==P.car&&c.hp<=0&&!c.avis){c.avis=1;avis('Motor trencat. Baixa i busca un altre cotxe.')}}
 // Els cercles d'un cotxe respecte del seu centre; els del remolc porten un 1 al darrere
 const rel=c=>{const C=cos(c.a),S=sin(c.a),l=c.os.map(p=>[C*p,S*p]);if(c.m.rem)VEH.punts(c).slice(c.os.length).forEach(p=>l.push([p[0]-c.x,p[1]-c.y,1]));return l};
 function xocs(){for(let i=0;i<cotxes.length;i++)for(let j=i+1;j<cotxes.length;j++){const a=cotxes[i],b=cotxes[j],q=(a.m.L+b.m.L)/2+(a.m.rem||b.m.rem?130:0);if(a.enf||b.enf||abs(a.x-b.x)>q||abs(a.y-b.y)>q||(a.passa>temps||b.passa>temps)&&a!=P.car&&b!=P.car||!mateix(a,b))continue;let m=null;const rb=rel(b);
@@ -891,7 +893,7 @@ function xocs(){for(let i=0;i<cotxes.length;i++)for(let j=i+1;j<cotxes.length;j+
   let ka=1,kb=1;if(m&&(a.m.ve||b.m.ve)){const A=(a.m.pes||a.m.kg||1300)+(a.m.rem?8e3:0),B=(b.m.pes||b.m.kg||1300)+(b.m.rem?8e3:0);ka=2*B/(A+B);kb=2-ka}
   if(!m)continue;const{nx,ny,f}=m;a.x-=nx*f/2*ka;a.y-=ny*f/2*ka;b.x+=nx*f/2*kb;b.y+=ny*f/2*kb;const v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(v<=0)continue;const J=v*.62;
   const xoca=a==P.car||b==P.car?(a==P.car?b:a):null,qx=a==P.car?1:-1,meu=xoca?qx*(P.car.vx*nx+P.car.vy*ny):0,seu=xoca?-qx*(xoca.vx*nx+xoca.vy*ny):0;
-  a.vx-=nx*J*ka;a.vy-=ny*J*ka;b.vx+=nx*J*kb;b.vy+=ny*J*kb;if(!m.ar)a.av-=(m.ax*ny-m.ay*nx)*J*ka*.0026*min(1,20/a.o);if(!m.br)b.av+=(m.bx*ny-m.by*nx)*J*kb*.0026*min(1,20/b.o);impacte(a,v*.7*min(1.5,ka));impacte(b,v*.7*min(1.5,kb));
+  a.vx-=nx*J*ka;a.vy-=ny*J*ka;b.vx+=nx*J*kb;b.vy+=ny*J*kb;if(!m.ar)a.av-=(m.ax*ny-m.ay*nx)*J*ka*.0026*min(1,20/a.o);if(!m.br)b.av+=(m.bx*ny-m.by*nx)*J*kb*.0026*min(1,20/b.o);impacte(a,v*.7*min(1.5,ka),m.ar?null:m.ax+nx*a.r,m.ay+ny*a.r);impacte(b,v*.7*min(1.5,kb),m.br?null:m.bx-nx*b.r,m.by-ny*b.r);
   if(v>ACCID&&!a.amb&&!b.amb)for(const c of[a,b])accidentat(c,v);if(v>110){for(const c of[a,b])if(!c.cac&&!c.rival&&c!=P.car)c.esp=1.3;const o=a==P.car?b:b==P.car?a:null;if(o?.cop&&!G.cursa&&meu>110&&meu>seu)delicte(G.est+1,'Has envestit la policia')}}}
 
 /* ========== 10. Conductors automàtics ========== */
@@ -987,7 +989,7 @@ function encarrec(dt){ // alguns dies la ferralla demana un model concret
 function atrapat(){const paq=MIS.portava(),mi=MIS.atrapat(),c=P.car,conf={c:null,obj:[...S.obj],mis:paq};let txt='';
  const multa=min(S.din,1000*G.est+500+mi.multa);
  S.din-=multa;
- if(c){if(c.propi){txt='El teu cotxe torna al garatge.'}else if(c.favor)txt="L'excavadora torna al seu lloc.";else{txt=`T'han confiscat el ${c.m.n}.`;if(!c.cop&&c.t!='camio')conf.c={t:c.t,col:c.col,tun:c.tun,placa:c.placa,motor:c.motor,hp:c.hp,ben:c.ben}}cotxes.splice(cotxes.indexOf(c),1)}
+ if(c){if(c.propi){txt='El teu cotxe torna al garatge.'}else if(c.favor)txt="L'excavadora torna al seu lloc.";else{txt=`T'han confiscat el ${c.m.n}.`;if(!c.cop&&c.t!='camio')conf.c={t:c.t,col:c.col,tun:c.tun,placa:c.placa,motor:c.motor,hp:c.hp,dan:c.dan||null,ben:c.ben}}cotxes.splice(cotxes.indexOf(c),1)}
  if(S.obj.length){txt+=" Et prenen tot el que havies robat.";S.obj=[]}
  if(conf.c||conf.obj.length||paq)S.conf=(S.conf||0)+1;const tracte=(conf.c||conf.obj.length||paq)&&S.conf>=2&&MIS.potTracte();
  if(G.cursa)acabaCursa();P.car=null;NAVEGA.surt();P.terra=0;P.aig=null;P.rob=P.va=null;deixaAboca();HELI.surt();BUSSEIG.surt();SELFI.surt();fiCacera();P.x=COMI.x+cos(COMI.a)*50;P.y=COMI.y+sin(COMI.a)*50;cam.x=P.x;cam.y=P.y;cotxes=cotxes.filter(c=>esTeu(c)||c.feina||dist(c,P)>110);desa();nota(330,262,196);
@@ -1316,7 +1318,7 @@ function pas(dt){if(SELFI.obert())return SELFI.pas(dt);temps+=dt;for(const l of 
   else if(c.cop&&G.est&&c.cac)policia(c,dt);else if(c.fase)ambulancia(c,dt);else if(c.xofer)TEL.condueix(c,dt);else transit(c,dt);
   if(c!=G.gar?.c)pasCotxe(c,dt)}
  if(cotxes.some(c=>c.enf?.fi))cotxes=cotxes.filter(c=>!c.enf?.fi);xocs();if(G.tomba)cauMoto();if(P.car?.m.bip&&velF(P.car)<-12&&temps>(G.bip||0)){G.bip=temps+.9;xiulet()}for(const g of gent)pasGent(g,dt);if(G.on){pasAgents(dt);emergencies(dt);MIS.pas(dt);NITS.pas(dt);pasBus();TEL.pas(dt);if(!G.pausa&&!G.gar){llei(dt);helicopter(dt)}encarrec(dt)}
- for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);pasGotes(dt);poblacio(dt);
+ for(const f of fums)f.t+=dt;fums=fums.filter(f=>f.t<1.4);pasGotes(dt);DANYS.pas(dt);poblacio(dt);
  let o=G.on?(P.car||P):atraccio;if(!o||!G.on&&!cotxes.includes(o))o=atraccio=cotxes.find(c=>!c.quiet&&!c.cop)||P;
  const FC=G.on&&CAMP.camera();if(FC)o=FC;// durant el partit, la càmera segueix la jugada (camp.js)
  const v=hypot(o.vx||0,o.vy||0),b0=clamp(Math.sqrt(W*H)/820,.6,1.6),peu=G.on&&!FC&&!P.car&&!P.pati&&!G.tau&&!P.vol&&!G.mort?.vol,b=FC?FC.z*b0:peu?min(max(5.4,zPeu()),zPeu()*acosta(dt))*ZPC:(G.gar?max(2.5,zCotxe(b0,v,dt)):zCotxe(b0,v,dt))*(o.m?.zoom||1)*(G.tau?G.tau.t<TAU.surt+.15?1.75:.82:P.pati?1.3:P.vol?1.08:1),k=1-exp(-4.5*dt);
@@ -1893,7 +1895,7 @@ function pagTaller(mou){const{c,z,pe,v}=TL,q=vel.querySelector('.tl'),cos=q.quer
  if(pe=='pint'){const g=TUNING.find(g=>g.k=='ac'),ac=d.tun?.ac||0;h=llei+`<div class="gr">Color</div><div class="xs">${COLORS.map(([x,n])=>`<button class="co" data-c="${x}" style="background:${x}" aria-label="${n}" aria-pressed="${x==d.col}"></button>`).join('')}</div>`+grup(g).replaceAll('✓ Muntat','✓ Actual').replaceAll('Treure','Sense cost');
   const nc=d.col!=c.col,na=ac!=te(g);preu=round((nc?z.preus.p:0)*k)+(na?round(g.ops[ac][1]*k):0);if(nc||na){txt=nc?`Pintar de ${COLORS.find(q=>q[0]==d.col)[1].toLowerCase()}`:`Acabat ${g.ops[ac][0].toLowerCase()}`;fet=()=>{c.col=d.col;c.tun={...c.tun,ac};if(nc){dades(c,'hc');net(c)}}}else txt='Tria un color'}
  if(pe=='placa'){h=llei+`<div class="fila">${placaH(c.placa)}</div>`;preu=round(z.preus.m*k);txt='Canviar la matrícula';fet=()=>novaMat(c)}
- if(pe=='rep'){const f=100-c.hp;preu=round(f*z.preus.r/100*k*carR(c));h=`<p>Estat del cotxe: <b>${round(c.hp)} %</b>.${f>=1?'':' No li cal res.'}</p>`;txt=f<1?'Tot en ordre':'Reparar-ho tot';if(f>=1)fet=()=>{c.hp=100;c.avis=0}}
+ if(pe=='rep'){const f=max(100-c.hp,c.dan?1:0);preu=round(f*z.preus.r/100*k*carR(c));h=`<p>Estat del cotxe: <b>${round(c.hp)} %</b>.${f>=1?'':' No li cal res.'}</p>`;txt=f<1?'Tot en ordre':'Reparar-ho tot';if(f>=1||c.dan)fet=()=>{c.hp=100;c.avis=0;c.dan=null}}
  if(pe=='fitxa'){const no=[!z.pin&&'pinten',!z.mat&&'canvien matrícules',!z.tun&&'tunegen',!z.rep&&'arreglen'].filter(Boolean).join(' ni ');h=`<p>${subtitol(c)}</p>`+dadesH(c)+mesuresH(c)+estatH(c)+(no?`<p>Aquí no ${no}. Al mapa, toca Icones per trobar on ho fan.</p>`:'')}
  const vv=z.compra?pagaran(c,z.preus.v):0;if(pe=='venda')h=`<p>Pel ${c.m.n} te'n donen <b>${euros(vv)}</b>.${calent(c)?' '+txtDen(c):c.propi?' És teu: si el vens, surt del garatge.':''}</p>`;
  cos.innerHTML=h;cos.scrollTop=mou?0:yy;cos.querySelectorAll('.xs').forEach((e,i)=>{if(!mou&&xx[i])e.scrollLeft=xx[i]});if(pe=='venda')cos.append(lliscador('Llisca per vendre',()=>ven(c,vv)));
@@ -1902,7 +1904,7 @@ function pagTaller(mou){const{c,z,pe,v}=TL,q=vel.querySelector('.tl'),cos=q.quer
  cos.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const kk=b.dataset.k,i=+b.dataset.i;TL.p=kk=='ac'?{...TL.p,tun:{ac:i}}:i==(c.tun?.[kk]||0)?null:{tun:{[kk]:i}};pagTaller();if(kk=='al'||kk=='es')TL.v?.vista('fora');else if(kk=='ba'||kk=='fa'||kk=='ne'||kk=='vi')TL.v?.vista('tot')});
  cos.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{TL.p=+b.dataset.m>c.motor?{motor:1}:null;pagTaller()});
  cos.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{TL.p={...TL.p,col:b.dataset.c};pagTaller()})}
-const guardaPropi=c=>{const o={id:c.gid||(c.gid=Date.now()),t:c.t,col:c.col,placa:c.placa,motor:c.motor,tun:c.tun||null,hp:c.hp,ben:c.ben,on:c.on||'casa'},i=S.gar.findIndex(q=>q.id==o.id);if(i<0)S.gar.push(o);else S.gar[i]=o};
+const guardaPropi=c=>{const o={id:c.gid||(c.gid=Date.now()),t:c.t,col:c.col,placa:c.placa,motor:c.motor,tun:c.tun||null,hp:c.hp,dan:c.dan||null,ben:c.ben,on:c.on||'casa'},i=S.gar.findIndex(q=>q.id==o.id);if(i<0)S.gar.push(o);else S.gar[i]=o};
 const treuCotxe=c=>cotxes.splice(cotxes.indexOf(c),1);
 // Quantes places ocupa: una moto o un quad, mitja; un camió o una màquina, dues, i només a les naus; els més grossos no caben enlloc
 const ocupa=t=>TIPUS[t].oc??1,nPl=n=>String(n).replace('.',',');

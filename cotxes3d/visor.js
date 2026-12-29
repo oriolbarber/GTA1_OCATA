@@ -59,6 +59,15 @@ function munta(m,tun,det=1){const f=Carro.forma(m),z=Pell.zones(f),F=f.F,M=Carro
  extres(M,G,f,m,tun||{},X,det);
  return{M,G,f,z}}
 
+/* Els mateixos danys que al carrer (danys.js): llums trencats i carrosseria abonyegada */
+function abonyega({M,G,f},dan){const F=f.F,X=x=>f.L/2-x,fosc=q('#08090a',4),clar=q('#8d979b',5);
+ for(const[str,rere]of[[F.fr,0],[F.re,1]])for(const s of[1,-1]){if(!DANYS.trencat(dan,rere,s))continue;for(const it of(str||'').split(';')){const[k,...a]=it.trim().split(/\s+/);if(!(rere?'RQ':'LlO').includes(k||'?'))continue;
+  let Pp=a.filter(q=>q.includes(',')).map(q=>q.split(',').map(Number));const R=+(a.find(q=>/^[\d.]+$/.test(q))||5);if(!Pp.length)continue;if(Pp.length<3)Pp=[0,1,2,3,4,5,6,7,8,9].map(i=>[Pp[0][0]+cos(i*PI/5)*R,Pp[0][1]+sin(i*PI/5)*R]);
+  const pt=(d,y,o)=>{d=max(.01,d);const S0=rere?f.SP.l-d:d,p=f.aS(S0,y),r=f.aS(S0+(rere?-1:1),y),dx=r[0]-p[0],dz=r[2]-p[2],l=hypot(dx,dz)||1,g=rere?-1:1;return[X(p[0]-dz/l*o*g),p[1],s*(p[2]+dx/l*o*g)]},c=Pp.reduce((a,q)=>[a[0]+q[0]/Pp.length,a[1]+q[1]/Pp.length],[0,0]),K=5;
+  for(let i=0;i<Pp.length;i++){const A=Pp[i],B=Pp[(i+1)%Pp.length],P=(u,v)=>{const e=[lerp(A[0],B[0],v),lerp(A[1],B[1],v)];return pt(lerp(c[0],e[0],u),lerp(c[1],e[1],u),.7)};M.graella(K,K,(u,v)=>[P(u,v),null],fosc);
+   /* trossos de vidre que encara s'aguanten a la vora */if((i*7+Pp.length)%3){const e=.62-(i%3)*.12;M.t(M.v(pt(lerp(c[0],A[0],1),lerp(c[1],A[1],1),1.2),null,clar),M.v(pt(lerp(c[0],B[0],1),lerp(c[1],B[1],1),1.2),null,clar),M.v(pt(lerp(c[0],(A[0]+B[0])/2,e),lerp(c[1],(A[1]+B[1])/2,e),1.4),null,clar))}}}}
+ const g=DANYS.camp(dan,f.L/2,f.W,f.H);for(const O of[M,G])for(const v of O.V){const p=g(v[0],v[2],v[1]);v[0]=p[0];v[2]=p[1];v[1]=p[2];if(p[3]>.12&&v[5][3]<4){const k=1-min(.5,p[3]*(.15+.6*abs(sin(v[0]*1.7+v[2]*2.3+v[1]))));v[5]=[v[5][0]*k,v[5][1]*k,v[5][2]*k,...v[5].slice(3)]}}}
+
 function extres(M,G,f,m,t,X,det){const F=f.F,al=t.al||F.ale||0,hatch=f.gr>f.L-55;
  if(al){const xt=hatch?f.rr+4:f.L-7,yt=hatch?f.hr(f.rr-6)-1:f.tl,hz=hatch?f.rw*.98:f.w(f.L-22)*.86;
   if(al==1)hatch?ala(M,X(xt-15),f.hr(f.rr-16)-.8,hz*.97,24,4.5,PINT,{fl:3,inc:-3.5,corb:2}):ala(M,X(xt-12),yt+.4,hz,14,4.5,PINT,{fl:-6,inc:3});
@@ -176,8 +185,8 @@ const V=function(cv,op={}){
  // Motos, camions i màquines (vehicles.js): una sola malla, sense rodes a part ni textures
  function posaVe(c){let om=null;const D=typeof Detall!='undefined'&&Detall.te(c.m.id)?Detall.munta(c.m.id):null;const[l,w,h]=c.m.mm.map(v=>v/10),d=D?[]:VEH.malla(c.m.id),n=d.length/10,o=new Float32Array(n*12),K=[6,4,10,10,9,10];for(let i=0;i<n;i++){const s=i*10,q=i*12,p=v=>v**2.2;o[q]=d[s]/10;o[q+1]=d[s+2]/10;o[q+2]=d[s+1]/10;o[q+3]=d[s+3];o[q+4]=d[s+5];o[q+5]=d[s+4];o[q+8]=p(d[s+6]);o[q+9]=p(d[s+7]);o[q+10]=p(d[s+8]);o[q+11]=K[d[s+9]]}
   B?.mor();Gl?.mor();R?.mor();Gl=null;B=vao(D?D.dades:o,12);om=D?.ombra;if(om){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tO);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,om.n,om.n,0,gl.RED,gl.UNSIGNED_BYTE,om.d);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)}R={v:null,n:0,am:0,mor(){}};f={L:l,W:w,H:h,xf:l/2,xr:l/2,r:1,ra:0,om,F:{pas:0},w:()=>0,costat:()=>0};k1=c.m.id;k2=k3='';brut=true}
- function posa(c){car={...c,tun:{...c.tun}};if(c.m.ve){if(k1!=c.m.id)posaVe(c);const e=[c.m.id,car.placa,car.col].join();if(f.om&&e!=k3){k3=e;Detall.pinta(cA,cM,car);puja(0,cA);puja(1,cM)}brut=true;return}if(car.col=='#taxi')car.col='#23262c';const t=car.tun,a=[c.m.id,t.al,t.fa,t.es].join();
-  if(a!=k1){k1=a;const q=munta(c.m,t);f=q.f;B?.mor();Gl?.mor();B=vao(q.M.dades(),12);Gl=q.G.T.length?vao(q.G.dades(),12):null}
+ function posa(c){car={...c,tun:{...c.tun}};if(c.m.ve){if(k1!=c.m.id)posaVe(c);const e=[c.m.id,car.placa,car.col].join();if(f.om&&e!=k3){k3=e;Detall.pinta(cA,cM,car);puja(0,cA);puja(1,cM)}brut=true;return}if(car.col=='#taxi')car.col='#23262c';const t=car.tun,dn=typeof DANYS!='undefined'?DANYS.clau(c.dan):'',a=[c.m.id,t.al,t.fa,t.es,dn].join();
+  if(a!=k1){k1=a;const q=munta(c.m,t);f=q.f;if(dn)abonyega(q,c.dan);B?.mor();Gl?.mor();B=vao(q.M.dades(),12);Gl=q.G.T.length?vao(q.G.dades(),12):null}
   const b=[c.m.id,t.ll,t.fa].join();if(b!=k2){k2=b;R?.mor();const w=roda(c.m,t,f.F);R=vao(w.dades(),12);R.am=w.am}
   const e=[c.m.id,t.ba,t.vi,car.placa,t.ba?car.col:''].join();if(e!=k3){k3=e;Pell.pinta(cA,cM,car,f);puja(0,cA);puja(1,cM)}brut=true}
  function pinta(){if(!car||gl.isContextLost())return;const dpr=min(devicePixelRatio||1,2),W=max(2,Math.round(cv.clientWidth*dpr)),H=max(2,Math.round(cv.clientHeight*dpr));if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
