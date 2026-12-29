@@ -36,7 +36,7 @@ for (const p of [P.tu, P.iaia, ...veins]) { E.S.add(p.g); E.mobils.push(p.g); }
 const cr = (q, o) => ({ cf0: q, cf1: q, g0: q * 2, g1: q * 2, p0: q, p1: q, co0: 4, co1: 4, ...o });
 const POS = {
   espera: () => cr(4, { ti: 3, bf0: 4, bf1: 4, bc0: 16, bc1: 16, bo0: 7, bo1: 7, bg0: 8, bg1: 8 }),
-  mans: () => cr(5, { ti: 9, caps: 1, cx: -4, bf0: 20, bf1: 20, bc0: 64, bc1: 64, bo0: 9, bo1: 9, bg0: 42, bg1: 42 }), // mans juntes a la falda
+  mans: () => cr(5, { ti: 9, caps: 1, cx: -4, bf0: 33, bf1: 30, bc0: 66, bc1: 62, bo0: 12, bo1: 12, bg0: 62, bg1: 62 }), // mans juntes a la falda
   malucs: () => cr(4, { ti: 3, lm: 3, bf0: -22, bf1: -22, bc0: 88, bc1: 88, bo0: 40, bo1: 40, bg0: 46, bg1: 46 }),
   plega: () => cr(3, { ti: 2, bf0: 38, bf1: 34, bc0: 98, bc1: 94, bo0: 8, bo1: 8, bg0: 62, bg1: 58 }),
   mira: () => cr(5, { ti: 10, cx: -4, bf0: 6, bc0: 20, bo0: 9, bf1: 40, bc1: 62, bo1: 8, bg1: 16, d1: 56 }), // bola a la mà, davant del cos
@@ -202,4 +202,4 @@ if (llegeix('so') === '0') S.volum(false); mida(); E.posaHora(HORES[DADES.hora] 
 if (PONT.dins) { const b = document.createElement('button'); b.className = 'clar'; b.textContent = 'Torna al joc'; b.onclick = surt; $('#botons').append(b); $('#o-surt').hidden = false; $('#o-surt').onclick = () => obre('surt'); $('#llisca-surt').oninput = e => { if (+e.target.value > 95) { e.target.value = 0; surt(); } }; $('#llisca-surt').onchange = e => e.target.value = 0;
   PONT.enrere = () => G.fase == 'portada' || G.fase == 'final' ? menuObert ? menu(false) : surt() : aim ? aim = null : menu(!menuObert); }
 if (G.nivell > 1) { const q = document.createElement('p'); q.textContent = `L\'Encarna, avui: ${NOMN[G.nivell - 1].toLowerCase()}.` + (G.rec < 5 ? ` El teu rècord: ${cm(G.rec)}.` : ''); $('#botons').before(q); }
-window.PET = { fi: final, G, E, A, P, F, C, cam, pas, pinta, comenca, camera, renderer, deixa, espera, veins, posaNivell, mida, aim: () => aim, agafa, mou: (x, y) => { aim.x = x; aim.y = y; }, amolla, setMira: v => mirant = v }; if (!/[?&]quiet/.test(location.search)) requestAnimationFrame(x => { ant = x; bucle(x); });
+window.PET = { fi: final, POS, G, E, A, P, F, C, cam, pas, pinta, comenca, camera, renderer, deixa, espera, veins, posaNivell, mida, aim: () => aim, agafa, mou: (x, y) => { aim.x = x; aim.y = y; }, amolla, setMira: v => mirant = v }; if (!/[?&]quiet/.test(location.search)) requestAnimationFrame(x => { ant = x; bucle(x); });

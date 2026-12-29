@@ -4,7 +4,7 @@ const PETANCA=(()=>{
 // Les dues pistes, en unitats del joc (8 per metre) i seguint les tanques del mapa: centre, llargada, amplada i angle
 const A=-.249,PISTES=[{x:10544,y:8748,L:113,W:134},{x:10418,y:8780,L:122,W:134}],BB={x:10330,y:8655,w:300,h:225};
 // L'Encarna, a la banda de la plaça, mirant la pista
-const ENCARNA={x:10590,y:8752,a:Math.PI-.25,a0:Math.PI-.25,v:0,ph:0,n:.44,roba:'#a34a72',pan:'#262c52',pell:'#e6b99a',cab:'#60402b',afro:1,man:2.7};
+const ENCARNA={x:10590,y:8752,a:Math.PI-.25,a0:Math.PI-.25,v:0,ph:0,n:.44,roba:'#a34a72',pan:'#262c52',pell:'#e6b99a',cab:'#60402b',afro:2,man:2.7,gran:.86};
 // Premi en euros segons com juga l'Encarna (nivells 1 a 5) i felicitat per guanyar i per jugar
 const PREMI=[100,150,200,300,500],FEL=[30,10],NOMS=['fa la siesta','està desperta','està inspirada','juga com als vint anys','és campiona de Catalunya'];
 // La tanca de la banda de la plaça no hi és: s'hi entra caminant
