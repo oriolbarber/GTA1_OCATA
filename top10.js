@@ -16,7 +16,7 @@ function punts(t){let d='',x=0;for(const c of String(t)){const g=LL[c];if(g)for(
  return`<svg class="px" viewBox="0 0 ${Math.max(1,x-1)} 7" style="--n:${Math.max(1,x-1)}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`}
 const llegeix=k=>{try{return localStorage.getItem(k)}catch{return null}},escriu=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 // Dispositius propis, que no compten
-const MEU='gto1.meu',VIST='gto1.visita',DIA='gto1.dia',DESCANS=18e5; // DESCANS: fins que no fa mitja hora de l'última activitat, continua sent la mateixa visita
+const MEU='gto1.meu',VIST='gto1.visita',DIA='gto1.comptat',DESCANS=18e5; // DESCANS: fins que no fa mitja hora de l'última activitat, continua sent la mateixa visita
 const dirMeu=v=>v?'Aquest dispositiu ja no compta a les visites':'Aquest dispositiu torna a comptar a les visites';
 const posaMeu=v=>{escriu(MEU,v?'1':'');return!!llegeix(MEU)===v?dirMeu(v):'Aquest navegador no deixa desar-ho'};
 const xifra=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.'),BE=/^[A-Z]{3}$/;
@@ -47,9 +47,9 @@ return function(K){
 
  // Visites i partides. Des de l'enllaç de Claude, en local o amb un navegador de proves no es compta res
  const comptable=()=>ADRECA&&(location.hostname=='oriolbarber.github.io'||window.AppJoc)&&!navigator.webdriver&&!llegeix(MEU);
- const compta=o=>{if(comptable())fetch(ADRECA,{method:'POST',body:JSON.stringify(o),keepalive:true,credentials:'omit'}).catch(()=>{})};
+ const compta=async o=>{if(!comptable())return false;try{return!!(await(await fetch(ADRECA,{method:'POST',body:JSON.stringify(o),keepalive:true,credentials:'omit'})).json()).ok}catch{return false}};
  const visita=()=>{const ara=Date.now(),fa=ara-(+llegeix(VIST)||0);escriu(VIST,String(ara));if(!comptable()||fa>=0&&fa<=DESCANS)return;
-  const avui=new Date().toDateString(),dia=llegeix(DIA);escriu(DIA,avui);compta({v:'visita',nou:!dia,dia:dia!=avui,mobil:matchMedia('(pointer:coarse)').matches})};
+  const avui=new Date().toDateString(),dia=llegeix(DIA);compta({v:'visita',nou:!dia,dia:dia!=avui,mobil:matchMedia('(pointer:coarse)').matches}).then(ok=>{if(ok)escriu(DIA,avui)})/* si no ha arribat al full, el dispositiu encara és nou */};
  {const m=/[?&]meu=([01])(?:&|$)/.exec(location.search);
   if(m){const t=posaMeu(m[1]=='1');history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>K.plafo(`<h2>Fet</h2><p>${t}.</p>`),0)}}
  visita();
