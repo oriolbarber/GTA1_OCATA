@@ -204,7 +204,7 @@ function ball(estil,mv,u){const b=u*8*PI,x=sin(b),k=.5-.5*cos(b),s=sin(u*4*PI);v
  else{Object.assign(P,{bf0:34+16*s,bf1:34-16*s,bc0:76+10*k,bc1:76+10*k,bo0:18,bo1:18});if(mv)Object.assign(P,{bf1:158,bc1:16+16*k,bo1:12-20*s,lm:5*s})}
  return nova(P)}
 
-// Gestos sencers (o.fa): foto, fer-se una selfie amb el braç estirat; abra0 és qui rep l'abraçada forta i abra1 qui la fa; beu, fer un glop; aboca, buidar una garrafa al dipòsit; crida, fer senyals amb el braç; contenta, saltironar; renya1, discutir, i renya0, escoltar amb els braços a la cintura; dona, donar o agafar una cosa amb les dues mans; toca, tocar la guitarra dret
+// Gestos sencers (o.fa): foto, fer-se una selfie amb el braç estirat; abra0 és qui rep l'abraçada forta i abra1 qui la fa; beu, fer un glop; menja, agafar una patata i menjar-se-la; aboca, buidar una garrafa al dipòsit; crida, fer senyals amb el braç; contenta, saltironar; renya1, discutir, i renya0, escoltar amb els braços a la cintura; dona, donar o agafar una cosa amb les dues mans; toca, tocar la guitarra dret
 // Els braços de qui toca la guitarra, també mentre camina: 0 rasca les cordes i 1 aguanta el mànec
 const guitarra=(p,t)=>{const s=sin(t*4*PI);Object.assign(p,{[Q.bf0]:34+5*s,[Q.bc0]:78+13*s,[Q.bo0]:16,[Q.bg0]:46,[Q.bf1]:38,[Q.bc1]:74,[Q.bo1]:34,[Q.bg1]:4+5*sin(t*PI)});p[Q.cg]+=7*sin(t*PI);p[Q.cx]-=5;return p};
 // Gestos del futbol (camp.js). o.ft: per on va el gest, de 0 a 1 · o.cs: cap a quin costat es llança el porter
@@ -234,6 +234,8 @@ const FA={bussa,
  abra0:t=>nova({ti:5,cx:-8,cg:24,cf0:4,g0:38+6*sin(t*5),cf1:-4,g1:56-6*sin(t*5),p0:-34,p1:-34,bf0:98,bf1:92,bo0:4,bo1:6,bc0:58,bc1:62,bg0:58,bg1:58}),
  abra1:t=>nova({ti:-5+2*sin(t*6),cx:8,cg:-22,ts:3*sin(t*3),cf0:14,g0:20,cf1:2,g1:12,co0:7,co1:7,bf0:72,bf1:64,bo0:5,bo1:5,bc0:58,bc1:62,bg0:62,bg1:62}),
  foto:t=>nova({ti:-3,cx:-8+2*sin(t*3),cf0:5,g0:6,cf1:-3,g1:6,bf0:8,bc0:16,bf1:96+2*sin(t*2),bc1:12,bo1:8}),
+ // Agafa una patata del bol i se la menja, amb la mà esquerra
+ menja:t=>{const g=.5+.5*sin(t*4.8);return nova({ti:4,cx:6-12*g,cf0:4,g0:6,bf1:6,bc1:18,bf0:lerp(70,62,g),bc0:lerp(12,122,g),bg0:26*g,bo0:8})},
  beu:t=>{const g=.5+.5*sin(t*4);return nova({ti:-4,cx:-14-10*g,cf0:4,g0:6,bf0:6,bc0:18,bf1:64+10*g,bc1:112+8*g,bg1:26,bo1:10})}},CAPS=[];
 
 /* ========== 4. Esquelet: de la posta a les matrius ========== */
@@ -331,8 +333,8 @@ function posa(o,q){let e=VIU.get(o);if(!e||T-e.t>.5||hypot(o.x-e.x,o.y-e.y)>90){
  e.x=o.x;e.y=o.y;e.t=T;
  if(es!=e.es){if(e.p)e.p0=e.p;e.tb=e.p&&!(es=='llit'||e.es=='llit')?0:1;e.dur=es=='neda'||es=='surt'?.22:es=='terra'?.3:e.es=='terra'?.45:es=='salt'?.1:o.fa?.28:o.balla?.32:.17;e.es=es}
  let p=o.fa&&es=='fa_'+o.fa?FA[o.fa](T,o):o.balla&&es=='balla'+o.balla.mv?ball(o.balla.estil,o.balla.mv,(T*TEMPS[o.balla.estil]/4+(q.mena?0:o.balla.estil=='punk'?e.k%1:(e.k%1-.5)*.05)+1)%1):es=='munta'?munta(o.munta,o.incl):es=='llit'?LLIT:es=='terra'?TERRA:es=='salt'?salta(1-o.salt/o.salt0):es=='cau'?clau(CAU,aig.t/.95):es=='surt'?clau(SURT,aig.t/1.05):es=='neda'?neda(e.br=((e.br||0)+dt*.95*min(1,e.v/22))%1,suau(5,20,e.v),T+e.k):es=='rob'?roba(T):es=='cura'?cura(T+e.k):camina(e,T);if(es!='va')e.vol=es[0]=='b'?vol:0;
- // Asseguda al patí de vela
- if(o.seu){p[Q.ti]=-16;for(const i of[0,1]){p[Q['cf'+i]]=80;p[Q['g'+i]]=50;p[Q['p'+i]]=0;p[Q['bf'+i]]=62;p[Q['bc'+i]]=30;p[Q['bo'+i]]=8}}
+ // Asseguda, al patí de vela o en una cadira baixa. Els braços, endavant, tret del que beu o menja
+ if(o.seu){p[Q.ti]=-16;for(const i of[0,1]){p[Q['cf'+i]]=80;p[Q['g'+i]]=50;p[Q['p'+i]]=0;if(o.fa==(i?'beu':'menja'))continue;p[Q['bf'+i]]=62;p[Q['bc'+i]]=30;p[Q['bo'+i]]=8}}
  // Cansat: parat, es doblega amb les mans als genolls i esbufega; caminant, va una mica ajupit
  e.can=(e.can||0)+((o.cansat&&es=='va'?1:0)-(e.can||0))*(1-exp(-5*h));if(es=='va'&&e.can>.01){const A=e.can*(1-min(1,e.v/20)),B=e.can-A,s=sin(T*6);p[Q.ti]+=A*(40+s*4)+B*(12+s*2);p[Q.cx]+=A*-14+B*4;for(const i of[0,1]){p[Q['cf'+i]]+=A*24;p[Q['g'+i]]+=A*30;p[Q['p'+i]]+=A*6;p[Q['bf'+i]]+=A*(64+s*3);p[Q['bc'+i]]+=A*8;p[Q['bo'+i]]+=A*3}}
  if(es=='va'&&q.porta){p[Q.bf0]=p[Q.bf1]=20;p[Q.bc0]=p[Q.bc1]=18;p[Q.bo0]=p[Q.bo1]=10}if(es=='va'&&q.estira){p[Q.bf1]=-36+p[Q.bf1]*.08;p[Q.bc1]=4;p[Q.bo1]=9;p[Q.bg1]=0}if(es=='va'&&q.guitarra)guitarra(p,T);if(q.ram&&(es=='va'||es=='fa_beu')){p[Q.bf0]=34;p[Q.bc0]=62;p[Q.bo0]=14;p[Q.bg0]=0}if(es=='va'&&q.bosses)for(let i=2-q.bosses;i<2;i++){p[Q.bf0+i]*=.3;p[Q.bc0+i]=7;p[Q.bo0+i]=11;p[Q.bg0+i]=0}if(es=='va'&&q.agafa){p[Q.bf1]=78;p[Q.bc1]=14;p[Q.bg1]=0;p[Q.bo1]=6}

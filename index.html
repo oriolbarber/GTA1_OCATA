@@ -1293,7 +1293,7 @@ function poblacio(dt,ini){if((tp-=dt)>0&&!ini)return;tp=.25;const f=P.car||cam,R
 /* ========== 15. Un pas de joc ========== */
 let atraccio=null;
 // cam.v és la velocitat a peu suavitzada: les parades curtes no fan anar i venir el zoom
-function acosta(dt){cam.v+=((P.v||0)-cam.v)*(1-exp(-1.5*dt));if(G.est)return APEU.fuig;if(calm)return APEU.camina;if(P.rob?.g||P.va||P.abr||P.ab)return APEU.roba;
+function acosta(dt){cam.v+=((P.v||0)-cam.v)*(1-exp(-1.5*dt));if(G.est)return APEU.fuig;if(calm)return APEU.camina;if(P.rob?.g||P.va||P.abr||P.seu||P.ab)return APEU.roba;
  const{passeja:a,corre:c}=ALE.v;return cam.v<a?lerp(APEU.parat,APEU.camina,cam.v/a):lerp(APEU.camina,APEU.corre,min(1,(cam.v-a)/(c-a)))}
 // Garatge en una planta baixa (l.gar): el cotxe gira des del carrer, entra per la porta i la persiana es tanca. Al taller s'obre el menú i en acabar surt de cara; a casa, es queda desat (fet: què passa un cop tancat)
 // gar: x,y eix del carrer davant de la porta; n rumb d'entrada; c rumb del carrer; d distància fins a la façana; ob persiana oberta, 0 a 1
@@ -2204,7 +2204,7 @@ function fotograma(t){if(ESCENES.oberta()){ant=t;tPerd=0;return}/* amb una escen
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
-NAVEGA.lliga({pressa,segur:o=>riberaP(o.x,o.y).d<TAU.tranquil*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
+NAVEGA.lliga({pressa,rellotge:()=>MIS.rellotge(),segur:o=>riberaP(o.x,o.y).d<TAU.tranquil*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
 HELI.lliga({P,G,IN,GIR,ZONES,WW,WH,topa,aigua,avis,nota,cop,crit,delicte,mor,neteja,cotxes:()=>cotxes,feina:()=>!!MIS.ara(),fum:f=>fums.push(f),sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil'),
  // On no s'hi pot aterrar: l'autopista i la via del tren
  prohibit:(x,y)=>dinsAn(AUTO,x,y)||TRM.some(l=>proj(l,x,y).d<60)});
