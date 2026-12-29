@@ -18,6 +18,7 @@ const CUES=[[[8988,17775],[9387,19077],[9430,19174],[9475,19219],[9537,19252],[9
 const VIA=[[10280,18950],[10620,18800],[11000,18620],[11540,18480],[11680,18800],[11390,19130],[10640,19960],[10480,20260]],alPort=()=>b.y<20050&&b.x>9900;
 // Zones on hi pot haver el derelicte. El punt exacte es tria a l'atzar a dins
 const ZONES_MAR=[[9700,22300],[12900,21700],[7300,21200]],RZ=340;
+let b0;// quan ha fet feliç navegar per últim cop
 let K,b,fons=null,I=null,el=null,vel=null;
 const nova=()=>({x:MOLL.x,y:MOLL.y,a:MOLL.a,vx:0,vy:0,v:0,f:'moll',t:0,cofre:0,estela:[],so:0,ping:0,text:()=>text()});
 const lliga=k=>{K=k;b=nova()};
@@ -26,14 +27,16 @@ const missio=()=>{const m=K.missio();return m?.id=='tresor'?m:null};
 // Es posa el neoprè en pujar a la barca; fins aleshores, porta la bossa amb l'equip a la mà
 const duu=()=>{const m=K&&missio();return m&&!m.f&&!dalt()?1:0};
 const tria=()=>{const z=ZONES_MAR[floor(random()*3)],a=random()*2*PI,d=90+random()*220;return{z:{x:z[0],y:z[1]},p:{x:round(z[0]+cos(a)*d),y:round(z[1]+sin(a)*d)}}};
+// Amb el tresor venut un cop, l'antiquari regala la barca: queda sempre al moll i s'hi pot anar a passejar quan es vulgui
+const meva=()=>!!K?.S.mis?.fets?.tresor;
 const dist=()=>{const m=missio();return m&&m.f==1?hypot(m.lloc.p.x-b.x,m.lloc.p.y-b.y):1e9};
 
 /* ---------- 1. La barca ---------- */
 const lliure=()=>{const{P,G}=K;return!(P.car||P.pati||P.vol||P.aig||P.rob||P.va||P.ab||P.abr||P.cul||P.sub||P.terra>0||P.salt>0||G.cursa||G.mort)};
 const espera=()=>{const m=K&&missio();return m&&m.f<2&&b.f=='moll'?b:null};
 const aProp=()=>b.f=='moll'&&lliure()&&hypot(K.P.x-MOLL.px,K.P.y-MOLL.py)<44;
-function puja(){const{P,G}=K,m=missio();if(!m||m.f>1)return;if(G.est)return K.avis('Primer despista la policia');P.vol=b;P.v=P.vx=P.vy=0;P.x=b.x;P.y=b.y;b.f='va';b.t=0;K.neteja();K.cop(.5,180);if(!m.f)m.f=1;K.refes();K.desa();
- K.avis(K.tactil()?'El joystick diu cap on va la barca. Mira el mapa vell':'Fletxes per portar la barca. Mira el mapa vell')}
+function puja(){const{P,G}=K,m=missio();if(m?m.f>1:!meva())return;if(G.est)return K.avis('Primer despista la policia');if(!m&&K.rellotge())return K.avis('Amb el temps corrent no pots sortir a navegar');P.vol=b;P.v=P.vx=P.vy=0;P.x=b.x;P.y=b.y;b.f='va';b.t=0;K.neteja();K.cop(.5,180);if(m&&!m.f)m.f=1;K.refes();K.desa();
+ if(!m)return K.avis('La teva barca! '+(K.tactil()?'El joystick diu cap on va':'Es porta amb les fletxes'));K.avis(K.tactil()?'El joystick diu cap on va la barca. Mira el mapa vell':'Fletxes per portar la barca. Mira el mapa vell')}
 function amarra(){const{P}=K;if(!dalt())return;const m=missio();Object.assign(b,nova(),{cofre:0});P.vol=null;P.x=MOLL.px;P.y=MOLL.py;P.vx=P.vy=P.v=0;P.a=.9;P.sub=P.bo=0;K.cop(.3,240);K.refes();K.desa();if(m?.f==2)K.avis("L'antiquari t'espera al moll")}
 // Ho deixa tot com al principi: detinguda, morta o partida nova
 function surt(){if(!K)return;if(I)tanca();fosc(0);if(dalt()){K.P.vol=null;K.P.vx=K.P.vy=K.P.v=0}b=nova()}
@@ -44,10 +47,11 @@ function pas(dt){const{P,G}=K;if(I)return pasFons(dt);if(!dalt())return;const m=
   const c=cos(b.a),s=sin(b.a);let vx=c*b.v,vy=s*b.v;b.x+=vx*dt;b.y+=vy*dt;
   let toc=null;for(const q of[20,0,-20]){const o=K.topa(b.x+c*q,b.y+s*q,13);if(o&&(!toc||o.f>toc.f))toc=o}if(toc){b.x+=toc.nx*toc.f;b.y+=toc.ny*toc.f;const f=-(c*toc.nx+s*toc.ny);if(f>0){if(b.v>60&&b.t>(b.cop||0)){b.cop=b.t+1;K.cop(.5,260)}b.v*=1-.7*f}}
   // Més enllà mana el tauró: la barca dona la volta
-  {const r=K.riberaP(b.x,b.y),d=r.d/K.MILLA;if(d>BAR.lluny){const a=atan2(r.y-b.y,r.x-b.x),q=(d-BAR.lluny)*K.MILLA;b.x+=cos(a)*q;b.y+=sin(a)*q;b.v*=1-min(1,2*dt);if(b.t>(b.av||0)){b.av=b.t+5;K.avis('Més enllà mana el tauró gegant. El tresor és més a prop')}}}
+  {const r=K.riberaP(b.x,b.y),d=r.d/K.MILLA;if(d>BAR.lluny){const a=atan2(r.y-b.y,r.x-b.x),q=(d-BAR.lluny)*K.MILLA;b.x+=cos(a)*q;b.y+=sin(a)*q;b.v*=1-min(1,2*dt);if(b.t>(b.av||0)){b.av=b.t+5;K.avis('Més enllà mana el tauró gegant'+(missio()?'. El tresor és més a prop':''))}}}
   P.vx=vx;P.vy=vy;
   if(b.v>18&&(b.e=(b.e||0)+b.v*dt)>7){b.e=0;for(const q of[-1,1])b.estela.push({x:b.x-c*30-s*7*q,y:b.y-s*30+c*7*q,vx:-s*9*q,vy:c*9*q,t:b.t,k:min(1,b.v/170)});if(b.estela.length>150)b.estela.splice(0,2)}
   if((b.so-=dt)<0){b.so=lerp(.17,.075,min(1,b.v/BAR.v));K.cop(.05+.11*b.v/BAR.v,lerp(110,190,b.v/BAR.v))}
+  if(!missio()&&meva()&&b.v>40&&(b.nav=(b.nav||0)+dt)>30&&b.nav-dt<=30){const n=K.temps()-(b0??-999)>240?round(K.alegra(8)):0;if(n>0){b0=K.temps();K.avis(`Quin gust, navegar! + ${n} de felicitat`)}}
   // La sonda: com més a prop, més de pressa i més agut
   const d=dist();if(d<420&&(b.ping-=dt)<0){b.ping=clamp(d/230,.28,1.8);K.nota(d<BAR.aqui?1320:d<150?990:d<280?740:520)}}
  P.x=b.x;P.y=b.y;P.a=b.a;P.v=0;P.sub=P.bo=0;P.ale=min(1,P.ale+dt/12)}
@@ -57,9 +61,9 @@ const costat=q=>({x:b.x-sin(b.a)*q,y:b.y+cos(b.a)*q});
 function submergeix(){if(K.G.est)return K.avis('Primer despista la policia');b.f='cau';b.t=0;b.v=min(b.v,90);K.neteja();K.avis('Màscara, regulador… i d\'esquena a l\'aigua!')}
 // Sense WebGL2 no hi ha escena: es troba el cofre sense veure-ho
 function sense(){fosc(0);b.f='va';b.t=0;const m=missio();if(m?.f==1){m.f=2;b.cofre=1;K.refes();K.desa()}K.avis('Has trobat el cofre! Torna al port')}
-const text=()=>{const m=missio();if(I)return I.f=='ofega'?'Sense aire: puges a la superfície':I.te?'Tens el cofre: torna a la barca':I.obert?'Agafa el tresor':aCofre()<120&&I.cof.z+30<I.z?'El cofre és més avall':'Busca el derelicte i el cofre';if(b.f=='cau')return'A l\'aigua!';if(!m)return'Torna la barca al port';if(m.f==2)return'Tens el tresor: torna al moll';if(alPort())return'Surt del port: ressegueix el moll cap a la dreta';const d=dist();return d<BAR.aqui?'El tresor és aquí sota!':d<190?'Sonda: molt calent':d<290?'Sonda: calent':d<RZ+60?'Sonda: tebi. Busca el punt del mapa':'Ves cap a la creu del mapa vell'};
+const text=()=>{const m=missio();if(I)return I.f=='ofega'?'Sense aire: puges a la superfície':I.te?'Tens el cofre: torna a la barca':I.obert?'Agafa el tresor':aCofre()<120&&I.cof.z+30<I.z?'El cofre és més avall':'Busca el derelicte i el cofre';if(b.f=='cau')return'A l\'aigua!';if(!m){if(!meva())return'Torna la barca al port';return hypot(b.x-MOLL.x,b.y-MOLL.y)<120&&b.t>4?'La pots amarrar aquí mateix':'Un tomb amb la teva barca. Per deixar-la, torna al moll'}if(m.f==2)return'Tens el tresor: torna al moll';if(alPort())return'Surt del port: ressegueix el moll cap a la dreta';const d=dist();return d<BAR.aqui?'El tresor és aquí sota!':d<190?'Sonda: molt calent':d<290?'Sonda: calent':d<RZ+60?'Sonda: tebi. Busca el punt del mapa':'Ves cap a la creu del mapa vell'};
 function accions(A){if(I){A.length=0;accionsFons(A);return}if(dalt()){A.length=0;if(b.f!='va')return;const m=missio();if(hypot(b.x-MOLL.x,b.y-MOLL.y)<120&&b.v<120&&(b.t>4||m?.f==2))A.push(['Amarrar',amarra]);if(m?.f==1){if(dist()<BAR.aqui)A.unshift(['Submergir-te',submergeix]);A.push(['Mapa vell',mapa])}return}
- const m=missio();if(m&&m.f<2&&aProp())A.unshift(['Agafar la barca',puja])}
+ const m=missio();if((m?m.f<2:meva())&&aProp())A.unshift(['Agafar la barca',puja])}
 
 /* ---------- 2. El mapa vell ---------- */
 // Un pergamí amb la costa i una creu. Les referències són el far de l'escullera i les dues boques del port
@@ -97,7 +101,7 @@ function pinta3D(g){gM=g;const{inst,pt,B1,PL,PER,nova,LLUENT,MAT,dins,n,temps,ca
   nova('bus_band',M=>{M.tub(0,0,0,26,.5,.4,[230,232,230],MAT,0,6);M.capsa(5.5,0,17,10,.35,8,0,[214,34,38]);M.capsa(5.5,0,20,10.2,.42,2,0,[250,250,248])});
   nova('bus_aparador',M=>{for(const[x,c,h]of[[-15,[240,96,40],30],[-8.5,[250,250,244],33],[-2,[38,150,190],31]]){M.bola(x,0,h/2,3.1,.8,h/2,c,LLUENT,0,12,10);M.capsa(x,.5,3,.7,.7,h-7,0,[36,40,46])}M.capsa(10,0,0,20,7,1.4,0,[150,110,70]);for(let i=0;i<3;i++){M.tub(4+i*6,0,1.4,13,2.2,2.2,[[242,190,36],[60,130,190],[242,190,36]][i],LLUENT,0,10);M.bola(4+i*6,0,14.4,2.2,2.2,1.5,[90,94,100],LLUENT,0,10,3,0)}})}
  {const z=K.botiga();if(z&&dins(z,90))inst(PL.bus_aparador,z.ax,z.ay,0,z.aa,1,1,1)}
- {const m=missio();if(dins(b,90)){const t=calm?0:temps,va=dalt()&&b.f=='va',c=cos(b.a),s=sin(b.a),z=.9+sin(t*1.6)*.35+min(1.6,b.v/150),P2=(u,v)=>[b.x+c*u-s*v,b.y+s*u+c*v],roba={roba:'#17212c',pan:'#17212c',pell:'#e5b48c',cab:'#38201a',mena:'prota'};
+ {const m=missio();if(dins(b,90)){const t=calm?0:temps,va=dalt()&&b.f=='va',c=cos(b.a),s=sin(b.a),z=.9+sin(t*1.6)*.35+min(1.6,b.v/150),P2=(u,v)=>[b.x+c*u-s*v,b.y+s*u+c*v],roba={roba:'#17212c',pan:'#17212c',pell:'#e5b48c',cab:'#38201a',mena:'prota'};if(!m)Object.assign(roba,{roba:'#ff5a36',pan:undefined});
   inst(PL.bus_barca,b.x,b.y,z,b.a+sin(t*1.1)*.012,1,1,1);{const q=P2(-23,8.4);inst(PL.bus_band,...q,z+6,-.35,1,1,1)}if(m&&m.f<2&&b.f!='cau')for(const v of[-3,3]){const q=P2(-3,v);inst(PL.bus_amp,...q,z+3.2,0,.8,.8,.8)}
   if(b.cofre){const q=P2(17,0),s=COF.s*.85;inst(PL.bus_cofre,...q,z+3.4,b.a,s,s,s);const w=P2(17-6.9*s,0);inst(PL.bus_tapa,...w,z+3.4+8.9*s,b.a,s,s,s)}
   if(va){const q=P2(-19,0);b.p={x:q[0],y:q[1],a:b.a,seu:1};PER.posa(b.pers=Object.assign(b.pers||{},b.p,{fa:null}),{...roba,z:z+1.6})}
@@ -298,4 +302,4 @@ function hud($){if(!el){el=document.createElement('div');el.id='bush';el.hidden=
  // La sonda de fondària: on és ella (blanc) i on és el que busca (groc)
  const E=$('#buse'),zo=o==INI?SUP-7:I.cof.z+9,y=z=>clamp((SUP-z)/SUP,.03,.97)*100+'%',s=E.firstChild;s.style.top=E.querySelector('.jo').style.top=y(I.z);E.querySelector('.ob').style.top=y(zo);x(s,`${round((SUP-I.z)/10)} m`);
  const B=el.querySelectorAll('#busb .bt'),dz=zo-I.z,c=I.f=='busca'&&d<12&&abs(dz)>24;B[0].classList.toggle('crida',c&&dz>0);B[1].classList.toggle('crida',c&&dz<0);B[0].classList.toggle('on',!!(K.IN.h||K.IN.up));B[1].classList.toggle('on',!!(K.IN.w||K.IN.dn));for(const b of B){const k=b.querySelector('kbd');k.t??=k.textContent;x(k,K.mando?.()?k.dataset.m:k.t)}q.setAttribute('aria-label',`${o==INI?'Barca':'Cofre'} a ${round(d)} metres`)}
-return{CLAU,CUES,espera,VIA,lliga,pas,surt,text,accions,hud,pinta,pinta3D,pinta2D,dalt,sota,duu,tria,puja,amarra,submergeix,obre,emergeix,mapa,MOLL,ANT,BOTIGA,figures,xerres,BAR,RZ,PECES,COF,INI,SUP,terra,get b(){return b},get I(){return I},get E(){return fons}}})();
+return{meva,CLAU,CUES,espera,VIA,lliga,pas,surt,text,accions,hud,pinta,pinta3D,pinta2D,dalt,sota,duu,tria,puja,amarra,submergeix,obre,emergeix,mapa,MOLL,ANT,BOTIGA,figures,xerres,BAR,RZ,PECES,COF,INI,SUP,terra,get b(){return b},get I(){return I},get E(){return fons}}})();
