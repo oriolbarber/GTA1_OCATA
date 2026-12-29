@@ -2152,6 +2152,12 @@ addEventListener('visibilitychange',()=>{if(document.hidden){neteja();desa();AC?
 // A l'iPhone, després d'una trucada o de canviar d'app, el so només torna amb un toc
 for(const t of['pointerup','touchend'])addEventListener(t,()=>{if(AC&&G.on&&AC.state!='running')AC.resume?.()?.catch?.(()=>{})},true);
 let ant=0,acu=0;
+// A l'ordinador es dibuixa el punt que toca entre els dos darrers passos (n'hi ha 60 per segon): si no, a tota velocitat el terra fa saltets, i en pantalles de 75 o 144 Hz, sempre
+const MIG={on:esPC(),o:[],v:[],K:['x','y','a','z','zh'],
+ desa(){const{o,v,K}=this;let n=0;const f=q=>{if(!q)return;o[n]=q;for(let i=0;i<5;i++)v[n*5+i]=q[K[i]];n++};f(cam);f(P);f(P.vol);f(P.pati);f(G.heli);for(const l of[cotxes,agents,gent,sanis])for(const q of l)f(q);o.length=n;this.t=temps},
+ dibuixa(k,pinta){const{o,v,K}=this,f=[];if(!o.length||!(k<1))return pinta();
+  o.forEach((q,j)=>{const i=j*5;if(!(abs(q.x-v[i])+abs(q.y-v[i+1])<60))return;for(let h=0;h<5;h++){const A=v[i+h],B=q[K[h]];if(A===B||typeof A!='number'||typeof B!='number')continue;const d=h==2?norm(B-A):B-A,c=B-d*(1-k);if(c!==c)continue;q[K[h]]=c;f.push(q,K[h],c,B)}});
+  const T=temps;temps=lerp(this.t,T,k);try{pinta()}finally{temps=T;for(let i=0;i<f.length;i+=4)if(f[i][f[i+1]]===f[i+2])f[i][f[i+1]]=f[i+3]}}};
 function volta(t){const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250){mitj+=(t-ant-mitj)*.03;nFot++;if(t-ant>38)nLent++}ant=t;
  // Si el mòbil no arriba, baixa la resolució a poc a poc
  if(G.on&&!G.pausa&&(tq+=dt)>2.5){tq=0;const lent=nLent>nFot*.07;nFot=nLent=0;
@@ -2160,8 +2166,8 @@ function volta(t){const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250){m
    // Si tres rebaixes seguides no han servit de res (navegador limitat a 30 imatges, processador ocupat...), es torna als gràfics d'abans
    if(!pasos.length)pasos.push([MON.nivell,topDPR]);else sensG=mitj>mAbans*.95?sensG+1:0;mAbans=mitj;if(sensG>2){capGuany=true;MON.posaA(pasos[0][0]);topDPR=pasos[0][1];mida();GRAF.desa(null);return requestAnimationFrame(volta)}
    MAXGENT=max(22,MAXGENT-6);if(MON.nivell>1)MON.baixa();else if(d>.86){topDPR=max(.85,d*.8);mida()}else if(MON.nivell>0)MON.baixa();else if(d>.71){topDPR=.7;mida()}if(CFG.grafics=='auto')GRAF.desa({n:MON.nivell,d:min(devicePixelRatio||1,topDPR)});mitj=17;tq=-1.5}}
-  else if(mitj>25&&min(devicePixelRatio||1,topDPR)>.8){MAXGENT=max(16,MAXGENT-10);if(!MON?.baixa()){topDPR=min(devicePixelRatio||1,topDPR)-.25;mida()}mitj=18}}if(!G.pausa){acu+=dt;let n=0;while(acu>=1/60&&n++<5){pas(1/60);acu-=1/60;if(G.pausa)break}if(n>5)acu=0}
- {const m=mapaObert();if(SELFI.obert())SELFI.pinta();else if(BUSSEIG.sota())BUSSEIG.pinta();else if(!TL&&!m)pintaMon();if(G.on&&!m)hud(dt)}actualitzaSo(G.on&&!G.pausa);requestAnimationFrame(volta)}
+  else if(mitj>25&&min(devicePixelRatio||1,topDPR)>.8){MAXGENT=max(16,MAXGENT-10);if(!MON?.baixa()){topDPR=min(devicePixelRatio||1,topDPR)-.25;mida()}mitj=18}}if(!G.pausa){acu+=dt;let n=0;while(acu>=1/60&&n++<5){if(MIG.on&&acu<2/60)MIG.desa();pas(1/60);acu-=1/60;if(G.pausa)break}if(n>5)acu=0}
+ {const m=mapaObert();if(SELFI.obert())SELFI.pinta();else if(BUSSEIG.sota())BUSSEIG.pinta();else if(!TL&&!m)MIG.on&&!G.pausa?MIG.dibuixa(acu*60,pintaMon):pintaMon();if(G.on&&!m)hud(dt)}actualitzaSo(G.on&&!G.pausa);requestAnimationFrame(volta)}
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}

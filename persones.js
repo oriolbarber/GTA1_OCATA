@@ -56,6 +56,8 @@ const malla=(m,P=.44)=>{const f=COS[m],O=[-2.6,-9.5,-.2],N=[6.16,19.36,25.08].ma
 const MALLES={};for(const m in COS)MALLES[m]=malla(m);
 // Cossos amb menys detall per a les multituds, i encara menys per a les seves ombres
 const MASSA=D.nomes?{}:{home:malla('home',.84),dona:malla('dona',.84)},OMBRES=D.nomes?{}:{home:malla('home',1.1),dona:malla('dona',1.1)};
+// A l'ordinador, amb la càmera lluny, tothom es dibuixa amb aquestes: eren més de la meitat dels vèrtexs de la pantalla
+let lluny=false;if(D.pc){MASSA.gorra=malla('gorra',.84);for(const k of['gorra','prota'])OMBRES[k]=malla(k,1.1)}
 
 /* ========== 2. Programes ==========
    Els ossos i els colors van en una textura: una fila per persona (39 texels d'ossos, 1 de lloc i 4 de colors). */
@@ -343,6 +345,6 @@ function puja(){let M=null;files=0;CAPS.length=0;CB.n=0;for(const L of[LL,MU])fo
  for(const k in MU)for(const o of MU[k])posaMassa(o,r++*FILA*4);
  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,FILA,files,0,gl.RGBA,gl.FLOAT,dades.subarray(0,files*FILA*4));for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);return M}
 // Amb el programa (pG o pO) ja triat i els seus uniformes posats
-function pinta(p,uni){if(uni)CB.uni=uni;if(!files)return;let b=0;for(const[L,V]of[[LL,MALLES],[MU,p==pO?OMBRES:MASSA]])for(const k in L){const n=L[k].length;if(!n)continue;gl.uniform1i(p.uBase,b);gl.bindVertexArray(V[k].va);gl.drawElementsInstanced(gl.TRIANGLES,V[k].n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null);if(CB.n){const h=p==pG?CB.pG:CB.pO;gl.useProgram(h.p);CB.uni(h);gl.uniform4f(h.uOn,CB.x,CB.y,CB.z,CB.moll);gl.uniform3f(h.uCb,...CB.c);gl.bindVertexArray(CB.va);gl.drawElements(gl.TRIANGLES,CB.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null)}}
-return{ossos:()=>dades,CASCS,pG,pO,nou,posa,massa,TEMPS,CAPS,puja,pinta,MALLES,MASSA,VIU};
+function pinta(p,uni){if(uni)CB.uni=uni;if(!files)return;let b=0;for(const[L,V]of[[LL,lluny?p==pO?OMBRES:MASSA:MALLES],[MU,p==pO?OMBRES:MASSA]])for(const k in L){const n=L[k].length;if(!n)continue;const m=V[k]||MALLES[k];gl.uniform1i(p.uBase,b);gl.bindVertexArray(m.va);gl.drawElementsInstanced(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0,n);b+=n}gl.bindVertexArray(null);if(CB.n){const h=p==pG?CB.pG:CB.pO;gl.useProgram(h.p);CB.uni(h);gl.uniform4f(h.uOn,CB.x,CB.y,CB.z,CB.moll);gl.uniform3f(h.uCb,...CB.c);gl.bindVertexArray(CB.va);gl.drawElements(gl.TRIANGLES,CB.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null)}}
+return{lluny:v=>{lluny=v},ossos:()=>dades,CASCS,pG,pO,nou,posa,massa,TEMPS,CAPS,puja,pinta,MALLES,MASSA,VIU};
 };
