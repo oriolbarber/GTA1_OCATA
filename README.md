@@ -32,7 +32,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `nits.js` | Terrasses dels locals del port: qui hi ha de dia i de nit, on es balla i quina música hi sona. També l'Ali, que hi ven roses i barrets |
 | `telefon.js` | El telèfon: pantalla d'inici amb aplicacions (APPS), banc per pagar amb els diners del compte, contactes (gent que es coneix a les missions), missatges, quedar amb algú i que et portin el cotxe |
 | `top10.js` | Top 10 públic: pantalla, inicials i connexió amb el full de càlcul de Google que guarda les puntuacions. També compta les visites, les partides i el temps jugat de cada dia, de manera anònima: no envia cap dada de qui juga |
-| `cotxes.js` | Catàleg de models, preus i tuning. |
+| `cotxes.js` | Catàleg de models, preus i tuning. Els noms dels vehicles són inventats, amb jocs de paraules |
 | `vehicles.js` | Motos, quads, camions, autobús, excavadores i tractor: catàleg, com es condueixen, formes en 3D i el remolc |
 | `danys.js` | Danys dels cotxes en xocar: abonyecs segons el costat del cop, llums trencats i vidres a terra |
 | `taller3d.js` | Cotxes en 3D. **Es genera**: s'edita a `cotxes3d/` i s'uneix amb `cd cotxes3d && bash ajunta.sh` |
@@ -66,4 +66,4 @@ Per guardar unes quantes partides al mateix dispositiu, amb nom i data: menú �
 - Mapa: © col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright), amb llicència ODbL, a través d'[Overture Maps Foundation](https://overturemaps.org). Edificis: Instituto Geográfico Nacional i Microsoft. Cartografia 1:1000, ortofoto i LiDAR: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Aquesta atribució s'ha de mantenir sempre que es distribueixi el joc.
 - Lletra: Barlow Condensed, amb llicència SIL OFL (`fonts/OFL.txt`).
 
-Els carrers són els del Masnou. Les marques i els negocis que hi surten existeixen de debò, però no tenen cap relació amb el joc, i el que hi passa és inventat.
+Els carrers són els del Masnou. Els noms de cotxes, motos, camions i màquines són inventats, en broma. Els negocis que hi surten existeixen de debò, però no tenen cap relació amb el joc, i el que hi passa és inventat.

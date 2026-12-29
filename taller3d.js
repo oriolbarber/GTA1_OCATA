@@ -416,7 +416,7 @@ function Eines(){const M=Carro.Malla();
   // Caragols en rotllana sobre l'eix y
   carag(o,s,R,n,r,Q=AL){for(let i=0;i<n;i++){const a=(i+.5)/n*2*PI;T.torn([o[0]+cos(a)*R,o[1],o[2]+sin(a)*R],[0,s,0],[[r,-.1],[r,r*.8],[r*.5,r*1.1],[0,r*1.1]],Q,6)}},
   linia(L,Q=NE,r=.045){T.tub(L,r,Q,{n:4,s:L.length>2?4:1})},
-  // Roda de moto. tipus: 'xapa' (Vespa), 'radis' de filferro o un nombre de braços d'alumini · tac: tacs de camp
+  // Roda de moto. tipus: 'xapa' (escúter), 'radis' de filferro o un nombre de braços d'alumini · tac: tacs de camp
   rodaM(x,r,w,ti,o={}){const y=0,O=[x,y,r],ri=o.ri||r*.72,h=w/2;T.torn(O,'y',[[ri,-h*.72],[ri+.12,-h*.86],[lerp(ri,r,.5),-h],[lerp(ri,r,.82),-h*.82],[r*.985,-h*.45],[r,0],[r*.985,h*.45],[lerp(ri,r,.82),h*.82],[lerp(ri,r,.5),h],[ri+.12,h*.86],[ri,h*.72]],GO,48);
    if(o.tac)for(let i=0;i<34;i++){const a=i/34*2*PI;for(const s of i%2?[-.62,.62]:[-.2,.2,-.95,.95])T.amb(p=>{const c=cos(a),e=sin(a),R=r-(abs(s)>.8?.34:abs(s)>.5?.12:.02)+p[2];return[x+c*R-e*p[0],p[1]+s*h*.9,r+e*R+c*p[0]]},()=>T.caixa(0,0,-.06,.34,h*.36,.26,.04,GO,{n:1}))}
    else{const n=o.sol||22;for(let i=0;i<n;i++)for(const s of[-1,1]){const a=(i+(s>0?.5:0))/n*2*PI,L=[];for(let j=0;j<=3;j++){const t=j/3,b=a+t*.16,u=lerp(.12,.74,t),R=r*(1-.018*u*u*2)+.012;L.push([x+cos(b)*R,s*u*h,r+sin(b)*R])}T.tub(L,.045,q('#0b0b0c',4),{n:4,s:1})}}
