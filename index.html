@@ -91,7 +91,7 @@ body.tactil #ale{bottom:auto;top:126px;left:auto;right:10px;transform:none;width
 #acc{position:absolute;right:14px;bottom:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #acc button{background:#ff5a36;color:#111418;font-weight:700;font-size:1.4rem;min-height:60px;padding:0 20px;border-radius:16px;border:2px solid #111418}
 #acc button+button{background:#fff;min-height:50px;font-size:1.2rem}
-#acc kbd{font:inherit;font-size:.9rem;border:2px solid;border-radius:5px;padding:0 5px;margin-left:8px}
+#acc kbd,#busb kbd{font:inherit;font-size:.9rem;border:2px solid;border-radius:5px;padding:0 5px;margin-left:8px}
 body.cotxe.tactil #acc{bottom:calc(var(--t)*150px + 42px);right:14px}
 body.cotxe.tactil.joy #acc{bottom:calc(var(--t)*84px + 32px);right:14px}
 body:not(.tactil) .tac{display:none!important}body.tactil #acc kbd{display:none}
@@ -1981,10 +1981,12 @@ function neteja(){for(const k in IN)IN[k]=0;document.querySelectorAll('.bt.on').
 const TEC={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',' ':'h',Shift:'w'};
 addEventListener('keydown',e=>{if(TRIA)return;const k=e.key.length==1?e.key.toLowerCase():e.key;if(k=='Escape'){if(!$('#mapa').hidden)tancaMapa();else if(!M.hidden)M.lastChild.querySelector('button').click();else if(!vel.hidden)vel.querySelector('.tanca')?.click();else if(TEL.obert())TEL.enrere();else if(G.on)obreMenu();return}
  if(!G.on||G.pausa){if(k=='m'&&!$('#mapa').hidden)tancaMapa();return}if(TEC[k]){tactil(false);IN[TEC[k]]=1;e.preventDefault()}
+ // Sota l'aigua, la C (o la Q) també baixa. L'Espai puja
+ if(BUSSEIG.sota()){if(k=='m')return;if((k=='c'||k=='q')&&!e.ctrlKey&&!e.metaKey){tactil(false);IN.dn=1;e.preventDefault();return}}
  // + i -: zoom. També * i _, que és el que surt si es camina amb majúscules. Amb Ctrl és el zoom del navegador
  {const z={'+':1.09,'*':1.09,'=':1.09,'-':1/1.09,'_':1/1.09}[k];if(z&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();return ZD.tecla(z)}}
  if(e.repeat)return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&TEL.tecla(k)){e.preventDefault();return}if(k=='e'||k=='Enter'||k==' '&&P.rob?.bar){e.preventDefault();ACC[0]?.[1]()}if(k=='f')ACC[1]?.[1]();if(k=='g')ACC[2]?.[1]();if(k=='m')obreMapa()});
-addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;if(TEC[k])IN[TEC[k]]=0});
+addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;if(TEC[k])IN[TEC[k]]=0;if(k=='c'||k=='q')IN.dn=0});
 addEventListener('pointerdown',e=>{if(!e.isTrusted)return;MANDO.deixa();if(e.pointerType=='touch')tactil(true)},true);addEventListener('keydown',e=>{if(e.isTrusted)MANDO.deixa()},true);addEventListener('blur',neteja);addEventListener('contextmenu',e=>{if(!e.target.matches?.('textarea,input'))e.preventDefault()});
 // Zoom de la pàgina: l'iOS no fa cas del viewport i amplia amb dos dits o amb dos tocs. S'atura aquí; el zoom del mapa i el del cotxe en 3D són propis (pointer events)
 const IPHONE=/iPhone|iPod/.test(navigator.userAgent);
@@ -2069,7 +2071,7 @@ const MANDO=(()=>{let idx=-1,abans=[],actiu=false,blocat=false,sel=null,selI=0,c
  function jugant(p,nou){const b=i=>p.buttons[i]?.pressed?1:0,g=i=>p.buttons[i]?.value||b(i);let x=eix(p.axes[0])+b(15)-b(14),y=eix(p.axes[1])+b(13)-b(12);const m=hypot(x,y);if(m>1){x/=m;y/=m}
   // A peu, inclinar poc el joystick (o L1) és caminar i del tot és córrer
   IN.w=0;if(!P.car&&m>0&&(m<.6||b(4))){IN.w=1;x/=min(1,m);y/=min(1,m)}
-  IN.l=IN.r=0;IN.j=m>0?1:0;IN.jx=x;IN.jy=y;IN.g=P.car?g(7):0;IN.b=P.car?g(6):0;IN.h=b(5);
+  IN.l=IN.r=0;IN.j=m>0?1:0;IN.jx=x;IN.jy=y;IN.g=P.car?g(7):0;IN.b=P.car?g(6):0;IN.h=b(5);if(BUSSEIG.sota()){/* bussejant: R1 o R2 pugen, L1 o L2 baixen */IN.w=IN.h=0;IN.up=b(5)||g(7)>.3?1:0;IN.dn=b(4)||g(6)>.3?1:0}else IN.up=IN.dn=0;
   if(nou(OK()))ACC[0]?.[1]();else if(nou(2))ACC[1]?.[1]();else if(nou(3))ACC[2]?.[1]();else if(nou(9))obreMenu();else if(nou(11))TEL.obre();else if(nou(8)||tp=='ps'&&nou(17)){px=innerWidth/2;py=innerHeight/2;obreMapa()}}
  function pas(dt){const l=llista();let p=l.find(o=>o.index==idx);if(!p||!viu(p)){const q=l.find(viu);if(q&&q!=p){p=q;idx=q.index;abans=[];tp=tipus(q.id)}}
   const e=$('#estman');if(e){const t=blocat?'Aquí el navegador no hi deixa fer servir comandaments. Juga des de la web o l’app.':p?'Connectat: '+p.id.replace(/\s*\(.*?\)\s*/g,' ').trim():l.length?'Connectat. Prem un botó.':'Cap comandament. Connecta’l i prem un botó.';if(t!=vist||!e.textContent){vist=t;e.textContent=t}
@@ -2168,7 +2170,7 @@ HELI.lliga({P,G,IN,GIR,ZONES,WW,WH,topa,aigua,avis,nota,cop,crit,delicte,mor,net
  // On no s'hi pot aterrar: l'autopista i la via del tren
  prohibit:(x,y)=>dinsAn(AUTO,x,y)||TRM.some(l=>proj(l,x,y).d<60)});
 SELFI.lliga({G,nit,neteja,nota,cop,guanya:fotoFeta,tactil:()=>document.body.classList.contains('tactil'),sotrac:(_,v)=>MANDO.vibra(v),plega:()=>{P.fa=null},mor:()=>{G.nedat=1;mor('ona',SELFIE.nx*190,SELFIE.ny*190)}});
-BUSSEIG.lliga({P,G,IN,GIR,ZONES,MILLA,TERRA,riberaP,topa,mar,avis,nota,cop,crit,ona,esquitx,neteja,plafo,tanca,desa,alegra,euros,temps:()=>temps,missio:()=>MIS.ara(),refes:()=>MIS.refes(),botiga:()=>MIS.ZONAT,sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil')});
+BUSSEIG.lliga({get S(){return S},mando:()=>mandoAra,P,G,IN,GIR,ZONES,MILLA,TERRA,riberaP,topa,mar,avis,nota,cop,crit,ona,esquitx,neteja,plafo,tanca,desa,alegra,euros,temps:()=>temps,missio:()=>MIS.ara(),refes:()=>MIS.refes(),botiga:()=>MIS.ZONAT,sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil')});
 
 window.joc={cobra,tinc,condueix,pasCotxe,SELFI,BUSSEIG,CAMP,TEL,transit,TAU,MILLA,riberaP,HELI,casaA,posaCasa,triaCasa,cercaAdreca,adreces,adrecaDe,CASA,inici,get TRIA(){return TRIA},ZD,ESPORT,get rend(){return[mitj,topDPR,MON?.nivell]},get temps(){return temps},SELFIE,ONA,PALA,AUTO,AUTM,cotxesAuto,aNivell,PARADES,viatja,menuBus,barra,clicaBarra,comencaRobar,ALARMA,sona,CAIXERS,TRM,VT,capTren,mor,PADEL,HORTETS,HORT,NITS,nit,potAbocar,aboca,ompleGarrafa,get mot(){return mot},VEH,APARC,cotxeProp,NAVEGA,creuaMur,GIR,aPant,aMon,get MG(){return MG},PASSAHO,LLOCSGUST,alegra,felicitat,gaudeix,FEL,PLACA,GRAONS,topaGraons,TOP,partsPunts,ENTRENA,ALE,nivell,aguant,TUN,enTun,topaO,caminable,ILLA,rutaTrossos,VENDES,OBJ,comerc,riquesa,gentProp,comencaPispar,perDarrere,perista,MIS,MURC,visio,atrapat,guiaMissio,TANCA,enTanca,creuaTanca,topaTanca,topaMur,testimoni,delicte,COS,fitxa,get TL(){return TL},PLACES,PORTL,TIPUS,desti,objectiu,CIRC,PISTES,EDIF,llei,taller,casa,ferralla,pistes,aPista,denuncia,LLOCS,meva,vendreCasa,oferta,valor,pagaran,P,G,cam,IN,pas,puja,entra,comencaCursa,ZONES,CURSES,NODES,ARES,CASA,viaProp,punt,distancies,tros,TROS,obreMapa,get S(){return S},get cotxes(){return cotxes},accidentat,fereix,get sanis(){return sanis},get gent(){return gent},get agents(){return agents},creaCotxe,dibuixa:()=>pintaMon(),get MON(){return MON},hud,CFG,topa};
 }
