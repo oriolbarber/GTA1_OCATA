@@ -134,6 +134,8 @@ const terra=(x,y)=>{let h=terreny(x,y);const[u,v,w]=alVaixell(x,y,h);if(abs(u)<V
 // Les nou monedes d'or escampades i la clau d'or de Sant Pere, a la popa
 const PECES=[[118,64],[-150,58],[74,-122],[-64,150],[212,-34],[-196,-118],[24,118],[-72,-88],[172,112]],CLAU=[-124,6],teClau=()=>{const m=missio();return!!(m?.clau||K.S.mis?.fets?.clauPere)};
 const zPeca=(x,y)=>terreny(x,y)+8;
+// Mida de les monedes i de la clau (1 = 62 cm i 1,5 m). El destell no s'encongeix amb la distància: de prop és petit, de lluny diu on són
+const MIDAP={moneda:.32,clau:.34},llum=(d,k,a,b)=>clamp(d*k,a,b);
 function fosc(v){if(!vel){vel=document.createElement('div');vel.style.cssText='position:fixed;inset:0;background:#04263a;opacity:0;pointer-events:none;transition:opacity .45s';document.querySelector('#hud').before(vel)}vel.style.opacity=v}
 
 /* --- Programes --- */
@@ -284,7 +286,7 @@ function pinta(){if(!I||!fons)return;const E=fons,gl=E.gl;if(gl.isContextLost())
  // El que es mou
  const p=E.posa,L=E.lots;for(const B of I.V.bancs)for(const o of B.p){const q=peix(B,o,T);p(B.k,mat(q[0],q[1],q[2],q[3],0,0,B.s),[1,1,1],10+o.f)}{const g=T*.09;p('anfos',mat(70+cos(g)*34,-44+sin(g)*18,20+sin(g*3)*3,g+PI/2,0,0,2.6),[1,1,1],11)}
  for(const o of I.V.meduses)p('medusa',mat(o.X??o.x,o.Y??o.y,o.z,o.f,0,sin(o.t*.3+o.f)*.2,1),[1,1,1],40+o.f);
- PECES.forEach(([x,y],i)=>{if(!m?.or.includes(i))p('moneda',mat(x,y,zPeca(x,y)+sin(T*1.6+i)*.8,T*1.5+i),[1,1,1],30)});if(!teClau())p('clau',mat(CLAU[0],CLAU[1],zPeca(...CLAU)-3+sin(T*1.3)*.9,T*.9),[1,1,1],30);
+ PECES.forEach(([x,y],i)=>{if(!m?.or.includes(i))p('moneda',mat(x,y,zPeca(x,y)-2+sin(T*1.6+i)*.5,T*1.5+i,0,0,MIDAP.moneda),[1,1,1],30)});if(!teClau())p('clau',mat(CLAU[0],CLAU[1],zPeca(...CLAU)-3+sin(T*1.3)*.6,T*.9,0,0,MIDAP.clau),[1,1,1],30);
  {const q=I.cof,r=I.te?0:VX.tomb,a=I.te?I.a:PI/2*0+.12,z=q.z;p('cofre',mat(q.x,q.y,z,a,0,r,COF.s),undefined,0);const o=I.te?.12:I.ob*1.9,hx=-6.8,hz=9,C=mat(q.x,q.y,z,a,0,r,COF.s),V=(x,y,z)=>[C[0]*x+C[1]*y+C[2]*z+C[3],C[4]*x+C[5]*y+C[6]*z+C[7],C[8]*x+C[9]*y+C[10]*z+C[11]],h=V(hx,0,hz);p('tapa',mat(...h,a,o,r,COF.s),undefined,0);if(I.ob>.02||I.te)p('or',C,undefined,30);if(I.te)p('globus',mat(q.x,q.y,z+12.5,a,sin(T*1.3)*.06,cos(T*1.1)*.06,.66),undefined,0)}
  // La submarinista
  const B=E.PER,o=I.pers,Z=40,MI=17.5/24*.97;Object.assign(o,{x:I.x,y:I.y,a:I.a,pit:I.pit,nk:I.nk,ph:I.ph,te:I.te,fa:I.f=='obre'?'cofre':'bussa',aig:{f:I.f=='obre'?'fa_cofre':'fa_bussa',t:9}});B.nou(T+10);B.posa(o,{roba:'#33424f',pan:'#33424f',pell:'#ffd0a4',cab:'#6a3c30',mena:'prota',z:I.z+Z*MI});B.puja();
@@ -298,9 +300,9 @@ function pinta(){if(!I||!fons)return;const E=fons,gl=E.gl;if(gl.isContextLost())
  gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);{const v=[],rx=-sin(I.ca),ry=cos(I.ca);for(let i=0;i<16;i++){const X=floor(I.cx/150)*150+(azar(i,51)-.5)*620,Y=floor(I.cy/150)*150+(azar(i,52)-.5)*620,w=9+azar(i,53)*24,A=.10*max(0,sin(T*(.25+azar(i,54)*.3)+i*2))*suau(40,120,hypot(X-I.cx,Y-I.cy)),h=SUP/sol[2],P0=[X,Y,SUP],P1=[X-sol[0]*h,Y-sol[1]*h,0],q=(P,s,a)=>[P[0]+rx*w*s,P[1]+ry*w*s,P[2],1,s,A,a,0];if(A>.004)v.push(...q(P0,-1,1),...q(P0,1,1),...q(P1,1,.05),...q(P0,-1,1),...q(P1,1,.05),...q(P1,-1,.05))}if(v.length){const l=E.punts[0];gl.bindVertexArray(l.va);gl.bindBuffer(gl.ARRAY_BUFFER,l.vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);U(E.pR);gl.drawArrays(gl.TRIANGLES,0,v.length/8)}}
  {const v=[];for(let i=0;i<150;i++){const S=170,X=((azar(i,61)*S+T*1.2-I.cx)%S+S)%S-S/2+I.cx,Y=((azar(i,62)*S-I.cy)%S+S)%S-S/2+I.cy,z=((azar(i,63)*S-T*1.5-I.cz)%S+S)%S-S/2+I.cz;if(z<SUP)v.push(X,Y,z,.5,.65,.8,.78,1.22)}
   for(const q of I.bom)v.push(q.x,q.y,q.z,q.r,.72,.93,.98,.6);
-  const llu=(x,y,z,s,k)=>{const d=hypot(x-I.cx,y-I.cy,z-I.cz);v.push(x,y,z,s*k,1,.82,.35,2+.95*k*exp(-d*.0035))};PECES.forEach(([x,y],i)=>{if(!m?.or.includes(i))llu(x,y,zPeca(x,y),15,.4+.6*max(0,sin(T*2.1+i*2))**3)});if(!teClau()){const z=zPeca(...CLAU)+5;llu(CLAU[0],CLAU[1],z,24,.55+.45*sin(T*2)**2);v.push(CLAU[0],CLAU[1],z,26,1,.86,.45,1.12)}const q=I.cof;if(!I.te&&!I.obert)llu(q.x,q.y,q.z+9,17,.3+.7*max(0,sin(T*1.7))**2);
+  const lluny=(x,y,z)=>hypot(x-I.cx,y-I.cy,z-I.cz),vt=[],llu=(x,y,z,s,k,f=.0035)=>{const d=lluny(x,y,z),q=.95*k*exp(-d*f);v.push(x,y,z,s*k,1,.82,.35,2+q);/* els de les monedes i la clau, de lluny, es veuen una mica a través de l'herba i de les roques */if(f<.003&&d>70)vt.push(x,y,z,s*k,1,.82,.35,2+q*.5*suau(70,110,d))};PECES.forEach(([x,y],i)=>{if(!m?.or.includes(i)){const z=zPeca(x,y)-1.4;llu(x,y,z,llum(lluny(x,y,z),.11,5,26),.42+.58*max(0,sin(T*2.4+i*2))**4,.0022)}});if(!teClau()){const z=zPeca(...CLAU)+.6,d=lluny(CLAU[0],CLAU[1],z);llu(CLAU[0],CLAU[1],z,llum(d,.15,8,34),.3+.7*sin(T*2)**4,.0022);v.push(CLAU[0],CLAU[1],z,llum(d,.12,7,28),1,.86,.45,1.12)}const q=I.cof;if(!I.te&&!I.obert)llu(q.x,q.y,q.z+9,17,.3+.7*max(0,sin(T*1.7))**2);
   if(I.ob>.1||I.te)for(let i=0;i<9;i++)llu(q.x+(azar(i,71)-.5)*6,q.y+(azar(i,72)-.5)*9,q.z+6+azar(i,73)*2.4,5.5,I.ob?max(0,sin(T*(2+azar(i,74)*2)+i*2.1))**4:0);if(I.ob>.05&&!I.te)v.push(q.x,q.y,q.z+8,24*I.ob,1,.72,.25,1.16*1);
-  const l=E.punts[1];gl.bindVertexArray(l.va);gl.bindBuffer(gl.ARRAY_BUFFER,l.vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);U(E.pB);gl.drawArrays(gl.POINTS,0,v.length/8)}gl.bindVertexArray(null);gl.depthMask(true);gl.disable(gl.BLEND)}
+  const l=E.punts[1];gl.bindVertexArray(l.va);gl.bindBuffer(gl.ARRAY_BUFFER,l.vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);U(E.pB);gl.drawArrays(gl.POINTS,0,v.length/8);if(vt.length){gl.disable(gl.DEPTH_TEST);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vt),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,vt.length/8);gl.enable(gl.DEPTH_TEST)}}gl.bindVertexArray(null);gl.depthMask(true);gl.disable(gl.BLEND)}
 const DIN=new Set(['sard','salpa','casta','anfos','medusa','moneda','clau','cofre','tapa','or','globus','equip','cara','aleta']);
 
 /* --- Marcador --- */
