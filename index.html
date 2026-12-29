@@ -1539,7 +1539,9 @@ function engega3D(){if(typeof Mon3D=='undefined')return;const nitV=nit;MON=Mon3D
  autopista:cotxesAuto,
  vagons:vagonsTren});
  cv3.hidden=!MON;cv.hidden=!!MON}
-let perdut=false;cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();perdut=true});cv3.addEventListener('webglcontextrestored',()=>{perdut=false;engega3D();grafAra=null;aplica()});
+// Si l'aparell es queda sense memòria gràfica (pot passar en sortir d'una escena 3D), el navegador la sol tornar. Si no ho fa en 3 segons, la ciutat es dibuixa sense 3D en lloc de quedar-se congelada
+let perdut=false,tPerd=0;function senseMON(){perdut=false;tPerd=0;MON=null;cv3.hidden=true;cv.hidden=false;mida()}
+cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();perdut=true;tPerd=0});cv3.addEventListener('webglcontextrestored',()=>{perdut=false;try{engega3D();grafAra=null;aplica()}catch(e){console.error(e);senseMON()}});
 try{engega3D()}catch(e){console.error(e);MON=null;cv3.hidden=true;cv.hidden=false}
 const pintaMon=()=>{if(perdut)return;MON?MON.dibuixa():dibuixa()};
 
@@ -2178,16 +2180,18 @@ const MIG={on:esPC(),o:[],v:[],K:['x','y','a','z','zh'],
  dibuixa(k,pinta){const{o,v,K}=this,f=[];if(!o.length||!(k<1))return pinta();
   o.forEach((q,j)=>{const i=j*5;if(!(abs(q.x-v[i])+abs(q.y-v[i+1])<60))return;for(let h=0;h<5;h++){const A=v[i+h],B=q[K[h]];if(A===B||typeof A!='number'||typeof B!='number')continue;const d=h==2?norm(B-A):B-A,c=B-d*(1-k);if(c!==c)continue;q[K[h]]=c;f.push(q,K[h],c,B)}});
   const T=temps;temps=lerp(this.t,T,k);try{pinta()}finally{temps=T;for(let i=0;i<f.length;i+=4)if(f[i][f[i+1]]===f[i+2])f[i][f[i+1]]=f[i+3]}}};
-function volta(t){if(ESCENES.oberta()){ant=t;return requestAnimationFrame(volta)}/* amb una escena 3D oberta, la ciutat espera */const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250){mitj+=(t-ant-mitj)*.03;nFot++;if(t-ant>38)nLent++}ant=t;
+// Primer es demana el fotograma següent: si aquest falla, el joc no s'atura
+let fallat=0;function volta(t){requestAnimationFrame(volta);try{fotograma(t)}catch(e){if(fallat++<5)console.error(e)}}
+function fotograma(t){if(ESCENES.oberta()){ant=t;tPerd=0;return}/* amb una escena 3D oberta, la ciutat espera */if(perdut&&(tPerd+=min(.1,(t-ant)/1000||0))>3)senseMON();const dt=min(.1,(t-ant)/1000||0);MANDO.pas(dt);if(t-ant<250){mitj+=(t-ant-mitj)*.03;nFot++;if(t-ant>38)nLent++}ant=t;
  // Si el mòbil no arriba, baixa la resolució a poc a poc
  if(G.on&&!G.pausa&&(tq+=dt)>2.5){tq=0;const lent=nLent>nFot*.07;nFot=nLent=0;
   // Al PC, abans i més a poc a poc: detall, resolució, efectes i més resolució. Es recorda per al proper cop
   if(MON&&esPC()){const d=min(devicePixelRatio||1,topDPR);if(CFG.grafics!='alta'&&!capGuany&&(mitj>21||lent)){
    // Si tres rebaixes seguides no han servit de res (navegador limitat a 30 imatges, processador ocupat...), es torna als gràfics d'abans
-   if(!pasos.length)pasos.push([MON.nivell,topDPR]);else sensG=mitj>mAbans*.95?sensG+1:0;mAbans=mitj;if(sensG>2){capGuany=true;MON.posaA(pasos[0][0]);topDPR=pasos[0][1];mida();GRAF.desa(null);return requestAnimationFrame(volta)}
+   if(!pasos.length)pasos.push([MON.nivell,topDPR]);else sensG=mitj>mAbans*.95?sensG+1:0;mAbans=mitj;if(sensG>2){capGuany=true;MON.posaA(pasos[0][0]);topDPR=pasos[0][1];mida();GRAF.desa(null);return}
    MAXGENT=max(22,MAXGENT-6);if(MON.nivell>1)MON.baixa();else if(d>.86){topDPR=max(.85,d*.8);mida()}else if(MON.nivell>0)MON.baixa();else if(d>.71){topDPR=.7;mida()}if(CFG.grafics=='auto')GRAF.desa({n:MON.nivell,d:min(devicePixelRatio||1,topDPR)});mitj=17;tq=-1.5}}
   else if(mitj>25&&min(devicePixelRatio||1,topDPR)>.8){MAXGENT=max(16,MAXGENT-10);if(!MON?.baixa()){topDPR=min(devicePixelRatio||1,topDPR)-.25;mida()}mitj=18}}if(!G.pausa){acu+=dt;let n=0;while(acu>=1/60&&n++<5){if(MIG.on&&acu<2/60)MIG.desa();pas(1/60);acu-=1/60;if(G.pausa)break}if(n>5)acu=0}
- {const m=mapaObert();if(SELFI.obert())SELFI.pinta();else if(BUSSEIG.sota())BUSSEIG.pinta();else if(!TL&&!m)MIG.on&&!G.pausa?MIG.dibuixa(acu*60,pintaMon):pintaMon();if(G.on&&!m)hud(dt)}actualitzaSo(G.on&&!G.pausa);requestAnimationFrame(volta)}
+ {const m=mapaObert();if(SELFI.obert())SELFI.pinta();else if(BUSSEIG.sota())BUSSEIG.pinta();else if(!TL&&!m)MIG.on&&!G.pausa?MIG.dibuixa(acu*60,pintaMon):pintaMon();if(G.on&&!m)hud(dt)}actualitzaSo(G.on&&!G.pausa)}
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}

@@ -15,7 +15,13 @@ const ESCENES=(()=>{
 'use strict';
 let K=null,o=null;
 const lliga=k=>{K=k};
-function tanca(r){if(!o)return;const q=o;o=null;clearTimeout(q.t);q.m.src='about:blank';q.d.remove();document.body.classList.remove('escena');K.G.pausa=false;K.so(true);K.neteja();window.focus();q.fi(r??null)}
+// En sortir, primer es torna el control al joc (teclat, dits i ratolí) i l'escena, ja amagada, es treu un moment després: treure-la de cop amb el focus o el ratolí encara a dins pot deixar el joc sense resposta
+function tanca(r){if(!o)return;const q=o;o=null;clearTimeout(q.t);try{q.m.blur();document.pointerLockElement&&document.exitPointerLock()}catch{}
+ q.d.style.display='none';document.body.classList.remove('escena');K.G.pausa=false;torna();K.so(true);setTimeout(()=>{q.m.src='about:blank';q.d.remove();if(!o)torna()},350);q.fi(r??null)}
+// dispatchEvent('blur') oblida tecles i dits que hagin quedat a mig prémer
+function torna(){window.focus();K.neteja();dispatchEvent(new Event('blur'))}
+// Dins d'un altre marc (l'artefacte), el teclat torna al joc al primer toc o clic
+addEventListener('pointerdown',()=>{if(!o&&!document.hasFocus())window.focus()},true);
 const diu=x=>o?.m.contentWindow?.postMessage(x,'*');
 function obre(url,{nom='',dades={}}={}){if(o||!K)return Promise.resolve(null);
  return new Promise(fi=>{K.neteja();K.G.pausa=true;K.so(false);

@@ -106,7 +106,7 @@ function entrega() { enc.f = 'barra'; enc.be = fresc(); mode = 'cine'; cine = { 
   despres(0, () => { }); }
 function obreCaixa() { cine.f = 2; so.caixa?.(); diu('Pablo', enc.be ? 'Encara es mouen! Perfecte.' : 'Uf, pels pèls!', 3.4); despres(2.3, () => { guanya(CRANCS.paga + (enc.be ? CRANCS.plus : 0), CRANCS.fel); so.be?.(); res.crancs = true; res.frescos = enc.be; carta = true; }); despres(5, () => { diu('Eva', 'Gràcies! Ara hi ha crancs a la carta. Seu, que te’ls fem tastar.', 5); enc = null; cine = null; mode = 'dins'; for (const m of [paq, tapa, ...CRA]) m.visible = false; $('#repte').hidden = true; anell.visible = false; EVA.q = []; PABLO.q = []; C.yaw = PI / 2 + .35; C.pit = .12; C.d = 1.4; C.x = J.x; C.z = J.z; }); }
 function fetsMalbe() { enc = null; for (const m of [paq, tapa, ...CRA]) m.visible = false; anell.visible = false; $('#repte').hidden = true; res.malbe = true; so.trenca?.(); diu('Eva', 'Quina pudor! S’han fet malbé. Un altre dia serà.', 4.5); }
-function surt() { mode = 'surt'; seq = { t: 0, p: cami(J.x, J.z, 1.42, .45) }; }
+function surt() { mode = 'surt'; if (document.pointerLockElement) document.exitPointerLock(); seq = { t: 0, p: cami(J.x, J.z, 1.42, .45) }; }
 
 /* ---- Botons segons on ets ---- */
 let accions = [], firma = '';

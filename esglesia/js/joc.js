@@ -76,7 +76,7 @@ function obrePorta() { $('#tauler').hidden = true; pany = null; res.forcat = tru
 const portaCofre = () => mode != 'cofre' && !!fet.cofre, aTrap = () => hypot(J.x - TRAP.x, J.z - TRAP.z);
 function posaClau() { mode = 'clau'; t0 = 0; J.v = 0; K.de = { x: J.x, z: J.z, a: J.a }; fet.sons = {}; senyal.visible = false; }
 function treuCofre() { mode = 'cofre'; t0 = 0; fet.sons = {}; }
-function surt() { mode = 'surt'; t0 = 0; }
+function surt() { mode = 'surt'; if (document.pointerLockElement) document.exitPointerLock(); t0 = 0; }
 let accions = [], firma = ''; function calcula() { const l = []; if (!menuObert) { if (mode == 'dins') { if (!fet.obert && aTrap() < 1.35) l.push({ t: 'Posa-hi la clau d’or', f: posaClau }); if (J.z < 2.3 && abs(J.x) < 1.5) l.push({ t: portaCofre() ? 'Surt amb el cofre' : 'Surt', c: portaCofre() ? '' : 'suau', f: surt }); } else if (mode == 'clau' && fet.obert) l.push({ t: 'Treu el cofre', f: treuCofre }); else if (mode == 'pany' && !pany.fi) l.push({ t: 'Ara!', f: prova, k: 'Espai' }); }
   const f = l.map(a => a.t).join('|'); accions = l; if (f == firma) return; firma = f; const D = $('#accions'); D.innerHTML = ''; l.forEach((a, i) => { const b = document.createElement('button'); b.className = 'acc ' + (a.c || ''); b.append(a.t); if (!TACTIL) { const k = document.createElement('kbd'); k.textContent = a.k || 'EQ'[i]; b.append(k); } b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fes(i); }); b.addEventListener('click', e => { if (!e.detail) fes(i); }); D.append(b); }); }
 const fes = i => { const a = accions[i]; if (a) { obreSo(); a.f(); calcula(); cv.focus(); } };
