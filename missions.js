@@ -538,7 +538,7 @@ function pasTresor(dt){pasSant(dt);pasBarca(dt);const m=ara(),st=m?.id=='santper
 /* ---------- La trampilla de Sant Pere ---------- */
 // Amb la clau d'or del tresor enfonsat. L'antiquari del moll explica què obre: de nit es força la porta de l'església (escena 3D, carpeta esglesia/), es camina entre els bancs fins als peus de l'altar, s'obre la trampilla i se'n treu un cofre ple de monedes. L'antiquari compra el cofre i la clau. Només es pot fer un cop
 // cofre i clau: euros · fel: felicitat · Desat: m.f = 0 cap a l'església, 1 amb el cofre · m.forc = 1 si la porta ja és oberta. mis().fets.clauPere: té la clau (o ja l'ha venuda, si hi ha fets.santpere) · fets.llibrePere: en Lluís ja li ha regalat el llibre del tresor, en acabar la pila de la llibreria. Calen totes dues coses, en qualsevol ordre; pistaPere() diu què falta · fets.santObert: la missió ja s'havia començat (també en partides d'abans del llibre) i ja no cal res més
-const SANT={cofre:550000,clau:50000,fel:30,x:14262,y:14908},teClauP=()=>!!mis().fets.clauPere&&!mis().fets.santpere,potSant=()=>teClauP()&&!!(mis().fets.llibrePere||mis().fets.santObert);let ofer=0,avisS=9,dinsS=0;
+const SANT={cofre:2237000,clau:50000,fel:30,x:14262,y:14908},teClauP=()=>!!mis().fets.clauPere&&!mis().fets.santpere,potSant=()=>teClauP()&&!!(mis().fets.llibrePere||mis().fets.santObert);let ofer=0,avisS=9,dinsS=0,fiS=0,avisF=9;
 const ZONAA={x:ANTIQ.x,y:ANTIQ.y,bx:0,id:'santpere',k:'ajuda',et:'Antiquari',fest:'santpere',n:'L\'antiquari del moll',col:'#7a4a1e',r:36,cues:PUNT.antiquari.cues,qui:ANTIQ};
 LLISTA.santpere={nom:'La trampilla de Sant Pere',accepta(){G.dest=null},multa:0,lloc:'santpere',porta:m=>m.f?1:0,
  crea:()=>({fases:[{k:'santpere',punts:[{x:SANT.x,y:SANT.y,n:'l\'església de Sant Pere'}]},{k:'antiquari',punts:[{x:ANTIQ.x,y:ANTIQ.y,n:'moll del port'}]}]}),
@@ -554,7 +554,7 @@ function accionsSant(){const m=ara();if(m?.id!='santpere'||m.f||dinsS||G.est||P.
 function entraSant(m){if(dinsS)return;dinsS=1;const S0=K.S;P.v=0;K.desa();K.ESCENES.obre('esglesia/index.html?joc',{nom:'L\'església de Sant Pere',dades:{forcat:!!m.forc,valor:SANT.cofre}}).catch(()=>null).then(r=>{dinsS=0;if(K.S!=S0||ara()!=m)return;if(!r)return avis('No s\'ha pogut entrar a l\'església. Torna-ho a provar');
  // r: {forcat, soroll, cofre}
  if(r.forcat)m.forc=1;if(r.cofre){m.f=1;nota(523,659,784)}refes();K.desa();if(r.soroll)K.delicte(2,'Un veí ha sentit soroll a l\'església');else if(r.cofre)avis('Tens el cofre! L\'antiquari t\'espera al moll')})}
-function venSant(){const s=mis(),e=SANT.cofre+SANT.clau;s.fets.santpere=1;s.ara=null;K.S.din+=e;const n=round(K.alegra(SANT.fel));ANTIQ.cel=5;refes();K.desa();nota(523,659,784,1046,1318);avis(`«Quatre-cents anys sota terra!» Cofre i clau: + ${euros(e)}${n>0?` i + ${n} de felicitat`:''}`)}
+function venSant(){const s=mis(),e=SANT.cofre+SANT.clau;s.fets.santpere=1;s.ara=null;K.S.din+=e;const n=round(K.alegra(SANT.fel));ANTIQ.cel=5;s.fets.final=1;fiS=1.8;refes();K.desa();nota(523,659,784,1046,1318);avis(`«Quatre-cents anys sota terra!» Cofre i clau: + ${euros(e)}${n>0?` i + ${n} de felicitat`:''}`)}
 // La zona de l'antiquari hi és mentre es té la clau i no hi ha cap missió. En acabar de vendre el tresor, ho explica ell mateix; en obrir una partida que ja té la clau, un avís
 // Quan en Lluís regala el llibre (o si es torna a llegir i falta alguna cosa): què s'ha de fer ara
 function llibrePere(){const f=mis().fets;if(f.llibrePere)return;f.llibrePere=1;K.desa();if(!f.santpere)pistaPere()}
@@ -563,7 +563,11 @@ function pistaPere(){const f=mis().fets;
  if(potSant())return K.plafo('<h2>Tens el llibre i la clau!</h2><p>El llibre parla d\'una <b>clau daurada</b> que obre una trampilla a l\'<b>església de Sant Pere</b>. És la que vas trobar al fons del mar.</p><p>L\'<b>antiquari del moll</b> compra tot el que en surti: explica-l\'hi.</p>',rutaA(ZONAA,'Ves a veure l\'antiquari'));
  if(f.clauPere)return K.plafo('<h2>Una clau sense pany</h2><p>«Aquesta <b>clau daurada</b> és molt antiga, però no sé què obre. En <b>Lluís</b>, de la llibreria <b>QuatreCincU</b>, té un llibre que en parla.»</p><p>«Ajuda\'l a fer la <b>pila de llibres</b> fins a un metre vint i segur que te\'l regala. I torna, eh?»</p>',rutaA(K.gust('gu6'),'Marca la ruta a la llibreria'));
  K.plafo(`<h2>El tresor de Sant Pere</h2><p>El llibre diu que la <b>clau daurada</b> es va enfonsar amb un vaixell davant del port.</p><p>A <b>Maresme Waves</b> lloguen l'equip de busseig i tenen un mapa vell. Baixa al derelicte i busca la clau <b>a la popa</b>.</p>`,rutaA(ZONAT,'Marca la ruta a Maresme Waves'))}
-function pasSant(dt){if(ara()?.id=='santpere'&&!mis().fets.santObert)mis().fets.santObert=1;const vol=teClauP()&&!ara(),i=ZONES.indexOf(ZONAA);if(vol&&i<0)ZONES.push(ZONAA);else if(!vol&&i>=0){ZONES.splice(i,1);if(G.dest==ZONAA)G.dest=null}
+// El final de la història, de moment: una mica després de vendre el cofre. Qui l'havia venut quan valia 550.000 € també el veu, un sol cop, i cobra la diferència
+const VELL=550000;
+function pasFinal(dt){const f=mis().fets;if(fiS>0&&!G.mort&&(fiS-=dt)<=0)return K.granFinal(SANT.cofre+SANT.clau,0);
+ if(f.santpere&&!f.final&&!ara()&&!G.pausa&&!G.est&&!P.car&&!P.rob&&!P.va&&!P.vol&&!P.aig&&!G.mort&&(avisF-=dt)<=0){f.final=1;const d=SANT.cofre-VELL;K.S.din+=d;K.desa();K.granFinal(SANT.cofre+SANT.clau,d)}}
+function pasSant(dt){pasFinal(dt);if(ara()?.id=='santpere'&&!mis().fets.santObert)mis().fets.santObert=1;const vol=teClauP()&&!ara(),i=ZONES.indexOf(ZONAA);if(vol&&i<0)ZONES.push(ZONAA);else if(!vol&&i>=0){ZONES.splice(i,1);if(G.dest==ZONAA)G.dest=null}
  if(ofer>0&&(ofer-=dt)<=0&&vol&&!G.est&&!G.pausa&&!P.car&&lluny(ANTIQ,P)<260)telefon(ZONAA);
  if(avisS>0&&(avisS-=dt)<=0&&!ara()&&!mis().fets.santpere){if(potSant()){if(lluny(ANTIQ,P)>300)avis('L\'antiquari del port sap què obre la clau d\'or de Sant Pere')}else if(teClauP())avis('En Lluís, de la llibreria, té un llibre que parla de la clau daurada');else if(mis().fets.llibrePere)avis('El llibre d\'en Lluís parla d\'una clau al fons del mar. Pregunta a Maresme Waves')}}
 
