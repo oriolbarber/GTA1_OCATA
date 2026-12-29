@@ -37,7 +37,7 @@ const espera=()=>{const m=K&&missio();return m&&m.f<2&&b.f=='moll'?b:null};
 const aProp=()=>b.f=='moll'&&lliure()&&hypot(K.P.x-MOLL.px,K.P.y-MOLL.py)<44;
 function puja(){const{P,G}=K,m=missio();if(m?m.f>1:!meva())return;if(G.est)return K.avis('Primer despista la policia');if(!m&&K.rellotge())return K.avis('Amb el temps corrent no pots sortir a navegar');P.vol=b;P.v=P.vx=P.vy=0;P.x=b.x;P.y=b.y;b.f='va';b.t=0;K.neteja();K.cop(.5,180);if(m&&!m.f)m.f=1;K.refes();K.desa();
  if(!m)return K.avis('La teva barca! '+(K.tactil()?'El joystick diu cap on va':'Es porta amb les fletxes'));K.avis(K.tactil()?'El joystick diu cap on va la barca. Mira el mapa vell':'Fletxes per portar la barca. Mira el mapa vell')}
-function amarra(){const{P}=K;if(!dalt())return;const m=missio();Object.assign(b,nova(),{cofre:0});P.vol=null;P.x=MOLL.px;P.y=MOLL.py;P.vx=P.vy=P.v=0;P.a=.9;P.sub=P.bo=0;K.cop(.3,240);K.refes();K.desa();if(m?.f==2)K.avis("L'antiquari t'espera al moll")}
+function amarra(){const{P}=K;if(!dalt())return;const m=missio();Object.assign(b,nova(),{cofre:0});P.vol=null;P.x=MOLL.px;P.y=MOLL.py;P.vx=P.vy=P.v=0;P.a=.9;P.sub=P.bo=0;K.cop(.3,240);K.refes();K.desa();if(m?.f==2)K.avis("L'Annie t'espera al moll")}
 // Ho deixa tot com al principi: detinguda, morta o partida nova
 function surt(){if(!K)return;if(I)tanca();fosc(0);if(dalt()){K.P.vol=null;K.P.vx=K.P.vy=K.P.v=0}b=nova()}
 const joc=()=>{const{IN}=K;let x=IN.r-IN.l,y=IN.b-IN.g;if(IN.j){x=IN.jx;y=IN.jy}const m=min(1,hypot(x,y));return{x,y,m:m<.15?0:m}};
@@ -55,8 +55,8 @@ function pas(dt){const{P,G}=K;if(I)return pasFons(dt);if(!dalt())return;const m=
   // La sonda: com més a prop, més de pressa i més agut
   const d=dist();if(d<420&&(b.ping-=dt)<0){b.ping=clamp(d/230,.28,1.8);K.nota(d<BAR.aqui?1320:d<150?990:d<280?740:520)}}
  P.x=b.x;P.y=b.y;P.a=b.a;P.v=0;P.sub=P.bo=0;P.ale=min(1,P.ale+dt/12)}
-// L'antiquari, només mentre hi ha tresor per portar-li
-const figures=()=>ANT.hi?[ANT]:[],xerres=()=>{const m=K&&missio();return ANT.hi&&hypot(ANT.x-K.P.x,ANT.y-K.P.y)<700?[{q:ANT,nom:"L'antiquari",col:'#7a4a1e',cos:1,t:ANT.cel>0?'Això va directe a la vitrina!':ANT.diu?K.temps()%7<4?ANT.diu:null:m?.f==2?dalt()?'Què hi portes, a la barca?':'Ensenya-m\'ho, ensenya-m\'ho!':!m?.f&&!dalt()&&K.temps()%7<4?'La vermella és la teva barca!':K.temps()%7<4?'Diuen que hi ha un vaixell, allà baix...':null}]:[]};
+// L'antiquari, només mentre hi ha tresor per portar-li. El primer cop no se sap que ho és fins que ho diu l'Annie (pasAnnie, a missions.js)
+const figures=()=>ANT.hi?[ANT]:[],xerres=()=>{const m=K&&missio();return ANT.hi&&hypot(ANT.x-K.P.x,ANT.y-K.P.y)<700?[{q:ANT,nom:m&&!meva()&&m.f<2?'El de la barca':"L'antiquari",col:'#7a4a1e',cos:1,t:ANT.cel>0?'Això va directe a la vitrina!':ANT.diu?K.temps()%7<4?ANT.diu:null:m?.f==2?dalt()?'Què hi portes, a la barca?':'Ensenya-m\'ho, ensenya-m\'ho!':!m?.f&&!dalt()&&K.temps()%7<4?'La vermella és la teva barca!':K.temps()%7<4?'Diuen que hi ha un vaixell, allà baix...':null}]:[]};
 const costat=q=>({x:b.x-sin(b.a)*q,y:b.y+cos(b.a)*q});
 function submergeix(){if(K.G.est)return K.avis('Primer despista la policia');b.f='cau';b.t=0;b.v=min(b.v,90);K.neteja();K.avis('Màscara, regulador… i d\'esquena a l\'aigua!')}
 // Sense WebGL2 no hi ha escena: es troba el cofre sense veure-ho
