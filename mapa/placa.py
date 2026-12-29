@@ -14,6 +14,7 @@ a=math.atan2(B[1]-A[1],B[0]-A[0]);W,H=188,214
 # Mides en unitats del joc, amb l'origen a la cantonada nord-oest: u cap a Jaume I a l'est, v cap a Mestres Villà
 P=dict(n="Plaça d'Ocata",x=round(A[0],1),y=round(A[1],1),a=round(a,4),w=W,h=H,
  llits=[[1,13,15,157],[173,13,14,157]],                                      # parterres [u,v,ample,llarg]
+ pas=[188,-30,43,243],                                                       # pas de vianants de l'est, fins a les façanes: obert a peu, tancat als cotxes
  vor=[-1,214,190,13],                                                       # vorera davant del mur, amb la vorada cap al carrer
  murs=[[2,212,84,212],[109,212,186,212],[84,195,84,212],[109,195,109,212]],  # mur blanc amb remat vermell
  font=[122,215],                                                             # font de nínxol blau, mirant al carrer
@@ -31,5 +32,19 @@ print('arbres trets',len(M['arb'])//3-len(t));M['arb']=[v for i in t for v in M[
 f=M['fan'];M['fan']=[v for i in range(0,len(f),3) if not dins(f[i],f[i+1],8) for v in f[i:i+3]]
 n=len(M['zones']);M['zones']=[z for z in M['zones'] if not(z[0]=='p' and all(dins(x,y,45) for x,y in dec(z[1])))];print('gespa treta',n-len(M['zones']))
 n=len(M['mur']);M['mur']=[q for q in M['mur'] if not(all(dins(x,y,38) for x,y in dec(q)))];print('murs trets',n-len(M['mur']))
+# La tanca llarga que el generador hi posava entre el parterre de l'est i les façanes no existeix (ni al plànol 1:1000)
+n=len(M['mur']);M['mur']=[q for q in M['mur'] if not all(200<u<228 and -20<v<190 for u,v in(loc(x,y) for x,y in dec(q)))];print('tanca del pas treta',n-len(M['mur']))
+from shapely.geometry import Polygon
+u,v,w,h=P['pas'];Z=Polygon([(P['x']+p*math.cos(a)-q*math.sin(a),P['y']+p*math.sin(a)+q*math.cos(a)) for p,q in((u,v-2),(u+w+1,v-2),(u+w+1,v+h),(u,v+h))]);T=[]
+def fl(c):
+    c=[(round(x),round(y)) for x,y in c];r=[*c[0]]
+    for p,q in zip(c,c[1:]):r+=[q[0]-p[0],q[1]-p[1]]
+    return r
+for z in M['tanca']:
+    g=Polygon(dec(z[0]),[dec(q) for q in z[1:]])
+    if not g.is_valid:g=g.buffer(0)
+    if g.intersection(Z).area<30:T.append(z);continue
+    g=g.difference(Z);T+=[[fl(q.coords[:-1]) for q in [p.exterior,*p.interiors]] for p in getattr(g,'geoms',[g]) if p.area>200]
+print('tanques',len(M['tanca']),len(T));M['tanca']=T
 M['placa']=[P];print(P['x'],P['y'],P['a'])
 open(sys.argv[1],'w').write(cap+json.dumps(M,ensure_ascii=False,separators=(',',':'))+';\n')

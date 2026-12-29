@@ -117,10 +117,9 @@ export function fesLocal(den) {
   const quatre = z => [[3.32, z - .57, PI / 2, cadira], [3.95, z - .57, PI / 2, cadira], [3.32, z + .57, -PI / 2, cadira], [3.95, z + .57, -PI / 2, cadira]];
   taula(3.64, 2.72, .66, .34, tf, quatre(2.72), [[-.3, -.17, '#b9d3c4', .4], [.32, .17, '#e9e5da', 2.9]]); taula(3.64, 4.72, .66, .34, tf, quatre(4.72), [[-.3, .17, '#d8745a', 2.7], [.32, -.17, '#b9d3c4', .3], [.32, .17, '#e9e5da', 3]]);
   const tn = { l: 'llis', c: hex('#2b2c2f'), r: .4, e: .05 }; taula(.86, 1.92, .36, .36, tn, [[.27, 1.92, 0, null], [1.42, 1.92, PI, cadira]], [[.18, 0, '#e9e5da', 1.6]]); taula(.86, 2.84, .36, .36, tf, [[.27, 2.84, 0, null], [1.42, 2.84, PI, cadira]], [[.18, 0, '#d8745a', 1.6]]);
-  /* ---- A fora: la tanca de verd, una taula i la pissarra del menú ---- */
+  /* ---- A fora: la tanca de verd, i una taula ---- */
   O.caixa(-1.5, 0, -4.7, 6.5, .85, -4.1, { l: 'estuc', c: hex('#ffffff'), k: K.fulla, r: .9, den: .1 }, 'y');
   O.en(2.85, -.02, -1.75, 0, () => { O.caixa(-.35, .72, -.35, .35, .74, .35, tn); O.torn(0, 0, 0, [[.22, 0], [.22, .02], [.03, .05], [.03, .72]], pint(F.negre), 10); for (const [a, c] of [[0, '#c98a2c'], [PI, '#ece9df']]) O.en(cos(a) * .62, 0, sin(a) * .62, a + PI, () => { const m = pint(hex(c), .5); O.caixa(-.2, .42, -.21, .22, .45, .21, m); O.pedac(6, 1, (u, v) => { const s = (u - .5) * 2; return [-.2 - (1 - s * s) * .06, .45 + v * .36, s * .22, 1, 0, 0]; }, .45, .36, m); for (const p of [-1, 1]) for (const q of [-1, 1]) O.tub([[p * .2, 0, q * .2], [p * .17, .43, q * .17]], .016, m, 5); }); });
-  O.en(1.05, 0, -1.15, .25, () => { const m = fus(hex('#d6a04a'), .5); O.caixa(-.32, .05, -.02, .32, 1.15, .02, m); O.rect([-.27, .12, .023], [.54, 0, 0], [0, .98, 0], car('menu', { r: .85 })); });
   /* ---- Límits per caminar ---- */
   O.topa(-1, -1, 0, Z + 1, 9); O.topa(X, -1, X + 1, Z + 1, 9); O.topa(-1, -1, PORTA.x0 + .03, 0, 9); O.topa(PORTA.x1 - .03, -1, X + 1, 0, 9); O.topa(XB, BARRA.z0 + .1, BARRA.x0 + .05, BARRA.z0 + .16, .02);
   return O;
