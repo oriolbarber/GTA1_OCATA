@@ -13,7 +13,7 @@ AQUI = Path(__file__).resolve().parent
 JOC = AQUI.parent
 OBRA = Path(tempfile.gettempdir()) / 'joc-cotxes-obra'
 CLAU_DIR = Path(os.environ.get('CLAU_DIR', '/mnt/project-files/clau-app'))
-FITXERS = ['index.html', 'mapa.js', 'adreces.js', 'relleu.js', 'cotxes.js', 'taller3d.js', 'vehicles.js', 'persones.js', 'mon3d.js', 'graffiti.js', 'missions.js', 'motors.js', 'musica.js', 'nits.js', 'camp.js', 'pati.js', 'heli.js', 'busseig.js', 'selfie.js', 'telefon.js', 'top10.js']
+FITXERS = ['index.html', 'mapa.js', 'adreces.js', 'relleu.js', 'cotxes.js', 'taller3d.js', 'vehicles.js', 'persones.js', 'mon3d.js', 'graffiti.js', 'escenes.js', 'petanca.js', 'missions.js', 'motors.js', 'musica.js', 'nits.js', 'camp.js', 'pati.js', 'heli.js', 'busseig.js', 'selfie.js', 'telefon.js', 'top10.js']
 V = '14-robolectric-10818077'
 API = f'https://repo1.maven.org/maven2/org/robolectric/android-all/{V}/android-all-{V}.jar'
 
@@ -42,6 +42,9 @@ def main():
 
     for n in ('portada-v.jpg', 'portada-h.jpg'):
         shutil.copy(JOC / n, joc)
+    # Escenes en 3D (escenes.js) i three.js, que comparteixen
+    for n in ('petanca', 'tres'):
+        shutil.copytree(JOC / n, joc / n)
 
     # 2. Codi i recursos
     memoria = Path.home() / '.cache/joc-cotxes'

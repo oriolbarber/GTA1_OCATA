@@ -17,6 +17,9 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `persones.js` | Les persones: cos, esquelet i moviments |
 | `pati.js` | Navegar en patí de vela: física del [simulador de patí català](https://oriolbarber.github.io/paticatala/), dibuix, volta a les boies i el Club Ocata Vent, d'on se surt |
 | `heli.js` | L'helicòpter de l'heliport: volar i aterrar, l'helicòpter de la Guàrdia Civil i el caça que bombardeja |
+| `escenes.js` | Obre i tanca les escenes en 3D (carpetes pròpies, que només es baixen quan s'hi entra) i en recull el resultat |
+| `petanca.js`, `petanca/` | La petanca amb l'Encarna, a les pistes de Pau Claris: el lloc al mapa i la partida en 3D |
+| `tres/` | three.js (MIT), compartit per les escenes en 3D |
 | `busseig.js` | El tresor enfonsat: la barca del port, el mapa vell i la immersió, una escena 3D a part amb la càmera darrere (la missió és a `missions.js`, `LLISTA.tresor`) |
 | `selfie.js` | La selfie de l'escullera: la càmera del mòbil, una escena 3D a part amb la protagonista en primer pla i les onades que trenquen al darrere |
 | `missions.js` | Missions de les cabines de telèfon, dels festivals, de la noia sense benzina, dels pebrots picants, dels crancs del Wimpi, del Barça al Caravel, del graffiti de Bob Marley i del mur del Casino: motor i llista |

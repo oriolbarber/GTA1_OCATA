@@ -611,6 +611,21 @@ function pasGraf(dt){const m=ara();for(const q of[QUIM?.qui,BOTIGA?.qui])if(q){c
  if(q.k>=1){mis().graf=1;o.fi=1.8;nota(523,659,784,1046);return}
  if((o.t+=dt)>1){o.t=0;if(!G.est&&K.testimoni(P)=='poli')K.delicte(1,'La policia t\'ha vist fent un graffiti');if(G.est)plegaPintar()}}
 function acabaGraf(m){const s=mis();s.graf=1;s.fets.marley=(s.fets.marley||0)+1;s.ara=null;K.S.din+=m.paga;const n=round(K.alegra(GRAF.fel));refes();K.desa();avis(`El Bob torna a lluir! + ${euros(m.paga)}${n>0?` i + ${n} de felicitat`:''}`)}
+/* ---------- La petanca amb l'Encarna ---------- */
+// L'Encarna és sempre a les pistes del passeig de Pau Claris (petanca.js). S'hi juga una partida sencera en 3D (carpeta petanca/), tantes vegades com es vulgui, encara que hi hagi una altra missió en marxa. No s'hi perden diners
+// Cada cop que es guanya, juga més bé i el premi puja (PETANCA.PREMI i FEL). Desat: mis().pet = {niv: com juga (1 a 5), rec: la millor bola en metres, n: partides acabades}
+const PET=K.PETANCA,ENCARNA=PET.ENCARNA,pet=()=>mis().pet||(mis().pet={niv:1,rec:9,n:0});
+ZONES.push({x:ENCARNA.x+9,y:ENCARNA.y,bx:0,id:'petanca',k:'ajuda',et:'Petanca',fest:'petanca',n:'L\'Encarna, la de la petanca',col:'#b5492b',r:34,qui:ENCARNA});
+LLISTA.petanca={nom:'La petanca amb l\'Encarna',multa:0,si:'Juga',lloc:'petanca',porta:()=>0,crea:()=>({fases:[]}),
+ text:()=>{const q=pet(),i=q.niv-1;return`<p>${q.n?'«Ja has tornat? Vinga, que tinc les boles calentes.»':'«Setanta anys que llanço boles en aquestes pistes, reina. T\'atreveixes?»'}</p><p>Una partida de petanca a 7 punts. Si guanyes, <b>${euros(PET.PREMI[i])}</b> i <b>${PET.FEL[0]} de felicitat</b>; si perds, no pagues res.</p><p>Avui l'Encarna <b>${PET.NOMS[i]}</b>${q.niv<5?'. Cada cop que la guanyes, juga més bé i el premi puja':''}.${q.rec<5?` La teva millor bola: a <b>${round(q.rec*100)} cm</b> del bolig.`:''}</p>`},
+ accepta:()=>{jugaPetanca();return false},objectiu:()=>'',fet:()=>''};
+function jugaPetanca(){const q=pet(),nivell=q.niv;K.ESCENES.obre('petanca/index.html?joc',{nom:'La petanca amb l\'Encarna',dades:{nivell,rec:q.rec,premi:PET.PREMI,hora:K.esNit()?'posta':''}}).then(r=>{if(!r)return;
+ // r: {guanyades:[nivell de cada partida guanyada], perdudes, rec}
+ const w=Array.isArray(r.guanyades)?r.guanyades.filter(n=>PET.PREMI[n-1]):[],p=max(0,floor(+r.perdudes||0));if(+r.rec>0&&+r.rec<q.rec)q.rec=+r.rec;if(!w.length&&!p)return K.desa();
+ const e=w.reduce((a,n)=>a+PET.PREMI[n-1],0);q.niv=min(5,nivell+w.length);q.n+=w.length+p;mis().fets.petanca=(mis().fets.petanca||0)+1;K.S.din+=e;const f=round(K.alegra(w.length?PET.FEL[0]:PET.FEL[1]));K.desa();
+ if(w.length){nota(523,659,784,1046);avis(`Has guanyat l'Encarna! + ${euros(e)}${f>0?` i + ${f} de felicitat`:''}`)}else avis(`Avui guanya l'Encarna${f>0?`, però t'ho has passat bé: + ${f} de felicitat`:''}`)})}
+function pasPetanca(dt){const q=ENCARNA,d=lluny(q,P);q.fa=d<330&&d>60&&!pet().n&&!ara()&&!G.est?'crida':null;gira(q,q.fa||d<100?atan2(P.y-q.y,P.x-q.x):q.a0,5*dt)}
+
 // Per a mon3d.js: la paret, com està i on cau l'esprai
 const mural=()=>MURAL&&{q:MURAL,e:mis().graf||'',pinta:pintant&&!pintant.fi?{...pintant,...aParet(pintant.x??.5),k:pintant.y??0}:null,botiga:BOTIGA};
 
@@ -628,13 +643,14 @@ function pasTrena(dt){const q=TRENA,g=K.S.gus||(K.S.gus={}),d=lluny(q,P),prop=!P
  // Deixa passar els cotxes
  for(const c of K.cotxes())if(!c.sub&&abs(c.x-q.x)<40&&abs(c.y-q.y)<40){const e=lluny(c,q)||1;if(e<34){const X=q.x+(q.x-c.x)/e*(34-e),Y=q.y+(q.y-c.y)/e*(34-e);if(!K.topa(X,Y,4)){q.x=X;q.y=Y}}}}
 // Per a mon3d.js: qui s'ha de dibuixar (el Pablo ja surt amb el Wimpi), i els noms i el que diu cadascú
-const FIG=[EVA,PORTPEIX,TRENA,QUIM?.qui,BOTIGA?.qui].filter(Boolean),figures=()=>FIG;
+const FIG=[ENCARNA,EVA,PORTPEIX,TRENA,QUIM?.qui,BOTIGA?.qui].filter(Boolean),figures=()=>FIG;
 function xerres(){const m=ara(),c=m?.id=='crancs',l=[];if(lluny(TRENA,P)<900)l.push({q:TRENA,nom:'Trenatroman',col:'#e8181e',t:'♪ '+LLETRA[floor(K.temps()/4)%8]});
+ if(lluny(ENCARNA,P)<900)l.push({q:ENCARNA,nom:'Encarna',col:'#b5492b',t:!m&&!pet().n?diuen(['Ei, reina! Fem una petanca?','Vinga, que se\'m refreda el cafè'],4):null});
  if(lluny(PORTPEIX,P)<900)l.push({q:PORTPEIX,nom:'Pescador',col:'#0b6fa4',cos:-1,t:culC?'Té. I jo no t\'he vist':c&&m.f?null:diuen(c?PESCAM:PESCA,4)});
  if(QUIM&&lluny(QUIM,P)<900)l.push({q:QUIM.qui,nom:'Quim',col:'#1f8f45',t:m?.id=='marley'?m.f?'Que quedi ben maco!':'Els esprais, al polígon':!m&&!mis().fets.marley?diuen(['Ei! Saps pintar?','One love...'],4):null});
  if(BOTIGA&&m?.id=='marley'&&!m.f&&lluny(BOTIGA,P)<900)l.push({q:BOTIGA.qui,nom:'Pintures',col:'#2f4f8a',t:'Esprais de tots els colors!'});
  if(WIM&&lluny(WIM,P)<900){const k=c&&m.f?floor(K.temps()/3)%2:-1,s=K.costat(EVA,PABLO);l.push({q:PABLO,nom:'Pablo',col:'#3d4a5c',cos:-s,t:k==0?WIMPI[0]:null},{q:EVA,nom:'Eva',col:'#2f8f83',cos:s,t:k==1?WIMPI[1]:null})}return l}
-function pas(dt){pasGraf(dt);pasTresor(dt);pasMaleti(dt);pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
+function pas(dt){pasGraf(dt);pasPetanca(dt);pasTresor(dt);pasMaleti(dt);pasCrancs(dt);pasTrena(dt);pasFutbol(dt);posaMur();pasPicant(dt);pasNutri(dt);pasBall(dt);pasSos(dt);const m=ara();if(m!=clau)refes();if(m)pasCamio(m);if(m&&LLISTA[m.id].cotxe){pasCotxe(m,dt);if(!G.cursa)avisaObra();return}if(G.cursa)return;avisaObra();
  const v=P.car?hypot(P.car.vx,P.car.vy):0;
  if(m&&LLISTA[m.id].camio){if(cam.hp<=0)return deixa(cam.enf?"El camió s'ha enfonsat: has perdut la feina":'El camió ha quedat destrossat: has perdut la feina');
   if(alCamio()&&!m.f){m.fases[0].punts[0].fet=1;m.f=1;refes();K.desa();avis(LLISTA[m.id].fet(m))}else if(alCamio()!=dalt)refes();
@@ -651,10 +667,10 @@ function pas(dt){pasGraf(dt);pasTresor(dt);pasMaleti(dt);pasCrancs(dt);pasTrena(
 // Missió que ofereix la cabina. Es guarda fins que s'accepta perquè no canviï cada cop que es penja
 const ofertes={};
 // z: el lloc on es demana, si no és una cabina
-function telefon(z){const m=ara(),on=z?.fest||'tel';if(m)return enCurs();if(G.est)return avis('Primer despista la policia');
+function telefon(z){const m=ara(),on=z?.fest||'tel';if(m&&on!='petanca')return enCurs();if(G.est)return avis('Primer despista la policia');
  // Primer les que encara no s'han fet mai; després, qualsevol menys l'última acceptada
  const tel=Object.keys(LLISTA).filter(k=>!LLISTA[k].lloc),noves=tel.filter(k=>!mis().fets[k]&&k!=mis().ult),id=z?.fest||tria(noves.length?noves:tel.filter(k=>k!=mis().ult||tel.length<2));let oferta=ofertes[on];if(!oferta||K.temps()>oferta.t){const x=LLISTA[id].crea(K.S.mis?.fets?.[id]||0);if(!x)return avis(z?'Ara no hi ha feina':'No contesta ningú');oferta=ofertes[on]={id,x,t:K.temps()+240}}
- const o=oferta;K.plafo(`<h2>${LLISTA[o.id].nom}</h2>${LLISTA[o.id].text(o.x)}`,[['Accepta la feina',()=>{K.tanca();if(LLISTA[o.id].accepta?.(o.x)===false)return;ofertes[on]=null;if(!z?.fest)mis().ult=o.id;comenca(o.id,o.x)}]])}
+ const o=oferta;K.plafo(`<h2>${LLISTA[o.id].nom}</h2>${LLISTA[o.id].text(o.x)}`,[[LLISTA[o.id].si||'Accepta la feina',()=>{K.tanca();if(LLISTA[o.id].accepta?.(o.x)===false)return;ofertes[on]=null;if(!z?.fest)mis().ult=o.id;comenca(o.id,o.x)}]])}
 function enCurs(){const m=ara();if(!m)return;K.plafo(`<h2>${LLISTA[m.id].nom}</h2><p>${text()}</p><p>${LLISTA[m.id].siDeixa?.(m)||'Si la deixes, no cobres res, però tampoc no pagues res.'}</p>`,[['Continua',K.tanca],['Deixa la missió',()=>{K.tanca();deixa(LLISTA[m.id].plega?'Has trencat el tracte: pagues la multa':'Has deixat la missió')}]])}
 const text=()=>{const m=ara();return m&&on?LLISTA[m.id].objectiu(m,on):''};
 // Quan t'atrapen: diu quant puja la multa i, si portaves res, la missió s'acaba
@@ -671,4 +687,4 @@ munta();posaMur();
 const pebrots=()=>{const m=ara();return m?.id=='picant'?{falta:!m.f,cistell:m.don.length>0}:null};
 // Per a mon3d.js: el local, la porta i la colla, mentre hi ha partit
 const futbol=()=>hiHaFutbol()?{z:CARA,porta:CARA.porta,colla:colla||[],gol:mirant()&&par?.cel>0&&par.ce==0}:null;
-return{QUIM,MURAL,BOTIGA,mural,potPintar,pintar,pintant:()=>!!pintant,plegaPintar,TRESOR,ZONAT,ANTIQ,CAMP,maleti:teM,partitVist,NOIA,PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}
+return{ENCARNA,QUIM,MURAL,BOTIGA,mural,potPintar,pintar,pintant:()=>!!pintant,plegaPintar,TRESOR,ZONAT,ANTIQ,CAMP,maleti:teM,partitVist,NOIA,PISTES,haMenjat,pendent,cita,mostraCita,quan,mira,futbol,potCantar,canta,partit:()=>par,portava,potTracte,tracte,accepta,mur:()=>ara()?.id=='mur'&&ara().f<2,excavadora:()=>exc,AMICS,bafa:()=>bafa,PICANT,menjat,figures,xerres,crancs,PORTPEIX,trena:TRENA,CRANCS,pebrots,potTastar,tasta,crema,noia,ajudada,SOS,accionsNutri,potBallar,balla,para,esquiva,ballant:()=>bal,informa,FESTIVALS,VORES,munta,camio:()=>cam,cotxe:()=>cot,rellotge,carrega:()=>carr/TCARR,cau,porta,LLISTA,CABINES,comenca,deixa,pas,telefon,enCurs,text,atrapat,ara,refes}}

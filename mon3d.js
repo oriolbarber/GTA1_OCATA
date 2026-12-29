@@ -380,6 +380,7 @@ function pintaTerra(g,v){
  if(vis(K.HORT.bb,8)){const H=K.HORT;g.save();g.clip(H.cami);F(H.cami,P('terra'));for(const q of H.p){solc(q.k,H.quad(q.u,q.v,H.PW,H.PH))}L(H.cami,'#5a3d2240',10);g.restore()}
  for(const h of K.HORTETS)if(vis(h.bb,14)){L(h.cami,'#7a5a3a60',22);L(h.cami,P('terra'),16);solc(h.k,h.quad)}
  for(const p of K.PADEL)if(vis(p.bb,8))padel(g,p,P);
+ if(vis(PETANCA.BB,8))PETANCA.pinta(g,P('sorra'));
  g.lineCap='butt';for(const p of deTros(AUTB))if(vis(p.bb)){F(p.cami,P('asfalt'));L(p.cami,'#0003',18)}for(const p of deTros(AUTL))if(vis(p.bb)){L(p.cami,'#ffffff0d',44);L(p.cami,'#e9e5da',3.5,[34,30])}
  for(const p of deTros(TRB))if(vis(p.bb)){F(p.cami,P('balast'));L(p.cami,'#0002',20)}for(const p of deTros(TRL))if(vis(p.bb)){L(p.cami,'#3c312666',34);L(p.cami,'#4a3b2c',25,[7,10]);L(p.cami,'#8a7862',21,[2.4,14.6]);for(const o of[-6,6]){g.save();g.translate(-o*.3,o);L(p.cami,'#2a2320',4.4);L(p.cami,'#9a8f88',2.6);L(p.cami,'#eef2f4',1);g.restore()}}
  g.lineCap='round';for(const p of deTros(CAMI))if(vis(p.bb,20)){L(p.cami,'#7a5a3a55',46);L(p.cami,P('terra'),38);L(p.cami,'#5a3d2230',7)}if(RODERA&&vis(RODERA.bb)){L(RODERA.cami,'#7a5a3020',46);L(RODERA.cami,'#7a5a3026',34);L(RODERA.cami,'#5f431f26',19);L(RODERA.cami,'#fff0cf22',12)}
@@ -1355,7 +1356,7 @@ function dibuixa(){const{P,G,cam,GIR,CFG,S,temps,cotxes,gent,agents,sanis,marque
  U(pB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texSor);pintaLot(B1);gl.blendFunc(gl.ONE,gl.ONE);if(TU.f<.5)pintaLot(B3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  if(G.on){gl.disable(gl.DEPTH_TEST);U(pQ);gl.bindVertexArray(quad.va);gl.activeTexture(gl.TEXTURE4);const e=lim(1.25/cam.z,.45,1.3),// Avisos i rètols: sempre drets, d unitats per sobre del punt a la pantalla
   dalt=(x,y,d)=>[x-d*GS,y-d*GC],E=(t,x,y,d=0)=>Q(t.t,...dalt(x,y,d),0,t.w*e,t.h*e,-GIR.a);
-  for(const o of ZN){if(o.sense)continue;const t=o.k=='cursa'?'Cursa '+o.ll:K.PREUV(o)?'En venda':o.k=='casa'?'Casa':o.k=='taller'?'Taller':o.k=='benz'?'Benzina':o.k=='garatge'?'Garatge':o.k=='perista'?'Objectes':o.k=='gust'?o.gust.fora?o.n:o.n.replace(/^(El|Cinema|Llibreria) /,''):o.k=='feina'||o.k=='obra'?o.n:o.k=='ajuda'?'Ajuda':o.k=='club'?o.n:o.n.split(' ')[0],q=xapa(t,mixB(o.col)),d=o.r+(o.puja||0)*e+16*e+(P.rob?.dins&&P.rob.gust==o?34:0);E(q,o.x,o.y,d);if(o.k=='taller'){const i=K.icona(o);E({t:etiqueta('i'+o.id,i.w,i.h,g=>i.f(g)).t,w:i.w,h:i.h},o.x,o.y,d+27*e)}}
+  for(const o of ZN){if(o.sense)continue;const t=o.k=='cursa'?'Cursa '+o.ll:K.PREUV(o)?'En venda':o.k=='casa'?'Casa':o.k=='taller'?'Taller':o.k=='benz'?'Benzina':o.k=='garatge'?'Garatge':o.k=='perista'?'Objectes':o.k=='gust'?o.gust.fora?o.n:o.n.replace(/^(El|Cinema|Llibreria) /,''):o.k=='feina'||o.k=='obra'?o.n:o.k=='ajuda'?o.et||'Ajuda':o.k=='club'?o.n:o.n.split(' ')[0],q=xapa(t,mixB(o.col)),d=o.r+(o.puja||0)*e+16*e+(P.rob?.dins&&P.rob.gust==o?34:0);E(q,o.x,o.y,d);if(o.k=='taller'){const i=K.icona(o);E({t:etiqueta('i'+o.id,i.w,i.h,g=>i.f(g)).t,w:i.w,h:i.h},o.x,o.y,d+27*e)}}
   {const f=K.futbol();if(f&&dins(f.z,60)&&!P.rob?.dins)E(xapa('Avui, Barça!','#a50044'),f.z.x,f.z.y,f.z.r+42*e)}
   const tri=(x,y,c)=>E(punta(c),x,y,(CALM?34:35+sin(temps*5)*3)*e);
   // Bafarada damunt de qui parla. cos_: cap a quina banda surt (0 o 1)
