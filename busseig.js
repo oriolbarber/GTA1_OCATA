@@ -52,7 +52,7 @@ function pas(dt){const{P,G}=K;if(I)return pasFons(dt);if(!dalt())return;const m=
   const d=dist();if(d<420&&(b.ping-=dt)<0){b.ping=clamp(d/230,.28,1.8);K.nota(d<BAR.aqui?1320:d<150?990:d<280?740:520)}}
  P.x=b.x;P.y=b.y;P.a=b.a;P.v=0;P.sub=P.bo=0;P.ale=min(1,P.ale+dt/12)}
 // L'antiquari, només mentre hi ha tresor per portar-li
-const figures=()=>ANT.hi?[ANT]:[],xerres=()=>{const m=K&&missio();return ANT.hi&&hypot(ANT.x-K.P.x,ANT.y-K.P.y)<700?[{q:ANT,nom:"L'antiquari",col:'#7a4a1e',cos:1,t:ANT.cel>0?'Això va directe a la vitrina!':m?.f==2?dalt()?'Què hi portes, a la barca?':'Ensenya-m\'ho, ensenya-m\'ho!':!m?.f&&!dalt()&&K.temps()%7<4?'La vermella és la teva barca!':K.temps()%7<4?'Diuen que hi ha un vaixell, allà baix...':null}]:[]};
+const figures=()=>ANT.hi?[ANT]:[],xerres=()=>{const m=K&&missio();return ANT.hi&&hypot(ANT.x-K.P.x,ANT.y-K.P.y)<700?[{q:ANT,nom:"L'antiquari",col:'#7a4a1e',cos:1,t:ANT.cel>0?'Això va directe a la vitrina!':ANT.diu?K.temps()%7<4?ANT.diu:null:m?.f==2?dalt()?'Què hi portes, a la barca?':'Ensenya-m\'ho, ensenya-m\'ho!':!m?.f&&!dalt()&&K.temps()%7<4?'La vermella és la teva barca!':K.temps()%7<4?'Diuen que hi ha un vaixell, allà baix...':null}]:[]};
 const costat=q=>({x:b.x-sin(b.a)*q,y:b.y+cos(b.a)*q});
 function submergeix(){if(K.G.est)return K.avis('Primer despista la policia');b.f='cau';b.t=0;b.v=min(b.v,90);K.neteja();K.avis('Màscara, regulador… i d\'esquena a l\'aigua!')}
 // Sense WebGL2 no hi ha escena: es troba el cofre sense veure-ho

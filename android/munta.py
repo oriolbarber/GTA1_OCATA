@@ -43,7 +43,7 @@ def main():
     for n in ('portada-v.jpg', 'portada-h.jpg'):
         shutil.copy(JOC / n, joc)
     # Escenes en 3D (escenes.js) i three.js, que comparteixen
-    for n in ('petanca', 'wimpi', 'tres'):
+    for n in ('petanca', 'wimpi', 'esglesia', 'tres'):
         shutil.copytree(JOC / n, joc / n)
 
     # 2. Codi i recursos

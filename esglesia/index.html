@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Una nit a Sant Pere</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+:root { --tinta: #231d16; --paper: #f7f0e0; --linia: #231d162b; --suau: #231d16a8; --accent: #8a5a10; --lletra: "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --tinta: #f5ecd8; --paper: #1b1712; --linia: #f5ecd82e; --suau: #f5ecd8b0; --accent: #efb94a; } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #070b18; font: 18px/1.4 var(--lletra); color: var(--tinta); overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; min-height: 48px; touch-action: manipulation; } button:focus-visible { outline: 3px solid #ffc75c; outline-offset: 2px; }
+#portada { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 max(20px, 5vw) max(28px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, #0a1024, #131a35 60%, #0a0c14); color: #fdf3dc; } #portada h1 { margin: 0 0 6px; font-size: clamp(40px, 9vw, 84px); line-height: .96; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; } #portada p { margin: 0 0 18px; font-size: clamp(18px, 2.4vw, 22px); max-width: 32em; }
+#barra { height: 8px; width: min(380px, 100%); background: #ffffff3b; border-radius: 4px; overflow: hidden; margin-top: 8px; } #barra i { display: block; height: 100%; width: 0; background: #efb94a; } .gran { align-self: flex-start; background: #efb94a; color: #1b1510; font-weight: 700; font-size: 22px; padding: 14px 32px; border-radius: 12px; }
+#hud { color: #fff; } #hud > * { position: fixed; } #obj { left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); max-width: calc(100vw - 90px); background: #14100ccc; border-radius: 12px; padding: 9px 16px; font-weight: 700; font-size: 20px; }
+#punts { right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); width: 52px; height: 52px; font-size: 30px; line-height: 1; border-radius: 50%; background: #14100c99; }
+#baix { left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; padding: 0 12px; } #diu { background: #14100cd9; border-radius: 12px; padding: 10px 20px; font-size: 20px; text-align: center; width: max-content; max-width: min(100%, 640px); text-wrap: balance; }
+#tauler { pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; } #pany { width: min(520px, calc(100vw - 24px)); height: auto; display: block; filter: drop-shadow(0 6px 18px #000a); } #orella { display: flex; gap: 8px; align-items: center; background: #14100cd9; border-radius: 10px; padding: 6px 14px; font-weight: 700; } #orella i { width: 26px; height: 14px; border-radius: 4px; border: 2px solid #fff; } #orella i.ple { background: repeating-linear-gradient(45deg, #ff6a3c 0 5px, #ffc0a8 5px 9px); }
+#accions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; } .acc { white-space: nowrap; pointer-events: auto; background: #efb94a; color: #1b1510; border-radius: 14px; font-weight: 700; font-size: 21px; padding: 10px 24px; min-height: 62px; display: flex; align-items: center; gap: 10px; box-shadow: 0 3px 14px #0007; } .acc.suau { background: #14100cd9; color: #fff; } .acc kbd { font: 700 15px var(--lletra); border: 2px solid currentColor; border-radius: 6px; padding: 0 7px; opacity: .75; }
+#pal { position: fixed; width: 124px; height: 124px; margin: -62px; border-radius: 50%; border: 3px solid #fff8; pointer-events: none; } #pal i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: #fffa; }
+#negre { position: fixed; inset: 0; background: #05060b; opacity: 0; pointer-events: none; transition: opacity .45s; } #negre.ple { opacity: 1; }
+@media (max-height: 460px) { #pany { width: 330px; } #baix { bottom: 10px; gap: 8px; } #diu { font-size: 18px; padding: 6px 14px; } #orella { position: fixed; left: 14px; bottom: 20px; } } @media (pointer: coarse) and (orientation: landscape) { #accions { align-self: flex-end; } }
+#menu { position: fixed; right: 0; top: 0; bottom: 0; width: min(440px, 100%); background: var(--paper); display: flex; flex-direction: column; box-shadow: -8px 0 40px #0007; } #menu header { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; border-bottom: 1px solid var(--linia); padding: 6px; } #menu header strong { text-align: center; font-size: 20px; grid-column: 2; } #menu header button { font-size: 26px; } #tanca { grid-column: 3; } #enrere { grid-column: 1; grid-row: 1; }
+#cos { position: relative; flex: 1; overflow: hidden; } #menu section { position: absolute; inset: 0; overflow: auto; padding: 14px 20px 30px; transform: translateX(100%); visibility: hidden; transition: transform .22s, visibility .22s; } #menu section.actiu { transform: none; visibility: visible; } .op { width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 14px 4px; border-bottom: 1px solid var(--linia); font-size: 20px; } .op span { color: var(--suau); }
+.tria { display: grid; gap: 10px; margin: 8px 0 18px; } .tria button { border: 2px solid var(--linia); border-radius: 10px; font-size: 20px; padding: 14px; } .tria button[aria-pressed=true] { border-color: var(--accent); font-weight: 700; } .tria button[aria-pressed=true]::before { content: "✓ "; } #menu p { margin: 0 0 14px; } dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 0 0 22px; } dt { font-weight: 700; } dd { margin: 0; }
+@media (prefers-reduced-motion: reduce) { #menu section, #negre { transition: none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "../tres/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="L'església de Sant Pere, de nit, en 3D"></canvas>
+<div id="hud" hidden><div id="obj" aria-live="polite"></div><button id="punts" aria-label="Opcions">⋮</button>
+  <div id="baix"><div id="diu" aria-live="polite" hidden></div><div id="tauler" hidden><div id="orella">Soroll <i></i><i></i><i></i></div><canvas id="pany" width="1040" height="500" aria-label="Els quatre pistons del pany"></canvas></div><div id="accions"></div></div></div>
+<div id="pal" hidden><i></i></div>
+<div id="portada"><h1>Una nit a Sant Pere</h1><p>La clau d’or obre alguna cosa, a dins.</p><div id="carrega"><span id="fase">Carregant</span><div id="barra"><i></i></div></div><button id="comenca" class="gran" hidden>Comença</button></div>
+<div id="negre"></div>
+<div id="menu" hidden role="dialog" aria-labelledby="titolMenu"><header><button id="enrere" aria-label="Enrere">←</button><strong id="titolMenu">Opcions</strong><button id="tanca" aria-label="Tanca">✕</button></header><div id="cos">
+  <section data-s="principal"><button class="op" id="plega">Torna al carrer</button><button class="op" data-obre="qualitat">Qualitat <span>›</span></button><button class="op" id="so">So <span></span></button><button class="op" data-obre="controls">Controls <span>›</span></button><button class="op" data-obre="credits">Crèdits <span>›</span></button></section>
+  <section data-s="qualitat"><div class="tria"><button data-q="auto">Automàtica</button><button data-q="0">Lleugera</button><button data-q="1">Alta</button></div></section>
+  <section data-s="controls"><p><strong>Mòbil</strong></p><dl><dt>Dit esquerre</dt><dd>caminar; a fons, córrer</dd><dt>Dit dret</dt><dd>mirar i apuntar la llanterna</dd></dl><p><strong>Ordinador</strong></p><dl><dt>W A S D</dt><dd>caminar</dd><dt>Maj</dt><dd>córrer</dd><dt>Ratolí</dt><dd>mirar i apuntar la llanterna</dd><dt>Espai, E, Q</dt><dd>botons de la pantalla</dd></dl></section>
+  <section data-s="credits"><p>Església dibuixada de nou a partir de fotos de referència. Cap foto no hi surt. La trampilla i el cofre són inventats.</p><p>Motor gràfic: three.js r188, llicència MIT.</p><p>Cos i cara: fets a partir de MakeHuman, llicència CC0.</p></section>
+</div></div>
+<script type="module" src="js/joc.js"></script>
+</body>
+</html>
