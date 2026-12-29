@@ -1,0 +1,94 @@
+// La sala: una sola peça amb la llum ja calculada (sol i cel, llums, tele) i reflexos suaus.
+import * as THREE from 'three';
+import { fesLocal, MIDA, TELE, FINESTRES, PORTA } from './wimpi.js';
+import { CAPES, METRES } from './obra.js';
+import { TO, U } from './mon.js';
+import { palmera } from './cartells.js';
+const img = u => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(Error('No s\'ha pogut carregar ' + u)); i.src = u; });
+const NOMS = ['a_', 'n_'].flatMap(k => CAPES.map(c => k + c)).concat(['llum-dia', 'llum-llums', 'llum-tele', 'fora-dia', 'fora-nit']);
+export const L = { uDia: { value: 1 }, uLlu: { value: .35 }, uTel: { value: new THREE.Vector3(0, 0, 0) }, uBom: { value: 1 }, uT: { value: 0 }, uTal: { value: 99 }, uPr: { value: new THREE.Vector4(-9, 99, -9, 99) } };
+export class Sala {
+  async carrega(prog) { let n = 0; const r = await Promise.all(NOMS.map(k => img('tex/' + k + '.jpg').then(i => (prog?.(++n / NOMS.length), i)))); this.im = Object.fromEntries(NOMS.map((k, i) => [k, r[i]])); this.son = await (await fetch('sondes.json')).json(); this.son.d = Uint8Array.from(atob(this.son.b64), c => c.charCodeAt(0)); return this; }
+  munta(renderer, cartells, baixa) {
+    const im = this.im, an = Math.min(baixa ? 4 : 8, renderer.capabilities.getMaxAnisotropy()); this.g = new THREE.Group();
+    const capes = p => { const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), d = new Uint8Array(N * N * 4 * CAPES.length); CAPES.forEach((k, i) => { g.drawImage(im[p + k], 0, 0, N, N); d.set(g.getImageData(0, 0, N, N).data, i * N * N * 4); }); const t = new THREE.DataArrayTexture(d, N, N, CAPES.length); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = an; t.needsUpdate = true; return t; };
+    const tex = (i, o = {}) => { const t = new THREE.Texture(i); Object.assign(t, { needsUpdate: true, anisotropy: an }, o); return t; }, pla = { generateMipmaps: false, minFilter: THREE.LinearFilter };
+    const O = this.O = fesLocal(); O.atles(this.son.W); const G = new THREE.BufferGeometry(), at = (k, a, n) => G.setAttribute(k, new THREE.BufferAttribute(a, n)); at('position', new Float32Array(O.P), 3); at('normal', new Float32Array(O.N), 3); at('uv', new Float32Array(O.U), 2); at('lm', new Float32Array(O.L), 2); at('tint', new Float32Array(O.T), 3); at('mat', new Float32Array(O.M), 4); G.setIndex(new THREE.BufferAttribute(new Uint32Array(O.I), 1)); G.computeBoundingSphere();
+    this.cart = tex(cartells); this.cub = new THREE.WebGLCubeRenderTarget(baixa ? 128 : 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    const buit = new THREE.CubeTexture(); this.uEsp = { value: 0 }; this.uCub = { value: null }; const reb = { uCub: this.uCub, uEsp: this.uEsp, uLod: { value: baixa ? 5.5 : 6.5 } };
+    const CUB = `uniform samplerCube uCub; uniform float uEsp, uLod; const vec3 CE = vec3(${(MIDA.X / 2).toFixed(2)}, 1.8, ${(MIDA.Z / 2).toFixed(2)});
+      vec3 refl(vec3 p, vec3 r, float ro){ if (uEsp < .5) return vec3(0.); vec3 a = (vec3(0.) - p) / r, b = (vec3(${MIDA.X}, ${MIDA.Y}, ${MIDA.Z}) - p) / r, m = max(a, b); float t = min(m.x, min(m.y, m.z)); vec3 q = p + r * max(t, .02) - CE; return textureLod(uCub, vec3(-q.x, q.yz), ro * uLod).rgb; }`;
+    this.mat = new THREE.ShaderMaterial({ uniforms: { ...L, ...reb, uA: { value: capes('a_') }, uN: { value: capes('n_') }, uD0: { value: tex(im['llum-dia'], pla) }, uL0: { value: tex(im['llum-llums'], pla) }, uT0: { value: tex(im['llum-tele'], pla) }, uC: { value: this.cart }, uSor: U.uSor, uAnt: { value: new THREE.Vector4(0, 0, 0, 0) } },
+      vertexShader: `attribute vec2 lm; attribute vec3 tint; attribute vec4 mat; varying vec3 vP, vN, vT; varying vec2 vU, vL; varying vec4 vM; void main(){ vP = position; vN = normal; vU = uv; vL = lm; vT = tint; vM = mat; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`,
+      fragmentShader: /* glsl */`precision highp sampler2DArray; uniform sampler2DArray uA, uN; uniform sampler2D uD0, uL0, uT0, uC, uSor; uniform float uDia, uLlu, uBom; uniform vec3 uTel; varying vec3 vP, vN, vT; varying vec2 vU, vL; varying vec4 vM;
+      uniform float uTal; uniform vec4 uPr; bool tallat(vec3 q){ return q.y > uTal || (uTal < 90. && q.y > 1. && q.z > -.5 && (q.x < uPr.x || q.x > uPr.y || q.z < uPr.z || q.z > uPr.w)); }
+      ${CUB}
+      #include <common>
+      vec3 li(vec3 c){ return pow(max(c, 0.), vec3(2.2)); }
+      float aa(float d, float w){ return smoothstep(-w, w, d); }
+      void main(){ if (tallat(vP)) discard; if (uTal < 90. && dot(vN, cameraPosition - vP) < 0. && (vP.x < .02 || vP.x > ${(MIDA.X - .02).toFixed(2)} || abs(vP.z) < .02 || vP.z > ${(MIDA.Z - .02).toFixed(2)} || vP.y > ${(MIDA.Y - .02).toFixed(2)})) discard;
+        vec3 N = normalize(vN); float cap = floor(vM.x + .5), k = floor(vM.w + .5), ro = vM.y, e = vM.z; const float ME[6] = float[6](${METRES.map(v => v.toFixed(2)).join()}); int ic = int(cap); bool dec = k == 2. || k == 5.;
+        vec3 al; vec2 u = vU; float jn = 1.;
+        if (dec) al = li(texture2D(uC, vU).rgb); else { u = vU / ME[ic]; al = li(texture(uA, vec3(u, cap)).rgb) * li(vT);
+          vec3 n = texture(uN, vec3(u, cap)).rgb * 2. - 1.; vec3 dx = dFdx(vP), dy = dFdy(vP); vec2 ux = dFdx(vU), uy = dFdy(vU); vec3 a = cross(dy, N), b = cross(N, dx), T = a * ux.x + b * uy.x, B = a * ux.y + b * uy.y; float inv = 1. / sqrt(max(max(dot(T, T), dot(B, B)), 1e-16)); float fn = cap == 0. ? .25 : .8;
+          if (e > .8) fn = .04; if (k == 4.) { vec2 q = vU / .15, f = abs(fract(q) - .5), w = fwidth(q) + .002; float j = max(aa(f.x - .485, w.x), aa(f.y - .485, w.y)); vec2 id = floor(q); float h = fract(sin(dot(id, vec2(12.98, 78.2))) * 43758.5); al *= mix(.9 + .14 * h, .55, j); ro = mix(ro, .8, j); vec2 g = (fract(q) - .5); n.xy += (vec2(h, fract(h * 17.)) - .5) * .035 + g * smoothstep(.42, .5, abs(g)) * .5 * (1. - j); fn = 1.; }
+          N = normalize(N + (T * n.x + B * n.y) * inv * fn); }
+        if (k == 3.) { vec2 q = vU / .2, id = floor(q), f = fract(q) - .5; float w = max(fwidth(q.x), fwidth(q.y)) * .8 + .003; vec2 a = abs(f); float par = mod(id.x + id.y, 2.); vec3 cr = li(vec3(.90, .84, .72)), bl = li(vec3(.18, .33, .44)), ve = li(vec3(.62, .25, .17)), gr = li(vec3(.55, .56, .53)); float far = smoothstep(.25, .9, w * 2.2);
+          float ros = max(a.x, a.y), rom = a.x + a.y; vec3 c = cr; c = mix(c, bl, aa(.30 - ros, w)); c = mix(c, bl, aa(.42 - rom, w)); c = mix(c, cr, aa(.255 - ros, w) * aa(.36 - rom, w)); c = mix(c, ve, aa(.17 - length(f), w)); c = mix(c, cr, aa(.07 - length(f), w)); vec2 cc = .5 - a; c = mix(c, gr, aa(.24 - length(cc), w)); c = mix(c, bl, aa(.17 - length(cc), w)); c = mix(c, cr, aa(.10 - length(cc), w)); c = mix(c, (cr * .42 + bl * .33 + ve * .1 + gr * .15), far);
+          float j = max(aa(a.x - .492, w), aa(a.y - .492, w)); float h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5); c *= .86 + .2 * h; c *= mix(1., .5, j * (1. - far)); float br = texture(uA, vec3(vP.xz * .31, 4.)).r; al = c * (.72 + .5 * br); ro = mix(ro + (br - .5) * .3, .85, j); }
+        if (k > 6.5) { vec3 s1 = texture2D(uSor, vU * .11 + .13).rgb, s2 = texture2D(uSor, vU * .37 + .4).rgb, s3 = texture2D(uSor, vU * 1.7).rgb; float g = dot(al, vec3(.33));
+          if (k == 7.) { float a = s1.r * .55 + s2.g * .3 + s3.r * .15, b = s1.g * .5 + s2.b * .35 + s3.g * .15, c = s1.b * .45 + s2.r * .35 + s3.b * .2; vec3 q = mix(li(vec3(.79, .73, .60)), li(vec3(.73, .62, .45)), smoothstep(.42, .60, a)); q = mix(q, li(vec3(.55, .57, .52)), smoothstep(.565, .60, b) * .8); q = mix(q, li(vec3(.87, .83, .72)), smoothstep(.55, .585, c) * .85); q = mix(q, li(vec3(.55, .45, .35)), smoothstep(.60, .66, a) * .6); al = q * (.72 + .36 * g / .77); ro = .72 + .2 * s2.r; }
+          if (k == 8.) { float a = s1.r * .5 + s2.g * .3 + s3.b * .2, b = s2.b * .5 + s3.r * .5; al = pow(al, vec3(.6)); al = mix(al, vec3(dot(al, vec3(.33))), .32) * li(vec3(.98, .94, .87)) * (.75 + .55 * s2.r); al = mix(al, li(vec3(.80, .69, .57)) * (.75 + .5 * s3.g), .28 + .55 * smoothstep(.42, .6, a)); al = mix(al, li(vec3(.90, .87, .80)), smoothstep(.60, .635, b * .6 + a * .4) * .9); }
+          if (k == 9.) { float a = s1.r * .4 + s2.g * .4 + s3.b * .2; al = li(vT) * (.66 + .75 * a) * mix(vec3(1.), vec3(1.05, 1., .93), s1.g); ro = clamp(ro + (s2.r - .5) * .55, .16, .8); N = normalize(vN); }
+          if (k == 10.) { vec2 q = vU * 14.; float n1 = texture2D(uSor, vU * 5.3).r, n2 = texture2D(uSor, vU * 9.7 + .3).g; al = mix(li(vec3(.17, .27, .12)), li(vec3(.43, .55, .27)), smoothstep(.35, .7, n1 * .5 + n2 * .5)); al = mix(al, li(vec3(.55, .64, .36)), smoothstep(.66, .72, n2)); al *= .5; } }
+        vec3 d = texture2D(uD0, vL).rgb, l = texture2D(uL0, vL).rgb, t = texture2D(uT0, vL).rgb; vec3 E = d * d * 4. * uDia + l * l * 4. * uLlu * vec3(.94, 1.03, 1.28) + t * t * 2. * uTel; if (uTal < 90. && ((vP.x < .02 && vN.x < -.5) || (vP.x > ${(MIDA.X - .02).toFixed(2)} && vN.x > .5) || (abs(vP.z) < .02 && vN.z < -.5) || (abs(vP.y - 2.36) < .03 && vP.x < 1.9 && vP.z > 5. && vN.y > .5))) E = vec3(.62, .56, .48) * (.3 * uLlu + .3 * min(uDia, 1.)); if (vP.z < -.37) { float so = step(.4, uDia); E = vec3(.50, .60, .74) * (.55 + .45 * N.y) * max(uDia, .22) + so * vec3(3.4, 2.8, 2.) * max(dot(N, normalize(vec3(.40, .44, -.80))), 0.) + (1. - so) * vec3(.5, .3, .13) * (.4 + .6 * abs(N.z)); }
+        vec3 V = normalize(cameraPosition - vP); float nv = max(dot(N, V), 0.); if (dot(vN, V) < 0. && k != 1.) { N = -N; nv = max(dot(N, V), 0.); } float met = step(.3, e); vec3 F0 = met > .5 ? al * e : vec3(e); vec3 F = F0 + (max(vec3(1. - ro), F0) - F0) * pow(1. - nv, 5.);
+        vec3 R = refl(vP, reflect(-V, N), ro); float oc = mix(.35, 1., smoothstep(.0, .12, dot(E, vec3(.33))));
+        vec3 c = al * E * (1. - met * .8) * mix(1., .75 + .25 * nv, .3) + R * F * oc * (met > .5 ? 1. : 1. - ro * .75);
+        if (k == 1.) c = li(vT) * uBom * 5.; if (k == 5.) c = al * 1.1 + R * F; if (k == 6.) c = al * .42 * (.5 + .6 * texture(uA, vec3(vU * .8, 2.)).r);
+        gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+    const M = this.sala = new THREE.Mesh(G, this.mat); M.matrixAutoUpdate = false; this.mat.side = THREE.DoubleSide; this.g.add(M);
+    // carrer, darrere dels vidres
+    const D = 7.6, h = 2 * D * Math.tan(24 * Math.PI / 180), w = h * 1600 / 700, mir = i => tex(i, { wrapS: THREE.MirroredRepeatWrapping, colorSpace: THREE.NoColorSpace }); this.fD = mir(im['fora-dia']); this.fN = mir(im['fora-nit']); this.uF = { value: this.fD }; this.uFk = { value: 1 };
+    this.fora = new THREE.Mesh(new THREE.PlaneGeometry(w * 3, h), new THREE.ShaderMaterial({ uniforms: { t: this.uF, k: this.uFk, uT: L.uT }, vertexShader: 'varying vec2 v; void main(){ v = vec2(uv.x * 3. - 1., uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform sampler2D t; uniform float k; varying vec2 v;
+      #include <common>
+      void main(){ gl_FragColor = vec4(pow(texture2D(t, v).rgb, vec3(2.2)) * k, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` })); this.fora.position.set(MIDA.X / 2, 1.62 + h * .02, -D); this.g.add(this.fora);
+    // vidres: finestres amb el nom, porta i vitrina
+    const vc = document.createElement('canvas'); vc.width = 1024; vc.height = 256; { const g = vc.getContext('2d'); g.fillStyle = '#f4f2ea'; palmera(g, 130, 232, 2.1, '#f4f2ea'); g.font = '700 128px "Avenir Next Condensed","Arial Narrow",sans-serif'; g.textAlign = 'left'; g.lineWidth = 5; g.strokeStyle = '#f4f2ea'; g.strokeText('WIMPI', 240, 170); g.font = '600 52px "Avenir Next Condensed","Arial Narrow",sans-serif'; g.fillText('RESTAURANTE', 380, 232); }
+    const VG = { p: [], u: [], n: [], i: [] }, quad = (p, a, b, uv) => { const o = VG.p.length / 3, n = new THREE.Vector3(...a).cross(new THREE.Vector3(...b)).normalize(); for (const [s, t] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { VG.p.push(p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t, p[2] + a[2] * s + b[2] * t); VG.u.push(uv ? uv[0] + (uv[2] - uv[0]) * s : -1, uv ? uv[1] + (uv[3] - uv[1]) * t : -1); VG.n.push(n.x, n.y, n.z); } VG.i.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+    { const [a, b, c, d] = FINESTRES[0], l = .82, H = l / 4; quad([a, c, -.16], [b - a, 0, 0], [0, 1.99 - c, 0]); quad([a, 2.0, -.16], [b - a, 0, 0], [0, d - 2.0, 0], [1 + .5 / l, -.05 / H, 1 + .5 / l - (b - a) / l, (d - 2.0 - .05) / H]); } quad([PORTA.x0 - .005, .2, .12], [0, 0, .66], [0, 1.83, 0]);
+    const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(VG.p, 3)); vg.setAttribute('uv', new THREE.Float32BufferAttribute(VG.u, 2)); vg.setAttribute('normal', new THREE.Float32BufferAttribute(VG.n, 3)); vg.setIndex(VG.i);
+    this.vid = new THREE.Mesh(vg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...reb, ...L, t: { value: tex(vc) } }, vertexShader: 'varying vec3 p, n; varying vec2 u; void main(){ p = position; n = normal; u = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', fragmentShader: `uniform sampler2D t; uniform float uDia, uLlu; varying vec3 p, n; varying vec2 u; uniform float uTal; uniform vec4 uPr; bool tallat(vec3 q){ return q.y > uTal || (uTal < 90. && q.y > 1. && q.z > -.5 && (q.x < uPr.x || q.x > uPr.y || q.z < uPr.z || q.z > uPr.w)); } ${CUB}
+      #include <common>
+      void main(){ if (tallat(p)) discard; vec3 V = normalize(cameraPosition - p), N = normalize(n); if (dot(N, V) < 0.) N = -N; float f = .05 + .8 * pow(1. - max(dot(N, V), 0.), 5.); vec4 c = vec4(refl(p + V * .1, reflect(-V, N), .02) * f, f * .5 + .03); if (u.x > 0. && u.x < 1. && u.y > 0. && u.y < 1.) { vec4 q = texture2D(t, u); vec3 l = pow(q.rgb, vec3(2.2)) * (.35 * uDia + .3 * uLlu); c = mix(c, vec4(l, 1.), q.a * .95); } gl_FragColor = c;
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` })); this.vid.renderOrder = 5; this.g.add(this.vid);
+    // pantalla de la tele
+    const tc = this.tc = document.createElement('canvas'); tc.width = 512; tc.height = 296; this.tg = tc.getContext('2d', { alpha: false }); this.tt = tex(tc); this.uTk = { value: 1.5 };
+    this.pant = new THREE.Mesh(new THREE.PlaneGeometry(TELE.w, TELE.h, 1, 1), new THREE.ShaderMaterial({ uniforms: { t: { value: this.tt }, k: this.uTk, uT: L.uT }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform sampler2D t; uniform float k; varying vec2 v;
+      #include <common>
+      void main(){ vec2 d = v - .5; float r = smoothstep(.5, .485, abs(d.x)) * smoothstep(.5, .475, abs(d.y)); gl_FragColor = vec4(pow(texture2D(t, v).rgb, vec3(2.2)) * k * r * (1. - dot(d, d) * .5) + .01, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` })); this.pant.position.set(TELE.x, TELE.y, TELE.z + .004); this.pant.rotation.y = Math.PI; this.g.add(this.pant);
+    // vista de lluny: el gruix de les parets, tallades
+    { const G2 = .13, { X, Z } = MIDA, m = new THREE.MeshBasicMaterial({ color: new THREE.Color(.17, .145, .12) }), c = (x0, z0, x1, z1, n) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), m); q.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); q.visible = false; q.n = n; this.g.add(q); return q; }; this.talls = [c(-G2, -G2, 0, Z + G2, [-1, 0]), c(X, -G2, X + G2, Z + G2, [1, 0]), c(0, -G2, X, 0, [0, -1]), c(0, Z, X, Z + G2, [0, 1]), c(1.85, 7.9, X, 8.02, null)]; }
+    // ombra suau de sota la gent
+    const oc = document.createElement('canvas'); oc.width = oc.height = 64; { const g = oc.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(0,0,0,.62)'); q.addColorStop(.45, 'rgba(0,0,0,.34)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); } const og = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); this.omb = new THREE.InstancedMesh(og, new THREE.MeshBasicMaterial({ map: tex(oc), color: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 24); this.omb.count = 0; this.omb.frustumCulled = false; this.omb.renderOrder = 1; this.g.add(this.omb);
+    return this;
+  }
+  // y: alçada del tall (99, sala sencera). La càmera és a fora: les parets del seu costat no es dibuixen
+  talla(y, cam) { L.uTal.value = y; const f = y < 90, { X, Z } = MIDA, p = cam.position, k = [p.x < 0, p.x > X, p.z < 0, p.z > Z]; L.uPr.value.set(k[0] ? .4 : -9, k[1] ? X - .42 : 99, k[2] ? .3 : -9, k[3] ? Z - .35 : 99); this.fora.visible = !f; this.talls.forEach((t, i) => { t.visible = f && y < MIDA.Y - .05 && !k[i]; t.position.y = y; }); }
+  tele(g) { this.tt.needsUpdate = true; }
+  // Reflexos: una foto en rodó de la sala, cada cop que canvia la llum
+  reflexos(renderer, esc, amaga = []) { const c = new THREE.CubeCamera(.05, 40, this.cub); c.position.set(MIDA.X / 2, 1.8, MIDA.Z / 2); this.uEsp.value = 0; this.uCub.value = null; const ut = L.uTal.value; L.uTal.value = 99; const vf = this.fora.visible; this.fora.visible = true; const v = amaga.map(o => o.visible); amaga.forEach(o => o.visible = false); const t = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; c.update(renderer, esc); renderer.toneMapping = t; amaga.forEach((o, i) => o.visible = v[i]); L.uTal.value = ut; this.fora.visible = vf; this.uCub.value = this.cub.texture; this.uEsp.value = 1; }
+  // Llum que arriba a un punt, per les sis cares
+  sonda(x, y, z, AC) { const S = this.son, f = (v, a, d, n) => Math.max(0, Math.min(n - 1.001, (v - a) / d)), i = f(x, S.x, S.dx, S.nx), j = f(y, S.y, S.dy, S.ny), k = f(z, S.z, S.dz, S.nz), i0 = i | 0, j0 = j | 0, k0 = k | 0, D = S.d, a = L.uDia.value, b = L.uLlu.value, t = L.uTel.value; for (let q = 0; q < 6; q++) { let r = 0, g = 0, bl = 0, W = 0; for (let n = 0; n < 8; n++) { const p = ((k0 + (n >> 2)) * S.ny + j0 + (n >> 1 & 1)) * S.nx + i0 + (n & 1), w = (n & 1 ? i - i0 : 1 - i + i0) * (n & 2 ? j - j0 : 1 - j + j0) * (n & 4 ? k - k0 : 1 - k + k0), o = (p * 6 + q) * 9, e = u => { const v = D[o + u] / 255; return v * v * 4; }; r += w * (e(0) * a + e(3) * b * .94 + e(6) * t.x); g += w * (e(1) * a + e(4) * b * 1.03 + e(7) * t.y); bl += w * (e(2) * a + e(5) * b * 1.28 + e(8) * t.z); W += w; } const M = Math.max(r, g, bl), lm = M > .9 ? (.9 + (M - .9) * .12) / M : 1; AC[q].set(r, g, bl).multiplyScalar(.82 * lm); } }
+}

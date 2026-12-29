@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>El Wimpi per dins · mostra 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+:root { --tinta: #18313f; --paper: #faf4e6; --blau: #1f4f78; --teula: #b8401f; --linia: #18313f2b; --suau: #18313fa8; --lletra: "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --tinta: #f5ecd8; --paper: #14252f; --blau: #8fc0e0; --teula: #f08a5c; --linia: #f5ecd82e; --suau: #f5ecd8b0; } }
+:root[data-theme=dark] { --tinta: #f5ecd8; --paper: #14252f; --blau: #8fc0e0; --teula: #f08a5c; --linia: #f5ecd82e; --suau: #f5ecd8b0; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #120d09; font: 18px/1.4 var(--lletra); color: var(--tinta); overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; min-height: 48px; touch-action: manipulation; } button:focus-visible { outline: 3px solid #ffb35c; outline-offset: 2px; }
+#carrer { position: fixed; inset: 0; background: #20303a; transform-origin: 50% 36%; transition: transform .95s cubic-bezier(.5, 0, .9, .5); } #carrer.zoom { transform: scale(2.6); }
+#negre { position: fixed; inset: 0; background: #0c0806; opacity: 0; pointer-events: none; transition: opacity .36s; } #negre.ple { opacity: 1; }
+#portada { position: absolute; inset: auto 0 0; padding: 90px max(20px, 5vw) max(24px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, #0c161c00, #0c161ce6 55%); color: #fff9ea; transition: opacity .3s; } .zoom #portada { opacity: 0; }
+#portada h1 { margin: 0 0 6px; font-size: clamp(38px, 8vw, 76px); line-height: .98; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; } #portada p { margin: 0 0 18px; font-size: clamp(17px, 2.2vw, 21px); max-width: 32em; }
+#barra { height: 8px; width: min(380px, 100%); background: #ffffff3b; border-radius: 4px; overflow: hidden; margin-top: 8px; } #barra i { display: block; height: 100%; width: 0; background: #ffb35c; }
+.gran { background: #ffb35c; color: #1b1510; font-weight: 700; font-size: 22px; padding: 14px 32px; border-radius: 12px; } .gran:hover { background: #ffc582; } .segon { background: #fff9ea; } .segon:hover { background: #fff; } #tries { display: flex; flex-wrap: wrap; gap: 12px; } @media (max-width: 560px) { #tries .gran { flex: 1 1 100%; } }
+#hud { color: #fff; } #hud > * { position: fixed; } #estat { left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 10px; align-items: center; background: #14100ccc; border-radius: 12px; padding: 7px 14px; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+#fel { width: 84px; height: 12px; border-radius: 6px; background: #ffffff38; overflow: hidden; } #fel i { display: block; height: 100%; background: #ffc24a; border-radius: 6px; transition: width .5s; }
+#punts { right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); width: 52px; height: 52px; font-size: 30px; line-height: 1; border-radius: 50%; background: #14100c99; } #zoom { right: max(8px, env(safe-area-inset-right)); top: calc(max(8px, env(safe-area-inset-top)) + 62px); display: flex; flex-direction: column; border-radius: 26px; background: #14100c99; } #zoom button { width: 52px; height: 52px; font-size: 32px; line-height: 1; } #fps { right: 70px; top: 20px; font-size: 16px; text-shadow: 0 1px 3px #000; }
+#repte { left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); background: #14100ccc; border-radius: 12px; padding: 8px 18px; display: flex; gap: 18px; align-items: center; font-weight: 700; font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; } #eq { display: block; width: 90px; height: 14px; border-radius: 7px; background: #ffffff38; overflow: hidden; } #eq i { display: block; height: 100%; background: #7fd08a; } #eq.mal i { background: repeating-linear-gradient(45deg, #ff6a3c 0 7px, #ffb08f 7px 12px); }
+#fletxa { width: 0; height: 0; border: 20px solid transparent; border-top: 30px solid #ff8a3c; border-bottom: 0; filter: drop-shadow(0 2px 3px #000a); } #repte[hidden] + #fletxa { display: none; }
+#puges { left: max(14px, env(safe-area-inset-left)); top: 74px; font-weight: 700; font-size: 20px; text-shadow: 0 1px 4px #000c; color: #ffd98a; } .puja { animation: puja 2.6s both; } @keyframes puja { 0% { opacity: 0; transform: translateY(14px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+#baix { left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; padding: 0 12px; } #diu { background: #14100cd9; border-radius: 12px; padding: 10px 20px; font-size: 20px; text-align: center; width: max-content; max-width: min(100%, 640px); text-wrap: balance; } #diu b { color: #ffc98a; margin-right: 8px; }
+#accions { display: flex; justify-content: center; gap: 12px; } .acc { white-space: nowrap; pointer-events: auto; background: #ffb35c; color: #1b1510; border-radius: 14px; font-weight: 700; font-size: 20px; padding: 10px 20px; min-height: 62px; display: flex; align-items: center; gap: 9px; box-shadow: 0 3px 14px #0007; } .acc.suau { background: #14100cd9; color: #fff; } .acc.gol { background: #a50044; color: #ffe27a; font-size: 30px; padding: 12px 36px; animation: bate .45s infinite alternate; } @keyframes bate { to { transform: scale(1.07); } } .acc small { font-size: 16px; opacity: .82; font-weight: 600; } .acc kbd { font: 700 15px var(--lletra); border: 2px solid currentColor; border-radius: 6px; padding: 0 7px; opacity: .75; }
+#pal { position: fixed; width: 124px; height: 124px; margin: -62px; border-radius: 50%; border: 3px solid #fff8; pointer-events: none; } #pal i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: #fffa; }
+@media (pointer: coarse) and (orientation: landscape) { #baix { left: 34%; align-items: flex-end; padding-right: max(16px, env(safe-area-inset-right)); } #diu { font-size: 18px; padding: 8px 16px; } }
+@media (max-width: 560px) { #zoom { top: 134px; } #accions { flex-wrap: wrap; } .acc { padding: 10px 16px; } #repte { top: 72px; } #puges { top: 128px; } }
+@media (prefers-reduced-motion: reduce) { .puja, .acc.gol { animation: none; } .puja { opacity: 1; } #menu section { transition: none !important; } }
+#menu { position: fixed; right: 0; top: 0; bottom: 0; width: min(440px, 100%); background: var(--paper); display: flex; flex-direction: column; box-shadow: -8px 0 40px #0007; } #menu header { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; border-bottom: 1px solid var(--linia); padding: 6px; } #menu header strong { text-align: center; font-size: 20px; grid-column: 2; } #menu header button { font-size: 26px; } #tanca { grid-column: 3; } #enrere { grid-column: 1; grid-row: 1; }
+#cos { position: relative; flex: 1; overflow: hidden; } #menu section { position: absolute; inset: 0; overflow: auto; padding: 14px 20px 30px; transform: translateX(100%); visibility: hidden; transition: transform .22s, visibility .22s; } #menu section.actiu { transform: none; visibility: visible; }
+.op { width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 14px 4px; border-bottom: 1px solid var(--linia); font-size: 20px; } .op span { color: var(--suau); font-size: 17px; } .tria { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 18px; } .tria button { border: 2px solid var(--linia); border-radius: 10px; font-size: 20px; padding: 14px; } .tria button[aria-pressed=true] { border-color: var(--teula); font-weight: 700; } .tria button[aria-pressed=true]::before { content: "✓ "; } #menu p { margin: 0 0 14px; } dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 0; } dt { font-weight: 700; } dd { margin: 0; }
+</style>
+<script type="importmap">{ "imports": { "three": "../tres/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="El Wimpi per dins, en 3D"></canvas>
+<div id="hud" hidden>
+  <div id="estat"><span id="diners"></span><span id="cara" aria-hidden="true"></span><span id="fel" role="img"><i></i></span></div>
+  <div id="fps"></div><button id="punts" aria-label="Opcions">⋮</button><div id="zoom"><button id="mes" aria-label="Acosta la vista">+</button><button id="menys" aria-label="Allunya la vista">−</button></div><div id="puges" aria-live="polite"></div>
+  <div id="repte" hidden><span id="quants"></span><span id="eq"><i></i></span><span id="temps"></span></div>
+  <div id="fletxa" aria-hidden="true"></div>
+  <div id="baix"><div id="diu" aria-live="polite" hidden></div><div id="accions"></div></div>
+</div>
+<div id="pal" hidden><i></i></div>
+<div id="carrer"><div id="portada"><h1 id="titol">El Wimpi per dins</h1><p id="sub">L’Eva serveix taules i el Pablo és a la cuina. A què hi vas?</p><div id="carrega"><span id="fase">Carregant</span><div id="barra"><i></i></div></div><div id="tries" hidden><button id="menjar" class="gran">Entra a menjar</button><button id="crancs" class="gran segon">Porta els crancs</button></div></div></div>
+<div id="negre"></div>
+<div id="menu" hidden role="dialog" aria-labelledby="titolMenu"><header><button id="enrere" aria-label="Enrere">←</button><strong id="titolMenu">Opcions</strong><button id="tanca" aria-label="Tanca">✕</button></header><div id="cos">
+  <section data-s="principal"><button class="op" id="plega" hidden>Torna al carrer</button><button class="op" data-obre="hora">Hora del dia <span>›</span></button><button class="op" data-obre="qualitat">Qualitat <span>›</span></button><button class="op" id="so">So <span></span></button><button class="op" id="gran">Pantalla completa</button><button class="op" id="mfps">Imatges per segon <span></span></button><button class="op" data-obre="controls">Controls <span>›</span></button><button class="op" data-obre="credits">Crèdits <span>›</span></button></section>
+  <section data-s="hora"><div class="tria"><button data-hora="dia">Dia</button><button data-hora="nit">Vespre</button></div></section>
+  <section data-s="qualitat"><div class="tria"><button data-q="auto">Automàtica</button><button data-q="0">Lleugera</button><button data-q="1">Alta</button></div><p>L’automàtica fa servir la lleugera al mòbil i baixa sola si va lent.</p></section>
+  <section data-s="controls"><p><strong>Mòbil</strong></p><dl><dt>Dit esquerre</dt><dd>caminar; a fons, córrer</dd><dt>Dit dret</dt><dd>mirar al voltant</dd><dt>Dos dits, + i −</dt><dd>acostar o allunyar</dd></dl><p style="margin-top:22px"><strong>Ordinador</strong></p><dl><dt>W A S D</dt><dd>caminar</dd><dt>Maj</dt><dd>córrer</dd><dt>Ratolí</dt><dd>mirar al voltant</dd><dt>Roda, + i −</dt><dd>acostar o allunyar</dd><dt>E, Q, R, F</dt><dd>botons de la pantalla</dd><dt>H</dt><dd>dia o vespre</dd><dt>Esc</dt><dd>opcions</dd></dl></section>
+  <section data-s="credits"><p>Local dibuixat de nou a partir de fotos de referència. Cap foto no hi surt. El que no s’hi veu, com la cuina, és inventat.</p><p>Motor gràfic: three.js r188, llicència MIT.</p><p>Cossos i cares: fets a partir de MakeHuman, llicència CC0.</p><p>Local, roba, plats i sons, fets amb codi per a aquest projecte.</p></section>
+</div></div>
+<script type="module" src="js/joc.js"></script>
+</body>
+</html>

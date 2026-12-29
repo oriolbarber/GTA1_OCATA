@@ -19,6 +19,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `heli.js` | L'helicòpter de l'heliport: volar i aterrar, l'helicòpter de la Guàrdia Civil i el caça que bombardeja |
 | `escenes.js` | Obre i tanca les escenes en 3D (carpetes pròpies, que només es baixen quan s'hi entra) i en recull el resultat |
 | `petanca.js`, `petanca/` | La petanca amb l'Encarna, a les pistes de Pau Claris: el lloc al mapa i la partida en 3D |
+| `wimpi/` | El Wimpi per dins, en 3D: menjar i entregar els crancs. L'obre `entraWimpi()`, a `index.html`. Fonts, a `prova-3d-wimpi` |
 | `tres/` | three.js (MIT), compartit per les escenes en 3D |
 | `busseig.js` | El tresor enfonsat: la barca del port, el mapa vell i la immersió, una escena 3D a part amb la càmera darrere (la missió és a `missions.js`, `LLISTA.tresor`) |
 | `selfie.js` | La selfie de l'escullera: la càmera del mòbil, una escena 3D a part amb la protagonista en primer pla i les onades que trenquen al darrere |
