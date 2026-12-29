@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cat.joccotxes.matriculafalsa">
     <!-- El joc va sencer dins de l'app. Internet només és per al top 10 públic (vegeu Joc.java) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Només per desar les selfies a la galeria fins a l'Android 9; després no cal permís -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-feature android:glEsVersion="0x00030000" android:required="false" />
     <application

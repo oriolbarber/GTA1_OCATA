@@ -1,13 +1,22 @@
 package cat.joccotxes.matriculafalsa;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -20,7 +29,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 
 /** Mostra el joc, que va sencer a assets/joc, a pantalla completa. Només es connecta per al top 10. */
 public class Joc extends Activity {
@@ -170,7 +182,7 @@ public class Joc extends Activity {
         }
     }
 
-    /** El que fa servir la pantalla «Passa la partida» del joc. */
+    /** El que el joc demana a l'app: el porta-retalls de «Passa la partida» i desar les selfies. */
     private final class Pont {
         private ClipboardManager porta() {
             return (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -187,6 +199,57 @@ public class Joc extends Activity {
             if (c == null || c.getItemCount() == 0) return "";
             CharSequence t = c.getItemAt(0).coerceToText(Joc.this);
             return t == null ? "" : t.toString();
+        }
+
+        /** Desa una foto (JPEG en base64) a l'àlbum GTO1 de la galeria. Torna "ok", "permis" si l'acaba de demanar, o "error". */
+        @JavascriptInterface
+        public String desaFoto(String dades, String nom) {
+            if (!nom.matches("[\\w-]+\\.jpg")) return "error";
+            try {
+                byte[] b = Base64.decode(dades, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= 29) return desaGaleria(b, nom);
+                // Fins a l'Android 9 cal permís per escriure a la carpeta de fotos
+                if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1);
+                    return "permis";
+                }
+                return desaCarpeta(b, nom);
+            } catch (IOException | RuntimeException e) {
+                return "error";
+            }
+        }
+
+        private String desaGaleria(byte[] b, String nom) throws IOException {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, nom);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/GTO1");
+            v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (u == null) return "error";
+            try (OutputStream o = getContentResolver().openOutputStream(u)) {
+                if (o == null) throw new IOException("sense sortida");
+                o.write(b);
+            } catch (IOException | RuntimeException e) {
+                getContentResolver().delete(u, null, null);
+                throw e;
+            }
+            v.clear();
+            v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            getContentResolver().update(u, v, null, null);
+            return "ok";
+        }
+
+        @SuppressWarnings("deprecation")
+        private String desaCarpeta(byte[] b, String nom) throws IOException {
+            File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "GTO1");
+            if (!d.isDirectory() && !d.mkdirs()) return "error";
+            File f = new File(d, nom);
+            try (FileOutputStream o = new FileOutputStream(f)) {
+                o.write(b);
+            }
+            MediaScannerConnection.scanFile(Joc.this, new String[]{f.getPath()}, new String[]{"image/jpeg"}, null);
+            return "ok";
         }
     }
 }
