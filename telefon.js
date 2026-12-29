@@ -18,13 +18,14 @@
      on()       {x,y,t}: on és ara i com ho diu. Sense x, només ho diu
      hola, com, si, ve, soc, adeu   el que escriu: en donar-te el número, si li preguntes com va, si accepta quedar, si et porta el cotxe, quan ja hi és i quan se'n va
      sol        si hi és, el que contesta a tot: no es deixa veure
-   Desat: S.tel = {c: {id: {n: missatges per llegir, m: [{j: 1 si és teu, t: text, x, y, n: lloc que es pot marcar al mapa}]}}, p: [ids que tenien alguna cosa a mitges]}
+   El Número ocult truca de tant en tant, quan no es fa cap missió, i encarrega les feines de MIS.telefon(). Si no se li contesta, se li pot demanar feina per missatge.
+   Desat: S.tel = {c: {id: {n: missatges per llegir, m: [{j: 1 si és teu, t: text, x, y, n: lloc que es pot marcar al mapa}]}}, p: [ids que tenien alguna cosa a mitges], q: segons per a la pròxima trucada, o: 1 si l'ocult ja ha trucat}
    S.mov = [{t: concepte, n: euros que entren o surten del compte}], els darrers moviments del banc · S.pagam: com es paga (cobra, a index.html) */
 function Telefon(K){
 'use strict';
 const{P,G,$}=K,{random,floor,round,min,max,abs,hypot,atan2,cos,sin,PI}=Math,tria=a=>a[floor(random()*a.length)],lluny=(a,b)=>hypot(a.x-b.x,a.y-b.y);
 // cita: segons que triga a arribar (mínim, màxim) i quant s'espera · fel i felLloc: felicitat de trobar-vos al carrer o en un lloc per passar-s'ho bé, un cop cada descans · cotxe: segons fins que surt (mínim, màxim) · aprop: a quina distància pel carrer se'l comença a veure venir · v: velocitat · guarda: missatges de cada contacte
-const TEL={cita:[14,40],espera:240,fel:8,felLloc:16,descans:300,cotxe:[6,22],aprop:1500,v:190,guarda:40,camina:44};
+const TEL={cita:[14,40],espera:240,fel:8,felLloc:16,descans:300,cotxe:[6,22],aprop:1500,v:190,guarda:40,camina:44,/* trucades del Número ocult: segons de joc fins a la primera, entre trucades, després de penjar-li i quant sona */truca:[45,240,420,17]};
 const mis=()=>K.S.mis?.fets||{},gus=k=>K.S.gus?.[k]>0,F=K.MIS.FESTIVALS,festa=()=>Object.values(F).find(f=>f.muntat),lloc=id=>K.PASSAHO.find(z=>z.id==id),amb=(q,t)=>q?{x:q.x,y:q.y,t}:{t};
 const figura=n=>K.MIS.figures().find(q=>q.n===n);
 const GENT={
@@ -66,7 +67,7 @@ const GENT={
   hola:'Soc l\'Encarna, la de la petanca. Quan vulguis la revenja, ja saps on soc',com:['Molt bé, reina. Avui les boles rodaven soles','El genoll em fa mal, però el braç, no','Prenent un cafè. Vine i en fem una'],si:['Vinc, però porto les boles','Hi vaig. A poc a poc, eh?'],ve:['Jo, conduir? Tinc el carnet del 1961. Vinc!','Te\'l porto. En primera, però te\'l porto'],soc:'Ja soc aquí, maca',adeu:'Me\'n torno a la pista, que m\'esperen'},
  quim:{nom:'Quim',col:'#1f8f45',mis:['marley'],nou:()=>mis().marley||K.MIS.ara()?.id=='marley',q:()=>K.MIS.QUIM?.qui,on:()=>amb(K.MIS.QUIM?.qui,'A prop de La Calàndria, amb els dits plens de pintura'),
   hola:'Soc en Quim, el dels esprais. Desa\'t el número i que no s\'apagui el reggae',com:['Tot flueix. One love','Buscant parets. Amb permís, eh?','No em surt la pintura verda de les ungles'],si:['Vinc! Porto els esprais?','I tant, sense presses'],ve:['Vinc! No el pintaré, t\'ho prometo','El teu cotxe? El duré com una seda'],soc:'Ei! Ja soc aquí',adeu:'Me\'n vaig, que tinc una paret a mitges'},
- ocult:{nom:'Número ocult',col:'#3a3a3a',mis:[],nou:()=>mis().paquets||mis().port,feina:1,hola:'Bona feina amb l\'encàrrec. Aquest número no existeix',com:['No fem amics','Preguntes massa'],on:()=>({t:'No t\'importa'}),sol:['Tu i jo no ens hem de veure mai','Jo no surto. Truco']}};
+ ocult:{nom:'Número ocult',col:'#3a3a3a',mis:[],nou:()=>mis().paquets||mis().port||tel().o,feina:1,hola:'Aquest número no existeix. Si vols feina, demana-me-la',com:['No fem amics','Preguntes massa'],on:()=>({t:'No t\'importa'}),sol:['Tu i jo no ens hem de veure mai','Jo no surto. Truco']}};
 const IDS=Object.keys(GENT);
 
 /* ---------- Dades ---------- */
@@ -146,11 +147,23 @@ function condueix(c,dt){const o=c.xofer;if(!o.D){c.thr=0;return}const T=o.T,d=ll
 function arriba(o){const c=o.c;atura(o);for(const s of[1,-1]){o.q={...aspecte(o.id),x:c.x-sin(c.a)*(c.r+9)*s,y:c.y+cos(c.a)*(c.r+9)*s,a:c.a};if(!K.topa(o.q.x,o.q.y,4))break}o.c=null;o.cc=c;o.f='dona';o.t=14;o.fr='Aquí el tens!';desaP();
  if(P.car!=c){rep(o.id,`Aquí tens el ${o.nc}! ${lluny(c,P)>140?`És ${a(carrer(c.x,c.y)||'carrer')}`:'Tot teu'}`,{x:c.x,y:c.y,n:'El teu cotxe'})}}
 
+/* ---------- Trucades ---------- */
+// Truca quan es pot agafar la feina: sense cap missió ni policia, i sense res entre mans. Mentre no es pot, el temps no corre
+let truc=0,rin=0,feia=0;const cx=$('#truc');
+const potSonar=()=>!K.MIS.ara()&&!G.est&&!G.cursa&&!G.gar&&!G.mort&&!P.pati&&!P.vol&&!P.sub&&!P.aig&&!P.rob&&!P.va&&!P.cul&&!P.ab&&!P.abr&&!P.balla&&!(P.terra>0||P.salt>0);
+function calla(){truc=0;cx.hidden=true;btn.classList.remove('sona')}
+function sona(){truc=TEL.truca[3];rin=0;cx.hidden=false;btn.classList.add('sona')}
+function contestaTruc(){if(!truc)return false;calla();const t=tel();t.o=1;t.q=TEL.truca[1];tanca();K.MIS.telefon();K.desa();return true}
+function penja(perduda){calla();const t=tel(),ja=fil('ocult');t.o=1;t.q=TEL.truca[perduda?1:2];if(ja)rep('ocult',perduda?'T\'he trucat. Si vols feina, demana-me-la':'Tu mateixa. Si canvies d\'idea, demana\'m feina');K.desa()}
+function pasTruc(dt){const t=tel();if(K.MIS.ara()){feia=1;if(truc)calla();return}if(feia){feia=0;t.q=max(t.q||0,TEL.truca[1]*.5)}
+ if(truc){if(!potSonar()){calla();t.q=40;return}if((truc-=dt)<=0)return penja(1);if((rin-=dt)<=0){rin=2.4;K.nota(1180,1480,1180,1480);K.vibra()}return}
+ if(t.q==null)t.q=TEL.truca[0];if(potSonar()&&(t.q-=dt)<=0)sona()}
+
 /* ---------- Un pas de joc ---------- */
 const gira=(q,a,k)=>{let g=a-q.a;g-=2*PI*round(g/2/PI);q.a+=max(-k,min(k,g))},mira=(q,dt)=>gira(q,atan2(P.y-q.y,P.x-q.x),6*dt);
 const lliure=()=>!(P.car||P.pati||P.vol||P.sub||P.aig||P.rob||P.va||P.terra>0||P.salt>0||G.cursa);
-function reinicia(){for(const o of fora){torna(o);if(o.c){o.c.xofer=null;o.c.quiet=true}}fora=[];cua=[];escriu={};anuncis=[];S0=K.S;gastat=0;pant={v:'inici'};canvi=1;const t=tel();for(const id of t.p||[])if(fil(id))cua.push({id,t:3,fes:()=>rep(id,'Al final se m\'ha fet tard. Si encara em necessites, escriu-me')});t.p=[]}
-function pas(dt){if(K.S!=S0)reinicia();
+function reinicia(){for(const o of fora){torna(o);if(o.c){o.c.xofer=null;o.c.quiet=true}}fora=[];cua=[];escriu={};anuncis=[];S0=K.S;calla();gastat=0;pant={v:'inici'};canvi=1;const t=tel();for(const id of t.p||[])if(fil(id))cua.push({id,t:3,fes:()=>rep(id,'Al final se m\'ha fet tard. Si encara em necessites, escriu-me')});t.p=[]}
+function pas(dt){if(K.S!=S0)reinicia();pasTruc(dt);
  if((tick-=dt)<=0){tick=1;const n=IDS.filter(id=>!fil(id)&&GENT[id].nou());for(const id of n)tel().c[id]={n:0,m:[]};
   if(n.length){if(n.length>3){for(const id of n){posa(id,{t:GENT[id].hola});fil(id).n=1}anuncis.push(`Tens ${n.length} contactes al telèfon. Escriu-los!`)}else for(const id of n){anuncis.push(`Contacte nou al telèfon: ${GENT[id].nom}`);cua.push({id,t:6,mut:1,fes:()=>rep(id,GENT[id].hola)})}K.desa();canvi=1}
   if(fora.some(o=>o.id=='annie')&&K.S.mis&&!K.S.mis.sos)K.S.mis.sosT=max(K.S.mis.sosT||0,20)}
@@ -209,12 +222,12 @@ function pinta(){const n=perLlegir();if(btn._n!==n){btn._n=n;btn.querySelector('
   for(const[t,f,s]of opcions(id))boto(t,s,f)}
  c.hidden=!!pant.m||!c.childElementCount;caixa.classList.toggle('tria',c.hidden||v=='llista');c.scrollTop=v=='fil'?1e6:ant==k?cy:0;op.scrollTop=ant==k?yy:0}
 function obreFil(id){pant={v:'fil',id};canvi=1;pinta()}
-function obre(){obert=true;caixa.hidden=false;btn.setAttribute('aria-expanded','true');pant={v:'inici'};canvi=1;K.nota(880);pinta()}
+function obre(){if(contestaTruc())return;obert=true;caixa.hidden=false;btn.setAttribute('aria-expanded','true');pant={v:'inici'};canvi=1;K.nota(880);pinta()}
 function tanca(){obert=false;caixa.hidden=true;btn.setAttribute('aria-expanded','false')}
 const enrere=()=>{if(pant.m)pant.m=null;else if(pant.id)pant={v:'llista'};else if(pant.v!='inici')pant={v:'inici'};else return tanca();canvi=1;pinta()},commuta=()=>obert?tanca():obre();
-btn.onclick=()=>{btn.blur();commuta()};caixa.querySelector('.enr').onclick=enrere;caixa.querySelector('.tancat').onclick=tanca;
+btn.onclick=()=>{btn.blur();if(!contestaTruc())commuta()};cx.querySelector('.conte').onclick=contestaTruc;cx.querySelector('.penja').onclick=()=>penja();caixa.querySelector('.enr').onclick=enrere;caixa.querySelector('.tancat').onclick=tanca;
 // Quants píxels ha de baixar la ciutat perquè es vegi qui juga per sota del telèfon (només al mòbil dret)
 let bx=0,bk='';const baixa=()=>{const W=innerWidth,H=innerHeight,k=[obert,W,H,caixa.hidden,document.body.classList.contains('tactil')].join();if(k!=bk){bk=k;const r=obert&&H>W&&document.body.classList.contains('tactil')?caixa.getBoundingClientRect():null;bx=r?max(0,min(r.bottom+62,H-90)-H/2):0}return bx};
 // Retorna cert si la tecla és per al telèfon
-function tecla(k){if(k=='t'){commuta();return true}if(!obert)return false;if(k=='Backspace'){enrere();return true}if(/^[1-9]$/.test(k)){ops[k-1]?.();return true}return false}
-return{pagat,mov,APPS,pas,condueix,figures,xerres,tecla,obre,tanca,enrere,baixa,obert:()=>obert,GENT,TEL,vine,quedem,obreFil,LLOCS,cotxes,fora:()=>fora}}
+function tecla(k){if(k=='t'){if(!contestaTruc())commuta();return true}if(truc&&k=='Backspace'){penja();return true}if(!obert)return false;if(k=='Backspace'){enrere();return true}if(/^[1-9]$/.test(k)){ops[k-1]?.();return true}return false}
+return{sona,penja,sonant:()=>truc>0,pagat,mov,APPS,pas,condueix,figures,xerres,tecla,obre,tanca,enrere,baixa,obert:()=>obert,GENT,TEL,vine,quedem,obreFil,LLOCS,cotxes,fora:()=>fora}}

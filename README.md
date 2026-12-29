@@ -23,7 +23,7 @@ Va al mòbil i a l'ordinador. Per instal·lar-lo a l'Android, obre l'enllaç amb
 | `tres/` | three.js (MIT), compartit per les escenes en 3D |
 | `busseig.js` | El tresor enfonsat: la barca del port, el mapa vell i la immersió, una escena 3D a part amb la càmera darrere (la missió és a `missions.js`, `LLISTA.tresor`) |
 | `selfie.js` | La selfie de l'escullera: la càmera del mòbil, una escena 3D a part amb la protagonista en primer pla i les onades que trenquen al darrere |
-| `missions.js` | Missions de les cabines de telèfon, dels festivals, de la noia sense benzina, dels pebrots picants, dels crancs del Wimpi, del Barça al Caravel, del graffiti de Bob Marley i del mur del Casino: motor i llista |
+| `missions.js` | Missions que encarrega el Número ocult per telèfon, dels festivals, de la noia sense benzina, dels pebrots picants, dels crancs del Wimpi, del Barça al Caravel, del graffiti de Bob Marley i del mur del Casino: motor i llista |
 | `camp.js` | El camp de futbol de l'oest: la grada, els jugadors i el partit de la missió del maletí |
 | `graffiti.js` | El graffiti de la corba de Bob Marley: el dibuix de la paret i el quadre on es repinta |
 | `motors.js` | So de motor de cada model: cilindres, règim, marxes, dièsel i turbo |
