@@ -1026,34 +1026,36 @@ function club3D(g){vermut3D(g);const{inst,PL,PER}=g,{P}=K,FIX=K.MON()?.FIX;if(FI
 const retols=()=>['CLUB','OCATA','VENT'].map((t,i)=>[t,...cl(-56,-22-124/3+i*124/3),28.6,40,AU]);
 
 /* ===== El vermut amb la Thaïs =====
-   El dia que surts en patí, la Thaïs i la seva parella fan el vermut a primera línia de mar, a llevant del carril del club.
+   El dia que surts en patí, la Thaïs i en David, la seva parella, fan el vermut a primera línia de mar, a llevant del carril del club.
    En tornar a terra i acostar-t'hi, t'abraça i t'hi convida: seus amb ells i puja la felicitat. De nit se'n van.
    S.verm = {p: 1 mentre t'esperen, n: vegades que hi has fet el vermut} · S.gus.verm: segons fins que torna a donar tota la felicitat */
 const VER={lloc:[128,464],prop:44,veu:460,abr:3.6,T:16,fel:20,felV:40,descans:240}; // lloc (u, v) · distàncies: a quina t'abraça i a quina et crida · segons d'abraçada i de vermut · felicitat de cada cosa
 const lv=(u,v)=>cl(VER.lloc[0]+u,VER.lloc[1]+v),cap=(u,v)=>AU+Math.atan2(-v,-u);
 const SEIENTS=[[-12,-3],[1,-13],[13,-2]].map(([u,v])=>{const[x,y]=lv(u,v);return{x,y,a:cap(u,v+3)}});
 const nouSeient=(i,o)=>({...SEIENTS[i],a0:SEIENTS[i].a,v:0,ph:0,seu:1,extres:{ma:[null,'got']},...o});
-const THAIS=nouSeient(0,{n:.18,roba:'#f2c230',pan:'#e9e4d8',pell:'#dba07a',cab:'#4a2c1a',man:2.7}),PARE=nouSeient(1,{n:.74,roba:'#2f8f83',pan:'#39506e',pell:'#cf9a74',cab:'#2a1c14',man:2.7});
+// Ella, rossa, amb els cabells fins a les espatlles i un vestit d'estiu; ell, calb, amb ulleres de sol i un gran somriure
+const THAIS=nouSeient(0,{n:.18,cara:1,roba:'#b3123a',pan:'#b3123a',pell:'#e3b18c',cab:'#e2b85c',man:1.2,baix:6.6,extres:{cap:['rossa'],pit:['collaret'],ma:[null,'got']}}),DAVID=nouSeient(1,{n:.74,cara:40,roba:'#f4f1e8',pan:'#2f5d8c',pell:'#d9a27c',cab:'#d9a27c',man:2.7,baix:4.6,extres:{cap:['ulleres_somriure'],ma:[null,'got']}});
 const ZVER=(([x,y])=>({k:'club',mis:1,id:'verm',n:'La Thaïs',x,y,per:[16421,15267],r:26,col:'#d6336c'}))(lv(0,8));
 let V={f:0,t:0},queden=0; // f: 0 fan el vermut · 1 et ve a abraçar · 2 us abraceu · 3 aneu cap a la taula · 4 vermut
 const verm=()=>K.S().verm||(K.S().verm={p:0,n:0}),espera=()=>!!K.S().verm?.p&&obert()&&!THAIS.absent,hiSon=()=>V.f>0||(queden||!!K.S().verm?.p)&&obert();
 const lliureV=()=>{const{P,G}=K;return!(P.car||P.pati||P.vol||P.aig||P.sub||P.rob||P.va||P.abr||P.ab||P.cul||P.balla||P.terra>0||P.salt>0||G.est||G.cursa||G.mort||C.fase>0&&C.fase<5||K.rellotge())};
 const va=(o,x,y,v,dt)=>{const d=Math.hypot(x-o.x,y-o.y),q=Math.min(d,v*dt);if(d<.6)return true;o.a=Math.atan2(y-o.y,x-o.x);o.x+=Math.cos(o.a)*q;o.y+=Math.sin(o.a)*q;return false},mira=(o,q,dt)=>{o.a+=clamp(normA(Math.atan2(q.y-o.y,q.x-o.x)-o.a),-5*dt,5*dt)};
-const got=(o,hi)=>{o.extres.ma[1]=hi?'got':null},seuT=()=>{Object.assign(THAIS,SEIENTS[0],{seu:1,fa:null});got(THAIS,1)};
+// Sense got vol dir dreta: llavors es veu la faldilla del vestit
+const got=(o,hi)=>{o.extres.ma[1]=hi?'got':null;if(o==THAIS)o.extres.pit=hi?['collaret']:['collaret','faldilla']},seuT=()=>{Object.assign(THAIS,SEIENTS[0],{seu:1,fa:null});got(THAIS,1);THAIS.balla=null};
 // Deixar-ho estar: quan s'acaba, si et mous o si passa alguna cosa
-function deixaV(){if(!V.f)return;const{P}=K;if(V.f==4&&!P.car){[P.x,P.y]=lv(15,12);P.a=MAR}V={f:0,t:0};P.seu=0;P.fa=P.abr=null;PARE.fa=null;seuT()}
+function deixaV(){if(!V.f)return;const{P}=K;if(V.festa){V={f:0,t:0};P.fa=P.abr=null;if(N)tornaABallar();return}if(V.f==4&&!P.car){[P.x,P.y]=lv(15,12);P.a=MAR}V={f:0,t:0};P.seu=0;P.fa=P.abr=null;DAVID.fa=null;seuT()}
 // Des de pasPersona. Cert mentre la Thaïs t'abraça o seus amb ells
 function pasVermut(dt){const{P,IN}=K,d=Math.hypot(THAIS.x-P.x,THAIS.y-P.y);
- if(!V.f){if(!espera())return false;const v=lliureV()&&d<VER.veu;
+ if(!V.f){if(N)return pasFesta(dt);if(!espera())return false;const v=lliureV()&&d<VER.veu;
   if(v&&d<VER.prop){V={f:1,t:0};P.v=0;P.fa=null;THAIS.seu=0;THAIS.fa=null;got(THAIS,0);K.nota(523,659);K.avis('«Ei! Que bé que has tornat! Vine aquí!»');return true}
   // Es posa dreta i et crida
   if(v){if(THAIS.seu){[THAIS.x,THAIS.y]=lv(-20,7);THAIS.seu=0;got(THAIS,0)}THAIS.fa='crida';mira(THAIS,P,dt)}else if(!THAIS.seu)seuT();return false}
  if(P.car||P.aig||P.terra>0||K.G.est){deixaV();return false}
  P.v=0;V.t+=dt;const S0=K.S(),k=V.k;
  if(V.f==1){if(d>3.9&&V.t<4){const a=Math.atan2(P.y-THAIS.y,P.x-THAIS.x),q=Math.min(42*dt,d-3.7);THAIS.a=a;P.a=a+PI;THAIS.x+=Math.cos(a)*q;THAIS.y+=Math.sin(a)*q;return true}
-  V={f:2,t:0,a:Math.atan2(P.y-THAIS.y,P.x-THAIS.x),k:S0.gus.verm>0?.4:1};P.abr={t:0,z:0};P.fa='abra0';THAIS.fa='abra1';return true}
- if(V.f==2){const u=(a,b)=>{const x=clamp((V.t-a)/(b-a),0,1);return x*x*(3-2*x)},a=V.a+2*PI*u(.7,3);P.abr.t=V.t;P.abr.z=3*u(.45,.9)*(1-u(2.9,3.4));P.x=THAIS.x+Math.cos(a)*3.7;P.y=THAIS.y+Math.sin(a)*3.7;P.a=a+PI;THAIS.a=a;K.alegra(VER.fel*k*dt/VER.abr);
-  if(V.t>=VER.abr){P.abr=P.fa=THAIS.fa=null;V={f:3,t:0,k};}return true}
+  V={f:2,t:0,a:Math.atan2(P.y-THAIS.y,P.x-THAIS.x),festa:V.festa,k:S0.gus.verm>0&&!V.festa?.4:1};P.abr={t:0,z:0};P.fa='abra0';THAIS.fa='abra1';return true}
+ if(V.f==2){const u=(a,b)=>{const x=clamp((V.t-a)/(b-a),0,1);return x*x*(3-2*x)},a=V.a+2*PI*u(.7,3);P.abr.t=V.t;P.abr.z=3*u(.45,.9)*(1-u(2.9,3.4));P.x=THAIS.x+Math.cos(a)*3.7;P.y=THAIS.y+Math.sin(a)*3.7;P.a=a+PI;THAIS.a=a;K.alegra((V.festa?FES.fel:VER.fel)*k*dt/VER.abr);
+  if(V.t>=VER.abr){P.abr=P.fa=THAIS.fa=null;if(V.festa){V={f:0,t:0};tornaABallar();K.alegra(0,'La Thaïs i en David, de festa! Balla amb ells');K.desa();return true}V={f:3,t:0,k};}return true}
  if(V.f==3){const[x,y]=lv(24,6),[tx,ty]=lv(-12,8);
   // Hi va donant la volta a la taula, per la banda del mar
   const w=V.pas?SEIENTS[2]:{x,y};if(!V.dreta){const[mx,my]=lv(4,18);if(va(P,mx,my,40,dt)||V.t>5)V.dreta=1}else if(va(P,w.x,w.y,40,dt)||V.t>10){if(V.pas)V.jo=1;V.pas=1}
@@ -1061,25 +1063,27 @@ function pasVermut(dt){const{P,IN}=K,d=Math.hypot(THAIS.x-P.x,THAIS.y-P.y);
   if(V.jo&&V.ella){Object.assign(P,SEIENTS[2]);P.seu=1;V={f:4,t:0,k};K.nota(784,988,1175);if(S0.verm){S0.verm.p=0;S0.verm.n=(S0.verm.n||0)+1}queden=1;S0.gus.verm=VER.descans;K.desa()}return true}
  // Vermut: glops per torns i, entremig, patates. Si et mous, t'aixeques
  const m=IN.l||IN.r||IN.g||IN.b||IN.j&&Math.hypot(IN.jx,IN.jy)>.3;if(!m)V.net=1;if(m&&V.net){deixaV();return false}
- const h=Math.min(dt,VER.T-V.t+dt);K.alegra(VER.felV*k*Math.max(0,h)/VER.T);[P,THAIS,PARE].forEach((o,i)=>o.fa=gest(V.t+i*1.9));
- if(V.t>=VER.T){P.ale=1;P.cansat=false;deixaV();K.alegra(0,'Quin vermut més bo! Gràcies, Thaïs!');K.desa()}return true}
+ const h=Math.min(dt,VER.T-V.t+dt);K.alegra(VER.felV*k*Math.max(0,h)/VER.T);[P,THAIS,DAVID].forEach((o,i)=>o.fa=gest(V.t+i*1.9));
+ if(V.t>=VER.T){P.ale=1;P.cansat=false;deixaV();K.alegra(0,'Quin vermut més bo! Gràcies, Thaïs i David!');K.desa()}return true}
 // Quan beu i quan agafa una patata cadascú
 const gest=t=>{const u=(t%6+6)%6;return u<1.7?'beu':u>3&&u<4.3?'menja':null};
 // Un cop per marcador i per fotograma: la marca al mapa, i qui es queda o se'n va
-function vigilaV(){const Z=K.ZONES,i=Z.indexOf(ZVER),vol=espera()&&!V.f;if(vol&&i<0)Z.push(ZVER);else if(!vol&&i>=0){Z.splice(i,1);if(K.G.dest==ZVER)K.G.dest=null}
+function vigilaV(){vaDeFesta();if(N&&!V.f)balla();const Z=K.ZONES,i=Z.indexOf(ZVER),vol=espera()&&!V.f;if(vol&&i<0)Z.push(ZVER);else if(!vol&&i>=0){Z.splice(i,1);if(K.G.dest==ZVER)K.G.dest=null}
  if(queden&&!V.f&&(!obert()||!aprop(ZVER,1200)))queden=0}
 const textV=()=>V.f==1||V.f==2?"La Thaïs t'abraça":V.f>2?'Fent el vermut amb la Thaïs':espera()&&!V.f&&!K.P.pati&&aprop(ZVER,1500)?"La Thaïs et crida des de la vora de l'aigua":'';
 // En tornar a terra
 function tornaV(){if(!espera())return false;if(!K.G.dest)K.G.dest=ZVER;K.avis("Mira, la Thaïs! Et crida des de la vora de l'aigua");return true}
-const FRASES=[[0,.6,3.6,'Salut!'],[1,4,7,'Patates?'],[0,7.4,10.4,'Com era el mar?'],[1,11,14,'Queda\'t una mica més!']];
-function xerresV(){if(!hiSon()||!aprop(ZVER,420))return[];const t=V.t,f=V.f==4?FRASES.find(q=>t>q[1]&&t<q[2]):null,crit=THAIS.fa=='crida'&&!K.P.pati?'Ei! Aquí!':V.f==2&&t>.6?'Quina alegria!':V.f==3?'Fem el vermut? Seu!':'';
+const FRASES=[[1,.4,3.6,'Soc en David. Salut!'],[1,4.4,7,'Patates?'],[0,7.4,10.4,'Com era el mar?'],[0,11,14.5,'A la nit, tots de festa al port!']];
+const NDAV=lv(4,-40); // el seu nom, darrere d'ell: a sota taparia la taula
+function xerresV(){if(N)return xerresN();if(!hiSon()||!aprop(ZVER,420))return[];const t=V.t,f=V.f==4?FRASES.find(q=>t>q[1]&&t<q[2]):null,crit=THAIS.fa=='crida'&&!K.P.pati?'Ei! Aquí!':V.f==2&&t>.6?'Quina alegria!':V.f==3?'Fem el vermut? Seu!':'';
  const t0=f?f[0]?'':f[3]:crit,sola=espera()&&!V.f; // mentre t'espera, el nom ja és a la marca
- return[...(sola&&!t0?[]:[{q:THAIS,nom:sola?null:'Thaïs',col:'#d6336c',t:t0}]),...(f?.[0]?[{q:PARE,t:f[3]}]:[])]}
+ return[...(sola&&!t0?[]:[{q:THAIS,nom:sola?null:'Thaïs',col:'#d6336c',t:t0}]),...(sola?[]:[{q:{x:NDAV[0],y:NDAV[1]},nom:'David',col:'#2f5d8c',t:''}]),...(f?.[0]?[{q:DAVID,t:f[3]}]:[])]}
 const corsV=()=>V.f==2&&V.t>.5?[{x:THAIS.x,y:THAIS.y,regal:{t:1+(V.t-.5)}}]:[];
 // El got de la protagonista mentre fa el vermut; duia: el que ja porta (barret, rosa)
 const duu=duia=>V.f==4?{...duia,ram:0,extres:{...duia?.extres,ma:[null,'got']}}:duia;
 function vermut3D(g){const{inst,PL,PER,nova,MAT,LLUENT}=g,FIX=K.MON()?.FIX;
  if(FIX&&!FIX.verm){FIX.verm=1;const[x,y]=lv(-4,-6);for(const o of FIX)if(!o.nostre&&Math.hypot(o.x-x,o.y-y)<54)o.fora=1}
+ if(N){if(g.dins(THAIS,40)){if(!THAIS.absent)PER.posa(THAIS,THAIS);PER.posa(DAVID,DAVID)}return}
  if(!hiSon()||!g.dins(ZVER,90))return;
  if(!PL.v_taula){const fu=[186,142,92];
   nova('v_taula',M=>{for(const s of[-1,1])for(const e of[-1,1])M.capsa(s*4.2,e*2.8,0,.7,.7,5,0,[150,110,68]);for(let i=0;i<5;i++)M.capsa(0,-3.2+i*1.6,5,10.4,1.45,.6,0,fu)
@@ -1092,8 +1096,27 @@ function vermut3D(g){const{inst,PL,PER,nova,MAT,LLUENT}=g,FIX=K.MON()?.FIX;
   nova('v_cadira',M=>{for(const s of[-1,1]){M.capsa(0,s*2.9,0,.5,.5,5.6,0,[226,230,232]);M.capsa(-3.2,s*2.9,0,.5,.5,8.6,0,[226,230,232]);M.capsa(-1,s*2.9,5.6,5.4,.8,.4,0,[186,142,92])}M.capsa(-.6,0,3,5.4,5.4,.45,0,[255,255,255],MAT,255);M.capsa(-3.5,0,3.4,.6,5.4,5.2,0,[255,255,255],MAT,255)})}
  inst(PL.v_taula,...lv(0,0),0,AU,1,1,1);SEIENTS.forEach((q,i)=>inst(PL.v_cadira,q.x,q.y,0,q.a,1,1,1,[[226,92,60],[44,120,176],[60,150,96]][i]));
  inst(PL.para,...lv(-27,-23),0,AU+.4,.85,.85,.85,[214,51,108]);if(PL.nevera)inst(PL.nevera,...lv(13,-14),0,AU+.5,.85,.85,.85,[44,120,176]);
- if(!V.f||V.f<4){const t=performance.now()/1e3;if(THAIS.seu)THAIS.fa=gest(t);PARE.fa=gest(t+3)}
- if(!THAIS.absent)PER.posa(THAIS,THAIS);PER.posa(PARE,PARE)}
+ if(!V.f||V.f<4){const t=performance.now()/1e3;if(THAIS.seu)THAIS.fa=gest(t);DAVID.fa=gest(t+3)}
+ if(!THAIS.absent)PER.posa(THAIS,THAIS);PER.posa(DAVID,DAVID)}
+
+/* ---- De festa al port ----
+   Un cop has fet el vermut amb ells, de nit són en una terrassa del port (nits.js), ballant. El primer cop que t'hi acostes cada nit, t'abraça.
+   N.f: la terrassa on són avui · N.dit: ja us heu saludat · N.trets: a qui hem fet lloc a la pista */
+const FES={ids:['ultimo','sal'],nit:.5,prop:26,fel:10},CRITS=[[0,'Quina nit!'],[1,'Aquesta m\'encanta!'],[0,'Vine a ballar!'],[1,'']];let N=null;
+const deFesta=()=>!!N;
+function vaDeFesta(){const n=K.nit(),vol=K.S().verm?.n>0&&n>FES.nit&&!V.f;if(!!N==vol||V.f)return;
+ if(!vol){for(const q of N.trets)q.lli=q.lli0;N=null;seuT();Object.assign(DAVID,SEIENTS[1],{seu:1,balla:null,fa:null});got(DAVID,1);return}
+ const id='nit_'+FES.ids[Math.floor(Math.random()*FES.ids.length)],f=K.nits().find(f=>f.id==id),o=f.o,[u0,u1,w]=o.pista,u=u1-6,v=o.moll?w-12:8-w,p=o.al(u,v-3.4),q=o.al(u,v+3.4),m=o.al(u,v),aprop=(a,x,y,r)=>Math.hypot(a.x0-x,a.y0-y)<r;
+ // Se'ls fa lloc: qui ballava just allà avui no surt, i la seva parella de ball tampoc
+ const trets=f.tots.filter(q=>q.balla1&&aprop(q,...m,11));for(const a of f.tots)if(a.mv==5&&!trets.includes(a)&&trets.some(b=>b.mv==5&&aprop(a,b.x0,b.y0,5.6)))trets.push(a);for(const a of trets){a.lli0??=a.lli;a.lli=9}
+ N={f,trets,dit:0};queden=0;[[THAIS,p,1],[DAVID,q,-1]].forEach(([o1,[x,y],s])=>Object.assign(o1,{x,y,a:o.a+s*.75,seu:0,fa:null}));got(THAIS,0);got(DAVID,0);balla()}
+function balla(){const t=Math.floor(performance.now()/9e3),e=N.f.o.mus;THAIS.balla={estil:e,mv:t%4};DAVID.balla={estil:e,mv:(t+2)%4}}
+const SALUT={de:0};
+function pasFesta(dt){if(!N||N.dit||THAIS.absent||!lliureV()||Math.hypot(THAIS.x-K.P.x,THAIS.y-K.P.y)>FES.prop)return false;
+ N.dit=1;SALUT.de={x:THAIS.x,y:THAIS.y,a:THAIS.a};V={f:1,t:0,festa:1};K.P.v=0;K.P.fa=null;THAIS.balla=THAIS.fa=null;K.nota(523,659);return true}
+function tornaABallar(){Object.assign(THAIS,SALUT.de,{fa:null});balla()}
+const xerresN=()=>{if(!aprop(THAIS,420))return[];const G=K.GIR.a,cs=Math.cos(G)*(DAVID.x-THAIS.x)-Math.sin(G)*(DAVID.y-THAIS.y)>=0?1:-1; // cada nom, a la banda de la pantalla on és
+ const c=V.f?null:CRITS[Math.floor(performance.now()/2600)%CRITS.length];return[[THAIS,'Thaïs','#d6336c'],[DAVID,'David','#2f5d8c']].filter(([q])=>!q.absent).map(([q,nom,col],i)=>({q,nom,col,cos:i?cs:-cs,t:i==0&&V.f?'Tu per aquí! Quina alegria!':c&&c[0]==i?c[1]:''}))};
 
 /* ---- Marcadors ---- */
 let el=null;const NUS=v=>(v*6).toFixed(1).replace('.',',');
@@ -1111,4 +1134,4 @@ function lliga(k){K=k;K.ZONES.push(ZCLUB);const R=(u0,u1,v0,v1)=>[cl(u0,v0),cl(u
 const esClub=p=>{let x=0,y=0;for(const q of p){x+=q[0]/p.length;y+=q[1]/p.length}x-=CLUBV.x;y-=CLUBV.y;const u=x*CLUBV.c+y*CLUBV.s,v=y*CLUBV.c-x*CLUBV.s;return u>-100&&u<100&&v>-100&&v<70};
 // La via del tren separa la platja del poble: s'hi va pel túnel de baixada al port. Un cop a la sorra, la ruta hi va de dret
 const platja=()=>{const o=K.P.car||K.P,x=o.x-CLUBV.x,y=o.y-CLUBV.y;return!o.sub&&o.x>16440&&y*CLUBV.c-x*CLUBV.s>-190};
-return{lliga,esClub,platja,aTerra,text,xerres,retols,club3D,capAlClub,parla,ZCLUB,JORDI,THAIS,ZVER,duu,cors:corsV,hiSon,espera,get V(){return V},arrossega:()=>C.fase==4&&C.tira,carrega:()=>C.fase==2,get C(){return C},get PC(){return PC},obert,pas,pinta3D,hud,accions,puja,surt,prop,varats,boies,S,F,VENT,get B(){return B},get lloc(){return lloc},get BOI(){return BOI}}})();
+return{lliga,esClub,platja,aTerra,text,xerres,retols,club3D,capAlClub,parla,ZCLUB,JORDI,THAIS,DAVID,ZVER,duu,cors:corsV,hiSon,espera,festa:()=>N&&N.f.o.nom,get V(){return V},arrossega:()=>C.fase==4&&C.tira,carrega:()=>C.fase==2,get C(){return C},get PC(){return PC},obert,pas,pinta3D,hud,accions,puja,surt,prop,varats,boies,S,F,VENT,get B(){return B},get lloc(){return lloc},get BOI(){return BOI}}})();

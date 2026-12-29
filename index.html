@@ -2204,7 +2204,7 @@ function fotograma(t){if(ESCENES.oberta()){ant=t;tPerd=0;return}/* amb una escen
 requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
-NAVEGA.lliga({pressa,rellotge:()=>MIS.rellotge(),segur:o=>riberaP(o.x,o.y).d<TAU.tranquil*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
+NAVEGA.lliga({nits:()=>NITS.l,pressa,rellotge:()=>MIS.rellotge(),segur:o=>riberaP(o.x,o.y).d<TAU.tranquil*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
 HELI.lliga({P,G,IN,GIR,ZONES,WW,WH,topa,aigua,avis,nota,cop,crit,delicte,mor,neteja,cotxes:()=>cotxes,feina:()=>!!MIS.ara(),fum:f=>fums.push(f),sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil'),
  // On no s'hi pot aterrar: l'autopista i la via del tren
  prohibit:(x,y)=>dinsAn(AUTO,x,y)||TRM.some(l=>proj(l,x,y).d<60)});
