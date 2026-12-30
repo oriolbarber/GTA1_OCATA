@@ -15,8 +15,8 @@ const fon=(a,b,k)=>{const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25},treu=
 const ou=(x,y,z,a,b,c)=>{const k=hypot(x/a,y/b,z/c),q=hypot(x/a/a,y/b/b,z/c/c);return q<1e-6?-min(a,b,c):k*(k-1)/q};
 const os=(x,y,z,A,B,r0,r1)=>{const u=B[0]-A[0],v=B[1]-A[1],w=B[2]-A[2],t=clamp(((x-A[0])*u+(y-A[1])*v+(z-A[2])*w)/(u*u+v*v+w*w),0,1);return hypot(x-A[0]-u*t,y-A[1]-v*t,z-A[2]-w*t)-lerp(r0,r1,t)};
 const crani=(x,y,z)=>ou(x,y-.15,z-.36,.9,1.06,.98);
-const cara=(X,y,z)=>{const x=abs(X);let d=fon(crani(x,y,z),ou(x,y+.16,z+.42,.655,.74,.90),.5);
- d=fon(d,ou(x,y+.58,z+1.08,.185,.23,.20),.34);d=fon(d,ou(x-.41,y+.56,z+.25,.25,.25,.24),.34);
+const cara=(X,y,z)=>{const x=abs(X);let d=fon(crani(x,y,z),ou(x,y+.16,z+.42,.595,.74,.90),.5);
+ d=fon(d,ou(x,y+.58,z+1.08,.185,.23,.20),.34);d=fon(d,ou(x-.385,y+.55,z+.22,.25,.25,.23),.34);
  d=treu(d,ou(x-.37,y+1.06,z-.06,.25,.16,.17),.26);d=fon(d,ou(x-.35,y+.68,z-.05,.23,.20,.19),.05);
  d=fon(d,os(x,y,z,[0,-.89,.11],[0,-1.10,-.265],.040,.074),.13);d=fon(d,ou(x-.060,y+1.02,z+.30,.060,.095,.062),.055);
  d=fon(d,ou(x,y+.80,z+.60,.27,.17,.13),.16);d=fon(d,ou(x-.90,y-.12,z+.02,.10,.20,.28),.10);
@@ -119,7 +119,7 @@ void main(){vec3 n=normalize(N),V=normalize(-W);float ao=A.x,S=tela(Q),te=smooth
   {// Pestanyes i vora de sota
    float t=clamp((e.x-.02)/.20,0.,1.);vec2 z=vec2(e.x-.205,e.y-.030);float q=el(vec2(z.x*.86+z.y*.5,z.y*.86-z.x*.5),vec2(.034,.009));a=mix(a,vec3(.03,.014,.01),smoothstep(aa,-aa,q));a*=1.-.35*smoothstep(.010,.002,abs(e.y-dw))*step(abs(e.x),w*.95);}
   // Celles
-  {float x=X-.36,y=p.y-(.292+.055*en+.012*so-1.00*x*x*(1.+.5*step(0.,x))+.05*x*(1.-1.6*en)-.008),am=.022*(1.-smoothstep(-.05,.27,x))+.007;float q=abs(y)-am;a=mix(a,vec3(.022,.014,.011),.95*smoothstep(.012,-.010,q+.012*texture(uSo,p*vec2(3.,9.)).r)*smoothstep(.275,.22,abs(x)));}
+  {float x=X-.365,u=clamp((x+.165)/.36,0.,1.),c=.270-.022*u+.055*en+.012*so+.044*(u<.62?sin(1.5708*u/.62):1.-.95*pow((u-.62)/.38,1.7)),am=.0185*smoothstep(-.12,.10,u)*(u<.35?1.:1.-.93*pow((u-.35)/.65,1.35));float q=max(abs(p.y-c)-am,abs(x-.015)-.18);a=mix(a,vec3(.010,.009,.010),.94*smoothstep(.007,-.005,q));}
   // Nas
   a*=1.-.55*exp(-(pow((X-.047)/.021,2.)+pow((p.y+.372)/.014,2.)));a*=1.-.14*exp(-(pow((X-.112)/.022,2.)+pow((p.y+.305)/.065,2.)));
   // Boca. so: somriu ensenyant les dents; en: crida; uMu: morrets
@@ -131,10 +131,10 @@ void main(){vec3 n=normalize(N),V=normalize(-W);float ao=A.x,S=tela(Q),te=smooth
  }
  // Mà: ungles i plecs dels dits els fa l'ombra pròpia
  vec3 c=llum(a,n,V,mix(ao,1.,ull*.6),1.-te);vec3 h=normalize(V+normalize(vec3(-.35,-.75,.55)));c+=vec3(1.,.97,.92)*pow(max(dot(n,h),0.),br)*gl*.30*mix(1.,.16,uN)*ao;c+=afegit;c+=uSolC*pow(max(dot(reflect(-V,n),uSol),0.),18.)*gl*.5*ao;o=vec4(fi(c),1.);}`;
-const CABE=`vec3 cab(vec3 n,vec3 t,vec3 V,float u,float k,float ao){float dn=mix(1.,.10,uN);vec3 a=mix(vec3(.014,.010,.008),vec3(.040,.029,.022),k);float s=u;a*=.45+1.1*s;vec3 L1=normalize(vec3(-.35,-.6,.75)),H=normalize(L1+V);float q=dot(normalize(t+n*(s-.5)*.35),H),e=pow(sqrt(max(0.,1.-q*q)),46.);vec3 H2=normalize(uSol+V);float q2=dot(normalize(t+n*(s-.5)*.5),H2),e2=pow(sqrt(max(0.,1.-q2*q2)),22.);
- vec3 c=a*(vec3(.75,.80,.88)*(.55+.45*n.z)*dn+vec3(.62,.55,.48)*max(0.,dot(n,L1))*dn)*ao;c+=vec3(.30,.26,.23)*e*.42*dn*ao;float r=pow(1.-max(dot(n,V),0.),2.);c+=uSolC*(vec3(.30,.20,.13)*r*.42+vec3(.45,.36,.28)*e2*.20)*max(0.,.35+dot(n,uSol));c+=a*(uFl*2.2+uN*.5)*max(0.,-n.y)*ao;return c;}`;
+const CABE=`vec3 cab(vec3 n,vec3 t,vec3 V,float u,float k,float ao){float dn=mix(1.,.10,uN);vec3 a=mix(vec3(.0045,.0045,.0055),vec3(.013,.013,.016),k);float s=u;a*=.45+1.1*s;vec3 L1=normalize(vec3(-.35,-.6,.75)),H=normalize(L1+V);float q=dot(normalize(t+n*(s-.5)*.35),H),e=pow(sqrt(max(0.,1.-q*q)),46.);vec3 H2=normalize(uSol+V);float q2=dot(normalize(t+n*(s-.5)*.5),H2),e2=pow(sqrt(max(0.,1.-q2*q2)),22.);
+ vec3 c=a*(vec3(.75,.80,.88)*(.55+.45*n.z)*dn+vec3(.62,.55,.48)*max(0.,dot(n,L1))*dn)*ao;c+=vec3(.20,.21,.24)*e*.36*dn*ao;float r=pow(1.-max(dot(n,V),0.),2.);c+=uSolC*(vec3(.10,.10,.115)*r*.42+vec3(.26,.27,.30)*e2*.20)*max(0.,.35+dot(n,uSol));c+=a*(uFl*2.2+uN*.5)*max(0.,-n.y)*ao;return c;}`;
 const VCAS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aA;${COSV}out vec3 W,N,Q,Te;out vec2 A;void main(){vec3 q=cap(aP);N=normalize(cap(aP+aN*.01)-q);vec3 r=aP-vec3(0.,-.1,1.45);vec3 t=normalize(r-aN*dot(r,aN)+vec3(.0,.05,0.));Te=normalize(cap(aP+t*.01)-q);Q=aP;A=aA;W=q*uOn.w+uOn.xyz;gl_Position=uVP*vec4(W,1.);}`;
-const FCAS=`${CABE}in vec3 W,N,Q,Te;in vec2 A;out vec4 o;void main(){vec3 n=normalize(N),V=normalize(-W);vec2 r=vec2(Q.x,Q.y+.25);float an=atan(r.x,r.y+3.2)*3.4+Q.y*.02;float s=texture(uSo,vec2(an*.55,Q.z*.045)).r*.5+texture(uSo,vec2(an*1.5,Q.z*.05+.4)).g*.5;float cl=exp(-pow((Q.x-.012*sin(Q.y*5.))/.018,2.))*smoothstep(1.,1.25,Q.z)*smoothstep(.7,.1,Q.y);vec3 c=cab(n,normalize(Te),V,s*.8,.30,mix(.35,.9,A.x));c=mix(c,vec3(.40,.22,.15)*mix(.8,.08,uN),cl*.6);o=vec4(fi(c),1.);}`;
+const FCAS=`${CABE}in vec3 W,N,Q,Te;in vec2 A;out vec4 o;void main(){vec3 n=normalize(N),V=normalize(-W);vec2 r=vec2(Q.x,Q.y+.25);float an=atan(r.x,r.y+3.2)*3.4+Q.y*.02;float s=texture(uSo,vec2(an*.55,Q.z*.045)).r*.5+texture(uSo,vec2(an*1.5,Q.z*.05+.4)).g*.5;float cl=exp(-pow((Q.x-.012*sin(Q.y*5.))/.018,2.))*smoothstep(1.,1.25,Q.z)*smoothstep(.7,.1,Q.y);vec3 c=cab(n,normalize(Te),V,s*.8,.30,mix(.35,.9,A.x));c=mix(c,vec3(.40,.24,.17)*mix(.8,.08,uN),cl*.35);o=vec4(fi(c),1.);}`;
 // Blens: arrel, mida i llavor; la corba la fan la gravetat i el vent, i s'aparten del coll i de les espatlles
 const VBLE=`layout(location=0)in vec2 aP;layout(location=1)in vec4 aR;layout(location=2)in vec4 aS;${COSV}uniform float uV;out vec3 W,N,Te;out vec3 A;
 vec3 fora(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;float l=length(q);return l<1.?c+q/max(l,.05)*r:p;}

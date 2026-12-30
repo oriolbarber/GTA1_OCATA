@@ -937,7 +937,7 @@ function dibuixa(g,B,pr){const{inst,PL,Malla,gl,LLUENT,MAT}=g,roll=pr?0:S.roll*1
  const bal=Math.sin(S.time*1.7)*.5;inst(malla,B.x,B.y,pr?1.6:.8+bal*dins,B.a+(pr?0:Math.sin(S.time*1.1)*.012),1,1,1);return{pv,sr}}
 function pinta3D(g){const{inst,pt,B1,PL,LLUENT,MAT,PER,n}=g,{pv,sr}=dibuixa(g,B);
  if(!PL.boia)g.nova('boia',M=>{M.tub(0,0,0,16,5.5,3.6,[255,255,255],LLUENT,255,12);M.bola(0,0,16,3.6,3.6,2,[255,255,255],LLUENT,255,12,4,0);M.tub(0,0,17,9,.5,.4,[60,60,64],MAT,0,6)});
- {const t=B.tri,y=-Math.sin(B.a)*(t.x-B.x)+Math.cos(B.a)*(t.y-B.y),alt=B.surt<1?0:Math.max(0,(y-pv)*sr);PER.posa(t,{roba:'#ff5a36',pell:'#e5b48c',cab:'#181212',mena:'prota',z:B.surt<1?0:t.seu?alt+.5:alt+5.2})}
+ {const t=B.tri,y=-Math.sin(B.a)*(t.x-B.x)+Math.cos(B.a)*(t.y-B.y),alt=B.surt<1?0:Math.max(0,(y-pv)*sr);PER.posa(t,{roba:'#ff5a36',pell:'#e5b48c',cab:'#0b0b0d',mena:'prota',z:B.surt<1?0:t.seu?alt+.5:alt+5.2})}
  for(const e of estela){const u=(S.time-e.t)/5;if(u<1){const A=.34*e.k*(1-u)**1.5*(1-n*.4);pt(B1,e.x,e.y,.6,4.5+u*9,.9*A,.97*A,A,A,e.x,4.5+u*9,2)}}estela=estela.filter(e=>S.time-e.t<5);
  if(BOI)BOI.p.forEach((o,i)=>{if(i<3&&g.dins(o,60))inst(PL.boia,o.x,o.y,Math.sin(S.time*1.6+i)*1.2,0,1.5,1.5,1.5,(BOI.i%3==i)?[240,110,30]:[245,205,40])})}
 
