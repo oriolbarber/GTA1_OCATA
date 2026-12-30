@@ -158,7 +158,7 @@ function fesUlleres(D, AC) { const g = new THREE.Group(); g.matrixAutoUpdate = f
 /* ---- Qui és qui: colors de pell, cabell i ulls ---- */
 // roba: [color, fins on va la màniga (1 colze, 2 canell)] · dib: [segon color, dibuix: 0 llis, 1 ratlles, 2 ratlles verticals, 3 quadres, 4 franja] · coll: [0 rodó, 1 polo, 2 camisa; quant baixa; escot]
 const QUI = {
-  prota: { lleu: 1, jaq: 1, pell: '#dcaa8a', taca: .15, cab: '#3d2920', llarg: .70, ull: '#6b4526', pest: 1.15, roba: ['#b8542f', 1.93], pan: '#40587f', peu: ['#f1efe9', '#cf5a2c'] },
+  prota: { lleu: 1, jaq: 1, pell: '#dcaa8a', taca: .15, cab: '#211915', llarg: .70, ull: '#6b4526', pest: 1.15, roba: ['#b8542f', 1.93], pan: '#40587f', peu: ['#f1efe9', '#cf5a2c'] },
   eva: { lleu: 1, pell: '#e6b999', taca: .3, cab: '#6b4a34', llarg: .80, ull: '#5d6b42', pest: 1.2, roba: ['#2a857a', .55], coll: [0, .12, .32], pan: '#2a3448', peu: ['#ece9e2', '#2a857a'] },
   pablo: { lleu: 1, tatu: 1, pell: '#d6a07c', taca: .3, cab: '#1d1613', fos: .7, ull: '#4a3220', pest: .7, roba: ['#24262b', .50], coll: [0, .28, .05], pan: '#39455c', peu: ['#26282c', '#8b8f94'] },
   c1: { pell: '#dda988', taca: .4, cab: '#6e4d38', fos: .6, ull: '#5a4a30', pest: .9, roba: ['#e3dccb', 1.5], dib: ['#b8553f', 1], coll: [0, .40, .25], pan: '#33435e', peu: ['#d9d3c6', '#7a4e30'] },

@@ -188,7 +188,7 @@ function fesBoina(D) { const g = new THREE.Group(); g.matrixAutoUpdate = false; 
 /* ---- Qui és qui: colors de pell, cabell i ulls ---- */
 const QUI = {
   encarna: { pell: '#dcb096', taca: 1, mitges: ['#b98f74', .75], cab: '#60402b', fos: .55, ull: '#5f7f8d', ulleres: 1, fald: 1.15, gruix: .07, pest: .7 },
-  prota: { gruix: .10, pell: '#dcaa8a', taca: .15, cab: '#4a2c1c', ull: '#6b4526', pest: 1.15 },
+  prota: { gruix: .10, pell: '#dcaa8a', taca: .15, cab: '#211915', ull: '#6b4526', pest: 1.15 },
   avi: { pell: '#cf9d80', taca: 1.2, cab: '#cbc8c3', fos: .6, ull: '#5d6b62', boina: 1, pest: .6 },
   vei: { pell: '#d09a7c', taca: .8, cab: '#77706a', fos: .6, ull: '#4a3423', pest: .6 },
   veina: { pell: '#d5a486', taca: .6, cab: '#8d4f33', fos: .55, ull: '#54391f', pest: 1 }

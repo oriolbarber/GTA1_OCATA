@@ -161,7 +161,7 @@ function fesUlleres(D, AC) { const g = new THREE.Group(); g.matrixAutoUpdate = f
 /* ---- Qui és qui: colors de pell, cabell i ulls ---- */
 // roba: [color, fins on va la màniga (1 colze, 2 canell)] · dib: [segon color, dibuix: 0 llis, 1 ratlles, 2 ratlles verticals, 3 quadres, 4 franja] · coll: [0 rodó, 1 polo, 2 camisa; quant baixa; escot]
 const QUI = {
-  prota: { lleu: 1, jaq: 1, pell: '#dcaa8a', taca: .15, cab: '#3d2920', llarg: .70, ull: '#6b4526', pest: 1.15, roba: ['#b8542f', 1.93], pan: '#40587f', peu: ['#f1efe9', '#cf5a2c'] }
+  prota: { lleu: 1, jaq: 1, pell: '#dcaa8a', taca: .15, cab: '#211915', llarg: .70, ull: '#6b4526', pest: 1.15, roba: ['#b8542f', 1.93], pan: '#40587f', peu: ['#f1efe9', '#cf5a2c'] }
 };
 /* ---- Tatuatges ---- Dibuixats un cop en una textura: meitat esquerra i dreta per a cada braç, de l'espatlla (a dalt) al canell (a baix) */
 let TAT = null; function tatuatges() { if (TAT) return TAT; const W = 1024, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), TI = '#33434d', VE = '#a5463c', VD = '#4f7460', OC = '#c08a48'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, W); g.lineCap = g.lineJoin = 'round';
