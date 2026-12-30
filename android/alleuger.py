@@ -6,11 +6,13 @@ import base64, hashlib, io, os, re, subprocess, tempfile
 from pathlib import Path
 
 CAU = Path(os.environ.get('CAU_LLEUGER', '/mnt/project-files/app/lleuger'))
+# Les imatges, al disc de la màquina: a la carpeta compartida cada còpia rep una marca pròpia i les repetides deixen de ser iguals
+CAU_IMG = Path.home() / '.cache/joc-cotxes/webp'
 SENSE_US = {'pop'}  # peces que ja no sonen enlloc
 
 
-def desat(dades, ext, fes):
-    c = CAU / (hashlib.sha256(dades).hexdigest()[:24] + ext)
+def desat(dades, ext, fes, cau=CAU):
+    c = cau / (hashlib.sha256(dades).hexdigest()[:24] + ext)
     if c.exists():
         return c.read_bytes()
     try:
@@ -19,7 +21,7 @@ def desat(dades, ext, fes):
         print('sense alleugerir:', type(e).__name__, e)
         return None
     try:
-        CAU.mkdir(parents=True, exist_ok=True)
+        cau.mkdir(parents=True, exist_ok=True)
         c.write_bytes(r)
     except OSError:
         pass  # sense memòria: es torna a convertir cada cop
@@ -60,7 +62,7 @@ def alleuger(joc):
     for p in sorted(joc.rglob('*.jpg')):
         n, b = p.name, p.read_bytes()
         q = 95 if n.startswith('llum-') else 80 if n.startswith('n_') or n.endswith('-n.jpg') else 84 if n.startswith('portada') else 77
-        w = desat(b, f'.{q}.webp', webp(q))
+        w = desat(b, f'.{q}.webp', webp(q), CAU_IMG)
         if w and len(w) < len(b):
             p.write_bytes(w)
     # Repetits
