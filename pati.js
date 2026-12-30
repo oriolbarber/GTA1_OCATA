@@ -875,10 +875,10 @@ function puja(o){const{P}=K,a=o.r;let d=40;while(d<420&&(terra(o.x+Math.cos(a)*d
  if(d>=420)return K.avis('Aquí no hi ha sortida al mar');o.fora=1;
  Object.assign(S,{mode:'mar',px:0,py:0,heading:a+PI/2,windFrom:VENT.d,windKn:VENT.kn,speed:0,vLat:0,angVel:0,heel:0,roll:0,rollV:0,wx:0,wxT:0,wf:0,wfT:0,sheet:.3,capsized:0,everInWater:true,beyondMouth:true,tacking:0,tackDir:0,postVir:0,rake:0,rakeT:0,board:1});
  const t=normA(S.heading-S.windFrom);S.sailSide=t<0?-1:1;S.pulley=S.sailSide;S.pulleyV=0;
- B={o,x:o.x,y:o.y,a,c:o.c,surt:0,x0:o.x,y0:o.y,d,tri:{x:o.x,y:o.y,a}};P.pati=B;P.salt=0;P.v=0;estela=[];K.cop(.3,300);K.avis(K.tactil()?'Apunta el joystick cap on vols anar. Vent de garbí':'Fletxes cap on vols anar. Vent de garbí');return true}
+ B={o,meu:o.meu,x:o.x,y:o.y,a,c:o.c,surt:0,x0:o.x,y0:o.y,d,tri:{x:o.x,y:o.y,a}};P.pati=B;P.salt=0;P.v=0;estela=[];K.cop(.3,300);K.avis(K.tactil()?'Apunta el joystick cap on vols anar. Vent de garbí':'Fletxes cap on vols anar. Vent de garbí');return true}
 // Deixar de navegar sense tornar a la platja: detinguda o partida nova. El patí torna on era
-function surt(){deixaV();queden=0;if(C.fase)deixa();treuVarat();if(!B)return;B.o.fora=0;K.P.pati=null;B=BOI=lloc=null;estela=[]}
-function baixa(){if(!lloc)return;const{P}=K,q=lloc;P.pati=null;P.x=q.px;P.y=q.py;P.vx=P.vy=0;P.v=0;P.a=q.a+PI;K.MON().posaF({p:'pati',x:q.x,y:q.y,r:q.a,s:1,c:B.c,nostre:1});B=null;BOI=null;K.cop(.3,300);if(!tornaV())K.avis(aprop(ZCLUB,620)?'Patí tornat al club. Gràcies!':'Patí varat. Hi pots tornar a sortir quan vulguis')}
+function surt(){deixaV();queden=0;if(C.fase)deixa();treuVarat();if(!B)return;if(!B.meu)B.o.fora=0;K.P.pati=null;B=BOI=lloc=null;estela=[]}
+function baixa(){if(!lloc)return;const{P}=K,q=lloc,meu=B.meu;P.pati=null;P.x=q.px;P.y=q.py;P.vx=P.vy=0;P.v=0;P.a=q.a+PI;if(meu){Object.assign(K.S().pati,{x:q.x,y:q.y,r:q.a});K.desa()}else K.MON().posaF({p:'pati',x:q.x,y:q.y,r:q.a,s:1,c:B.c,nostre:1});B=null;BOI=null;tOf=performance.now()+4e3;posaMeu();K.cop(.3,300);if(tornaV())tOf+=16e3;else K.avis(meu?'El teu patí queda aquí. Hi pots tornar a sortir quan vulguis':aprop(ZCLUB,620)?'Patí tornat al club. Gràcies!':'Patí varat. Hi pots tornar a sortir quan vulguis')}
 // Prou a prop d'una platja per varar-hi: on aniria el patí (proa al mar) i on quedes tu
 function buscaLloc(){lloc=null;for(let r=50;r<=150;r+=20)for(let k=0;k<16;k++){const a=k*PI/8,c=Math.cos(a),s=Math.sin(a),x=B.x+c*r,y=B.y+s*r;if(!sorra(x,y)||!sorra(x+c*42,y+s*42)||terra(x-c*r,y-s*r)&&r>60)continue;lloc={x:x+c*34,y:y+s*34,px:x+c*78,py:y+s*78,a:a+PI};if(K.topa(lloc.px,lloc.py,6)||hiSon()&&[lloc.x,lloc.px].some((x,i)=>Math.hypot(x-ZVER.x,(i?lloc.py:lloc.y)-ZVER.y)<62)){lloc=null;continue}return}}
 
@@ -895,7 +895,8 @@ function facil(dt){const{IN,GIR}=K;let x=IN.r-IN.l,y=IN.b-IN.g;if(IN.j){x=IN.jx;
 
 function pas(dt){const{P}=K;
  if(B.surt<1){B.surt=Math.min(1,B.surt+dt/2.6);const u=B.surt,k=u*u*(3-2*u);B.x=B.x0+Math.cos(B.a)*B.d*k;B.y=B.y0+Math.sin(B.a)*B.d*k;if(!terra(B.x,B.y)&&Math.random()<dt*14)K.esquitx(B,3,26)}
- else{if((B.mar=(B.mar||0)+dt)>4&&obert()&&!verm().p){verm().p=1;K.desa()}
+ else{if((B.mar=(B.mar||0)+dt)>4&&!haNav()){segonaMa().n=1;K.desa()}
+  if(B.mar>4&&obert()&&!verm().p){verm().p=1;K.desa()}
   S.windKn=VENT.kn*(1+.13*Math.sin(S.time*.31)+.08*Math.sin(S.time*.83+1));
   const n=2,h=dt/n;S.px=S.py=0;for(let i=0;i<n;i++){const fi=S.capsized>0?()=>{}:facil(dt/n);updateWeight(h);physics(h);fi()}
   B.a=S.heading-PI/2;const k=M_PX*U*RITME*(BOI?1:K.pressa());let vx=S.px*k,vy=S.py*k;B.x+=vx;B.y+=vy;P.vx=vx/dt;P.vy=vy/dt;S.px=S.py=0;
@@ -959,10 +960,27 @@ function fase(f){C={fase:f,t:0,tira:false};if(K.P.fa=='dona')K.P.fa=null;
 // Es deixa a mitges: detinguda, partida nova, amb un cotxe o massa lluny
 function deixa(txt){fase(0);PC=patiClub();if(txt)K.avis(txt)}
 function treuVarat(){for(const o of K.MON()?.FIX||[])if(o.nostre)o.fora=1}
+/* El patí de segona mà: un cop has navegat, en Jordi te'n ven un. Es queda a la sorra on el varis, ja muntat, i surts quan vulguis, també de nit.
+   S.pati = {n: ja has navegat, dit: en Jordi ja t'ha avisat pel telèfon, meu: comprat, x, y, r: on és} */
+const SM={preu:1950,lloc:[-44,400],c:[250,250,248]},ZMEU={k:'club',id:'meupati',n:'El teu patí',x:0,y:0,per:[16421,15267],r:26,col:'#1868be'};let meuF=null,tOf=0;
+const segonaMa=()=>K.S().pati||(K.S().pati={n:0}),teMeu=()=>!!K.S().pati?.meu,haNav=()=>{const s=K.S();return!!(s.pati?.n||s.patiRec||s.verm||s.gus?.nav)},ofereix=()=>haNav()&&!teMeu();
+const alClub=()=>{const[x,y]=cl(...SM.lloc);Object.assign(segonaMa(),{x,y,r:MAR});K.desa();posaMeu()};
+// El patí és on diu la partida, també si se'n carrega una altra
+function posaMeu(){const m=K.MON(),q=K.S().pati,vol=!!(m&&q?.meu&&!B?.meu);if(meuF&&(!vol||meuF.x!=q.x||meuF.y!=q.y)){meuF.fora=1;meuF=null}
+ if(vol&&!meuF){m.posaF(meuF={p:'pati',x:q.x,y:q.y,r:q.r,s:1,c:SM.c,meu:1})}
+ const Z=K.ZONES,i=Z.indexOf(ZMEU);if(vol){ZMEU.x=q.x-Math.cos(q.r)*12;ZMEU.y=q.y-Math.sin(q.r)*12;if(i<0)Z.push(ZMEU)}else if(i>=0){Z.splice(i,1);if(K.G.dest==ZMEU)K.G.dest=null}
+ if(ofereix()&&!segonaMa().dit&&K.G.on&&!K.G.est&&!K.P.pati&&!V.f&&!(C.fase>0&&C.fase<5)&&obert()&&performance.now()>tOf){segonaMa().dit=1;K.desa();K.diu('jordi',`T'ha agradat navegar? Tinc un patí de segona mà per a tu, per ${K.euros(SM.preu)}. Passa pel club i en parlem`,JORDI)}}
+const anarHi=()=>{K.G.dest=ZMEU;K.avis('Ruta cap a: El teu patí')};
+function compra(){if(!K.paga(SM.preu,'Patí de segona mà'))return;segonaMa().meu=1;alClub();K.tanca();anarHi();K.avis('El patí blanc ja és teu! És a la sorra, davant del mar')}
+const TITOL='<h2>En Jordi, del Club Ocata Vent</h2>';
+function parlaMeu(){const q=K.S().pati,[x,y]=cl(...SM.lloc),lluny=Math.hypot(q.x-x,q.y-y)>400;
+ K.plafo(TITOL+`<p>${lluny?"El teu patí blanc no és aquí, el vas deixar en una altra platja. Vols que te'l portem al club?":"El teu patí blanc és a la sorra, a punt per sortir. Bon vent!"}</p>`,[lluny?['Porteu-lo al club',()=>{K.tanca();alClub();anarHi()}]:['Anar al meu patí',()=>{K.tanca();anarHi()}]])}
+function ofereixMeu(){segonaMa().dit=1;const falta=SM.preu-K.tinc();K.plafo(TITOL+`<p>T'ha agradat navegar, eh? Tinc un patí català de segona mà, blanc i ben cuidat. Si te'l quedes, el tindràs a la sorra ja muntat i <b>sortiràs quan vulguis</b>, també de nit.</p><div class="fila"><span>Patí de segona mà<br><b>${K.euros(SM.preu)}</b></span><span>Tens<br>${K.tens()}</span></div>${falta>0?K.falten(SM.preu):''}`,[...(falta>0?[]:[[`Comprar-lo · ${K.euros(SM.preu)}`,compra]]),["Avui, el prestat",presta]])}
 function parla(){const{G}=K;if(G.est)return K.avis('Primer despista la policia');
  if(!obert())return K.avis(K.CFG.hora=='nit'?"El club obre de dia. Canvia l'hora a ⋮ > Aspecte":'El club està tancat. En Jordi hi és de dia');
  if(!K.MON())return K.avis('Aquest dispositiu no pot mostrar el patí');
- K.plafo(`<h2>En Jordi, del Club Ocata Vent</h2><p>Bon dia! Vols sortir a navegar? Fa garbí, un dia perfecte. Et deixo un patí català, però te l'has de preparar tu:</p><p><b>1.</b> Agafa una vela, davant de la caseta gran.<br><b>2.</b> Porta-la al patí vermell i prepara'l.<br><b>3.</b> Arrossega'l fins a l'aigua i ja navegues.</p>`,[['Som-hi!',()=>{K.tanca();treuVarat();PC=patiClub();fase(1);K.nota(660,880);K.avis('Agafa una vela: és al cercle taronja')}]])}
+ if(teMeu())return parlaMeu();if(ofereix())return ofereixMeu();presta()}
+function presta(){K.plafo(`<h2>En Jordi, del Club Ocata Vent</h2><p>Bon dia! Vols sortir a navegar? Fa garbí, un dia perfecte. Et deixo un patí català, però te l'has de preparar tu:</p><p><b>1.</b> Agafa una vela, davant de la caseta gran.<br><b>2.</b> Porta-la al patí vermell i prepara'l.<br><b>3.</b> Arrossega'l fins a l'aigua i ja navegues.</p>`,[['Som-hi!',()=>{K.tanca();treuVarat();PC=patiClub();fase(1);K.nota(660,880);K.avis('Agafa una vela: és al cercle taronja')}]])}
 const agafaVela=()=>{fase(2);K.nota(520,660);K.avis('Porta la vela al patí vermell, davant del mar')};
 const prepara=()=>{const{P}=K;fase(3);const[u,v]=[LLOC.pati[0]-19,LLOC.pati[1]+4];[P.x,P.y]=cl(u,v);P.a=AU;P.v=0;P.vx=P.vy=0;P.fa='dona'};
 const agafaPati=()=>{const{P}=K,q=popa();C.tira=true;P.x=q.x;P.y=q.y;P.a=PC.r;P.v=0;marca(null);K.avis(K.tactil()?"Porta el joystick cap al mar per arrossegar-lo":'Fletxes cap al mar per arrossegar-lo')};
@@ -976,7 +994,7 @@ function aTerra(dt){const{P,IN,GIR}=K;if(pasVermut(dt))return true;if(C.fase==3)
  const q=popa();P.x=q.x;P.y=q.y;P.a=PC.r;PC.a=PC.r;
  if(!terra(PC.x+Math.cos(PC.r)*36,PC.y+Math.sin(PC.r)*36)&&puja({...PC}))fase(5);return true}
 // Un cop per marcador: si se'n va, deixa el patí
-function vigila(){const{P,G}=K;if(!C.fase||C.fase==5)return;if(P.car)return deixa('Has deixat el patí. Torna a parlar amb en Jordi');
+function vigila(){const{P,G}=K;posaMeu();if(!C.fase||C.fase==5)return;if(P.car)return deixa('Has deixat el patí. Torna a parlar amb en Jordi');
  if(!aprop(PC,1100))return deixa('Ets massa lluny: en Jordi ha desat el patí')}
 // La línia de dalt: què toca fer ara
 const text=()=>K.G.cursa||K.P.car||K.P.pati?'':textV()||['','Patí: agafa la vela, davant de la caseta gran','Patí: porta la vela al patí vermell','Preparant el patí…',"Patí: arrossega'l fins a l'aigua",''][C.fase];
@@ -989,7 +1007,7 @@ function botonsClub(A){if(V.f){A.length=0;if(V.f==4)A.push(['Aixecar-te',deixaV]
  else if(C.fase==4&&aprop(PC,62))A.unshift(['Arrossegar',agafaPati]);
  else if((C.fase==0||C.fase==5)&&aprop(ZCLUB,46))A.unshift(['Parlar amb en Jordi',parla]);return false}
 const capAlClub=()=>{K.G.dest=ZCLUB;K.avis('Ruta cap a: Club Ocata Vent')};
-const xerres=()=>[...xerresV(),...(obert()&&aprop(JORDI,260)?[{q:JORDI,nom:'Jordi',col:'#0b62ad',t:!aprop(JORDI,130)||K.P.pati?'':['Vols navegar?','La vela, allà!','Bona vela!','','Bon vent!','Com ha anat?'][C.fase]}]:[])];
+const xerres=()=>[...xerresV(),...(obert()&&aprop(JORDI,260)?[{q:JORDI,nom:'Jordi',col:'#0b62ad',t:!aprop(JORDI,130)||K.P.pati?'':['Vols navegar?','La vela, allà!','Bona vela!','','Bon vent!','Com ha anat?'][ofereix()&&C.fase%5==0?6:C.fase]??'Tinc un patí per a tu!'}]:[])];
 
 /* Dibuix del club. Les peces, amb x = u i y = v */
 function peces(g){const{nova,LLUENT,MAT}=g,bl=[244,245,243],bv=[28,98,172],gr=[168,176,184],fu=[166,122,78];
@@ -1011,7 +1029,7 @@ function peces(g){const{nova,LLUENT,MAT}=g,bl=[244,245,243],bv=[28,98,172],gr=[1
  nova('bandera_club',M=>{M.tub(0,0,0,44,.7,.5,[222,224,226],MAT,0,6);for(let i=0;i<6;i++){const x=i*4,y=t=>Math.sin(t*.55)*1.5;M.q([[x,y(i),31],[x+4,y(i+1),31],[x+4,y(i+1),43],[x,y(i),43]],[.2,-.6,.75],null,i<2?bl:i<4?bv:bl,MAT)}})}
 // Es crida a cada fotograma, abans de PER.puja()
 const TONS=[[250,250,247],[238,235,226],[246,246,246],[226,228,230],[250,250,247],[214,206,190],[246,246,246],[96,98,104],[250,250,247],[238,235,226]],TELES=[[206,204,196],[70,62,60],[214,214,210],[52,54,60],[196,52,46],[224,222,214],[84,76,70]];
-function club3D(g){vermut3D(g);const{inst,PL,PER}=g,{P}=K,FIX=K.MON()?.FIX;if(FIX&&!FIX.club){FIX.club=1;for(const o of FIX)if(!o.nostre&&!'pati veler llanxa'.includes(o.p)){const x=o.x-CLUBV.x,y=o.y-CLUBV.y,u=x*CLUBV.c+y*CLUBV.s,v=y*CLUBV.c-x*CLUBV.s;if(u>CLUBV.u0-14&&u<CLUBV.u1+14&&v>CLUBV.v0-14&&v<CLUBV.v1+14||Math.abs(u)<CLUBV.carril&&v>0&&v<520)o.fora=1}}
+function club3D(g){vermut3D(g);const{inst,PL,PER}=g,{P}=K,FIX=K.MON()?.FIX;if(FIX&&!FIX.club){FIX.club=1;for(const o of FIX)if(!o.nostre&&!o.meu&&!'pati veler llanxa'.includes(o.p)){const x=o.x-CLUBV.x,y=o.y-CLUBV.y,u=x*CLUBV.c+y*CLUBV.s,v=y*CLUBV.c-x*CLUBV.s;if(u>CLUBV.u0-14&&u<CLUBV.u1+14&&v>CLUBV.v0-14&&v<CLUBV.v1+14||Math.abs(u)<CLUBV.carril&&v>0&&v<520)o.fora=1}}
  if(!g.dins({x:CLUBV.x+22,y:CLUBV.y+70},330)&&!g.dins(PC,90))return;if(!PL.club)peces(g);
  inst(PL.club,CLUBV.x,CLUBV.y,0,AU,1,1,1);{const[x,y]=cl(-22,-82);inst(PL.bandera_club,x,y,0,AU,1,1,1)}
  [[238,196,32],[36,96,176],[226,74,40],[244,150,30],[60,160,90],[238,196,32],[200,44,60],[240,240,236]].forEach((c,i)=>{const[x,y]=cl(-22+i*7.2,-64+i%3);inst(PL.caiac,x,y,.4,AU+(i%2?.05:-.04),1,1,1,c)});
@@ -1082,7 +1100,7 @@ const corsV=()=>V.f==2&&V.t>.5?[{x:THAIS.x,y:THAIS.y,regal:{t:1+(V.t-.5)}}]:[];
 // El got de la protagonista mentre fa el vermut; duia: el que ja porta (barret, rosa)
 const duu=duia=>V.f==4?{...duia,ram:0,extres:{...duia?.extres,ma:[null,'got']}}:duia;
 function vermut3D(g){const{inst,PL,PER,nova,MAT,LLUENT}=g,FIX=K.MON()?.FIX;
- if(FIX&&!FIX.verm){FIX.verm=1;const[x,y]=lv(-4,-6);for(const o of FIX)if(!o.nostre&&Math.hypot(o.x-x,o.y-y)<54)o.fora=1}
+ if(FIX&&!FIX.verm){FIX.verm=1;const[x,y]=lv(-4,-6);for(const o of FIX)if(!o.nostre&&!o.meu&&Math.hypot(o.x-x,o.y-y)<54)o.fora=1}
  if(N){if(g.dins(THAIS,40)){if(!THAIS.absent)PER.posa(THAIS,THAIS);PER.posa(DAVID,DAVID)}return}
  if(!hiSon()||!g.dins(ZVER,90))return;
  if(!PL.v_taula){const fu=[186,142,92];
@@ -1128,10 +1146,10 @@ function hud(){vigila();vigilaV();const{$,P,GIR,IN}=K;if(!el){el=document.create
  const f=$('#fle');f.hidden=!BOI;if(BOI){const o=BOI.p[BOI.i],d=Math.hypot(o.x-B.x,o.y-B.y);f.innerHTML=`<span style="display:inline-block;transform:rotate(${(Math.atan2(o.y-B.y,o.x-B.x)+GIR.a)*R2D}deg)">➤</span> ${Math.round(d/U)} m`}
  $('#zona').hidden=$('#joy').hidden=false;$('#pedals').hidden=true;document.body.classList.remove('cotxe','joy')}
 function accions(A){const{P}=K;if(P.pati){A.length=0;if(B.surt<1)return;if(lloc&&S.speed<1.3)A.push(['Varar',baixa]);A.push([BOI?'Deixar les boies':'Boies',()=>BOI?BOI=null:boies()])}
- else if(!P.car&&!botonsClub(A)){const o=prop();if(o)A.unshift(o.nostre?['Navegar',()=>{if(C.fase&&C.fase<5)deixa();puja(o);fase(5)}]:['Navegar',()=>{K.avis("Aquest patí té amo. Al Club Ocata Vent, en Jordi te'n deixa un");K.G.dest=ZCLUB}])}}
+ else if(!P.car&&!botonsClub(A)){const o=prop();if(o)A.unshift(o.nostre||o.meu?['Navegar',()=>{if(C.fase&&C.fase<5)deixa();if(puja(o)&&!o.meu)fase(5)}]:['Navegar',()=>{K.avis("Aquest patí té amo. Al Club Ocata Vent, en Jordi te'n deixa un");K.G.dest=ZCLUB}])}}
 // Un cop hi ha el joc: la marca al mapa, i les casetes i les barques, que no es travessen
 function lliga(k){K=k;K.ZONES.push(ZCLUB);const R=(u0,u1,v0,v1)=>[cl(u0,v0),cl(u1,v0),cl(u1,v1),cl(u0,v1)];K.segs([...CASETES.map(q=>R(q.u-q.w/2,q.u+q.w/2,q.v-q.d/2,q.v+q.d/2)),R(-24,32,-82,-46),R(-112,-20,54,212),R(37,136,79,222)],2)}
 const esClub=p=>{let x=0,y=0;for(const q of p){x+=q[0]/p.length;y+=q[1]/p.length}x-=CLUBV.x;y-=CLUBV.y;const u=x*CLUBV.c+y*CLUBV.s,v=y*CLUBV.c-x*CLUBV.s;return u>-100&&u<100&&v>-100&&v<70};
 // La via del tren separa la platja del poble: s'hi va pel túnel de baixada al port. Un cop a la sorra, la ruta hi va de dret
 const platja=()=>{const o=K.P.car||K.P,x=o.x-CLUBV.x,y=o.y-CLUBV.y;return!o.sub&&o.x>16440&&y*CLUBV.c-x*CLUBV.s>-190};
-return{lliga,esClub,platja,aTerra,text,xerres,retols,club3D,capAlClub,parla,ZCLUB,JORDI,THAIS,DAVID,ZVER,duu,cors:corsV,hiSon,espera,festa:()=>N&&N.f.o.nom,get V(){return V},arrossega:()=>C.fase==4&&C.tira,carrega:()=>C.fase==2,get C(){return C},get PC(){return PC},obert,pas,pinta3D,hud,accions,puja,surt,prop,varats,boies,S,F,VENT,get B(){return B},get lloc(){return lloc},get BOI(){return BOI}}})();
+return{lliga,esClub,platja,aTerra,text,xerres,retols,club3D,capAlClub,parla,ZCLUB,ZMEU,JORDI,THAIS,DAVID,ZVER,duu,cors:corsV,hiSon,espera,festa:()=>N&&N.f.o.nom,get V(){return V},arrossega:()=>C.fase==4&&C.tira,carrega:()=>C.fase==2,get C(){return C},get PC(){return PC},obert,pas,pinta3D,hud,accions,puja,surt,prop,varats,boies,S,F,VENT,get B(){return B},get lloc(){return lloc},get BOI(){return BOI}}})();
