@@ -8,15 +8,15 @@
 const Nits=(()=>{
 'use strict';
 const{PI,sin,cos,hypot,atan2,min,max,abs,round,floor,random}=Math;
-/* id, nom, mena de música (pop o llati, de musica.js) · lo, la: el mig de la terrassa · a: cap on mira la barra (0 = est, PI/2 = sud) · d, w: fondària i amplada, en unitats (8 per metre)
+/* id, nom, mena de música (funk, ska, pop o llati, de musica.js) · lo, la: el mig de la terrassa · a: cap on mira la barra (0 = est, PI/2 = sud) · d, w: fondària i amplada, en unitats (8 per metre)
    moll: terrassa allargada a la vora de l'aigua; si no, davant de la façana · què s'hi pren, preu de l'any 2000 i felicitat · col: llums · tn: color de les taules */
 const GIR=-.297,F=GIR+PI/2,M=GIR+PI;
 const LOCALS=[
  {id:'sal',nom:'La Sal',mus:'llati',x:13075,y:16533,a:M,d:165,w:32,moll:1,mena:'tapes',que:'Unes tapes vora els vaixells',preu:9,fel:15,col:[[1,.62,.22],[.25,.8,.95]],tn:[242,240,232],roba:'#f1ead8'},
- {id:'ultimo',nom:'El Último',mus:'pop',x:9576,y:17530,a:F,d:50,w:112,mena:'copa',que:'Una copa amb música dels vuitanta',preu:6,fel:12,col:[[1,.22,.62],[.35,.4,1]],tn:[60,62,70],roba:'#1b1b1f'},
- {id:'nitreal',nom:'La Nit Real',mus:'pop',x:9676,y:17499,a:F,d:50,w:84,mena:'copa',que:'Un còctel a la terrassa',preu:7,fel:12,col:[[.62,.25,1],[1,.75,.25]],tn:[104,52,120],roba:'#5b2a86'},
+ {id:'ultimo',nom:'El Último',mus:'funk',x:9576,y:17530,a:F,d:50,w:112,mena:'copa',que:'Una copa i bon funk',preu:6,fel:12,col:[[1,.22,.62],[.35,.4,1]],tn:[60,62,70],roba:'#1b1b1f'},
+ {id:'nitreal',nom:'La Nit Real',mus:'funk',x:9676,y:17499,a:F,d:50,w:84,mena:'copa',que:'Un còctel a la terrassa',preu:7,fel:12,col:[[.62,.25,1],[1,.75,.25]],tn:[104,52,120],roba:'#5b2a86'},
  {id:'sebaila',nom:'Se Baila',mus:'llati',x:10396,y:17279,a:F,d:50,w:110,mena:'tapes',que:'Un sopar amb ball',preu:12,fel:16,col:[[1,.3,.18],[1,.78,.2]],tn:[190,44,48],roba:'#b3261e'},
- {id:'europa',nom:'Karaoke Europa',mus:'pop',x:10936,y:17324,a:F,d:64,w:120,mena:'copa',que:'Una copa i una cançó',preu:6,fel:12,col:[[.2,.6,1],[1,.85,.3]],tn:[44,92,170],roba:'#24527a'}];
+ {id:'europa',nom:'Karaoke Europa',mus:'ska',x:10936,y:17324,a:F,d:64,w:120,mena:'copa',que:'Una copa i una cançó',preu:6,fel:12,col:[[.2,.6,1],[1,.85,.3]],tn:[44,92,170],roba:'#24527a'}];
 const PELL=['#f0c9a4','#c98f62','#8a5a3a','#e5b48c'],CAB=['#1a1310','#3a2418','#6a4526','#c79a4b','#111111','#8c3a1c'],ROBA=['#e8e4da','#c2185b','#1f6fb2','#e0a81f','#2a2d36','#3fa07a','#d8482f','#7a4fb0','#f2b5c4','#20252e'];
 const atzar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,s|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 const LLOCS=LOCALS.map((o,k)=>{const c=cos(o.a),s=sin(o.a),bx=o.x-c*o.d/2,by=o.y-s*o.d/2,L={...o,cx:o.x,cy:o.y,x:bx,y:by,c,s,al:(u,v)=>[bx+c*u-s*v,by+s*u+c*v],lc:(x,y)=>[(x-bx)*c+(y-by)*s,(y-by)*c-(x-bx)*s]},w=o.w/2;

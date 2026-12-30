@@ -6,7 +6,7 @@ import peces
 from estudi import SR, sonor
 AQUI = pathlib.Path(__file__).resolve().parent; JOC = AQUI.parent
 VORA = .25  # segons de més a cada punta, repetits: el punt on el descodificador comença no importa
-for id in sys.argv[1:] or ['punk', 'dub', 'trena', 'pop', 'llati']:
+for id in sys.argv[1:] or ['dub', 'trena', 'pop', 'llati']:  # so-punk.js ara és una cançó lliure (lliures.py)
     p = getattr(peces, id)(); y = p.acaba(); k = round(VORA * SR); z = np.concatenate([y[:, -k:], y, y[:, :k]], 1)
     with tempfile.TemporaryDirectory() as d:
         with pb.io.AudioFile(d + '/a.wav', 'w', SR, 2, bit_depth=24) as f: f.write(z)

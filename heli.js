@@ -59,7 +59,7 @@ function pas(dt){const{P,G,IN}=K;
  else if(h.f=='vol'){h.z+=clamp((CEL.z-h.z)*.9,-90,90)*dt;if(h.z>25)h.tv+=dt}
  else if(h.f=='baixa'){h.tv+=dt;h.z-=clamp(h.z*.9,16,120)*dt;if(h.z<60&&!lliure(h.x,h.y)){h.f='vol';K.avis('Hi ha alguna cosa a sota: tornes a pujar')}if(h.z<=0){h.z=0;h.f='terra';h.vx=h.vy=0;K.cop(.3,220)}}
  if(h.rpm>.4&&h.z<70&&random()<dt*16){const g=random()*6.3,r=34+random()*30;K.fum({x:h.x+cos(g)*r,y:h.y+sin(g)*r,t:.35,p:1})}
- if((h.so=(h.so||0)-dt)<0){h.so=.105/max(.35,h.rpm);K.cop(.17*h.rpm+.03,130)}
+ if((h.so=(h.so||0)-dt)<0){h.so=.105/max(.35,h.rpm);if(!K.gravat())K.cop(.17*h.rpm+.03,130)}
  P.x=h.x;P.y=h.y;P.a=h.a;P.vx=h.vx;P.vy=h.vy;P.v=0;P.sub=P.bo=0;
  if(h.tv>=CEL.avis&&!dit.avis){dit.avis=1;K.avis("Torre de control: identifica't o aterra!")}
  if(h.tv>=CEL.busca&&h.z>25){if(G.est<5){G.refred=0;G.hesp=0;K.delicte(5,'Has envaït l\'espai aeri: et busquen per terra i aire')}G.perd=0}}

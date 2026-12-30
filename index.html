@@ -325,6 +325,7 @@ body.mando .tac,body.mando #zona{display:none!important}body.mando #acc{bottom:2
 <script src="relleu.js" onload="carrega(0.58)"></script>
 <script src="cotxes.js" onload="carrega(0.62)"></script>
 <script src="motors.js" onload="carrega(0.63)"></script>
+<script src="sons.js"></script>
 <script src="musica.js"></script>
 <script src="nits.js"></script>
 <script src="danys.js"></script>
@@ -428,7 +429,7 @@ const novaPlaca=()=>String(floor(random()*1e4)).padStart(4,'0')+' '+Array.from({
 /* ========== 3. Desar la partida ========== */
 const CLAU='matriculafalsa.v1';
 const nova=()=>({ec:2,din:1500,banc:0,venuda:0,vc:null,gar:[],casa:0,prop:[],viu:'casa',enc:null,pas:0,millors:{},mis:null,obj:[],ga:0,res:0,ent:{},fel:FEL.ini,gus:{},bus:[],cas:null});
-let S=nova(),CFG={so:true,volant:'joystick',volantM:'joystick',vibra:true,botons:'normal',zoomP:1,zoomC:1,tema:'auto',mida:'petita',dalt:false,hora:'cicle',visio:'dalt',grafics:'auto',orient:'costa',ajuda:true}; // visio substitueix l'antiga clau 'vista', que els mòbils tenien desada com a 'inclinada' sense haver-la triat
+let S=nova(),CFG={so:true,mus:true,volant:'joystick',volantM:'joystick',vibra:true,botons:'normal',zoomP:1,zoomC:1,tema:'auto',mida:'petita',dalt:false,hora:'cicle',visio:'dalt',grafics:'auto',orient:'costa',ajuda:true}; // visio substitueix l'antiga clau 'vista', que els mòbils tenien desada com a 'inclinada' sense haver-la triat
 try{const d=JSON.parse(localStorage.getItem(CLAU));if(d){if(d.S&&!(d.S.ec>=2)){localStorage.setItem(CLAU+'.abans',JSON.stringify(d));/* partida d'abans dels preus de l'any 2000 */d.S.din=round((d.S.din||0)*25);d.S.enc=null;d.S.ec=2}S={...S,...d.S};CFG={...CFG,...d.CFG}}}catch{}
 // Al mòbil, d'entrada, conducció automàtica i vista des de dalt. S'hi posa un sol cop, també a les partides d'abans; després mana el que es triï al menú
 if(!CFG.mob&&matchMedia('(pointer:coarse)').matches)Object.assign(CFG,{volant:'palanca',visio:'dalt',mob:1});
@@ -823,11 +824,14 @@ let AC,mot,sir,ala,soroll,mestre;
 function iniciaSo(){if(AC){AC.resume?.();return}try{AC=new(window.AudioContext||webkitAudioContext)();mestre=AC.createGain();mestre.gain.value=CFG.so?.5:0;mestre.connect(AC.destination);
  const osc=(t,f,q)=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=t;o.frequency.value=f;l.type='lowpass';l.frequency.value=q;g.gain.value=0;o.connect(l);l.connect(g);g.connect(mestre);o.start();return{o,g,l}};
  sir=osc('triangle',700,2200);ala=osc('square',900,2600);const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;soroll=b;
- const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=3;g.gain.value=0;n.connect(f);f.connect(g);g.connect(mestre);n.start();mot={pat:g,M:Motors(AC,mestre,soroll),F:Musica(AC,mestre),t:0}}catch{AC=null}}
+ const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=3;g.gain.value=0;n.connect(f);f.connect(g);g.connect(mestre);n.start();mot={pat:g,M:Motors(AC,mestre,soroll),F:Musica(AC,mestre),SO:Sons(AC,mestre),t:0};mot.M.sons(mot.SO)}catch{AC=null}}
 const cop=(v,f=500)=>{if(!AC||!CFG.so)return;const s=AC.createBufferSource(),g=AC.createGain(),l=AC.createBiquadFilter();s.buffer=soroll;l.type='lowpass';l.frequency.value=f;g.gain.setValueAtTime(min(.9,v),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.28);s.connect(l);l.connect(g);g.connect(mestre);s.start(0,random()*.5,.3)};
 // Avís de marxa enrere dels camions i les màquines
 // Gent que crida o murmura: v volum, s segons, f to
 const crit=(v,s,f)=>{if(!AC||!CFG.so)return;const n=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;n.buffer=soroll;n.loop=true;l.type='bandpass';l.frequency.setValueAtTime(f*.7,t);l.frequency.linearRampToValueAtTime(f,t+s*.25);l.Q.value=.9;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+s*.15);g.gain.setValueAtTime(v,t+s*.45);g.gain.exponentialRampToValueAtTime(.001,t+s);n.connect(l);l.connect(g);g.connect(mestre);n.start(t,random()*.5);n.stop(t+s)};
+// Sons gravats (sons.js). pan surt d'on és la cosa a la pantalla. xocSo: cop de cotxe, com a molt un cada dècima de segon
+const toca=(id,v,x,y,r)=>!!(mot&&CFG.so)&&mot.SO.toca(id,v,x==null?0:aPant(x-P.x,y-P.y)[0]/320,r);let xocT=0;
+const xocSo=(c,v)=>{if(!AC||AC.currentTime-xocT<.1)return;const g=c.m.rem||c.t=='camio'||c.m.ve=='camio'||c.m.ve=='bus'?.72:c.m.ve=='moto'?1.25:1;if(toca('xoc',clamp((v-60)/260,.12,1)*(1-dist(c,P)/800),c.x,c.y,g*(.92+random()*.16)))xocT=AC.currentTime};
 const xiulet=()=>{if(!AC||!CFG.so)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=1150;g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(.05,t+.34);g.gain.linearRampToValueAtTime(0,t+.38);o.connect(g);g.connect(mestre);o.start(t);o.stop(t+.4)};
 const nota=(...fs)=>{if(!AC||!CFG.so)return;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(mestre);o.start(t);o.stop(t+.17)})};
 function actualitzaSo(viu){if(!AC)return;const t=AC.currentTime,c=viu&&P.car,s=(p,v)=>p.setTargetAtTime(v,t,.06);
@@ -838,11 +842,31 @@ function actualitzaSo(viu){if(!AC)return;const t=AC.currentTime,c=viu&&P.car,s=(
  {const F={};for(const f of Object.values(MIS.FESTIVALS)){if(!f.muntat)continue;const d=dist(f.esc,o);if(d<2000)F[f.id]={vol:viu&&d<1120?.95*clamp((1120-d)/960,0,1)**1.8*(c?.7:1):0,pan:aPant(f.esc.x-o.x,f.esc.y-o.y)[0]/420}}
   // El Trenatroman, al port: guitarra i veu, que se sent a uns 70 m
   {const q=MIS.trena,d=dist(q,o);if(d<1500)F.trena={vol:viu&&d<560&&!o.sub?.62*clamp((560-d)/500,0,1)**1.3*(c?.6:1):0,pan:aPant(q.x-o.x,q.y-o.y)[0]/320}}// Locals del port, de nit (nits.js). Si passa el Trenatroman a la vora, abaixa la veu
-  {const l=NITS.so(o);let m=0;for(const k in l){const q=l[k],v=q.vol*(c?.7:1);F[k]={vol:viu?v:0,pan:aPant(q.x-o.x,q.y-o.y)[0]/420};m=max(m,v)}if(F.trena)F.trena.vol*=1-min(1,m*2)}mot.F.pas(F,temps)}
- s(mot.pat.gain,c?clamp((abs(c.lat||0)-70)/500,0,.22):0);
- const d=viu&&G.est?min(9e9,...cotxes.filter(c=>c.cop&&c.cac).map(c=>dist(c,P))):9e9;const e=viu?min(9e9,...AMBS.map(c=>dist(c,P))):9e9,m=min(d,e);s(sir.g.gain,m<1100?.16*(1-m/1100):0);sir.o.frequency.value=e<d?(temps%1.5<.75?440:585):temps%1.1<.55?640:860;
+  {const l=NITS.so(o);let m=0;for(const k in l){const q=l[k],v=q.vol*(c?.7:1);F[k]={vol:viu?v:0,pan:aPant(q.x-o.x,q.y-o.y)[0]/420};m=max(m,v)}if(F.trena)F.trena.vol*=1-min(1,m*2)}mot.F.pas(F,temps);musicaCotxe(viu,c,F)}
+ const B=mot.SO.bucle;{const v=c&&!c.enf&&!(c.air>0)?clamp((abs(c.lat||0)-70)/380,0,1):0,dur=c&&c.ad>.8&&mot.SO.hi('derrapa');s(mot.pat.gain,dur?0:.22*v);B('derrapa',dur?.6*v:0,0,.88+.22*v)}
+ soAmbient(viu,o,c,t);
+ const d=viu&&G.est?min(9e9,...cotxes.filter(c=>c.cop&&c.cac).map(c=>dist(c,P))):9e9;const e=viu?min(9e9,...AMBS.map(c=>dist(c,P))):9e9,m=min(d,e);const grav=mot.SO.hi('sirena')&&d<=e;B('sirena',grav&&m<1100?.62*(1-m/1100)**1.5:0);s(sir.g.gain,!grav&&m<1100?.16*(1-m/1100):0);sir.o.frequency.value=e<d?(temps%1.5<.75?440:585):temps%1.1<.55?640:860;
  // Alarma d'un cotxe: pit-pit agut, que es distingeix de les sirenes
- {const a=viu&&G.ala,k=a?a.c==P.car?.5:clamp(1-dist(a.c,P)/900,0,1)**1.5:0;s(ala.g.gain,k&&temps%.5<.36?.075*k:0);ala.o.frequency.value=temps%.25<.125?980:1320}}
+ {const a=viu&&G.ala,k=a?a.c==P.car?.5:clamp(1-dist(a.c,P)/900,0,1)**1.5:0;const grav=mot.SO.hi('alarma');B('alarma',grav?.42*k:0,a?aPant(a.c.x-P.x,a.c.y-P.y)[0]/320:0);s(ala.g.gain,!grav&&k&&temps%.5<.36?.075*k:0);ala.o.frequency.value=temps%.25<.125?980:1320}}
+
+// Música de la ràdio del cotxe (musica.js). Amb persecució, rellotge de missió o una missió acabada de començar, la d'espies; a peu, només si et persegueixen
+// A la vora d'un festival o d'un local del port calla, perquè se senti la d'allà
+function musicaCotxe(viu,c,F){const id=MIS.ara()?.id;if(id!=mot.mi){mot.mi=id;mot.mt=id?temps:-1e9}
+ const caca=G.est>0||c&&!G.cursa&&(!!MIS.rellotge()||temps-(mot.mt??-1e9)<90),mena=caca?'caca':c?'cotxe':null;let m=0;for(const k in F)m=max(m,F[k].vol);
+ mot.F.radio(viu&&CFG.mus&&mena,(c?.5:.4)*(1-min(1,m*2.5)),id=>{if(!$('#avis').classList.contains('on'))avis('♪ '+Sons.titol(id))})}
+// Tot el que sona al voltant: helicòpters, trens, el mar, gavines, les campanes de Sant Pere i les passes
+const HCAMP=[8,12,17,20],SPERE={x:14262,y:14908};
+function soAmbient(viu,o,c,t){const SO=mot.SO,B=SO.bucle,dt=min(.1,t-(mot.ta||t)),pan=q=>aPant(q.x-o.x,q.y-o.y)[0]/420,din=c?.6:1;mot.ta=t;
+ {const h=HELI.h,g=G.heli,dh=hypot(h.x-o.x,h.y-o.y),v1=P.vol?.62*h.rpm:h.rpm>.05&&dh<900?.62*h.rpm*(1-dh/900)**1.5:0,dg=g?hypot(g.x-o.x,g.y-o.y):9e9,v2=dg<1100?.6*(1-dg/1100)**1.4:0;B('heli',viu?max(v1,v2):0,v2>v1?pan(g):P.vol?0:pan(h),v2>v1?1:.45+.6*h.rpm)}
+ {let d=9e9,q=null;if(viu&&!o.sub)vagonsTren((x,y)=>{const e=hypot(x-o.x,y-o.y);if(e<d){d=e;q={x,y}}});B('tren',d<800?.75*(1-d/800)**1.7*din:0,q?pan(q):0)}
+ if(viu&&(mot.rt=(mot.rt||0)-dt)<=0){mot.rt=.5;mot.rib=riberaP(o.x,o.y)}
+ {const r=mot.rib,k=viu&&r&&!o.sub&&!P.vol?clamp(1-r.d/800,0,1)**1.6*(c?.4:1)*(mar(o.x,o.y)?.8:1):0;B('mar',.5*k,r&&r.d>20?pan(r)*.6:0);
+  if(k>.05&&nit()<.4){if((mot.gt=(mot.gt??4)-dt)<0){mot.gt=9+random()*20;SO.toca('gavina',(.1+.2*random())*min(1,k*2),random()*1.4-.7,.93+random()*.14)}}}
+ // Les campanes toquen a les HCAMP, segons l'hora de la ciutat; a les dotze, tres vegades
+ {const h=floor(temps/420*24+7)%24,d=hypot(SPERE.x-o.x,SPERE.y-o.y);if(h!=mot.h){if(mot.h!=null&&HCAMP.includes(h)){mot.camp=h==12?3:1;mot.ct=0}mot.h=h}
+  if(mot.camp>0&&(mot.ct-=dt)<=0){mot.camp--;mot.ct=3.2;if(viu&&d<3200&&!o.sub)SO.toca('campanes',.6*(1-d/3200)**1.6*din,pan(SPERE))}}
+ // Una passa cada mitja volta de cames, tova a la sorra i a la terra
+ {const k=floor(P.ph/PI);if(viu&&!P.car&&!P.pati&&!P.vol&&!P.aig&&!P.balla&&!(P.salt>0)&&!(P.terra>0)&&P.v>4&&k!=mot.pk){const tou=!P.sub&&superf(P.x,P.y)[0]<.72,n=floor(random()*(tou?3:4)),v=clamp(P.v/ALE.v.corre,.3,1);SO.toca((tou?'sorra':'pas')+n,(tou?.16:.2)*v,k%2?.07:-.07,.92+random()*.16)}mot.pk=k}}
 
 /* ========== 9. Física dels cotxes ========== */
 // Marxa enrere de cada vehicle, en km/h de debò: els cotxes, segons la velocitat màxima (un utilitari, de 29 a 34; un superesportiu, 46);
@@ -885,7 +909,7 @@ function pasCotxe(c,dt){
  if(c.hp<38&&random()<dt*(c.hp<=0?9:5))fums.push({x:c.x+f[0]*c.o,y:c.y+f[1]*c.o,t:0,n:c.hp<=0});
 }
 // x,y: on ha tocat, des del centre del cotxe. Un cop fluix ja abonyega una mica, però no espatlla el motor
-function impacte(c,v,x,y){if(v<50||c.xofer)return;if(x!=null){const C=cos(c.a),E=sin(c.a),l=DANYS.cop(c,x*C+y*E,y*C-x*E,v);if(l.length&&dist(c,P)<700){DANYS.vidres(c,l);cop(.22,6200)}}if(v<85)return;c.hp=max(0,c.hp-(v-70)*(c.m.dany||(c.cop||c.rival||c.amb||c.t=='camio'?.02:.055)));if(dist(c,P)<700){cop(v/420,300+v*2);if(c==P.car){MANDO.vibra(v/420);if(!calm)cam.s=min(12,v/28);if(c.m.ve=='moto'&&v>165&&!G.cursa&&!G.tomba)G.tomba={vx:c.vx+cos(c.a)*v*.5,vy:c.vy+sin(c.a)*v*.5}}}if(c==P.car&&c.hp<=0&&!c.avis){c.avis=1;avis('Motor trencat. Baixa i busca un altre cotxe.')}}
+function impacte(c,v,x,y){if(v<50||c.xofer)return;if(x!=null){const C=cos(c.a),E=sin(c.a),l=DANYS.cop(c,x*C+y*E,y*C-x*E,v);if(l.length&&dist(c,P)<700){DANYS.vidres(c,l);cop(.22,6200)}}if(v<85)return;c.hp=max(0,c.hp-(v-70)*(c.m.dany||(c.cop||c.rival||c.amb||c.t=='camio'?.02:.055)));if(dist(c,P)<700){xocSo(c,v);cop(v/(mot?.SO.hi('xoc')?800:420),300+v*2);if(c==P.car){MANDO.vibra(v/420);if(!calm)cam.s=min(12,v/28);if(c.m.ve=='moto'&&v>165&&!G.cursa&&!G.tomba)G.tomba={vx:c.vx+cos(c.a)*v*.5,vy:c.vy+sin(c.a)*v*.5}}}if(c==P.car&&c.hp<=0&&!c.avis){c.avis=1;avis('Motor trencat. Baixa i busca un altre cotxe.')}}
 // Els cercles d'un cotxe respecte del seu centre; els del remolc porten un 1 al darrere
 const rel=c=>{const C=cos(c.a),S=sin(c.a),l=c.os.map(p=>[C*p,S*p]);if(c.m.rem)VEH.punts(c).slice(c.os.length).forEach(p=>l.push([p[0]-c.x,p[1]-c.y,1]));return l};
 function xocs(){for(let i=0;i<cotxes.length;i++)for(let j=i+1;j<cotxes.length;j++){const a=cotxes[i],b=cotxes[j],q=(a.m.L+b.m.L)/2+(a.m.rem||b.m.rem?130:0);if(a.enf||b.enf||abs(a.x-b.x)>q||abs(a.y-b.y)>q||(a.passa>temps||b.passa>temps)&&a!=P.car&&b!=P.car||!mateix(a,b))continue;let m=null;const rb=rel(b);
@@ -981,7 +1005,7 @@ function pasAlarma(dt){const a=G.ala;if(!a)return;const c=a.c,t=temps-a.t0;
 // Helicòpter: només amb cinc estrelles. El focus et veu encara que hi hagi edificis, però no et pot aturar i es queda sense combustible
 function helicopter(dt){let h=G.heli;if(!h){G.hesp=max(0,(G.hesp||0)-dt);if(G.est<5||G.hesp>0)return;const a=random()*6.3;h=G.heli={x:P.x+cos(a)*1300,y:P.y+sin(a)*1300,a:0,t:70,vx:0,vy:0}}
  h.t-=dt;if(h.t<0)h.fora=1;const o=P.car||P,d=hypot(o.x-h.x,o.y-h.y),a=h.fora?atan2(h.y-o.y,h.x-o.x):atan2(o.y-h.y,o.x-h.x),vo=HELI.volant(),v=h.fora?380:vo?(d<150?0:min(445,d*1.5)):min(290,d*1.4),k=1-exp(-1.6*dt);h.z=(h.z||150)+((vo?HELI.h.z-25:150)-(h.z||150))*k*.6;if(vo)h.t=max(h.t,15);h.vx+=(cos(a)*v-h.vx)*k;h.vy+=(sin(a)*v-h.vy)*k;h.x+=h.vx*dt;h.y+=h.vy*dt;if(hypot(h.vx,h.vy)>30)h.a+=norm(atan2(h.vy,h.vx)-h.a)*k;
- h.veu=!h.fora&&G.est>0&&d<(vo?700:170)&&!P.sub;if((h.so=(h.so||0)-dt)<0){h.so=.11;if(d<900)cop(.13*(1-d/900),110)}if(h.fora&&d>1500){G.heli=null;G.hesp=40}}
+ h.veu=!h.fora&&G.est>0&&d<(vo?700:170)&&!P.sub;if((h.so=(h.so||0)-dt)<0){h.so=.11;if(d<900&&!mot?.SO.hi('heli'))cop(.13*(1-d/900),110)}if(h.fora&&d>1500){G.heli=null;G.hesp=40}}
 function encarrec(dt){ // alguns dies la ferralla demana un model concret
  if(!S.enc)S.enc={t:null,queda:45};if((S.enc.queda-=dt)>0||G.cursa)return;
  if(S.enc.t||random()<.25){S.enc={t:null,queda:90+random()*120};return}
@@ -1991,7 +2015,7 @@ function obreMenu(){if(!vel.hidden||!$('#mapa').hidden||!M.hidden)return;G.pausa
  entrada(m,'Aspecte','Vista, gràfics, tema, lletra i hora',()=>pagina('Aspecte',m=>{if(CFG.zoomP!=1||CFG.zoomC!=1)entrada(m,'Torna al zoom normal','Treu el zoom que has triat',()=>{ZD.torna();m.querySelector('.op')?.remove()});tria2(m,'Orientació del mapa','orient',[['costa','El mar a baix'],['nord','Nord a dalt']]);if(MON&&RLL)tria2(m,'Vista de la ciutat','visio',[['dalt','Des de dalt'],['inclinada','Amb perspectiva i relleu']]);if(MON)tria2(m,'Gràfics','grafics',[['auto','Automàtics'],['alta','Alts'],['baixa','Senzills']]);tria2(m,'Tema dels menús','tema',[['auto','Automàtic'],['clar','Clar'],['fosc','Fosc']]);if(MON)m.insertAdjacentHTML('beforeend',`<p><b>Ara:</b> ${Math.min(240,Math.round(1000/mitj))} imatges per segon, gràfics ${['senzills','mitjans','alts'][MON.nivell]}${MON.gpu?', targeta '+targeta():''}.</p>${MON.sensegpu?'<p><b>El navegador no fa servir la targeta gràfica</b> i per això el joc va lent. Obre la configuració del navegador, busca «acceleració», activa «Utilitza l’acceleració gràfica» i torna’l a obrir.</p>':''}`);tria2(m,'Mida de lletra','mida',[['petita','Petita'],['gran','Gran']]);tria2(m,'Hora de la ciutat','hora',[['cicle','Va canviant'],['dia','Dia'],['nit','Nit']]);tria2(m,'Marques extra (daltonisme)','dalt',[[false,'No'],[true,'Sí']])}));
  if(MIS.pendent())entrada(m,'Cita: el Barça al Caravel',MIS.quan(),()=>{M.hidden=true;MIS.mostraCita()});
  if(MIS.ara())entrada(m,'Missió en curs',MIS.text(),()=>{M.hidden=true;MIS.enCurs()});
- tria2(m,'So','so',[[true,'Sí'],[false,'No']]);
+ entrada(m,'So i música','Sons, ràdio del cotxe i autors',()=>pagina('So i música',m=>{tria2(m,'So','so',[[true,'Sí'],[false,'No']]);tria2(m,'Música conduint i a les persecucions','mus',[[true,'Sí'],[false,'No']]);if(P.car)entrada(m,'Canvia de cançó',mot?.F.ara()?'Ara: '+Sons.titol(mot.F.ara()):'Posa la següent',e=>{const id=mot?.F.salta();if(id)e.currentTarget.querySelector('small').textContent='Ara: '+Sons.titol(id)});m.insertAdjacentHTML('beforeend','<p>Amb teclat, la <b>N</b> canvia de cançó mentre condueixes.</p>'+Sons.credits())}));
  if(IPHONE&&!navigator.standalone&&self==top)entrada(m,'Pantalla completa','Al teu iPhone',()=>pagina('Pantalla completa',`<p>A l'iPhone, el joc es veu sencer si l'obres des d'una icona:</p><p>1. A Safari, toca <b>Comparteix</b>.<br>2. Tria <b>Afegeix a la pantalla d'inici</b>.<br>3. Obre el joc des de la icona nova.</p><p>Allà la partida pot començar de zero. Per portar-hi la d'ara, copia'n abans el codi a <b>Passa la partida</b>.</p>`));
  if(document.fullscreenEnabled)entrada(m,'Pantalla completa','Entra o surt',()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>avis('Aquí no es pot'))});
  entrada(m,'Partides desades','Desa, carrega o canvia el nom',()=>pagina('Partides desades',m=>pagPartides(m)));
@@ -2015,6 +2039,7 @@ function neteja(){for(const k in IN)IN[k]=0;document.querySelectorAll('.bt.on').
 const TEC={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',' ':'h',Shift:'w'};
 addEventListener('keydown',e=>{if(TRIA)return;const k=e.key.length==1?e.key.toLowerCase():e.key;if(k=='Escape'){if(!$('#mapa').hidden)tancaMapa();else if(!M.hidden)M.lastChild.querySelector('button').click();else if(!vel.hidden)vel.querySelector('.tanca')?.click();else if(TEL.obert())TEL.enrere();else if(G.on)obreMenu();return}
  if(!G.on||G.pausa){if(k=='m'&&!$('#mapa').hidden)tancaMapa();return}if(TEC[k]){tactil(false);IN[TEC[k]]=1;e.preventDefault()}
+ if(k=='n'&&P.car&&CFG.mus&&!e.repeat&&!e.ctrlKey&&!e.metaKey){const id=mot?.F.salta();if(id)avis('♪ '+Sons.titol(id));return}
  // Sota l'aigua, la C (o la Q) també baixa. L'Espai puja
  if(BUSSEIG.sota()){if(k=='m')return;if((k=='c'||k=='q')&&!e.ctrlKey&&!e.metaKey){tactil(false);IN.dn=1;e.preventDefault();return}}
  // + i -: zoom. També * i _, que és el que surt si es camina amb majúscules. Amb Ctrl és el zoom del navegador
@@ -2208,7 +2233,7 @@ requestAnimationFrame(volta);
 // Els primers fotogrames preparen el dibuix de la ciutat: es fan darrere de la portada i després surten els botons
 {let n=0;const llest=()=>{if($('#port').classList.contains('carregant')){carrega(1);setTimeout(()=>$('#port').classList.remove('carregant'),220)}},f=()=>++n<4||n<40&&MON&&!MON.llest?requestAnimationFrame(f):llest();requestAnimationFrame(f);setTimeout(llest,4000)}
 NAVEGA.lliga({nits:()=>NITS.l,paga,tinc,tens,falten,euros,diu:(...a)=>TEL.diu(...a),pressa,rellotge:()=>MIS.rellotge(),segur:o=>riberaP(o.x,o.y).d<TAU.tranquil*MILLA,P,G,IN,cam,GIR,CFG,S:()=>S,topa,dinsAn,TERRA,ZT,dinsPol,avis,nota,cop,ona,esquitx,dist,desa,alegra,MON:()=>MON,ZONES,segs,nit,plafo,tanca,tactil:()=>document.body.classList.contains('tactil'),$});
-HELI.lliga({P,G,IN,GIR,ZONES,WW,WH,topa,aigua,avis,nota,cop,crit,delicte,mor,neteja,cotxes:()=>cotxes,feina:()=>!!MIS.ara(),fum:f=>fums.push(f),sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil'),
+HELI.lliga({gravat:()=>!!mot?.SO.hi('heli'),P,G,IN,GIR,ZONES,WW,WH,topa,aigua,avis,nota,cop,crit,delicte,mor,neteja,cotxes:()=>cotxes,feina:()=>!!MIS.ara(),fum:f=>fums.push(f),sotrac:v=>{if(!calm)cam.s=max(cam.s,v);MANDO.vibra(v/12)},tactil:()=>document.body.classList.contains('tactil'),
  // On no s'hi pot aterrar: l'autopista i la via del tren
  prohibit:(x,y)=>dinsAn(AUTO,x,y)||TRM.some(l=>proj(l,x,y).d<60)});
 SELFI.lliga({G,nit,neteja,nota,cop,guanya:fotoFeta,tactil:()=>document.body.classList.contains('tactil'),sotrac:(_,v)=>MANDO.vibra(v),plega:()=>{P.fa=null},mor:()=>{G.nedat=1;mor('ona',SELFIE.nx*190,SELFIE.ny*190)}});
