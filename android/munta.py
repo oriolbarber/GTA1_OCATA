@@ -45,6 +45,10 @@ def main():
     # Escenes en 3D (escenes.js) i three.js, que comparteixen
     for n in ('petanca', 'wimpi', 'esglesia', 'llibreria', 'tres'):
         shutil.copytree(JOC / n, joc / n)
+    if '--sencer' not in sys.argv:
+        sys.path.insert(0, str(AQUI))
+        from alleuger import alleuger
+        alleuger(joc)
 
     # 2. Codi i recursos
     memoria = Path.home() / '.cache/joc-cotxes'

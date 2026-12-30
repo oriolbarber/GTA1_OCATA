@@ -28,11 +28,16 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Mostra el joc, que va sencer a assets/joc, a pantalla completa. Només es connecta per al top 10. */
 public class Joc extends Activity {
@@ -151,7 +156,10 @@ public class Joc extends Activity {
             String cami = r.getUrl().getPath();
             if (AMFITRIO.equals(r.getUrl().getHost()) && cami != null && cami.startsWith("/joc/")) {
                 try {
-                    return new WebResourceResponse(tipus(cami), "utf-8", getAssets().open(cami.substring(1)));
+                    // Dels fitxers repetits, a l'app només n'hi ha un (vegeu alleuger.py)
+                    String igual = iguals().get(cami.substring(5));
+                    return new WebResourceResponse(tipus(cami), "utf-8",
+                            getAssets().open(igual == null ? cami.substring(1) : "joc/" + igual));
                 } catch (IOException e) {
                     // no hi és: 404 a sota
                 }
@@ -171,6 +179,24 @@ public class Joc extends Activity {
             web.destroy();
             creaWeb();
             return true;
+        }
+
+        private Map<String, String> iguals;
+
+        private synchronized Map<String, String> iguals() {
+            if (iguals == null) {
+                iguals = new HashMap<>();
+                try (BufferedReader l = new BufferedReader(
+                        new InputStreamReader(getAssets().open("joc/iguals.txt"), StandardCharsets.UTF_8))) {
+                    for (String s = l.readLine(); s != null; s = l.readLine()) {
+                        String[] q = s.split("\t");
+                        if (q.length == 2) iguals.put(q[0], q[1]);
+                    }
+                } catch (IOException e) {
+                    // versió sencera, sense repetits trets
+                }
+            }
+            return iguals;
         }
 
         private String tipus(String cami) {
